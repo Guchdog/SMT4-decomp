@@ -10406,119 +10406,68 @@ extern "C" void ui_func_003a23d4(u8* self, u32 slot_idx, u32 selected, u32 row_i
     camp_func_00231d60(ui_obj, badge_id, bx, by, static_cast<u32>(z_base), 1u);
 }
 
+extern "C" u32 engine_func_002c31bc();
+extern "C" u32 func_002bf984(const u8* desc, u32 heap);
+extern "C" void engine_func_002c028c(u32 parent, u32 child);
+
+static inline __attribute__((always_inline)) u32 alloc_heap_slot(u32 v0, u32 v1, bool has_cfg, bool active) {
+    struct HeapDesc {
+        u8 active;
+        u8 flag1;
+        u16 pad;
+        u32 align;
+        u32 size;
+        u32 flag_c;
+    };
+    u32 heap = engine_func_002c31bc();
+    HeapDesc desc;
+    desc.active = active ? 1u : 0u;
+    desc.flag1 = 1u;
+    desc.pad = 0u;
+    desc.align = has_cfg ? v1 : 4u;
+    desc.size = has_cfg ? v0 : 8u;
+    desc.flag_c = 1u;
+    return func_002bf984(reinterpret_cast<const u8*>(&desc), heap);
+}
+
+static inline __attribute__((always_inline)) void init_heap_column(const u32* cfg, u32 col) {
+    static const u32 kSlotAddrs[6] = {
+        0x00464B84u, 0x00464B8Cu, 0x00464B94u, 0x00464B9Cu, 0x00464BA4u, 0x00464BACu,
+    };
+
+    bool has0 = (cfg[0] != 0u || cfg[1] != 0u);
+    u32 root = alloc_heap_slot(cfg[0], cfg[1], has0, has0);
+    *reinterpret_cast<u32*>(kSlotAddrs[0] + col * 4u) = root;
+
+    for (u32 slot = 1u; slot < 6u; ++slot) {
+        u32 node;
+        if (slot == 2u) {
+            node = alloc_heap_slot(0u, 0u, false, false);
+        } else {
+            u32 idx = (slot < 2u) ? slot : (slot - 1u);
+            u32 v0 = cfg[idx * 2u];
+            u32 v1 = cfg[idx * 2u + 1u];
+            bool has_cfg = (v0 != 0u || v1 != 0u);
+            bool active = has_cfg || (col == 1u && slot == 4u);
+            node = alloc_heap_slot(v0, v1, has_cfg, active);
+        }
+        *reinterpret_cast<u32*>(kSlotAddrs[slot] + col * 4u) = node;
+        engine_func_002c028c(*reinterpret_cast<u32*>(kSlotAddrs[0] + col * 4u), node);
+    }
+}
+
 // DECOMP_FUNC(0x00108c00, 1712)
-// Capstone ARM full coverage (428 instructions); raw bytes only, no terminal-return claim.
-extern "C" __attribute__((naked)) void engine_func_00108c00() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1b04000, 0xe24dd04c, 0xe3a00000\n"
-        ".word 0x01a0400d, 0xe58d0000, 0xe58d0004, 0xe58d0008\n"
-        ".word 0xe58d000c, 0xe58d0010, 0xe58d0014, 0xe58d0018\n"
-        ".word 0xe58d001c, 0xe58d0020, 0xe58d0024, 0xe5940000\n"
-        ".word 0xe1a05001, 0xe3550000, 0x01a0500d, 0xe3500000\n"
-        ".word 0x05940004, 0xe59fb63c, 0xe3a06001, 0x03500000\n"
-        ".word 0xe3a07004, 0xe3a08008, 0x0a0000ff, 0xeb06e952\n"
-        ".word 0xe28d203c, 0xe5cd6038, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8820180, 0xe1a01000, 0xe5942000, 0xe28d0038\n"
-        ".word 0xe58d2040, 0xe5942004, 0xe58d203c, 0xeb06db38\n"
-        ".word 0xe58b0000, 0xe5940008, 0xe59f95ec, 0xe3500000\n"
-        ".word 0x0594000c, 0x03500000, 0x0a0000f9, 0xeb06e93e\n"
-        ".word 0xe28d203c, 0xe5cd6038, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8820180, 0xe1a01000, 0xe5942008, 0xe28d0038\n"
-        ".word 0xe58d2040, 0xe594200c, 0xe58d203c, 0xeb06db24\n"
-        ".word 0xe5890000, 0xe1a01000, 0xe59b0000, 0xeb06dd62\n"
-        ".word 0xe320f000, 0xe320f000, 0xeb06e92b, 0xe28d302c\n"
-        ".word 0xe5cd6029, 0xe58d6034, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0028, 0xe5cd2028, 0xeb06db14\n"
-        ".word 0xe59f1568, 0xe5810000, 0xe59b2000, 0xe1a01000\n"
-        ".word 0xe1a00002, 0xeb06dd50, 0xe5940010, 0xe59fa550\n"
-        ".word 0xe3500000, 0x05940014, 0x03500000, 0x0a0000de\n"
-        ".word 0xeb06e915, 0xe28d203c, 0xe5cd6038, 0xe5cd6039\n"
-        ".word 0xe58d6044, 0xe8820180, 0xe1a01000, 0xe5942010\n"
-        ".word 0xe28d0038, 0xe58d2040, 0xe5942014, 0xe58d203c\n"
-        ".word 0xeb06dafb, 0xe58a0000, 0xe1a01000, 0xe59f04f4\n"
-        ".word 0xe5900000, 0xeb06dd38, 0xe5940018, 0xe59fb4f4\n"
-        ".word 0xe3500000, 0x0594001c, 0x03500000, 0x0a0000d4\n"
-        ".word 0xeb06e8fd, 0xe28d203c, 0xe5cd6038, 0xe5cd6039\n"
-        ".word 0xe58d6044, 0xe8820180, 0xe1a01000, 0xe5942018\n"
-        ".word 0xe28d0038, 0xe58d2040, 0xe594201c, 0xe58d203c\n"
-        ".word 0xeb06dae3, 0xe58b0000, 0xe1a01000, 0xe59f0494\n"
-        ".word 0xe5900000, 0xeb06dd20, 0xe5940020, 0xe3500000\n"
-        ".word 0x05940024, 0x03500000, 0x0a0000cb, 0xeb06e8e6\n"
-        ".word 0xe28d203c, 0xe5cd6038, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8820180, 0xe1a01000, 0xe5942020, 0xe28d0038\n"
-        ".word 0xe58d2040, 0xe5942024, 0xe58d203c, 0xeb06dacc\n"
-        ".word 0xe59f1454, 0xe5810000, 0xe59f4438, 0xe2840028\n"
-        ".word 0xe5901000, 0xe5940000, 0xeb06dd07, 0xe5950000\n"
-        ".word 0xe3500000, 0x05950004, 0x03500000, 0x0a0000c0\n"
-        ".word 0xeb06e8cd, 0xe28d203c, 0xe5cd6038, 0xe5cd6039\n"
-        ".word 0xe58d6044, 0xe8820180, 0xe1a01000, 0xe5952000\n"
-        ".word 0xe28d0038, 0xe58d2040, 0xe5952004, 0xe58d203c\n"
-        ".word 0xeb06dab3, 0xe5840004, 0xe5950008, 0xe3500000\n"
-        ".word 0x0595000c, 0x03500000, 0x0a0000bb, 0xeb06e8ba\n"
-        ".word 0xe28d203c, 0xe5cd6038, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8820180, 0xe1a01000, 0xe5952008, 0xe28d0038\n"
-        ".word 0xe58d2040, 0xe595200c, 0xe58d203c, 0xeb06daa0\n"
-        ".word 0xe5890004, 0xe1a01000, 0xe5940004, 0xeb06dcde\n"
-        ".word 0xe320f000, 0xe320f000, 0xeb06e8a7, 0xe28d302c\n"
-        ".word 0xe5cd6029, 0xe58d6034, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0028, 0xe5cd2028, 0xeb06da90\n"
-        ".word 0xe59f2358, 0xe1a01000, 0xe5820004, 0xe5940004\n"
-        ".word 0xeb06dccd, 0xe5950010, 0xe3500000, 0x05950014\n"
-        ".word 0x03500000, 0x0a0000a2, 0xeb06e893, 0xe28d203c\n"
-        ".word 0xe5cd6038, 0xe5cd6039, 0xe58d6044, 0xe8820180\n"
-        ".word 0xe1a01000, 0xe5952010, 0xe28d0038, 0xe58d2040\n"
-        ".word 0xe5952014, 0xe58d203c, 0xeb06da79, 0xe58a0004\n"
-        ".word 0xe5940004, 0xe59a1004, 0xeb06dcb7, 0xe5950018\n"
-        ".word 0xe3500000, 0x0595001c, 0x03500000, 0x0a00009a\n"
-        ".word 0xeb06e87d, 0xe28d203c, 0xe5cd6038, 0xe5cd6039\n"
-        ".word 0xe58d6044, 0xe8820180, 0xe1a01000, 0xe5952018\n"
-        ".word 0xe28d0038, 0xe58d2040, 0xe595201c, 0xe58d203c\n"
-        ".word 0xeb06da63, 0xe58b0004, 0xe5940004, 0xe59b1004\n"
-        ".word 0xeb06dca1, 0xe5950020, 0xe3500000, 0x05950024\n"
-        ".word 0x03500000, 0x0a000091, 0xeb06e867, 0xe28d203c\n"
-        ".word 0xe5cd6038, 0xe5cd6039, 0xe58d6044, 0xe8820180\n"
-        ".word 0xe1a01000, 0xe5952020, 0xe28d0038, 0xe58d2040\n"
-        ".word 0xe5952024, 0xe58d203c, 0xeb06da4d, 0xe59f1258\n"
-        ".word 0xe5810004, 0xe59f0250, 0xe5901004, 0xe5940004\n"
-        ".word 0xeb06dc89, 0xe28dd04c, 0xe8bd8ff0, 0xe320f000\n"
-        ".word 0xeb06e851, 0xe28d303c, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8830180, 0xe1a01000, 0xe3a02000, 0xe28d0038\n"
-        ".word 0xe5cd2038, 0xeb06da3a, 0xe58b0000, 0xe320f000\n"
-        ".word 0xeafffeff, 0xe320f000, 0xeb06e843, 0xe28d303c\n"
-        ".word 0xe5cd6039, 0xe58d6044, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0038, 0xe5cd2038, 0xeb06da2c\n"
-        ".word 0xe5890000, 0xe320f000, 0xeaffff05, 0xe320f000\n"
-        ".word 0xeb06e835, 0xe28d303c, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8830180, 0xe1a01000, 0xe3a02000, 0xe28d0038\n"
-        ".word 0xe5cd2038, 0xeb06da1e, 0xe58a0000, 0xe320f000\n"
-        ".word 0xeaffff20, 0xe320f000, 0xeb06e827, 0xe28d303c\n"
-        ".word 0xe5cd6039, 0xe58d6044, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0038, 0xe5cd2038, 0xeb06da10\n"
-        ".word 0xe58b0000, 0xe320f000, 0xeaffff2a, 0xe320f000\n"
-        ".word 0xeb06e819, 0xe28d303c, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8830180, 0xe1a01000, 0xe3a02000, 0xe28d0038\n"
-        ".word 0xe5cd2038, 0xeb06da02, 0xe59f112c, 0xe5810000\n"
-        ".word 0xeaffff34, 0xe320f000, 0xeb06e80b, 0xe28d303c\n"
-        ".word 0xe5cd6039, 0xe58d6044, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0038, 0xe5cd2038, 0xeb06d9f4\n"
-        ".word 0xe5840004, 0xe320f000, 0xeaffff3e, 0xe320f000\n"
-        ".word 0xeb06e7fd, 0xe28d303c, 0xe5cd6039, 0xe58d6044\n"
-        ".word 0xe8830180, 0xe1a01000, 0xe3a02000, 0xe28d0038\n"
-        ".word 0xe5cd2038, 0xeb06d9e6, 0xe5890004, 0xe320f000\n"
-        ".word 0xeaffff43, 0xe320f000, 0xeb06e7ef, 0xe28d303c\n"
-        ".word 0xe5cd6039, 0xe58d6044, 0xe8830180, 0xe1a01000\n"
-        ".word 0xe3a02000, 0xe28d0038, 0xe5cd2038, 0xeb06d9d8\n"
-        ".word 0xe58a0004, 0xe320f000, 0xeaffff5c, 0xe320f000\n"
-        ".word 0xeb06e7e1, 0xe28d203c, 0xe5cd6038, 0xe1a01000\n"
-        ".word 0xe5cd6039, 0xe58d6044, 0xe28d0038, 0xe8820180\n"
-        ".word 0xeb06d9cb, 0xe58b0004, 0xe320f000, 0xeaffff65\n"
-        ".word 0xe320f000, 0xeb06e7d4, 0xe28d303c, 0xe5cd6039\n"
-        ".word 0xe58d6044, 0xe8830180, 0xe1a01000, 0xe3a02000\n"
-        ".word 0xe28d0038, 0xe5cd2038, 0xeb06d9bd, 0xe59f1018\n"
-        ".word 0xe5810004, 0xeaffff6e, 0x00464b84, 0x00464b8c\n"
-        ".word 0x00464b94, 0x00464b9c, 0x00464ba4, 0x00464bac\n"
-    );
+// Semantic C++ reconstruction (differential-tested in tools/test_leaf_00108c00.py).
+// Initializes two 6-node heap hierarchies at 0x00464B84..0x00464BB0 from
+// optional 10-word config arrays a0 and a1 (defaulting to zeroed configs when
+// null), creating each node via engine_func_002c31bc / func_002bf984 and
+// linking slots 1..5 under each column's root via engine_func_002c028c.
+extern "C" void engine_func_00108c00(const u32* a0, const u32* a1) {
+    static const u32 kZeroCfg[10] = {0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u};
+    const u32* c0 = a0 ? a0 : kZeroCfg;
+    const u32* c1 = a1 ? a1 : kZeroCfg;
+    init_heap_column(c0, 0u);
+    init_heap_column(c1, 1u);
 }
 
 // DECOMP_FUNC(0x00308d20, 1736)
