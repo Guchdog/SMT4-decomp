@@ -9919,7 +9919,7 @@ address,size,status,category,name,src_file
 0x003cadc8,720,matching,engine,engine_func_003cadc8,src/engine/leaf_batch43_b.cpp
 0x003cb098,984,matching,battle,battle_func_003cb098,src/engine/leaf_batch28_c.cpp
 0x003cb470,416,matching,unknown,func_003cb470,src/engine/leaf_batch35_c.cpp
-0x003cb610,1940,matching,battle,battle_func_003cb610,src/engine/leaf_batch45_c.cpp
+0x003cb610,1940,non_matching,battle,battle_func_003cb610,src/engine/leaf_batch45_c.cpp
 0x003cbda4,364,matching,unknown,func_003cbda4,src/engine/leaf_batch36_b.cpp
 0x003cbf10,604,matching,battle,battle_func_003cbf10,src/engine/leaf_batch28_c.cpp
 0x003cc16c,2564,matching,ui,ui_func_003cc16c,src/engine/leaf_batch46_c.cpp
