@@ -1940,81 +1940,62 @@ extern "C" void engine_func_0029a03c(u32 slot) {
     script_vm_func_00293a74(list);
 }
 
+extern "C" void script_vm_func_002920e4(u32 id, float x, float y, float z);
+extern "C" void engine_func_002533fc(u8* entry);
+
 // DECOMP_FUNC(0x002c8804, 548)
-extern "C" __attribute__((naked)) void script_vm_func_002c8804() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x8000, 0xe3a0\n"
-        ".hword 0x1200, 0xe59f, 0x01f8, 0xe59f\n"
-        ".hword 0x21f8, 0xe59f, 0x61f0, 0xe59f\n"
-        ".hword 0x1000, 0xe591, 0x022d, 0xe5d0\n"
-        ".hword 0x5000, 0xe592, 0x1903, 0xe281\n"
-        ".hword 0x1ec7, 0xe281, 0x0000, 0xe350\n"
-        ".hword 0x00d1, 0xe1d1, 0x4903, 0xe285\n"
-        ".hword 0x7001, 0xe3a0, 0x4ec7, 0xe284\n"
-        ".hword 0x0041, 0x0a00, 0x0000, 0xe350\n"
-        ".hword 0x0018, 0x05d6, 0x0000, 0x0350\n"
-        ".hword 0x0007, 0x1a00, 0x01b8, 0xe59f\n"
-        ".hword 0x0005, 0xe7d0, 0x0000, 0xe350\n"
-        ".hword 0x0003, 0x1a00, 0x1e23, 0xe286\n"
-        ".hword 0x01a8, 0xe59f, 0x0a03, 0xec91\n"
-        ".hword 0x261a, 0xebff, 0x0e23, 0xe286\n"
-        ".hword 0x7001, 0xe5c4, 0x7002, 0xe5c4\n"
-        ".hword 0x0007, 0xe890, 0x300c, 0xe284\n"
-        ".hword 0x0a63, 0xed9f, 0x1a90, 0xee00\n"
-        ".hword 0x0007, 0xe883, 0x0a80, 0xee30\n"
-        ".hword 0x0a04, 0xed84, 0x023c, 0xe596\n"
-        ".hword 0x0018, 0xe584, 0x0240, 0xe596\n"
-        ".hword 0x0012, 0xe350, 0xf100, 0x379f\n"
-        ".hword 0x0023, 0xea00, 0x8948, 0x002c\n"
-        ".hword 0x8948, 0x002c, 0x8900, 0x002c\n"
-        ".hword 0x890c, 0x002c, 0x8914, 0x002c\n"
-        ".hword 0x8920, 0x002c, 0x8948, 0x002c\n"
-        ".hword 0x8948, 0x002c, 0x8948, 0x002c\n"
-        ".hword 0x8948, 0x002c, 0x8928, 0x002c\n"
-        ".hword 0x8930, 0x002c, 0x8928, 0x002c\n"
-        ".hword 0x8930, 0x002c, 0x8938, 0x002c\n"
-        ".hword 0x8940, 0x002c, 0x8938, 0x002c\n"
-        ".hword 0x8940, 0x002c, 0x0003, 0xe3a0\n"
-        ".hword 0x001c, 0xe584, 0x0013, 0xea00\n"
-        ".hword 0x0006, 0xe3a0, 0x0000, 0xea00\n"
-        ".hword 0x0007, 0xe3a0, 0x001c, 0xe584\n"
-        ".hword 0x000e, 0xea00, 0x0008, 0xe3a0\n"
-        ".hword 0xfffb, 0xeaff, 0x701c, 0xe584\n"
-        ".hword 0x000a, 0xea00, 0x0002, 0xe3a0\n"
-        ".hword 0xfff7, 0xeaff, 0x0004, 0xe3a0\n"
-        ".hword 0xfff5, 0xeaff, 0x0005, 0xe3a0\n"
-        ".hword 0xfff3, 0xeaff, 0x801c, 0xe584\n"
-        ".hword 0x0002, 0xea00, 0x0000, 0xe350\n"
-        ".hword 0x8001, 0x15c4, 0x7002, 0x15c4\n"
-        ".hword 0x0004, 0xe1a0, 0x2aa5, 0xebfe\n"
-        ".hword 0x1038, 0xe596, 0x0b33, 0xe285\n"
-        ".hword 0x0094, 0xe280, 0x0020, 0xe351\n"
-        ".hword 0x0011, 0x0a00, 0x000c, 0xaa00\n"
-        ".hword 0x0005, 0xe351, 0x0019, 0x1351\n"
-        ".hword 0x000d, 0x0a00, 0x001a, 0xe351\n"
-        ".hword 0x001f, 0x1351, 0x000a, 0x0a00\n"
-        ".hword 0x1001, 0xe5d0, 0x0000, 0xe351\n"
-        ".hword 0x0001, 0x0a00, 0x8001, 0xe5c0\n"
-        ".hword 0x7002, 0xe5c0, 0x41f0, 0xe8bd\n"
-        ".hword 0x2a92, 0xeafe, 0x0021, 0xe351\n"
-        ".hword 0x0023, 0x1351, 0x0024, 0x1351\n"
-        ".hword 0xfff4, 0x1aff, 0x1018, 0xe5d6\n"
-        ".hword 0x0000, 0xe351, 0x0003, 0x0a00\n"
-        ".hword 0x1001, 0xe5d0, 0x0000, 0xe351\n"
-        ".hword 0xfff3, 0x0aff, 0xfff0, 0xeaff\n"
-        ".hword 0x7001, 0xe5c0, 0x7002, 0xe5c0\n"
-        ".hword 0x1084, 0xe596, 0x0a0d, 0xed9f\n"
-        ".hword 0x100c, 0xe580, 0x0a22, 0xedd6\n"
-        ".hword 0x0a80, 0xee30, 0x0a04, 0xed80\n"
-        ".hword 0x108c, 0xe596, 0x1014, 0xe580\n"
-        ".hword 0x10a0, 0xe596, 0x1018, 0xe580\n"
-        ".hword 0xffe5, 0xeaff, 0xf91c, 0x0049\n"
-        ".hword 0x7a78, 0x0044, 0xcce0, 0x0000\n"
-        ".hword 0x01ff, 0x0100, 0x0000, 0x4348\n"
-        ".hword 0x0000, 0x4120\n"
-    );
-};
+extern "C" void script_vm_func_002c8804() {
+    u8* const g44 = *reinterpret_cast<u8* const*>(0x00447a78);
+    u8* const g49 = reinterpret_cast<u8*>(0x0049f91c);
+    u8* const entry1 = g44 + 0xcc70;
+    u8* const entry2 = g44 + 0xcc94;
+
+    if (g49[0x22d] != 0) {
+        if (static_cast<s8>(entry1[1]) == 0 && g49[0x18] == 0 && g44[0xcce0] == 0) {
+            const float* pos = reinterpret_cast<const float*>(g49 + 0x230);
+            script_vm_func_002920e4(0x010001ff, pos[0], pos[1], pos[2]);
+        }
+        entry1[1] = 1;
+        entry1[2] = 1;
+        const u32* src = reinterpret_cast<const u32*>(g49 + 0x230);
+        u32* dst = reinterpret_cast<u32*>(entry1 + 0x0c);
+        dst[0] = src[0];
+        dst[1] = src[1];
+        dst[2] = src[2];
+        *reinterpret_cast<float*>(entry1 + 0x10) =
+            *reinterpret_cast<const float*>(g49 + 0x234) + 200.0f;
+        *reinterpret_cast<u32*>(entry1 + 0x18) = *reinterpret_cast<const u32*>(g49 + 0x23c);
+
+        static const u8 kModeMap[18] = {
+            0, 0, 3, 6, 7, 8, 0, 0, 0, 0, 1, 2, 1, 2, 4, 5, 4, 5,
+        };
+        u32 mode = *reinterpret_cast<const u32*>(g49 + 0x240);
+        *reinterpret_cast<u32*>(entry1 + 0x1c) = (mode < 18) ? kModeMap[mode] : 0u;
+    } else if (static_cast<s8>(entry1[1]) != 0) {
+        entry1[1] = 0;
+        entry1[2] = 1;
+    }
+
+    engine_func_002533fc(entry1);
+
+    s32 v38 = *reinterpret_cast<const s32*>(g49 + 0x38);
+    bool active = (v38 == 5 || v38 == 0x19 || v38 == 0x1a || v38 == 0x1f ||
+                   v38 == 0x20 || v38 == 0x21 || v38 == 0x23 || v38 == 0x24);
+    if (active && g49[0x18] == 0) {
+        entry2[1] = 1;
+        entry2[2] = 1;
+        *reinterpret_cast<u32*>(entry2 + 0x0c) = *reinterpret_cast<const u32*>(g49 + 0x84);
+        *reinterpret_cast<float*>(entry2 + 0x10) =
+            *reinterpret_cast<const float*>(g49 + 0x88) + 10.0f;
+        *reinterpret_cast<u32*>(entry2 + 0x14) = *reinterpret_cast<const u32*>(g49 + 0x8c);
+        *reinterpret_cast<u32*>(entry2 + 0x18) = *reinterpret_cast<const u32*>(g49 + 0xa0);
+    } else if (entry2[1] != 0) {
+        entry2[1] = 0;
+        entry2[2] = 1;
+    }
+
+    engine_func_002533fc(entry2);
+}
 
 // DECOMP_FUNC(0x003a334c, 548)
 extern "C" __attribute__((naked)) void script_vm_func_003a334c() {
