@@ -563,7 +563,7 @@ address,size,status,category,name,src_file
 0x0012409c,36,matching,nn_sdk,nn_sdk_func_0012409c,src/engine/leaf_batch15_a.cpp
 0x001240c0,12,matching,battle,battle_func_001240c0,src/engine/leaf_batch15_a.cpp
 0x001240cc,380,matching,engine,engine_func_001240cc,src/engine/leaf_batch44_c.cpp
-0x00124248,624,matching,engine,engine_func_00124248,src/engine/leaf_batch46_a.cpp
+0x00124248,624,non_matching,engine,engine_func_00124248,src/engine/leaf_batch46_a.cpp
 0x001244b8,48,matching,unknown,func_001244b8,src/engine/leaf_batch22_a.cpp
 0x001244e8,264,matching,engine,engine_func_001244e8,src/engine/leaf_batch28_a.cpp
 0x001245f0,260,matching,engine,engine_func_001245f0,src/engine/leaf_batch35_c.cpp
