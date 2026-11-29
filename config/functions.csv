@@ -10062,7 +10062,7 @@ address,size,status,category,name,src_file
 0x003dd208,368,matching,ui,ui_func_003dd208,src/engine/leaf_batch29_c.cpp
 0x003dd378,88,matching,unknown,func_003dd378,src/engine/leaf_batch16_b.cpp
 0x003dd3d0,1244,matching,engine,engine_func_003dd3d0,src/engine/leaf_batch46_b.cpp
-0x003dd8ac,852,matching,ui,ui_func_003dd8ac,src/engine/leaf_batch46_a.cpp
+0x003dd8ac,852,non_matching,ui,ui_func_003dd8ac,src/engine/leaf_batch46_a.cpp
 0x003ddc00,76,matching,battle,battle_func_003ddc00,src/engine/leaf_batch28_c.cpp
 0x003ddc4c,52,matching,battle,battle_func_003ddc4c,src/engine/leaf_batch28_c.cpp
 0x003ddc80,148,matching,battle,battle_func_003ddc80,src/engine/leaf_batch28_c.cpp
