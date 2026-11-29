@@ -10267,118 +10267,143 @@ extern "C" __attribute__((naked)) void ui_func_002ca048() {
     );
 }
 
+extern "C" s32 func_0022f34c(u32 id);
+extern "C" void func_00230ec0(u8* ui_obj, s16 id, s32 x, s32 y, u32 a4, u32 a5);
+extern "C" const char* shop_func_00230e14(u32 id, u32 a1);
+extern "C" s32 shop_func_002466dc(u32* packed_id);
+
 // DECOMP_FUNC(0x003a23d4, 1684)
-// Capstone ARM full coverage (421 instructions); raw bytes only, no terminal-return claim.
-extern "C" __attribute__((naked)) void ui_func_003a23d4() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1a04000, 0xe0830083, 0xed2d8b04\n"
-        ".word 0xe0840080, 0xe2800c9d, 0xe24dd05c, 0xe1d0b1bc\n"
-        ".word 0xe1d0a1be, 0xe1d002b0, 0xe35b0000, 0xe1a06002\n"
-        ".word 0xe58d0058, 0x0a00013a, 0xe594537c, 0xe3560000\n"
-        ".word 0xeddf0aec, 0x12855001, 0xe2650c01, 0xee000a10\n"
-        ".word 0xeeb80ac0, 0xee608a20, 0x1a000003, 0xe2811027\n"
-        ".word 0xe2840d0e, 0xebfc74a2, 0xea000002, 0xe281104f\n"
-        ".word 0xe2840d0e, 0xebfc749e, 0xe1d070f8, 0xe1d080fa\n"
-        ".word 0xed9f8add, 0xe3560000, 0x0a000066, 0xe2840e4e\n"
-        ".word 0xed900a08, 0xe320f000, 0xe320f000, 0xebfc74a6\n"
-        ".word 0xe1a03008, 0xe1a02007, 0xe3a01047, 0xe2840d0e\n"
-        ".word 0xe58d5000, 0xebfa3aa2, 0xe1a03008, 0xe1a02007\n"
-        ".word 0xe3a01048, 0xe2840d0e, 0xe58d5000, 0xebfa3a9c\n"
-        ".word 0xe1a03008, 0xe1a02007, 0xe3a01049, 0xe2840d0e\n"
-        ".word 0xe58d5000, 0xebfa3a96, 0xeeb00a48, 0xe320f000\n"
-        ".word 0xebfc7491, 0xe3a09001, 0xe1a03008, 0xe1a02007\n"
-        ".word 0xe3a0104a, 0xe2840d0e, 0xe88d0220, 0xebfa3e1e\n"
-        ".word 0xe2840b02, 0xe2800028, 0xe1d001d1, 0xe3500000\n"
-        ".word 0xe1a03008, 0xe1a02007, 0x0a000006, 0xe3a0104c\n"
-        ".word 0xe2840d0e, 0xe88d0220, 0xebfa3e13, 0xe320f000\n"
-        ".word 0xe320f000, 0xea000003, 0xe3a0104b, 0xe2840d0e\n"
-        ".word 0xe88d0220, 0xebfa3e0c, 0xe3a0104e, 0xe2840d0e\n"
-        ".word 0xebfc7463, 0xe1a01000, 0xe590000c, 0xe1d1c0f8\n"
-        ".word 0xe1d110fa, 0xe1d020f0, 0xe1d030f2, 0xe08c0007\n"
-        ".word 0xe0811008, 0xebfa3ba3, 0xe3a0104d, 0xe2840d0e\n"
-        ".word 0xebfc7457, 0xe58d0000, 0xe2840b01, 0xe2800f5b\n"
-        ".word 0xe58d0004, 0xebfc727f, 0xe1a01000, 0xe59d0000\n"
-        ".word 0xe0811007, 0xe1d000b4, 0xe3c00902, 0xe0410000\n"
-        ".word 0xe58d0008, 0xe59d0004, 0xebfc7273, 0xe0803008\n"
-        ".word 0xe88d0220, 0xe59d2008, 0xe3a0104d, 0xe2840d0e\n"
-        ".word 0xebfa3de9, 0xe59f0214, 0xe5901000, 0xe3a00000\n"
-        ".word 0xe2819a01, 0xe2899fc3, 0xe5991000, 0xe0892101\n"
-        ".word 0xe5921008, 0xe5820008, 0xe5d92018, 0xe3520000\n"
-        ".word 0x03510000, 0x0a000003, 0xe599101c, 0xe12fff31\n"
-        ".word 0xe3a00000, 0xe5c90018, 0xe1a0900a, 0xe1a00009\n"
-        ".word 0xebfa3350, 0xe3500000, 0x01a0900b, 0xe3560000\n"
-        ".word 0x0a0000ba, 0xe3a010e6, 0xe2840d0e, 0xebfc7428\n"
-        ".word 0xe1d020f8, 0xe1d010fa, 0xe3560000, 0xe0820007\n"
-        ".word 0xe58d000c, 0xe0810008, 0xe58d0008, 0x0a000007\n"
-        ".word 0xe3a00001, 0xe58d0004, 0xe1a03008, 0xe1a02007\n"
-        ".word 0xe3a010e4, 0xe2840d0e, 0xe58d5000, 0xebfa3dbe\n"
-        ".word 0xe3a0b000, 0xe88d0820, 0xe6bf1079, 0xe59d200c\n"
-        ".word 0xe59d3008, 0xe2840d0e, 0xebfa3a0f, 0xe3560000\n"
-        ".word 0x03a00002, 0x13a00003, 0xe58d0030, 0xe3a01000\n"
-        ".word 0xe1a00009, 0xebfa39dd, 0xe3560000, 0xe58d0010\n"
-        ".word 0x03a010d3, 0x03a090ff, 0x13a010e7, 0x13e09000\n"
-        ".word 0xe2840d0e, 0xebfc7402, 0xe1d010f8, 0xe1d000fa\n"
-        ".word 0xed9f9a43, 0xe081c007, 0xe0800008, 0xee000a10\n"
-        ".word 0xeeb02a48, 0xeef01a49, 0xeeb01a68, 0xe59d1030\n"
-        ".word 0xe59d3010, 0xeef80ac0, 0xee00ca10, 0xe1a02009\n"
-        ".word 0xe2840d0e, 0xeeb80ac0, 0xebfc7010, 0xe1a0000a\n"
-        ".word 0xe320f000, 0xebfa330f, 0xe3500000, 0xe320f000\n"
-        ".word 0x0a000080, 0xe1dd03b2, 0xe1a00520, 0xe1a00500\n"
-        ".word 0xe1cd03b2, 0xe28d0030, 0xe1cda3b0, 0xebfa8fe9\n"
-        ".word 0xe58d000c, 0xe3560000, 0xe3a00001, 0xe58d0004\n"
-        ".word 0x03a010d1, 0x13a010e3, 0xe1a03008, 0xe1a02007\n"
-        ".word 0xe2840d0e, 0xe58d5000, 0xebfa3d7f, 0xe3560000\n"
-        ".word 0xe320f000, 0x0a0000a9, 0xe3a010f1, 0xe2840d0e\n"
-        ".word 0xebfc73d3, 0xe3e09000, 0xe1d010f8, 0xe1d000fa\n"
-        ".word 0xe59d200c, 0xe0811007, 0xe0800008, 0xe58d002c\n"
-        ".word 0xe58d1024, 0xe28f103c, 0xe28d0038, 0xfafc7015\n"
-        ".word 0xe28d0038, 0xe28d2004, 0xe58d0010, 0xe3a01007\n"
-        ".word 0xe58d500c, 0xe58db000, 0xe8820202, 0xe3a01000\n"
-        ".word 0xe2840d0e, 0xea000004, 0x3b800000, 0x3f800000\n"
-        ".word 0x0044ea00, 0x00000000, 0x00643825, 0xe59d2024\n"
-        ".word 0xe59d302c, 0xebfa3924, 0xe3560000, 0x0a00008d\n"
-        ".word 0xe3a010f4, 0xe2840d0e, 0xebfc73b1, 0xe3e09000\n"
-        ".word 0xe1d020f8, 0xe1d010fa, 0xe0820007, 0xe58d0024\n"
-        ".word 0xe0810008, 0xe58d002c, 0xe59d2058, 0xe28f1f8b\n"
-        ".word 0xe28d0038, 0xfafc6ff3, 0xe28d0038, 0xe3a02000\n"
-        ".word 0xe28d3004, 0xe58d0010, 0xe3a01007, 0xe58d2000\n"
-        ".word 0xe58d500c, 0xe8830202, 0xe3a01000, 0xe59d2024\n"
-        ".word 0xe59d302c, 0xe2840d0e, 0xebfa3907, 0xe3560000\n"
-        ".word 0x159f11f0, 0xe28fbf7a, 0x03a01c01, 0xe2840d0e\n"
-        ".word 0xebfc7393, 0xe1d010f8, 0xe1d030fa, 0xe28dc004\n"
-        ".word 0xe3a00007, 0xe88c0201, 0xe3a00000, 0xe0812007\n"
-        ".word 0xe28dc00c, 0xe58d0000, 0xe1a01000, 0xe0833008\n"
-        ".word 0xe2840d0e, 0xe88c0820, 0xebfa38f3, 0xe5d4001c\n"
-        ".word 0xe3500000, 0x0a000061, 0xe1a0000a, 0xebfa32a1\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a00005c, 0xe3560000\n"
-        ".word 0x03a010d0, 0x13a010e2, 0xe3a00001, 0xe58d0004\n"
-        ".word 0xe1a03008, 0xe1a02007, 0xe2840d0e, 0xe58d5000\n"
-        ".word 0xebfa3d19, 0xe28dd05c, 0xecbd8b04, 0xe8bd8ff0\n"
-        ".word 0xe3a010d2, 0xe2840d0e, 0xebfc736d, 0xe320f000\n"
-        ".word 0xe320f000, 0xeaffff41, 0xe3560000, 0x0a000035\n"
-        ".word 0xe3a010e8, 0xe2840d0e, 0xebfc7365, 0xe1d020f8\n"
-        ".word 0xe1d010fa, 0xe3560000, 0xe0820007, 0xe0819008\n"
-        ".word 0xe58d000c, 0x0a000007, 0xe3a00001, 0xe58d0004\n"
-        ".word 0xe1a03008, 0xe1a02007, 0xe3a010e5, 0xe2840d0e\n"
-        ".word 0xe58d5000, 0xebfa3cfc, 0xe88d0820, 0xe6bf107a\n"
-        ".word 0xe59d200c, 0xe1a03009, 0xe2840d0e, 0xebfa394e\n"
-        ".word 0xe3a01000, 0xe1a0000a, 0xebfa3920, 0xe3560000\n"
-        ".word 0xe58d0010, 0x03a010d5, 0x03a090ff, 0x13a010e9\n"
-        ".word 0x13e09000, 0xe2840d0e, 0xebfc7345, 0xe1d010fa\n"
-        ".word 0xe1d020f8, 0xeeb02a48, 0xe0810008, 0xee000a10\n"
-        ".word 0xe082c007, 0xeef01a49, 0xeeb01a68, 0xe59d1030\n"
-        ".word 0xe59d3010, 0xeef80ac0, 0xee00ca10, 0xe1a02009\n"
-        ".word 0xe2840d0e, 0xeeb80ac0, 0xebfc6f54, 0xe320f000\n"
-        ".word 0xe320f000, 0xeaffff7b, 0xe3a010d4, 0xe2840d0e\n"
-        ".word 0xebfc732f, 0xe320f000, 0xe320f000, 0xeaffffc6\n"
-        ".word 0xe3a010dd, 0xe2840d0e, 0xebfc7329, 0xe59f9038\n"
-        ".word 0xe320f000, 0xeaffff53, 0xe3a010e0, 0xe2840d0e\n"
-        ".word 0xebfc7323, 0xe59f9024, 0xe320f000, 0xeaffff6f\n"
-        ".word 0xe3560000, 0x03a010cf, 0x13a010e1, 0xeaffffa1\n"
-        ".word 0x00643325, 0x0000002a, 0x00000101, 0x5a5a5aff\n"
-        ".word 0x323232ff\n"
-    );
+// Semantic C++ reconstruction (differential-tested in tools/test_leaf_003a23d4.py).
+// Draws a shop/inventory row at slot_idx/row_idx (highlighted when selected != 0):
+// renders selection frames, background rect/scroll, item icon and name (with id0
+// fallback when func_0022f34c(id1) == 0), price or secondary icon/name, quantity
+// ("* %3d"), and equipped/available badge.
+extern "C" void ui_func_003a23d4(u8* self, u32 slot_idx, u32 selected, u32 row_idx) {
+    const u8* entry = self + 0x9D00u + row_idx * 6u;
+    u16 id0 = *reinterpret_cast<const u16*>(entry + 0x1Cu);
+    u16 id1 = *reinterpret_cast<const u16*>(entry + 0x1Eu);
+    u16 qty = *reinterpret_cast<const u16*>(entry + 0x20u);
+    if (id0 == 0u) {
+        return;
+    }
+
+    s32 z_base = *reinterpret_cast<const s32*>(self + 0x37Cu);
+    if (selected != 0u) {
+        z_base += 1;
+    }
+    f32 alpha = static_cast<f32>(256 - z_base) * (1.0f / 256.0f);
+
+    u8* ui_obj = self + 0x380u;
+    const u8* base_l = camp_func_002bf6c8(ui_obj, (selected != 0u) ? (slot_idx + 0x4Fu) : (slot_idx + 0x27u));
+    s32 bx = *reinterpret_cast<const s16*>(base_l + 8);
+    s32 by = *reinterpret_cast<const s16*>(base_l + 10);
+
+    if (selected != 0u) {
+        ui_func_002bf710(*reinterpret_cast<const f32*>(self + 0x500u));
+        ui_func_00230f18(ui_obj, 0x47u, bx, by, static_cast<u32>(z_base));
+        ui_func_00230f18(ui_obj, 0x48u, bx, by, static_cast<u32>(z_base));
+        ui_func_00230f18(ui_obj, 0x49u, bx, by, static_cast<u32>(z_base));
+        ui_func_002bf710(1.0f);
+        camp_func_00231d60(ui_obj, 0x4Au, bx, by, static_cast<u32>(z_base), 1u);
+        u32 frame_id = (static_cast<s8>(self[0x839u]) != 0) ? 0x4Cu : 0x4Bu;
+        camp_func_00231d60(ui_obj, frame_id, bx, by, static_cast<u32>(z_base), 1u);
+
+        const u8* l4e = camp_func_002bf6c8(ui_obj, 0x4Eu);
+        const u8* l4e_rect = *reinterpret_cast<const u8* const*>(l4e + 0x0Cu);
+        func_002313ec(*reinterpret_cast<const s16*>(l4e + 8) + bx,
+                      *reinterpret_cast<const s16*>(l4e + 10) + by,
+                      *reinterpret_cast<const s16*>(l4e_rect),
+                      *reinterpret_cast<const s16*>(l4e_rect + 2));
+
+        const u8* l4d = camp_func_002bf6c8(ui_obj, 0x4Du);
+        u16 w4d = *reinterpret_cast<const u16*>(l4d + 4) & ~0x8000u;
+        s32 tx = ui_func_002bef7c() + bx - static_cast<s32>(w4d);
+        s32 ty = shop_func_002bef70(self + 0x56Cu) + by;
+        camp_func_00231d60(ui_obj, 0x4Du, tx, ty, static_cast<u32>(z_base), 1u);
+
+        u8* g = *reinterpret_cast<u8**>(0x0044EA00u);
+        u8* sub = g + 0x130Cu;
+        u32 sidx = *reinterpret_cast<const u32*>(sub);
+        u32* slot_ptr = reinterpret_cast<u32*>(sub + 8u + sidx * 4u);
+        u32 prev = *slot_ptr;
+        *slot_ptr = 0u;
+        if (sub[0x18u] != 0u || prev != 0u) {
+            reinterpret_cast<void (*)()>(*reinterpret_cast<const u32*>(sub + 0x1Cu))();
+            sub[0x18u] = 0u;
+        }
+    }
+
+    s32 has_id1 = func_0022f34c(id1);
+    u16 icon_id = (has_id1 == 0) ? id0 : id1;
+    const u8* l_icon = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xE6u : 0xD2u);
+    s32 ix = *reinterpret_cast<const s16*>(l_icon + 8) + bx;
+    s32 iy = *reinterpret_cast<const s16*>(l_icon + 10) + by;
+    if (selected != 0u) {
+        camp_func_00231d60(ui_obj, 0xE4u, bx, by, static_cast<u32>(z_base), 1u);
+    }
+    func_00230ec0(ui_obj, static_cast<s16>(icon_id), ix, iy, static_cast<u32>(z_base), 0u);
+
+    u32 mode = (selected != 0u) ? 3u : 2u;
+    const char* name_str = shop_func_00230e14(icon_id, 0u);
+    u32 name_color = (selected != 0u) ? 0xFFFFFFFFu : 0xFFu;
+    const u8* l_name = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xE7u : 0xD3u);
+    func_002be744(ui_obj, mode, name_color, name_str,
+                  static_cast<f32>(*reinterpret_cast<const s16*>(l_name + 8) + bx),
+                  static_cast<f32>(*reinterpret_cast<const s16*>(l_name + 10) + by),
+                  alpha, 0.0f, 1.0f);
+
+    if (func_0022f34c(id1) != 0) {
+        u32 packed = id1;
+        s32 price = shop_func_002466dc(&packed);
+        camp_func_00231d60(ui_obj, (selected != 0u) ? 0xE3u : 0xD1u, bx, by, static_cast<u32>(z_base), 1u);
+
+        const u8* l_pr = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xF1u : 0xDDu);
+        u32 pr_color = (selected != 0u) ? 0xFFFFFFFFu : 0x5A5A5AFFu;
+        char buf[32];
+        reinterpret_cast<void (*)(char*, const char*, s32)>(ui_func_002be7fc)(buf, "%8d", price);
+        func_00230c80(ui_obj, 0u,
+                      *reinterpret_cast<const s16*>(l_pr + 8) + bx,
+                      *reinterpret_cast<const s16*>(l_pr + 10) + by,
+                      0u, 7u, pr_color, static_cast<u32>(z_base), buf);
+    } else {
+        const u8* l_ic2 = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xE8u : 0xD4u);
+        s32 ix2 = *reinterpret_cast<const s16*>(l_ic2 + 8) + bx;
+        s32 iy2 = *reinterpret_cast<const s16*>(l_ic2 + 10) + by;
+        if (selected != 0u) {
+            camp_func_00231d60(ui_obj, 0xE5u, bx, by, static_cast<u32>(z_base), 1u);
+        }
+        func_00230ec0(ui_obj, static_cast<s16>(id1), ix2, iy2, static_cast<u32>(z_base), 0u);
+        const char* name2 = shop_func_00230e14(id1, 0u);
+        u32 n2_color = (selected != 0u) ? 0xFFFFFFFFu : 0xFFu;
+        const u8* l_n2 = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xE9u : 0xD5u);
+        func_002be744(ui_obj, mode, n2_color, name2,
+                      static_cast<f32>(*reinterpret_cast<const s16*>(l_n2 + 8) + bx),
+                      static_cast<f32>(*reinterpret_cast<const s16*>(l_n2 + 10) + by),
+                      alpha, 0.0f, 1.0f);
+    }
+
+    const u8* l_q = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0xF4u : 0xE0u);
+    u32 q_color = (selected != 0u) ? 0xFFFFFFFFu : 0x323232FFu;
+    char qbuf[32];
+    reinterpret_cast<void (*)(char*, const char*, u32)>(ui_func_002be7fc)(qbuf, "%3d", static_cast<u32>(qty));
+    func_00230c80(ui_obj, 0u,
+                  *reinterpret_cast<const s16*>(l_q + 8) + bx,
+                  *reinterpret_cast<const s16*>(l_q + 10) + by,
+                  0u, 7u, q_color, static_cast<u32>(z_base), qbuf);
+
+    const u8* l_star = camp_func_002bf6c8(ui_obj, (selected != 0u) ? 0x101u : 0x100u);
+    func_00230c80(ui_obj, 0u,
+                  *reinterpret_cast<const s16*>(l_star + 8) + bx,
+                  *reinterpret_cast<const s16*>(l_star + 10) + by,
+                  0u, 7u, q_color, static_cast<u32>(z_base), "*");
+
+    u32 badge_id;
+    if (self[0x1Cu] != 0u && func_0022f34c(id1) != 0) {
+        badge_id = (selected != 0u) ? 0xE2u : 0xD0u;
+    } else {
+        badge_id = (selected != 0u) ? 0xE1u : 0xCFu;
+    }
+    camp_func_00231d60(ui_obj, badge_id, bx, by, static_cast<u32>(z_base), 1u);
 }
 
 // DECOMP_FUNC(0x00108c00, 1712)
