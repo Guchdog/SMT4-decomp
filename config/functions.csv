@@ -3205,7 +3205,7 @@ address,size,status,category,name,src_file
 0x0022a60c,52,matching,shop,shop_func_0022a60c,src/engine/leaf_batch12_c.cpp
 0x0022a640,300,matching,battle,btlHelp_func_0022a640,src/engine/leaf_batch41_a.cpp
 0x0022a76c,184,non_matching,battle,battle_func_0022a76c,src/engine/leaf_batch31_c.cpp
-0x0022a824,568,matching,ui,ui_func_0022a824,src/engine/leaf_batch46_a.cpp
+0x0022a824,568,non_matching,ui,ui_func_0022a824,src/engine/leaf_batch46_a.cpp
 0x0022aa5c,80,matching,ui,ui_func_0022aa5c,src/engine/leaf_batch28_b.cpp
 0x0022aaac,288,non_matching,ui,ui_func_0022aaac,src/engine/leaf_batch46_a.cpp
 0x0022abcc,208,matching,ui,ui_func_0022abcc,src/engine/leaf_batch32_b.cpp

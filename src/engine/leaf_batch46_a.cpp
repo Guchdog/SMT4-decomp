@@ -2228,83 +2228,79 @@ extern "C" void camp_func_00253fa0(u16* out, u32 arg1) {
     }
 }
 
+extern "C" const u32* script_vm_func_0027eb98(u32 ctx);
+
 // DECOMP_FUNC(0x0022a824, 568)
-extern "C" __attribute__((naked)) void ui_func_0022a824() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x8b04, 0xed2d, 0x8ac0, 0xeefd\n"
-        ".hword 0x8a81, 0xed9f, 0x5a90, 0xee18\n"
-        ".hword 0xa515, 0xeb01, 0x1005, 0xe1a0\n"
-        ".hword 0x60d2, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x0084, 0x1080, 0x7000, 0xe3a0\n"
-        ".hword 0x57f2, 0x11d0, 0x5007, 0x01a0\n"
-        ".hword 0x6000, 0xe265, 0xa50c, 0xeb01\n"
-        ".hword 0x1a90, 0xee18, 0x60c9, 0xeb01\n"
-        ".hword 0x1000, 0xe1a0, 0x01cc, 0xe59f\n"
-        ".hword 0x81cc, 0xe59f, 0x2007, 0xe244\n"
-        ".hword 0x0005, 0xe352, 0xf102, 0x379f\n"
-        ".hword 0x002d, 0xea00, 0xa89c, 0x0022\n"
-        ".hword 0xa89c, 0x0022, 0xa908, 0x0022\n"
-        ".hword 0xa8bc, 0x0022, 0xa8cc, 0x0022\n"
-        ".hword 0x2c01, 0xe281, 0x1003, 0xe285\n"
-        ".hword 0x2cb6, 0xe1d2, 0x1101, 0xe080\n"
-        ".hword 0x0010, 0xe312, 0x8a00, 0xed91\n"
-        ".hword 0x8a06, 0x1d90, 0x0020, 0xea00\n"
-        ".hword 0x1003, 0xe286, 0x0101, 0xe080\n"
-        ".hword 0x8a00, 0xed90, 0x001c, 0xea00\n"
-        ".hword 0x0003, 0xe285, 0x5a90, 0xee18\n"
-        ".hword 0x0100, 0xe088, 0x8a00, 0xed90\n"
-        ".hword 0xa4ed, 0xeb01, 0x1005, 0xe1a0\n"
-        ".hword 0xf000, 0xe320, 0x60a9, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0x78fa, 0x11d0\n"
-        ".hword 0x0003, 0xe287, 0x0100, 0xe088\n"
-        ".hword 0x0a00, 0xed90, 0x8a08, 0xee20\n"
-        ".hword 0x000d, 0xea00, 0x0003, 0xe286\n"
-        ".hword 0x5a90, 0xee18, 0x0100, 0xe088\n"
-        ".hword 0x8a00, 0xed90, 0xa4de, 0xeb01\n"
-        ".hword 0x1005, 0xe1a0, 0xf000, 0xe320\n"
-        ".hword 0x609a, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x78fa, 0x11d0, 0x0003, 0xe267\n"
-        ".hword 0x0100, 0xe088, 0x0a00, 0xed90\n"
-        ".hword 0x8a08, 0xee20, 0x0104, 0xe59f\n"
-        ".hword 0x0000, 0xe590, 0x5092, 0xeb01\n"
-        ".hword 0x0000, 0xe590, 0x0c02, 0xe310\n"
-        ".hword 0x0023, 0x1a00, 0x0008, 0xe354\n"
-        ".hword 0x9a3b, 0xeddf, 0x9a3b, 0xed9f\n"
-        ".hword 0x0002, 0x0a00, 0x0007, 0xe354\n"
-        ".hword 0x0020, 0x0a00, 0x001c, 0xea00\n"
-        ".hword 0x4a90, 0xee18, 0xa4c6, 0xeb01\n"
-        ".hword 0x1004, 0xe1a0, 0xf000, 0xe320\n"
-        ".hword 0x6082, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x09f0, 0x11d0, 0x4a90, 0xee18\n"
-        ".hword 0x0000, 0x1350, 0x8a29, 0xce28\n"
-        ".hword 0xa4bd, 0xeb01, 0x1004, 0xe1a0\n"
-        ".hword 0xf000, 0xe320, 0x6079, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0x08fc, 0x11d0\n"
-        ".hword 0x4a90, 0xee18, 0x0000, 0x1350\n"
-        ".hword 0x0a25, 0xcd9f, 0x8a00, 0xce28\n"
-        ".hword 0xa4b3, 0xeb01, 0x1004, 0xe1a0\n"
-        ".hword 0xf000, 0xe320, 0x606f, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0x09f4, 0x11d0\n"
-        ".hword 0x0000, 0x1350, 0x0000, 0xda00\n"
-        ".hword 0x8a09, 0xee28, 0x0a48, 0xeeb0\n"
-        ".hword 0x8b04, 0xecbd, 0x81f0, 0xe8bd\n"
-        ".hword 0x4a90, 0xee18, 0xa4a6, 0xeb01\n"
-        ".hword 0x1004, 0xe1a0, 0xf000, 0xe320\n"
-        ".hword 0x6062, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x08fe, 0x11d0, 0x4a90, 0xee18\n"
-        ".hword 0x0000, 0x1350, 0x8a29, 0xce28\n"
-        ".hword 0xa49d, 0xeb01, 0x1004, 0xe1a0\n"
-        ".hword 0xf000, 0xe320, 0x6059, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0x09f2, 0x11d0\n"
-        ".hword 0x0000, 0x1350, 0xffea, 0xdaff\n"
-        ".hword 0xffe8, 0xeaff, 0x0000, 0x3f80\n"
-        ".hword 0x9a94, 0x0043, 0x9ab0, 0x0043\n"
-        ".hword 0x427c, 0x0043, 0x0000, 0x4020\n"
-        ".hword 0x0000, 0x4040, 0x0000, 0x3fa0\n"
-    );
-};
+extern "C" float ui_func_0022a824(u32 stat_kind, float actor_idx_f) {
+    auto get_actor = [](s32 idx) -> const u8* {
+        return static_cast<const u8*>(ui_func_00282b94(ui_func_00293c98(), static_cast<u32>(idx)));
+    };
+    s32 actor_idx = static_cast<s32>(actor_idx_f);
+    const u8* actor = get_actor(actor_idx);
+    s32 buff = (actor != nullptr) ? *reinterpret_cast<const s16*>(actor + stat_kind * 2 + 0x72) : 0;
+    s32 neg_buff = -buff;
+
+    const u8* actor2 = get_actor(actor_idx);
+    const float* tbl1 = reinterpret_cast<const float*>(0x00439a94);
+    const float* tbl2 = reinterpret_cast<const float*>(0x00439ab0);
+    float mul = 1.0f;
+
+    switch (stat_kind) {
+        case 7:
+        case 8: {
+            u16 f = *reinterpret_cast<const u16*>(actor2 + 0x1c6);
+            mul = ((f & 0x10u) != 0) ? tbl1[6] : tbl1[buff + 3];
+            break;
+        }
+        case 9: {
+            mul = tbl2[neg_buff + 3];
+            const u8* actor3 = get_actor(actor_idx);
+            s32 extra = (actor3 != nullptr) ? *reinterpret_cast<const s16*>(actor3 + 0x8a) : 0;
+            mul = tbl2[3 - extra] * mul;
+            break;
+        }
+        case 10:
+            mul = tbl1[neg_buff + 3];
+            break;
+        case 11: {
+            mul = tbl2[buff + 3];
+            const u8* actor3 = get_actor(actor_idx);
+            s32 extra = (actor3 != nullptr) ? *reinterpret_cast<const s16*>(actor3 + 0x8a) : 0;
+            mul = tbl2[extra + 3] * mul;
+            break;
+        }
+        default:
+            break;
+    }
+
+    const u32* flags_ptr = script_vm_func_0027eb98(*reinterpret_cast<const u32*>(0x0043427c));
+    if ((*flags_ptr & 0x200u) == 0) {
+        if (stat_kind == 8) {
+            const u8* a = get_actor(actor_idx);
+            if (a != nullptr && *reinterpret_cast<const s16*>(a + 0x90) > 0) {
+                mul *= 2.5f;
+            }
+            a = get_actor(actor_idx);
+            if (a != nullptr && *reinterpret_cast<const s16*>(a + 0x8c) > 0) {
+                mul *= 1.25f;
+            }
+            a = get_actor(actor_idx);
+            if (a != nullptr && *reinterpret_cast<const s16*>(a + 0x94) > 0) {
+                mul *= 3.0f;
+            }
+        } else if (stat_kind == 7) {
+            const u8* a = get_actor(actor_idx);
+            if (a != nullptr && *reinterpret_cast<const s16*>(a + 0x8e) > 0) {
+                mul *= 2.5f;
+            }
+            a = get_actor(actor_idx);
+            if (a != nullptr && *reinterpret_cast<const s16*>(a + 0x92) > 0) {
+                mul *= 3.0f;
+            }
+        }
+    }
+    return mul;
+}
 
 // DECOMP_FUNC(0x003ba974, 580)
 extern "C" __attribute__((naked)) void script_vm_func_003ba974() {
