@@ -3706,7 +3706,7 @@ address,size,status,category,name,src_file
 0x0024603c,120,matching,unknown,func_0024603c,src/engine/leaf_batch23_b.cpp
 0x002460b4,312,matching,unknown,func_002460b4,src/engine/leaf_batch41_a.cpp
 0x002461ec,180,non_matching,battle,battle_func_002461ec,src/engine/leaf_batch31_c.cpp
-0x002462a0,692,matching,ui,ui_func_002462a0,src/engine/leaf_batch46_a.cpp
+0x002462a0,692,non_matching,ui,ui_func_002462a0,src/engine/leaf_batch46_a.cpp
 0x00246554,108,matching,unknown,func_00246554,src/engine/leaf_batch39_c.cpp
 0x002465c0,284,matching,battle,battle_func_002465c0,src/engine/leaf_batch32_b.cpp
 0x002466dc,212,matching,shop,shop_func_002466dc,src/engine/leaf_batch42_c.cpp
