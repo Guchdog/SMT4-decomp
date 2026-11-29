@@ -8917,7 +8917,7 @@ address,size,status,category,name,src_file
 0x0037ca7c,232,matching,unknown,func_0037ca7c,src/engine/leaf_batch34_a.cpp
 0x0037cb64,148,matching,unknown,func_0037cb64,src/engine/leaf_batch42_a.cpp
 0x0037cbf8,24,matching,unknown,func_0037cbf8,src/engine/leaf_batch37_a.cpp
-0x0037cc10,1980,matching,ui,ui_func_0037cc10,src/engine/leaf_batch45_c.cpp
+0x0037cc10,1980,non_matching,ui,ui_func_0037cc10,src/engine/leaf_batch45_c.cpp
 0x0037d3cc,1096,matching,ui,ui_func_0037d3cc,src/engine/leaf_batch43_b.cpp
 0x0037d814,68,matching,unknown,func_0037d814,src/engine/leaf_batch35_b.cpp
 0x0037d858,8,matching,unknown,func_0037d858,src/engine/leaf_matching.cpp
