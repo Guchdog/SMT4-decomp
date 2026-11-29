@@ -35,7 +35,7 @@ address,size,status,category,name,src_file
 0x00102810,56,matching,unknown,func_00102810,src/engine/leaf_batch20_a.cpp
 0x00102848,340,matching,ui,ui_func_00102848,src/engine/leaf_batch43_c.cpp
 0x0010299c,260,non_matching,ui,IfTouch_Init,src/ui/tbb_loader.cpp
-0x00102aa0,592,matching,ui,ui_func_00102aa0,src/engine/leaf_batch46_a.cpp
+0x00102aa0,592,non_matching,ui,ui_func_00102aa0,src/engine/leaf_batch46_a.cpp
 0x00102cf0,212,matching,engine,GameData_func_00102cf0,src/engine/leaf_batch40_b.cpp
 0x00102dc4,188,matching,engine,engine_func_00102dc4,src/engine/leaf_batch34_c.cpp
 0x00102e80,152,matching,engine,AsdProcess_func_00102e80,src/engine/asd_scene.cpp
