@@ -9114,7 +9114,7 @@ address,size,status,category,name,src_file
 0x0038834c,116,matching,script_vm,script_vm_func_0038834c,src/engine/leaf_batch27_c.cpp
 0x003883c0,8,matching,unknown,func_003883c0,src/engine/leaf_batch36_c.cpp
 0x003883c8,1556,matching,ui,ui_func_003883c8,src/engine/leaf_batch44_a.cpp
-0x003889dc,1768,matching,engine,engine_func_003889dc,src/engine/leaf_batch45_c.cpp
+0x003889dc,1768,non_matching,engine,engine_func_003889dc,src/engine/leaf_batch45_c.cpp
 0x003890c4,136,matching,engine,engine_func_003890c4,src/engine/leaf_batch21_c.cpp
 0x0038914c,328,matching,engine,engine_func_0038914c,src/engine/leaf_batch27_c.cpp
 0x00389294,228,matching,unknown,func_00389294,src/engine/leaf_batch22_c.cpp
