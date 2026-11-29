@@ -12054,130 +12054,156 @@ extern "C" void camp_func_00218384(u8* self) {
     }
 }
 
+extern "C" void ui_func_001ae434(u32 a0, s32 x, s32 y, u32 a3);
+extern "C" void camp_func_00194a08();
+extern "C" void camp_func_001aec14(s32 x, s32 y, u32 a2);
+extern "C" void camp_func_001f3870();
+extern "C" void camp_func_0018b39c(s32 x, s32 y, u32 a2);
+extern "C" const char* script_vm_func_002be828(u32 item_id, u32 a1);
+extern "C" s32 camp_func_0028ff04(u32 item_id);
+extern "C" u32 camp_func_0028fde4(u32 item_id);
+extern "C" void script_vm_func_002be548(s16 item_id, s32 x, s32 y, u32 a3, u32 a4);
+extern "C" void ui_func_0028fb14(u8* list, s32 x, s32 y, u32 a3);
+extern "C" void ui_func_0028f938(s32 x, s32 y, s32 z, s32 w);
+
+namespace {
+inline void draw_item_row_00197054(u32 mode, u16 item_id, s32 bx, s32 by,
+                                   u32 qty_mode, u32 normal_color, f32 qty_alpha, u32 tag, u32 desc_tag,
+                                   u32 id_qty_spr, u32 id_num_spr, u32 id_star_spr, u32 id_desc_spr) {
+    const u8* l_qty = camp_func_002bf6d0(0x1Du, id_qty_spr);
+    const char* qty_str = script_vm_func_002be828(item_id, 0u);
+    if (qty_str != nullptr) {
+        u32 color = (mode == 11u && camp_func_0028ff04(item_id) == 0) ? 0x5A5A5AFFu : normal_color;
+        s16 qx = *reinterpret_cast<const s16*>(l_qty + 8);
+        s16 qy = *reinterpret_cast<const s16*>(l_qty + 10);
+        ui_func_002be77c(qty_mode, color, qty_str,
+                         static_cast<f32>(bx + qx), static_cast<f32>(by + qy),
+                         qty_alpha, 0.0f, 1.0f);
+    }
+
+    const u8* l_num = camp_func_002bf6d0(0x1Du, id_num_spr);
+    char buf[20];
+    reinterpret_cast<void (*)(char*, const char*, u32)>(ui_func_002be7fc)(
+        buf, "%d", camp_func_0028fde4(item_id));
+    s16 nx = *reinterpret_cast<const s16*>(l_num + 8);
+    s16 ny = *reinterpret_cast<const s16*>(l_num + 10);
+    reinterpret_cast<void (*)(u32, s32, s32, u32, u32, u32, const char*)>(engine_func_002be16c)(
+        0u, bx + nx, by + ny, 1u, 3u, tag, buf);
+
+    const u8* l_star = camp_func_002bf6d0(0x1Du, id_star_spr);
+    s16 sx = *reinterpret_cast<const s16*>(l_star + 8);
+    s16 sy = *reinterpret_cast<const s16*>(l_star + 10);
+    reinterpret_cast<void (*)(u32, s32, s32, u32, u32, u32, const char*)>(engine_func_002be16c)(
+        0u, bx + sx, by + sy, 1u, 1u, tag, "*");
+
+    if (id_star_spr == 0x47Bu) {
+        ui_func_002bf460(2u, 0x1Du, 0x475u, static_cast<u32>(bx), static_cast<u32>(by), tag);
+    }
+
+    const u8* l_desc = camp_func_002bf6d0(0x1Du, id_desc_spr);
+    s16 dx = *reinterpret_cast<const s16*>(l_desc + 8);
+    s16 dy = *reinterpret_cast<const s16*>(l_desc + 10);
+    script_vm_func_002be548(static_cast<s16>(item_id), bx + dx, by + dy, desc_tag, 0u);
+}
+} // namespace
+
 // DECOMP_FUNC(0x00197054, 1880)
-// Capstone ARM full coverage (470 instructions); raw bytes only, no terminal-return claim.
-extern "C" __attribute__((naked)) void camp_func_00197054() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1a04000, 0xe59f0550, 0xe1a07001\n"
-        ".word 0xed2d8b04, 0xe24dd03c, 0xe5900000, 0xe2800b01\n"
-        ".word 0xe2800fb5, 0xe1a05000, 0xeb049fbe, 0xe1a06000\n"
-        ".word 0xe1a00005, 0xeb049fb8, 0xe1a01000, 0xe2560000\n"
-        ".word 0xb2660000, 0xe3500d05, 0xaa0001b5, 0xe3540013\n"
-        ".word 0x0a000015, 0xca00000d, 0xe2440009, 0xe350000a\n"
-        ".word 0x379ff100, 0xea0001ae, 0x00197140, 0x00197158\n"
-        ".word 0x00197170, 0x00197170, 0x00197170, 0x00197778\n"
-        ".word 0x00197778, 0x00197778, 0x00197100, 0x00197100\n"
-        ".word 0xe3540017, 0x0a000004, 0xca00000b, 0xe3540014\n"
-        ".word 0x13540015, 0x13540016, 0x1a00019d, 0xe28dd03c\n"
-        ".word 0xe1a02001, 0xecbd8b04, 0xe1a03007, 0xe1a01006\n"
-        ".word 0xe1a00004, 0xe8bd4ff0, 0xea005cc4, 0xe3540027\n"
-        ".word 0x0a000196, 0xe3540029, 0x1a000191, 0xe28dd03c\n"
-        ".word 0xecbd8b04, 0xe8bd4ff0, 0xeafff631, 0xe28dd03c\n"
-        ".word 0xe1a02007, 0xecbd8b04, 0xe1a00006, 0xe8bd4ff0\n"
-        ".word 0xea005eae, 0xe28dd03c, 0xe1a02007, 0xecbd8b04\n"
-        ".word 0xe1a00006, 0xe8bd4ff0, 0xea0171bf, 0xe59f043c\n"
-        ".word 0xe28d2030, 0xe354000b, 0xe8820090, 0xe1a05001\n"
-        ".word 0xe5908000, 0x0a000059, 0xe354000c, 0x0a00006e\n"
-        ".word 0xe354000d, 0x1a000176, 0xe3a01065, 0xe2880f5e\n"
-        ".word 0xe2889b07, 0xe58d1004, 0xe58d000c, 0xe28990c4\n"
-        ".word 0xe1a03006, 0xe3a02000, 0xe3a0101d, 0xe3a00002\n"
-        ".word 0xe58d5000, 0xeb04a0e2, 0xe3a0006a, 0xe58d0004\n"
-        ".word 0xe59f23dc, 0xe1a03006, 0xe3a0101d, 0xe3a00002\n"
-        ".word 0xe58d5000, 0xeb04a09c, 0xeddf8af2, 0xed9f9af2\n"
-        ".word 0xed9f8af2, 0xe3a07000, 0xe59d000c, 0xeb042016\n"
-        ".word 0xe0804007, 0xe59d000c, 0xeb041fb8, 0xe1540000\n"
-        ".word 0xe320f000, 0xaa0000b9, 0xe59d000c, 0xeb04200e\n"
-        ".word 0xe0800007, 0xe2871b01, 0xe0890080, 0xe281100d\n"
-        ".word 0xe1d0b0b0, 0xe3a0001d, 0xeb04a123, 0xe1a04000\n"
-        ".word 0xe1d000fa, 0xe3a0a06a, 0xe59f2374, 0xe0800005\n"
-        ".word 0xe88d0401, 0xe1d400f8, 0xe3a0101d, 0xe0803006\n"
-        ".word 0xe3a00002, 0xeb04a07c, 0xe1d400fa, 0xe59f2354\n"
-        ".word 0xe3a0101d, 0xe0800005, 0xe88d0401, 0xe1d400f8\n"
-        ".word 0xe0803006, 0xe3a00002, 0xeb04a073, 0xe1d400fa\n"
-        ".word 0xe59f2334, 0xe3a0101d, 0xe0800005, 0xe88d0401\n"
-        ".word 0xe1d400f8, 0xe0803006, 0xe3a00002, 0xeb04a06a\n"
-        ".word 0xe3a01e47, 0xe3a0001d, 0xeb04a103, 0xe1a0a000\n"
-        ".word 0xe3a01000, 0xe1a0000b, 0xeb049d55, 0xe3500000\n"
-        ".word 0xe58d0000, 0x0a00004b, 0xe59d0030, 0xe350000b\n"
-        ".word 0xe3a000ff, 0xe58d0004, 0x1a000033, 0xea00002d\n"
-        ".word 0xe3a01065, 0xe28800b0, 0xe2889b05, 0xe58d1004\n"
-        ".word 0xe58d000c, 0xe289907c, 0xe1a03006, 0xe3a02000\n"
-        ".word 0xe3a0101d, 0xe3a00002, 0xe58d5000, 0xeb04a08c\n"
-        ".word 0xe3a0006a, 0xe58d0004, 0xe59f22a0, 0xe1a03006\n"
-        ".word 0xe3a0101d, 0xe3a00002, 0xe58d5000, 0xeb04a046\n"
-        ".word 0xe320f000, 0xe320f000, 0xeaffffa6, 0xe3a01065\n"
-        ".word 0xe2880f45, 0xe2889b05, 0xe58d1004, 0xe58d000c\n"
-        ".word 0xe28990f4, 0xe1a03006, 0xe3a02000, 0xe3a0101d\n"
-        ".word 0xe3a00002, 0xe58d5000, 0xeb04a075, 0xe3a0006a\n"
-        ".word 0xe2802b01, 0xe58d0004, 0xe1a03006, 0xe3a0101d\n"
-        ".word 0xe3a00002, 0xe58d5000, 0xeb04a02f, 0xe320f000\n"
-        ".word 0xe320f000, 0xeaffff8f, 0xe1a0000b, 0xeb03e2d3\n"
-        ".word 0xe3500000, 0x059f0218, 0x058d0004, 0xe1d400fa\n"
-        ".word 0xe1da10fa, 0xe1d420f8, 0xe1da30f8, 0xe0800001\n"
-        ".word 0xe0800005, 0xe0821003, 0xe0811006, 0xee000a10\n"
-        ".word 0xee011a10, 0xeeb02a68, 0xeef01a49, 0xe59d1004\n"
-        ".word 0xe59d2000, 0xeef80ac0, 0xeeb80ac1, 0xeeb01a48\n"
-        ".word 0xe3a00002, 0xeb049cdb, 0xe59f11c8, 0xe3a0001d\n"
-        ".word 0xeb04a0ad, 0xe1a0a000, 0xe1a0000b, 0xeb03e26f\n"
-        ".word 0xe1a02000, 0xe28f1e1b, 0xe28d0010, 0xfa049cf1\n"
-        ".word 0xe28d2010, 0xe3a00003, 0xe3a0106f, 0xe88d0007\n"
-        ".word 0xe1d410fa, 0xe1da20fa, 0xe1d430f8, 0xe1da00f8\n"
-        ".word 0xe0811002, 0xe0812005, 0xe0800003, 0xe0801006\n"
-        ".word 0xe3a03001, 0xe3a00000, 0xeb049b3e, 0xe59f116c\n"
-        ".word 0xe3a0001d, 0xeb04a094, 0xe3a0206f, 0xe28f3e16\n"
-        ".word 0xe3a01001, 0xe88d000e, 0xe1d020fa, 0xe1d410fa\n"
-        ".word 0xe1d430f8, 0xe1d000f8, 0xe0811002, 0xe0812005\n"
-        ".word 0xe0800003, 0xe0801006, 0xe3a03001, 0xe3a00000\n"
-        ".word 0xeb049b2c, 0xe59f112c, 0xe3a0001d, 0xeb04a082\n"
-        ".word 0xe3a01000, 0xe58d1000, 0xe1d030fa, 0xe1d410fa\n"
-        ".word 0xe1d420f8, 0xe1d000f8, 0xe0811003, 0xe3a0306f\n"
-        ".word 0xe0800002, 0xe0812005, 0xe0801006, 0xe6bf007b\n"
-        ".word 0xeb049c13, 0xe2877001, 0xe357000b, 0xbaffff3d\n"
-        ".word 0xe59d000c, 0xe3a03001, 0xe1a02005, 0xe1a01006\n"
-        ".word 0xeb03e17e, 0xe59d0034, 0xe3500000, 0x0a000094\n"
-        ".word 0xe59d000c, 0xeb041f4c, 0xe1a04000, 0xe59d000c\n"
-        ".word 0xeb041f43, 0xe0800004, 0xe0890080, 0xe1d090b0\n"
-        ".word 0xe59d000c, 0xeb041f3e, 0xe2801b01, 0xe281102e\n"
-        ".word 0xe3a0001d, 0xeb04a05c, 0xe1a04000, 0xe59d000c\n"
-        ".word 0xeb041f37, 0xe59f2080, 0xe0880080, 0xe1d430f8\n"
-        ".word 0xe19020f2, 0xe1d400fa, 0xe0801005, 0xe0830006\n"
-        ".word 0xeb03e0eb, 0xe59f1064, 0xe3a0001d, 0xeb04a04e\n"
-        ".word 0xe1a08000, 0xe3a01000, 0xe1a00009, 0xeb049ca0\n"
-        ".word 0xe1b0a000, 0xe320f000, 0x0a00002c, 0xea000010\n"
-        ".word 0x0043da90, 0x0000046b, 0x3f800000, 0x00000000\n"
-        ".word 0x3f0ccccd, 0x0000046c, 0x0000046d, 0x0000046e\n"
-        ".word 0x00000469, 0x5a5a5aff, 0x00000473, 0x00006425\n"
-        ".word 0x00000474, 0x0000002a, 0x0000046f, 0x00000e0c\n"
-        ".word 0x00000477, 0xe59d0030, 0xe3e07000, 0xe350000b\n"
-        ".word 0x1a000003, 0xe1a00009, 0xeb03e23c, 0xe3500000\n"
-        ".word 0x051f7044, 0xe1d400fa, 0xe1d410f8, 0xe1d820fa\n"
-        ".word 0xe1d830f8, 0xeeb02a68, 0xe0800002, 0xe0811003\n"
-        ".word 0xe0800005, 0xe0811006, 0xee000a90, 0xee001a10\n"
-        ".word 0xeef01a49, 0xe1a0200a, 0xe1a01007, 0xe3a00003\n"
-        ".word 0xeef80ae0, 0xeeb80ac0, 0xed9f1a4e, 0xeb049c45\n"
-        ".word 0xe59f1134, 0xe3a0001d, 0xeb04a017, 0xe1a07000\n"
-        ".word 0xe1a00009, 0xeb03e1d9, 0xe1a02000, 0xe24f10a8\n"
-        ".word 0xe28d0010, 0xfa049c5b, 0xe28d1010, 0xe3a08083\n"
-        ".word 0xe3a00003, 0xe58d1008, 0xe88d0101, 0xe1d700fa\n"
-        ".word 0xe1d410fa, 0xe1d420f8, 0xe1d730f8, 0xe0811000\n"
-        ".word 0xe0820003, 0xe0812005, 0xe0801006, 0xe3a03001\n"
-        ".word 0xe3a00000, 0xeb049aa7, 0xe2881ffe, 0xe3a0001d\n"
-        ".word 0xeb049ffd, 0xe24f20f8, 0xe3a01001, 0xe58d2008\n"
-        ".word 0xe88d0102, 0xe1d020fa, 0xe1d410fa, 0xe1d430f8\n"
-        ".word 0xe1d000f8, 0xe0811002, 0xe0812005, 0xe0800003\n"
-        ".word 0xe0801006, 0xe3a03001, 0xe3a00000, 0xeb049a95\n"
-        ".word 0xe1d400fa, 0xe59f2084, 0xe3a0101d, 0xe0800005\n"
-        ".word 0xe88d0101, 0xe1d400f8, 0xe0803006, 0xe3a00002\n"
-        ".word 0xeb049f49, 0xe59f1068, 0xe3a0001d, 0xeb049fe2\n"
-        ".word 0xe3a01000, 0xe58d1000, 0xe1d410fa, 0xe1d020fa\n"
-        ".word 0xe1d000f8, 0xe3a03088, 0xe0811002, 0xe0812005\n"
-        ".word 0xe1d410f8, 0xe0800001, 0xe0801006, 0xe6bf0079\n"
-        ".word 0xeb049b73, 0xe28dd03c, 0xecbd8b04, 0xe8bd8ff0\n"
-        ".word 0xe28dd03c, 0xe1a02007, 0xecbd8b04, 0xe1a00006\n"
-        ".word 0xe8bd4ff0, 0xeaffceff, 0x3f000000, 0x0000047a\n"
-        ".word 0x00000475, 0x00000476\n"
-    );
+extern "C" void camp_func_00197054(u32 mode, u32 a1) {
+    u8* base = *reinterpret_cast<u8* const*>(0x0043DA90u);
+    s32 x = reinterpret_cast<s32 (*)(u8*)>(ui_func_002bef7c)(base + 0x6D4u);
+    s32 y = shop_func_002bef70(base + 0x6D4u);
+    s32 abs_x = (x < 0) ? -x : x;
+    if (abs_x >= 0x140) {
+        return;
+    }
+
+    switch (mode) {
+    case 9u:
+        camp_func_001aec14(x, y, a1);
+        return;
+    case 10u:
+        reinterpret_cast<void (*)(s32, s32, u32)>(camp_func_001f3870)(x, y, a1);
+        return;
+    case 11u:
+    case 12u:
+    case 13u:
+        break;
+    case 17u:
+    case 18u:
+    case 19u:
+    case 20u:
+    case 21u:
+    case 22u:
+    case 23u:
+        ui_func_001ae434(mode, x, y, a1);
+        return;
+    case 0x27u:
+        camp_func_0018b39c(x, y, a1);
+        return;
+    case 0x29u:
+        camp_func_00194a08();
+        return;
+    default:
+        return;
+    }
+
+    u8* list = nullptr;
+    const u16* arr = nullptr;
+    u32 bg_spr = 0u;
+    if (mode == 11u) {
+        list = base + 0xB0u;
+        arr = reinterpret_cast<const u16*>(base + 0x147Cu);
+        bg_spr = 0x469u;
+    } else if (mode == 12u) {
+        list = base + 0x114u;
+        arr = reinterpret_cast<const u16*>(base + 0x14F4u);
+        bg_spr = 0x46Au;
+    } else {
+        list = base + 0x178u;
+        arr = reinterpret_cast<const u16*>(base + 0x1CC4u);
+        bg_spr = 0x46Bu;
+    }
+
+    func_002bf558(2u, 0x1Du, 0u, static_cast<u32>(x), static_cast<u32>(y), 0x65u);
+    ui_func_002bf460(2u, 0x1Du, bg_spr, static_cast<u32>(x), static_cast<u32>(y), 0x6Au);
+
+    for (s32 k = 0; k < 11; ++k) {
+        s32 idx = camp_func_0029f260(list) + k;
+        if (idx >= camp_func_0029f0f4(list)) {
+            break;
+        }
+        u16 item_id = arr[camp_func_0029f260(list) + k];
+        const u8* l0 = camp_func_002bf6d0(0x1Du, static_cast<u32>(k + 0x40D));
+        s32 bx = x + *reinterpret_cast<const s16*>(l0 + 8);
+        s32 by = y + *reinterpret_cast<const s16*>(l0 + 10);
+        ui_func_002bf460(2u, 0x1Du, 0x46Cu, static_cast<u32>(bx), static_cast<u32>(by), 0x6Au);
+        ui_func_002bf460(2u, 0x1Du, 0x46Du, static_cast<u32>(bx), static_cast<u32>(by), 0x6Au);
+        ui_func_002bf460(2u, 0x1Du, 0x46Eu, static_cast<u32>(bx), static_cast<u32>(by), 0x6Au);
+
+        draw_item_row_00197054(mode, item_id, bx, by, 2u, 0xFFu, 0.55f, 0x6Fu, 0x6Fu,
+                               0x470u, 0x473u, 0x474u, 0x46Fu);
+    }
+
+    ui_func_0028fb14(list, x, y, 1u);
+    if (a1 == 0u) {
+        return;
+    }
+
+    s32 base_idx = camp_func_0029f260(list);
+    s32 cur = camp_func_0029f248(list);
+    u16 cur_item = arr[base_idx + cur];
+    s32 cur_idx = camp_func_0029f248(list);
+    const u8* l_cur = camp_func_002bf6d0(0x1Du, static_cast<u32>(cur_idx + 0x42E));
+    s16 lcx = *reinterpret_cast<const s16*>(l_cur + 8);
+    s16 lcy = *reinterpret_cast<const s16*>(l_cur + 10);
+    s32 cur_slot = camp_func_0029f248(list);
+    s16 cur_val = *reinterpret_cast<const s16*>(base + cur_slot * 2 + 0xE0Cu);
+    s32 bx = x + lcx;
+    s32 by = y + lcy;
+    ui_func_0028f938(bx, by, cur_val, lcx);
+
+    draw_item_row_00197054(mode, cur_item, bx, by, 3u, 0xFFFFFFFFu, 0.5f, 0x83u, 0x88u,
+                           0x477u, 0x47Au, 0x47Bu, 0x476u);
 }
 
 // DECOMP_FUNC(0x003d236c, 1936)
