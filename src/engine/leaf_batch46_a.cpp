@@ -2909,89 +2909,94 @@ extern "C" void engine_func_003d3b70(u32 a0, u32 a1) {
     }
 }
 
+extern "C" u32 script_vm_func_00247344();
+extern "C" u32 script_vm_func_0024de30(u32 a0);
+
 // DECOMP_FUNC(0x00240b9c, 616)
-extern "C" __attribute__((naked)) void script_vm_func_00240b9c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0xd6d5, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x0058, 0x0a00, 0x4c01, 0xe280\n"
-        ".hword 0x09be, 0xe1d4, 0x0000, 0xe350\n"
-        ".hword 0x0002, 0x0a00, 0xfff8, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0x0051, 0x0a00\n"
-        ".hword 0x0ab8, 0xe1d4, 0x0000, 0xe350\n"
-        ".hword 0x0003, 0x0a00, 0xfff2, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0049, 0x1a00, 0x0ab0, 0xe1d4\n"
-        ".hword 0x0000, 0xe350, 0x0003, 0x0a00\n"
-        ".hword 0x6130, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0043, 0x0a00\n"
-        ".hword 0x0ab2, 0xe1d4, 0x0000, 0xe350\n"
-        ".hword 0x0003, 0x0a00, 0x6129, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x003c, 0x0a00, 0x0ab4, 0xe1d4\n"
-        ".hword 0x0000, 0xe350, 0x0003, 0x0a00\n"
-        ".hword 0x6122, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0035, 0x0a00\n"
-        ".hword 0x0ab6, 0xe1d4, 0x0006, 0xe350\n"
-        ".hword 0xf100, 0x379f, 0x0022, 0xea00\n"
-        ".hword 0x0cd8, 0x0024, 0x0c64, 0x0024\n"
-        ".hword 0x0c7c, 0x0024, 0x0c94, 0x0024\n"
-        ".hword 0x0cac, 0x0024, 0x0cc4, 0x0024\n"
-        ".hword 0xf000, 0xe320, 0x19b5, 0xeb00\n"
-        ".hword 0x0005, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0025, 0x1a00, 0x0016, 0xea00\n"
-        ".hword 0xf000, 0xe320, 0x19af, 0xeb00\n"
-        ".hword 0x0004, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x001f, 0x1a00, 0x0010, 0xea00\n"
-        ".hword 0xf000, 0xe320, 0x19a9, 0xeb00\n"
-        ".hword 0x0001, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0019, 0x1a00, 0x000a, 0xea00\n"
-        ".hword 0x0005, 0xe3a0, 0x345e, 0xeb00\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0014, 0x0a00, 0x0004, 0xea00\n"
-        ".hword 0x0004, 0xe3a0, 0x3458, 0xeb00\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x000e, 0x0a00, 0x0aba, 0xe1d4\n"
-        ".hword 0x0000, 0xe350, 0x0003, 0x0a00\n"
-        ".hword 0x60f4, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0006, 0x1a00\n"
-        ".hword 0x0abc, 0xe1d4, 0x0000, 0xe350\n"
-        ".hword 0x0005, 0x0a00, 0x60ed, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0001, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0x8070, 0xe8bd, 0x0005, 0xe1a0\n"
-        ".hword 0xd677, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x002b, 0x0a00\n"
-        ".hword 0x0007, 0xe5d0, 0x0004, 0xe200\n"
-        ".hword 0x0120, 0xe1b0, 0x0027, 0x0a00\n"
-        ".hword 0x00a0, 0xe59f, 0xff98, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0022, 0x1a00, 0x0090, 0xe59f\n"
-        ".hword 0xff93, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x001d, 0x1a00\n"
-        ".hword 0x0080, 0xe59f, 0xff8e, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0018, 0x1a00, 0x0070, 0xe59f\n"
-        ".hword 0xff89, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0013, 0x1a00\n"
-        ".hword 0x0060, 0xe59f, 0xff84, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x000e, 0x1a00, 0x0050, 0xe59f\n"
-        ".hword 0xff7f, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0009, 0x1a00\n"
-        ".hword 0x0040, 0xe59f, 0xff7a, 0xeb01\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0004, 0x1a00, 0x0030, 0xe59f\n"
-        ".hword 0xff75, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0xffcd, 0x0aff\n"
-        ".hword 0x0001, 0xe3a0, 0x8070, 0xe8bd\n"
-        ".hword 0x0675, 0x0000, 0x0676, 0x0000\n"
-        ".hword 0x0677, 0x0000, 0x0678, 0x0000\n"
-        ".hword 0x0679, 0x0000, 0x067a, 0x0000\n"
-        ".hword 0x067b, 0x0000, 0x0674, 0x0000\n"
-    );
-};
+extern "C" u32 script_vm_func_00240b9c(u32 id) {
+    const u8* p = script_vm_func_002b6700(id);
+    if (p == nullptr) {
+        return 0;
+    }
+
+    auto call_2990bc = reinterpret_cast<u32 (*)(u32)>(0x002990bcu);
+    const u8* r4 = p + 0x100;
+
+    u16 f9e = *reinterpret_cast<const u16*>(r4 + 0x9e);
+    if (f9e != 0 && script_vm_func_002c0ba8(f9e) == 0) {
+        return 0;
+    }
+
+    u16 fa8 = *reinterpret_cast<const u16*>(r4 + 0xa8);
+    if (fa8 != 0 && script_vm_func_002c0ba8(fa8) != 0) {
+        return 0;
+    }
+
+    static const u16 kReqOffsets[3] = {0xa0, 0xa2, 0xa4};
+    for (u32 i = 0; i < 3; ++i) {
+        u16 val = *reinterpret_cast<const u16*>(r4 + kReqOffsets[i]);
+        if (val != 0 && call_2990bc(val) == 0) {
+            return 0;
+        }
+    }
+
+    u16 fa6 = *reinterpret_cast<const u16*>(r4 + 0xa6);
+    switch (fa6) {
+        case 1:
+            if (script_vm_func_00247344() != 5) {
+                return 0;
+            }
+            break;
+        case 2:
+            if (script_vm_func_00247344() != 4) {
+                return 0;
+            }
+            break;
+        case 3:
+            if (script_vm_func_00247344() != 1) {
+                return 0;
+            }
+            break;
+        case 4:
+            if (script_vm_func_0024de30(5) == 0) {
+                return 0;
+            }
+            break;
+        case 5:
+            if (script_vm_func_0024de30(4) == 0) {
+                return 0;
+            }
+            break;
+        default:
+            break;
+    }
+
+    u16 faa = *reinterpret_cast<const u16*>(r4 + 0xaa);
+    if (faa != 0 && call_2990bc(faa) != 0) {
+        return 0;
+    }
+
+    u16 fac = *reinterpret_cast<const u16*>(r4 + 0xac);
+    if (fac != 0 && call_2990bc(fac) != 0) {
+        return 0;
+    }
+
+    const u8* p2 = script_vm_func_002b6700(id);
+    if (p2 == nullptr || (p2[7] & 4u) == 0) {
+        return 1;
+    }
+
+    static const u32 kAnyFlags[8] = {
+        0x675u, 0x676u, 0x677u, 0x678u,
+        0x679u, 0x67au, 0x67bu, 0x674u,
+    };
+    for (u32 i = 0; i < 8; ++i) {
+        if (script_vm_func_002c0ba8(kAnyFlags[i]) != 0) {
+            return 1;
+        }
+    }
+    return 0;
+}
 
 // DECOMP_FUNC(0x00124248, 624)
 extern "C" __attribute__((naked)) void engine_func_00124248() {
