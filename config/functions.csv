@@ -5558,7 +5558,7 @@ address,size,status,category,name,src_file
 0x002b9cf8,1908,matching,camp,camp_func_002b9cf8,src/engine/leaf_batch46_b.cpp
 0x002ba46c,180,matching,ui,ui_func_002ba46c,src/engine/leaf_batch40_b.cpp
 0x002ba520,216,matching,unknown,func_002ba520,src/engine/leaf_batch42_c.cpp
-0x002ba5f8,612,matching,battle,battle_func_002ba5f8,src/engine/leaf_batch46_a.cpp
+0x002ba5f8,612,non_matching,battle,battle_func_002ba5f8,src/engine/leaf_batch46_a.cpp
 0x002ba85c,4,matching,battle,battle_func_002ba85c,src/engine/leaf_batch36_a.cpp
 0x002ba860,232,matching,battle,battle_func_002ba860,src/engine/leaf_batch43_c.cpp
 0x002ba948,144,matching,battle,battle_func_002ba948,src/engine/leaf_batch38_c.cpp
