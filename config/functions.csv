@@ -9057,7 +9057,7 @@ address,size,status,category,name,src_file
 0x003821e4,484,matching,script_vm,script_vm_func_003821e4,src/engine/leaf_batch41_c.cpp
 0x003823c8,32,matching,unknown,func_003823c8,src/engine/leaf_batch12_a.cpp
 0x003823e8,1696,matching,script_vm,script_vm_func_003823e8,src/engine/leaf_batch46_b.cpp
-0x00382a88,1748,matching,engine,engine_func_00382a88,src/engine/leaf_batch45_c.cpp
+0x00382a88,1748,non_matching,engine,engine_func_00382a88,src/engine/leaf_batch45_c.cpp
 0x0038315c,900,matching,script_vm,script_vm_func_0038315c,src/engine/leaf_batch46_a.cpp
 0x003834e0,44,matching,script_vm,script_vm_func_003834e0,src/engine/leaf_batch19_b.cpp
 0x0038350c,628,non_matching,script_vm,script_vm_func_0038350c,src/engine/leaf_batch45_b.cpp
