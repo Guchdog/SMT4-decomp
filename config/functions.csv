@@ -9709,7 +9709,7 @@ address,size,status,category,name,src_file
 0x003ba680,476,matching,engine,engine_func_003ba680,src/engine/leaf_batch36_b.cpp
 0x003ba85c,248,matching,ui,ui_func_003ba85c,src/engine/leaf_batch34_a.cpp
 0x003ba954,32,matching,engine,engine_func_003ba954,src/engine/leaf_batch18_c.cpp
-0x003ba974,580,matching,script_vm,script_vm_func_003ba974,src/engine/leaf_batch46_a.cpp
+0x003ba974,580,non_matching,script_vm,script_vm_func_003ba974,src/engine/leaf_batch46_a.cpp
 0x003babb8,1812,matching,engine,engine_func_003babb8,src/engine/leaf_batch46_b.cpp
 0x003bb2cc,324,matching,script_vm,script_vm_func_003bb2cc,src/engine/leaf_batch27_c.cpp
 0x003bb410,352,matching,script_vm,script_vm_func_003bb410,src/engine/leaf_batch43_c.cpp
