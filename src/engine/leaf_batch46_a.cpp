@@ -2153,83 +2153,80 @@ extern "C" s32 script_vm_func_00335b84(u32* obj) {
     }
 }
 
+extern "C" void engine_func_003950f8(u32 a1, u16* out);
+extern "C" u32 camp_func_002992d8(u32 cur, u32 cand);
+
 // DECOMP_FUNC(0x00253fa0, 564)
-extern "C" __attribute__((naked)) void camp_func_00253fa0() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4ff0, 0xe92d, 0xd01c, 0xe24d\n"
-        ".hword 0x3001, 0xe1a0, 0x9000, 0xe1a0\n"
-        ".hword 0x0000, 0xe3a0, 0x1080, 0xe089\n"
-        ".hword 0x0001, 0xe280, 0x20b0, 0xe1d1\n"
-        ".hword 0x2064, 0xe3a0, 0x0012, 0xe350\n"
-        ".hword 0x20b0, 0xe1c1, 0xfff8, 0xbaff\n"
-        ".hword 0x1009, 0xe1a0, 0x0003, 0xe1a0\n"
-        ".hword 0x0446, 0xeb05, 0x00bc, 0xe1d9\n"
-        ".hword 0x1002, 0xe3a0, 0x0520, 0xe151\n"
-        ".hword 0x1003, 0x13a0, 0x0520, 0x1151\n"
-        ".hword 0x0002, 0x0a00, 0x0b3f, 0xe3c0\n"
-        ".hword 0x0b01, 0xe380, 0x00bc, 0xe1c9\n"
-        ".hword 0xf000, 0xe320, 0x89b8, 0xeb01\n"
-        ".hword 0x1034, 0xe590, 0xa000, 0xe3a0\n"
-        ".hword 0xb005, 0xe3a0, 0x1008, 0xe58d\n"
-        ".hword 0x1038, 0xe590, 0x100c, 0xe58d\n"
-        ".hword 0x103c, 0xe590, 0x1010, 0xe58d\n"
-        ".hword 0x0040, 0xe590, 0x0014, 0xe58d\n"
-        ".hword 0x60ff, 0xe20a, 0x7000, 0xe3a0\n"
-        ".hword 0x5008, 0xe28d, 0x4007, 0xe1a0\n"
-        ".hword 0x8006, 0xe246, 0x0084, 0xe085\n"
-        ".hword 0x00b0, 0xe1d0, 0x0000, 0xe350\n"
-        ".hword 0x0045, 0x0a00, 0xc017, 0xeb00\n"
-        ".hword 0x0000, 0xe350, 0xf000, 0xe320\n"
-        ".hword 0x0041, 0x0a00, 0x0038, 0xe590\n"
-        ".hword 0x1a80, 0xe1a0, 0x0da1, 0xe15b\n"
-        ".hword 0x003d, 0x1a00, 0x080f, 0xe310\n"
-        ".hword 0x000e, 0x0a00, 0x1800, 0xe1a0\n"
-        ".hword 0x0da1, 0xe156, 0x0038, 0x1a00\n"
-        ".hword 0x0600, 0xe1a0, 0x1000, 0xe3a0\n"
-        ".hword 0x0e20, 0xe1a0, 0x0005, 0xe350\n"
-        ".hword 0x1000, 0xe58d, 0xf100, 0x379f\n"
-        ".hword 0x002c, 0xea00, 0x4158, 0x0025\n"
-        ".hword 0x4148, 0x0025, 0x4150, 0x0025\n"
-        ".hword 0x41c4, 0x0025, 0x41cc, 0x0025\n"
-        ".hword 0x000b, 0xe358, 0xf108, 0x379f\n"
-        ".hword 0x0029, 0xea00, 0x40f0, 0x0025\n"
-        ".hword 0x40f0, 0x0025, 0x416c, 0x0025\n"
-        ".hword 0x416c, 0x0025, 0x416c, 0x0025\n"
-        ".hword 0x40fc, 0x0025, 0x4108, 0x0025\n"
-        ".hword 0x4114, 0x0025, 0x4120, 0x0025\n"
-        ".hword 0x412c, 0x0025, 0x4138, 0x0025\n"
-        ".hword 0x0601, 0xe310, 0x0011, 0x1a00\n"
-        ".hword 0x001b, 0xea00, 0x0401, 0xe310\n"
-        ".hword 0x000e, 0x1a00, 0x0018, 0xea00\n"
-        ".hword 0x0402, 0xe310, 0x000b, 0x1a00\n"
-        ".hword 0x0015, 0xea00, 0x0301, 0xe310\n"
-        ".hword 0x0008, 0x1a00, 0x0012, 0xea00\n"
-        ".hword 0x0302, 0xe310, 0x0005, 0x1a00\n"
-        ".hword 0x000f, 0xea00, 0x0201, 0xe310\n"
-        ".hword 0x0002, 0x1a00, 0x000c, 0xea00\n"
-        ".hword 0x0202, 0xe310, 0x000a, 0x0a00\n"
-        ".hword 0x7001, 0xe3a0, 0x000b, 0xea00\n"
-        ".hword 0x0005, 0xe3a0, 0x0000, 0xea00\n"
-        ".hword 0x0001, 0xe3a0, 0x0000, 0xe58d\n"
-        ".hword 0x1000, 0xe59d, 0x0007, 0xe1a0\n"
-        ".hword 0x145c, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0x7000, 0x159d, 0x4001, 0xe284\n"
-        ".hword 0x0008, 0xe354, 0xffb2, 0xbaff\n"
-        ".hword 0x408a, 0xe089, 0x1007, 0xe1a0\n"
-        ".hword 0x00b0, 0xe1d4, 0x0520, 0xe1a0\n"
-        ".hword 0x1452, 0xeb01, 0x0000, 0xe350\n"
-        ".hword 0xf000, 0xe320, 0x0005, 0x0a00\n"
-        ".hword 0x10b0, 0xe1d4, 0x0b3f, 0xe3a0\n"
-        ".hword 0x0507, 0xe000, 0x1b3f, 0xe3c1\n"
-        ".hword 0x0001, 0xe180, 0x00b0, 0xe1c4\n"
-        ".hword 0xa001, 0xe28a, 0x0012, 0xe35a\n"
-        ".hword 0xff9c, 0xbaff, 0xd01c, 0xe28d\n"
-        ".hword 0x8ff0, 0xe8bd, 0x0003, 0xe3a0\n"
-        ".hword 0xffe1, 0xeaff, 0x0004, 0xe3a0\n"
-        ".hword 0xffdf, 0xeaff\n"
-    );
-};
+extern "C" void camp_func_00253fa0(u16* out, u32 arg1) {
+    for (s32 i = 0; i < 18; ++i) {
+        out[i] = 0x64;
+    }
+    engine_func_003950f8(arg1, out);
+    u32 top6 = out[6] >> 10;
+    if (top6 != 2 && top6 != 3) {
+        out[6] = static_cast<u16>((out[6] & 0x03ffu) | 0x0400u);
+    }
+
+    const u16* eq = reinterpret_cast<const u16*>(script_vm_func_002b66ec()) + (0x34 / 2);
+    u16 eq_copy[8];
+    for (s32 i = 0; i < 8; ++i) {
+        eq_copy[i] = eq[i];
+    }
+
+    for (s32 elem = 0; elem < 18; ++elem) {
+        u32 cur = 0;
+        for (s32 slot = 0; slot < 8; ++slot) {
+            u16 id = eq_copy[slot];
+            if (id == 0) {
+                continue;
+            }
+            const u8* item = camp_func_002840b8(id);
+            if (item == nullptr) {
+                continue;
+            }
+            u32 v = *reinterpret_cast<const u32*>(item + 0x38);
+            if (((v >> 6) & 0x1fu) != 5u) {
+                continue;
+            }
+            if ((v & 0x000f0000u) != 0) {
+                if (static_cast<s32>((v >> 11) & 0x1fu) != elem) {
+                    continue;
+                }
+                u32 cand = 0;
+                switch ((v >> 16) & 0xfu) {
+                    case 1: cand = 5; break;
+                    case 2: cand = 1; break;
+                    case 3: cand = 3; break;
+                    case 4: cand = 4; break;
+                    default: cand = 0; break;
+                }
+                if (camp_func_002992d8(cur, cand) != 0) {
+                    cur = cand;
+                }
+            } else {
+                u32 mask = 0;
+                switch (elem) {
+                    case 6:
+                    case 7:  mask = 0x00100000u; break;
+                    case 11: mask = 0x01000000u; break;
+                    case 12: mask = 0x02000000u; break;
+                    case 13: mask = 0x04000000u; break;
+                    case 14: mask = 0x08000000u; break;
+                    case 15: mask = 0x10000000u; break;
+                    case 16: mask = 0x20000000u; break;
+                    default: break;
+                }
+                if ((v & mask) != 0) {
+                    cur = 1;
+                    break;
+                }
+            }
+        }
+        if (camp_func_002992d8(out[elem] >> 10, cur) != 0) {
+            out[elem] = static_cast<u16>((out[elem] & 0x03ffu) | ((cur << 10) & 0xfc00u));
+        }
+    }
+}
 
 // DECOMP_FUNC(0x0022a824, 568)
 extern "C" __attribute__((naked)) void ui_func_0022a824() {

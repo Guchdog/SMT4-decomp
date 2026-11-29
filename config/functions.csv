@@ -3933,7 +3933,7 @@ address,size,status,category,name,src_file
 0x00253eb0,116,non_matching,engine,engine_func_00253eb0,src/engine/leaf_batch30_b.cpp
 0x00253f24,64,matching,engine,engine_func_00253f24,src/engine/leaf_batch24_b.cpp
 0x00253f64,60,matching,engine,engine_func_00253f64,src/engine/leaf_batch24_b.cpp
-0x00253fa0,564,matching,camp,camp_func_00253fa0,src/engine/leaf_batch46_a.cpp
+0x00253fa0,564,non_matching,camp,camp_func_00253fa0,src/engine/leaf_batch46_a.cpp
 0x002541d4,84,matching,unknown,func_002541d4,src/engine/leaf_batch28_b.cpp
 0x00254228,32,matching,camp,camp_func_00254228,src/engine/leaf_batch20_b.cpp
 0x00254248,80,matching,script_vm,script_vm_func_00254248,src/engine/leaf_batch20_b.cpp
