@@ -5058,7 +5058,7 @@ address,size,status,category,name,src_file
 0x002a0f88,36,matching,script_vm,script_vm_func_002a0f88,src/engine/leaf_batch23_b.cpp
 0x002a0fac,24,matching,camp,camp_func_002a0fac,src/engine/leaf_batch22_b.cpp
 0x002a0fc4,40,matching,unknown,func_002a0fc4,src/engine/leaf_batch19_a.cpp
-0x002a0fec,880,matching,ui,ui_func_002a0fec,src/engine/leaf_batch46_a.cpp
+0x002a0fec,880,non_matching,ui,ui_func_002a0fec,src/engine/leaf_batch46_a.cpp
 0x002a135c,116,non_matching,engine,AsdMdlManager_func_002a135c,src/engine/leaf_batch30_b.cpp
 0x002a13d0,60,matching,engine,engine_func_002a13d0,src/engine/leaf_batch24_b.cpp
 0x002a140c,148,non_matching,engine,engine_func_002a140c,src/engine/leaf_batch30_c.cpp
