@@ -9995,7 +9995,7 @@ address,size,status,category,name,src_file
 0x003d8d60,340,matching,ui,ui_func_003d8d60,src/engine/leaf_batch43_c.cpp
 0x003d8eb4,412,matching,ui,ui_func_003d8eb4,src/engine/leaf_batch44_a.cpp
 0x003d9050,316,matching,ui,ui_func_003d9050,src/engine/leaf_batch36_b.cpp
-0x003d918c,1736,matching,ui,ui_func_003d918c,src/engine/leaf_batch45_c.cpp
+0x003d918c,1736,non_matching,ui,ui_func_003d918c,src/engine/leaf_batch45_c.cpp
 0x003d9854,244,matching,ui,ui_func_003d9854,src/engine/leaf_batch43_c.cpp
 0x003d9948,332,matching,engine,engine_func_003d9948,src/engine/leaf_batch38_b.cpp
 0x003d9a94,56,matching,script_vm,script_vm_func_003d9a94,src/engine/leaf_batch28_c.cpp
