@@ -2847,7 +2847,7 @@ address,size,status,category,name,src_file
 0x00210c0c,304,matching,ui,ui_func_00210c0c,src/engine/leaf_batch43_c.cpp
 0x00210d3c,600,matching,ui,ui_func_00210d3c,src/engine/leaf_batch42_b.cpp
 0x00210f94,28,matching,camp,camp_func_00210f94,src/engine/leaf_batch20_b.cpp
-0x00210fb0,788,matching,script_vm,script_vm_func_00210fb0,src/engine/leaf_batch46_a.cpp
+0x00210fb0,788,non_matching,script_vm,script_vm_func_00210fb0,src/engine/leaf_batch46_a.cpp
 0x002112c4,316,matching,script_vm,script_vm_func_002112c4,src/engine/leaf_batch41_a.cpp
 0x00211400,132,matching,camp,camp_func_00211400,src/engine/leaf_batch35_c.cpp
 0x00211484,516,matching,ui,ui_func_00211484,src/engine/leaf_batch42_b.cpp
