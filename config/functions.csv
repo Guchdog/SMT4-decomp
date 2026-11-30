@@ -10406,7 +10406,7 @@ address,size,status,category,name,src_file
 0x003eb2a4,144,matching,unknown,func_003eb2a4,src/engine/leaf_batch33_a.cpp
 0x003eb334,448,matching,unknown,func_003eb334,src/engine/leaf_batch44_c.cpp
 0x003eb4f4,3724,matching,ui,ui_func_003eb4f4,src/ui/ui_runtime2.cpp
-0x003ec380,1492,matching,ui,ui_func_003ec380,src/engine/leaf_batch45_c.cpp
+0x003ec380,1492,non_matching,ui,ui_func_003ec380,src/engine/leaf_batch45_c.cpp
 0x003ec954,148,matching,ui,Ui_BattleActionEffectOverlay,src/ui/battle_hud.cpp
 0x003ec9e8,44,non_matching,ui,func_003ec9e8,src/ui/battle_hud_exact_batch.cpp
 0x003eca14,44,non_matching,ui,func_003eca14,src/ui/battle_hud_exact_batch.cpp
