@@ -7025,7 +7025,7 @@ address,size,status,category,name,src_file
 0x0030c9b0,116,matching,unknown,func_0030c9b0,src/engine/leaf_batch14_a.cpp
 0x0030ca24,2284,matching,engine,engine_func_0030ca24,src/engine/leaf_batch44_a.cpp
 0x0030d310,2404,matching,engine,engine_func_0030d310,src/engine/leaf_batch46_c.cpp
-0x0030dc74,2020,matching,engine,engine_func_0030dc74,src/engine/leaf_batch45_c.cpp
+0x0030dc74,2020,non_matching,engine,engine_func_0030dc74,src/engine/leaf_batch45_c.cpp
 0x0030e458,2288,matching,ui,ui_func_0030e458,src/engine/leaf_batch46_c.cpp
 0x0030ed48,16,matching,unknown,func_0030ed48,src/engine/leaf_batch24_c.cpp
 0x0030ed58,212,matching,ui,effMenu_func_0030ed58,src/engine/leaf_batch40_b.cpp
