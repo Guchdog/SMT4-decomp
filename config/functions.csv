@@ -10513,7 +10513,7 @@ address,size,status,category,name,src_file
 0x003ee36c,44,matching,ui,func_003ee36c,src/ui/battle_action_tail_exact.cpp
 0x003ee398,2128,non_matching,engine,engine_func_003ee398,src/engine/leaf_batch45_c.cpp
 0x003eebe8,2084,matching,engine,engine_func_003eebe8,src/engine/leaf_batch46_b.cpp
-0x003ef40c,1540,matching,battle,battle_func_003ef40c,src/engine/leaf_batch45_c.cpp
+0x003ef40c,1540,non_matching,battle,battle_func_003ef40c,src/engine/leaf_batch45_c.cpp
 0x003efa10,56,non_matching,ui,Ui_NkmBaseTableLoad,src/ui/battle_hud.cpp
 0x003efa48,92,non_matching,ui,func_003efa48,src/ui/battle_hud.cpp
 0x003efaa4,20,non_matching,ui,func_003efaa4,src/ui/battle_hud.cpp
