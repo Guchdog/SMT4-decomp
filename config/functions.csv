@@ -539,7 +539,7 @@ address,size,status,category,name,src_file
 0x001220d8,20,matching,unknown,func_001220d8,src/engine/leaf_matching.cpp
 0x001220ec,24,matching,unknown,func_001220ec,src/engine/leaf_matching.cpp
 0x00122104,68,matching,battle,battle_func_00122104,src/engine/leaf_batch24_a.cpp
-0x00122148,2120,matching,battle,battle_func_00122148,src/engine/leaf_batch45_c.cpp
+0x00122148,2120,non_matching,battle,battle_func_00122148,src/engine/leaf_batch45_c.cpp
 0x00122990,1176,matching,battle,battle_func_00122990,src/engine/leaf_batch40_a.cpp
 0x00122e28,436,matching,battle,battle_func_00122e28,src/engine/leaf_batch44_c.cpp
 0x00122fdc,116,matching,battle,battle_func_00122fdc,src/engine/leaf_batch29_a.cpp
