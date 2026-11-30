@@ -9955,7 +9955,7 @@ address,size,status,category,name,src_file
 0x003d236c,1936,non_matching,battle,battle_func_003d236c,src/engine/leaf_batch45_c.cpp
 0x003d2afc,1488,non_matching,battle,battle_func_003d2afc,src/engine/leaf_batch45_c.cpp
 0x003d30cc,732,matching,battle,battle_func_003d30cc,src/engine/leaf_batch28_c.cpp
-0x003d33a8,1992,matching,battle,battle_func_003d33a8,src/engine/leaf_batch45_c.cpp
+0x003d33a8,1992,non_matching,battle,battle_func_003d33a8,src/engine/leaf_batch45_c.cpp
 0x003d3b70,612,non_matching,engine,engine_func_003d3b70,src/engine/leaf_batch46_a.cpp
 0x003d3dd4,6896,matching,battle,Btl_CameraCalc,src/battle/btl_main.cpp
 0x003d58c4,408,non_matching,unknown,func_003d58c4,src/engine/leaf_batch41_c.cpp
