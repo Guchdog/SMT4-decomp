@@ -9067,7 +9067,7 @@ address,size,status,category,name,src_file
 0x0038389c,2276,matching,ui,ui_func_0038389c,src/engine/leaf_batch46_c.cpp
 0x00384180,372,matching,ui,ui_func_00384180,src/engine/leaf_batch44_b.cpp
 0x003842f4,16,matching,unknown,func_003842f4,src/engine/leaf_matching.cpp
-0x00384304,940,matching,engine,engine_func_00384304,src/engine/leaf_batch46_a.cpp
+0x00384304,940,non_matching,engine,engine_func_00384304,src/engine/leaf_batch46_a.cpp
 0x003846b0,584,matching,script_vm,script_vm_func_003846b0,src/engine/leaf_batch42_b.cpp
 0x003848f8,280,matching,ui,ui_func_003848f8,src/engine/leaf_batch36_b.cpp
 0x00384a10,184,matching,script_vm,script_vm_func_00384a10,src/engine/leaf_batch37_c.cpp
