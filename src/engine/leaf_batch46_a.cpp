@@ -1,4 +1,5 @@
 #include "types.h"
+#include <stdarg.h>
 
 // Batch 46 A: 100 disjoint ARM/Thumb TODO functions preserved byte-for-byte.
 
@@ -5907,121 +5908,107 @@ extern "C" void ui_func_002a0fec(u8* vm, u32 op) {
 }
 
 // DECOMP_FUNC(0x002be16c, 880)
-extern "C" __attribute__((naked)) void engine_func_002be16c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4ff0, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0x7002, 0xe1a0\n"
-        ".hword 0x8003, 0xe1a0, 0x1020, 0xe3a0\n"
-        ".hword 0x8b02, 0xed2d, 0xd04c, 0xe24d\n"
-        ".hword 0x3084, 0xe28d, 0x4078, 0xe59d\n"
-        ".hword 0x2080, 0xe59d, 0x8a1f, 0xed9d\n"
-        ".hword 0x0008, 0xe28d, 0xd0f3, 0xfaff\n"
-        ".hword 0x2008, 0xe28d, 0x3004, 0xe28d\n"
-        ".hword 0x1020, 0xe3a0, 0x0028, 0xe28d\n"
-        ".hword 0x2000, 0xe58d, 0xd0ed, 0xfaff\n"
-        ".hword 0x0007, 0xe355, 0xf105, 0x379f\n"
-        ".hword 0x000e, 0xea00, 0xe1e4, 0x002b\n"
-        ".hword 0xe1ec, 0x002b, 0xe1ec, 0x002b\n"
-        ".hword 0xe1ec, 0x002b, 0xe1f4, 0x002b\n"
-        ".hword 0xe1f4, 0x002b, 0xe1fc, 0x002b\n"
-        ".hword 0x1007, 0xe3a0, 0x0006, 0xea00\n"
-        ".hword 0x1004, 0xe3a0, 0x0004, 0xea00\n"
-        ".hword 0x100d, 0xe3a0, 0x0002, 0xea00\n"
-        ".hword 0x1008, 0xe3a0, 0x0000, 0xea00\n"
-        ".hword 0x1000, 0xe3a0, 0x0007, 0xe355\n"
-        ".hword 0x0091, 0xe000, 0xf105, 0x379f\n"
-        ".hword 0x000e, 0xea00, 0xe234, 0x002b\n"
-        ".hword 0xe23c, 0x002b, 0xe23c, 0x002b\n"
-        ".hword 0xe23c, 0x002b, 0xe244, 0x002b\n"
-        ".hword 0xe244, 0x002b, 0xe24c, 0x002b\n"
-        ".hword 0x1007, 0xe3a0, 0x0006, 0xea00\n"
-        ".hword 0x1004, 0xe3a0, 0x0004, 0xea00\n"
-        ".hword 0x100d, 0xe3a0, 0x0002, 0xea00\n"
-        ".hword 0x1008, 0xe3a0, 0x0000, 0xea00\n"
-        ".hword 0x1000, 0xe3a0, 0x0000, 0xe358\n"
-        ".hword 0x0491, 0xe001, 0x0008, 0x0a00\n"
-        ".hword 0x0001, 0xe358, 0x0000, 0x0041\n"
-        ".hword 0x6000, 0x0086, 0x0004, 0x0a00\n"
-        ".hword 0x0002, 0xe358, 0x0002, 0x1a00\n"
-        ".hword 0x0000, 0xe041, 0x0fa0, 0xe080\n"
-        ".hword 0x60c0, 0xe086, 0x0007, 0xe355\n"
-        ".hword 0x4008, 0xe28d, 0xf105, 0x379f\n"
-        ".hword 0x000e, 0xea00, 0xe2b4, 0x002b\n"
-        ".hword 0xe2bc, 0x002b, 0xe2bc, 0x002b\n"
-        ".hword 0xe2bc, 0x002b, 0xe2c4, 0x002b\n"
-        ".hword 0xe2c4, 0x002b, 0xe2cc, 0x002b\n"
-        ".hword 0x8007, 0xe3a0, 0x0006, 0xea00\n"
-        ".hword 0x8004, 0xe3a0, 0x0004, 0xea00\n"
-        ".hword 0x800d, 0xe3a0, 0x0002, 0xea00\n"
-        ".hword 0x8008, 0xe3a0, 0x0000, 0xea00\n"
-        ".hword 0x8000, 0xe3a0, 0x0008, 0xe5dd\n"
-        ".hword 0x0000, 0xe350, 0x0060, 0x0a00\n"
-        ".hword 0xa1c8, 0xe59f, 0xb00c, 0xe28a\n"
-        ".hword 0x901a, 0xe28a, 0x00d0, 0xe1d4\n"
-        ".hword 0x0020, 0xe350, 0x0056, 0x0a00\n"
-        ".hword 0x002d, 0xe350, 0x0026, 0x0a00\n"
-        ".hword 0x0008, 0xaa00, 0x0025, 0xe350\n"
-        ".hword 0x0036, 0x0a00, 0x002a, 0xe350\n"
-        ".hword 0x0038, 0x0a00, 0x002b, 0xe350\n"
-        ".hword 0x0012, 0x0a00, 0x002c, 0xe350\n"
-        ".hword 0x0006, 0x1a00, 0x0023, 0xea00\n"
-        ".hword 0x002f, 0xe350, 0x0029, 0x0a00\n"
-        ".hword 0x003a, 0xe350, 0x003c, 0x0a00\n"
-        ".hword 0x003f, 0xe350, 0x0021, 0x0a00\n"
-        ".hword 0x0007, 0xe355, 0xf105, 0x379f\n"
-        ".hword 0x0054, 0xea00, 0xe4a4, 0x002b\n"
-        ".hword 0xe474, 0x002b, 0xe47c, 0x002b\n"
-        ".hword 0xe484, 0x002b, 0xe48c, 0x002b\n"
-        ".hword 0xe494, 0x002b, 0xe49c, 0x002b\n"
-        ".hword 0x0000, 0xe355, 0x200a, 0x03a0\n"
-        ".hword 0x0031, 0x0a00, 0x0001, 0xe355\n"
-        ".hword 0x200a, 0x01a0, 0x002e, 0x0a00\n"
-        ".hword 0x0002, 0xe355, 0x200b, 0x01a0\n"
-        ".hword 0x002b, 0x0a00, 0x0003, 0xe355\n"
-        ".hword 0x211c, 0x059f, 0x0028, 0x0a00\n"
-        ".hword 0x0026, 0xea00, 0x0000, 0xe355\n"
-        ".hword 0x200b, 0x03a0, 0x0024, 0x0a00\n"
-        ".hword 0x0002, 0xe355, 0x2009, 0x01a0\n"
-        ".hword 0x0021, 0x0a00, 0x001f, 0xea00\n"
-        ".hword 0x0000, 0xe355, 0x200c, 0x03a0\n"
-        ".hword 0x001c, 0x1a00, 0x001c, 0xea00\n"
-        ".hword 0x0000, 0xe355, 0x200e, 0x03a0\n"
-        ".hword 0x0018, 0x1a00, 0x0018, 0xea00\n"
-        ".hword 0x0000, 0xe355, 0x200f, 0x03a0\n"
-        ".hword 0x0014, 0x1a00, 0x0014, 0xea00\n"
-        ".hword 0x0000, 0xe355, 0x2010, 0x03a0\n"
-        ".hword 0x0010, 0x1a00, 0x0010, 0xea00\n"
-        ".hword 0x0000, 0xe355, 0x200d, 0x03a0\n"
-        ".hword 0x000d, 0x0a00, 0x0001, 0xe355\n"
-        ".hword 0x20a8, 0x059f, 0x000a, 0x0a00\n"
-        ".hword 0x0002, 0xe355, 0x20a0, 0x059f\n"
-        ".hword 0x0007, 0x0a00, 0x0003, 0xe355\n"
-        ".hword 0x2098, 0x059f, 0x0004, 0x0a00\n"
-        ".hword 0x0002, 0xea00, 0x0000, 0xe355\n"
-        ".hword 0x2011, 0x03a0, 0x0000, 0x0a00\n"
-        ".hword 0x2000, 0xe3a0, 0x7000, 0xe58d\n"
-        ".hword 0x8a01, 0xed8d, 0x3006, 0xe1a0\n"
-        ".hword 0x100d, 0xe3a0, 0x0002, 0xe3a0\n"
-        ".hword 0x0401, 0xeb00, 0x0001, 0xe5f4\n"
-        ".hword 0x6008, 0xe086, 0x0000, 0xe350\n"
-        ".hword 0xffa1, 0x1aff, 0xd04c, 0xe28d\n"
-        ".hword 0x8b02, 0xecbd, 0x8ff0, 0xe8bd\n"
-        ".hword 0x104c, 0xe59f, 0x000a, 0xea00\n"
-        ".hword 0x1048, 0xe59f, 0x0008, 0xea00\n"
-        ".hword 0x1044, 0xe59f, 0x0006, 0xea00\n"
-        ".hword 0x1e7d, 0xe3a0, 0x0004, 0xea00\n"
-        ".hword 0x1038, 0xe59f, 0x0002, 0xea00\n"
-        ".hword 0x1034, 0xe59f, 0x0000, 0xea00\n"
-        ".hword 0x1000, 0xe3a0, 0x0001, 0xe080\n"
-        ".hword 0x2030, 0xe240, 0xffe2, 0xeaff\n"
-        ".hword 0x0417, 0x0000, 0x042f, 0x0000\n"
-        ".hword 0x0416, 0x0000, 0x0422, 0x0000\n"
-        ".hword 0x042e, 0x0000, 0x040c, 0x0000\n"
-        ".hword 0x0418, 0x0000, 0x0424, 0x0000\n"
-        ".hword 0x07da, 0x0000, 0x0bb8, 0x0000\n"
-    );
-};
+extern "C" void engine_func_002be16c(u32 style, s32 x, s32 y, s32 align, s32 field_width, float scale, const char* fmt, ...) {
+    char buf1[32];
+    char buf2[32];
+    va_list ap;
+    va_start(ap, fmt);
+    auto vsnprintf_fn = reinterpret_cast<int (*)(char*, u32, const char*, va_list)>(0x002b2575);
+    vsnprintf_fn(buf1, sizeof(buf1), fmt, ap);
+    va_end(ap);
+
+    va_list dummy_ap{};
+    const s32 len = vsnprintf_fn(buf2, sizeof(buf2), buf1, dummy_ap);
+
+    auto step_for_style = [](u32 s) -> s32 {
+        switch (s) {
+            case 0:
+                return 7;
+            case 1:
+            case 2:
+            case 3:
+                return 4;
+            case 4:
+            case 5:
+                return 13;
+            case 6:
+                return 8;
+            default:
+                return 0;
+        }
+    };
+
+    const s32 step = step_for_style(style);
+    const s32 str_w = step * len;
+    const s32 field_w = step * field_width;
+    if (align == 1) {
+        x += field_w - str_w;
+    } else if (align == 2) {
+        x += (field_w - str_w) / 2;
+    }
+
+    u32 scale_bits = 0;
+    __builtin_memcpy(&scale_bits, &scale, sizeof(scale_bits));
+    auto draw_glyph = reinterpret_cast<void (*)(u32, u32, s32, s32, s32, u32)>(0x002bf460);
+
+    for (const char* p = buf1; *p != '\0'; ++p, x += step) {
+        const s8 ch = static_cast<s8>(*p);
+        if (ch == ' ') {
+            continue;
+        }
+
+        s32 glyph = 0;
+        switch (ch) {
+            case '+':
+                if (style == 0) glyph = 10;
+                else if (style == 1) glyph = 0x417;
+                else if (style == 2) glyph = 0x423;
+                else if (style == 3) glyph = 0x42f;
+                break;
+            case '-':
+                if (style == 0) glyph = 11;
+                else if (style == 2) glyph = 0x431;
+                break;
+            case ',':
+                if (style == 0) glyph = 12;
+                break;
+            case '?':
+                if (style == 0) glyph = 14;
+                break;
+            case '/':
+                if (style == 0) glyph = 15;
+                break;
+            case '%':
+                if (style == 0) glyph = 16;
+                break;
+            case '*':
+                if (style == 0) glyph = 13;
+                else if (style == 1) glyph = 0x416;
+                else if (style == 2) glyph = 0x422;
+                else if (style == 3) glyph = 0x42e;
+                break;
+            case ':':
+                if (style == 0) glyph = 17;
+                break;
+            default: {
+                s32 base = 0;
+                switch (style) {
+                    case 0: base = 0; break;
+                    case 1: base = 0x40c; break;
+                    case 2: base = 0x418; break;
+                    case 3: base = 0x424; break;
+                    case 4: base = 2000; break;
+                    case 5: base = 0x7da; break;
+                    case 6: base = 0xbb8; break;
+                    default: base = 0; break;
+                }
+                glyph = static_cast<s32>(ch) + base - 0x30;
+                break;
+            }
+        }
+        draw_glyph(2u, 0xdu, glyph, x, y, scale_bits);
+    }
+}
 
 // DECOMP_FUNC(0x0038315c, 900)
 extern "C" __attribute__((naked)) void script_vm_func_0038315c() {
