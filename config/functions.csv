@@ -6538,7 +6538,7 @@ address,size,status,category,name,src_file
 0x002ef21c,20,matching,script_vm,script_vm_func_002ef21c,src/engine/leaf_batch17_b.cpp
 0x002ef230,68,matching,engine,engine_func_002ef230,src/engine/leaf_batch24_b.cpp
 0x002ef274,24,matching,engine,engine_func_002ef274,src/engine/leaf_batch18_a.cpp
-0x002ef28c,984,matching,engine,engine_func_002ef28c,src/engine/leaf_batch46_a.cpp
+0x002ef28c,984,non_matching,engine,engine_func_002ef28c,src/engine/leaf_batch46_a.cpp
 0x002ef664,432,matching,nn_sdk,MobiclipCtrlProcess_func_002ef664,src/nn/mobiclip.cpp
 0x002ef814,16,matching,script_vm,script_vm_func_002ef814,src/engine/leaf_batch21_b.cpp
 0x002ef824,108,matching,unknown,func_002ef824,src/engine/leaf_batch35_a.cpp
