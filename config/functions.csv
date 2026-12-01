@@ -7072,7 +7072,7 @@ address,size,status,category,name,src_file
 0x003108e8,44,matching,engine,engine_func_003108e8,src/engine/leaf_batch24_c.cpp
 0x00310914,528,matching,engine,engine_func_00310914,src/engine/leaf_batch44_c.cpp
 0x00310b24,76,matching,ui,ui_func_00310b24,src/engine/leaf_batch24_c.cpp
-0x00310b70,264,matching,battle,3dEventModelMap_func_00310b70,src/engine/leaf_batch38_b.cpp
+0x00310b70,264,non_matching,battle,3dEventModelMap_func_00310b70,src/engine/leaf_batch38_b.cpp
 0x00310c78,60,matching,engine,engine_func_00310c78,src/engine/leaf_batch20_c.cpp
 0x00310cb4,76,matching,engine,engine_func_00310cb4,src/engine/leaf_batch20_c.cpp
 0x00310d00,24,matching,unknown,func_00310d00,src/engine/leaf_batch17_c.cpp
