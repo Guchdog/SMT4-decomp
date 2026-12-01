@@ -10861,7 +10861,7 @@ address,size,status,category,name,src_file
 0x003f635c,12,matching,unknown,func_003f635c,src/engine/leaf_matching.cpp
 0x003f6368,64,non_matching,unknown,func_003f6368,src/engine/leaf_batch31_b.cpp
 0x003f63a8,16,matching,unknown,func_003f63a8,src/engine/leaf_batch37_a.cpp
-0x003f63b8,272,matching,unknown,func_003f63b8,src/engine/leaf_batch38_b.cpp
+0x003f63b8,272,non_matching,unknown,func_003f63b8,src/engine/leaf_batch38_b.cpp
 0x003f64c8,288,matching,unknown,func_003f64c8,src/engine/leaf_batch43_c.cpp
 0x003f65e8,40,non_matching,unknown,func_003f65e8,src/engine/leaf_batch31_b.cpp
 0x003f6610,16,matching,unknown,func_003f6610,src/engine/leaf_batch37_a.cpp
