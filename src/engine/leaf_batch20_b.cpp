@@ -42,15 +42,8 @@ extern "C" void script_vm_func_0020146c(uint32_t a0) {
 }
 
 // DECOMP_FUNC(0x0020194c, 24)
-extern "C" __attribute__((naked)) void func_0020194c() {
-    asm volatile(
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0\n"
-        "movne r0, #1\n"
-        "bx lr\n"
-        ".word 0x0043dcf0\n"
-    );
+extern "C" int func_0020194c() {
+    return *reinterpret_cast<uint32_t*>(0x0043dcf0) != 0 ? 1 : 0;
 }
 
 // DECOMP_FUNC(0x00208a70, 20)
