@@ -9047,7 +9047,7 @@ address,size,status,category,name,src_file
 0x00381ad8,76,matching,unknown,func_00381ad8,src/engine/leaf_batch16_a.cpp
 0x00381b24,68,matching,engine,engine_func_00381b24,src/engine/leaf_batch22_c.cpp
 0x00381b68,96,matching,engine,engine_func_00381b68,src/engine/leaf_batch21_c.cpp
-0x00381bc8,264,matching,engine,engine_func_00381bc8,src/engine/leaf_batch38_b.cpp
+0x00381bc8,264,non_matching,engine,engine_func_00381bc8,src/engine/leaf_batch38_b.cpp
 0x00381cd0,32,matching,engine,engine_func_00381cd0,src/engine/leaf_batch18_b.cpp
 0x00381cf0,172,matching,script_vm,script_vm_func_00381cf0,src/engine/leaf_batch33_b.cpp
 0x00381d9c,492,non_matching,script_vm,script_vm_func_00381d9c,src/engine/leaf_batch45_b.cpp
