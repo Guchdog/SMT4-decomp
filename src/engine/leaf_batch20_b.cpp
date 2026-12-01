@@ -2,15 +2,8 @@
 
 // Literal-pool words following each unconditional return are kept in place.
 // DECOMP_FUNC(0x002003f8, 24)
-extern "C" __attribute__((naked)) void camp_func_002003f8() {
-    asm volatile(
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0\n"
-        "movne r0, #1\n"
-        "bx lr\n"
-        ".word 0x0043db10\n"
-    );
+extern "C" int camp_func_002003f8() {
+    return *reinterpret_cast<uint32_t*>(0x0043db10) != 0 ? 1 : 0;
 }
 // DECOMP_FUNC(0x00200860, 28)
 extern "C" __attribute__((naked)) void func_00200860() {
