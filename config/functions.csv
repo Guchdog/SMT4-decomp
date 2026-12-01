@@ -9909,7 +9909,7 @@ address,size,status,category,name,src_file
 0x003c997c,500,matching,camp,camp_func_003c997c,src/engine/leaf_batch44_c.cpp
 0x003c9b70,188,matching,camp,camp_func_003c9b70,src/engine/leaf_batch28_c.cpp
 0x003c9c2c,400,matching,camp,camp_func_003c9c2c,src/engine/leaf_batch28_c.cpp
-0x003c9dbc,256,matching,camp,camp_func_003c9dbc,src/engine/leaf_batch38_b.cpp
+0x003c9dbc,256,non_matching,camp,camp_func_003c9dbc,src/engine/leaf_batch38_b.cpp
 0x003c9ebc,664,matching,unite,UniteCtrl_func_003c9ebc,src/camp/unite_extras.cpp
 0x003ca154,48,non_matching,engine,engine_func_003ca154,src/engine/leaf_batch31_a.cpp
 0x003ca184,980,matching,battle,battle_func_003ca184,src/engine/leaf_batch43_b.cpp
