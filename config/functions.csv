@@ -2782,7 +2782,7 @@ address,size,status,category,name,src_file
 0x00208b58,208,matching,script_vm,script_vm_func_00208b58,src/engine/leaf_batch40_b.cpp
 0x00208c28,192,matching,engine,engine_func_00208c28,src/engine/leaf_batch40_b.cpp
 0x00208ce8,16796,matching,engine,Map_Field3DManager,src/engine/map_field.cpp
-0x0020ce84,36,matching,script_vm,script_vm_func_0020ce84,src/engine/leaf_batch20_b.cpp
+0x0020ce84,36,non_matching,script_vm,script_vm_func_0020ce84,src/engine/leaf_batch20_b.cpp
 0x0020cea8,44,matching,script_vm,script_vm_func_0020cea8,src/engine/leaf_batch26_b.cpp
 0x0020ced4,44,matching,script_vm,script_vm_func_0020ced4,src/engine/leaf_batch20_b.cpp
 0x0020cf00,36,matching,script_vm,script_vm_func_0020cf00,src/engine/leaf_batch20_b.cpp

@@ -53,18 +53,12 @@ extern "C" int ui_func_00208a70() {
 }
 
 // DECOMP_FUNC(0x0020ce84, 36)
-extern "C" __attribute__((naked)) void script_vm_func_0020ce84() {
-    asm volatile(
-        "ldr r2, [pc, #0x18]\n"
-        "mov r3, #0\n"
-        "mov ip, #1\n"
-        "ldr r2, [r2]\n"
-        "str r3, [r2, #8]\n"
-        "str ip, [r2, #4]\n"
-        "strd r0, r1, [r2, #0xc]\n"
-        "bx lr\n"
-        ".word 0x00447600\n"
-    );
+extern "C" void script_vm_func_0020ce84(uint32_t a0, uint32_t a1) {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x00447600);
+    *reinterpret_cast<int32_t*>(p + 8) = 0;
+    *reinterpret_cast<int32_t*>(p + 4) = 1;
+    *reinterpret_cast<uint32_t*>(p + 0x0c) = a0;
+    *reinterpret_cast<uint32_t*>(p + 0x10) = a1;
 }
 
 // DECOMP_FUNC(0x0020ced4, 44)
