@@ -47,14 +47,9 @@ extern "C" int func_0020194c() {
 }
 
 // DECOMP_FUNC(0x00208a70, 20)
-extern "C" __attribute__((naked)) void ui_func_00208a70() {
-    asm volatile(
-        "ldr r1, [pc, #8]\n"
-        "mov r0, #0\n"
-        "strb r0, [r1, #0x2f8]\n"
-        "bx lr\n"
-        ".word 0x0049f91c\n"
-    );
+extern "C" int ui_func_00208a70() {
+    reinterpret_cast<uint8_t*>(0x0049f91c)[0x2f8] = 0;
+    return 0;
 }
 
 // DECOMP_FUNC(0x0020ce84, 36)
