@@ -7227,7 +7227,7 @@ address,size,status,category,name,src_file
 0x00319b7c,64,matching,unknown,func_00319b7c,src/engine/leaf_batch15_c.cpp
 0x00319bbc,2972,matching,engine,engine_func_00319bbc,src/engine/leaf_batch44_a.cpp
 0x0031a758,256,matching,engine,effPolygonFlash_func_0031a758,src/engine/leaf_batch37_c.cpp
-0x0031a858,272,matching,unknown,func_0031a858,src/engine/leaf_batch38_b.cpp
+0x0031a858,272,non_matching,unknown,func_0031a858,src/engine/leaf_batch38_b.cpp
 0x0031a968,64,matching,unknown,func_0031a968,src/engine/leaf_batch15_c.cpp
 0x0031a9a8,396,matching,engine,effPolygonTexPivot_func_0031a9a8,src/engine/leaf_batch38_b.cpp
 0x0031ab34,12,matching,unknown,func_0031ab34,src/engine/leaf_matching.cpp
