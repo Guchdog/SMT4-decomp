@@ -7223,7 +7223,7 @@ address,size,status,category,name,src_file
 0x00318df8,12,matching,ui,ui_func_00318df8,src/engine/leaf_matching.cpp
 0x00318e04,88,matching,script_vm,script_vm_func_00318e04,src/engine/leaf_batch32_a.cpp
 0x00318e5c,3088,matching,engine,engine_func_00318e5c,src/engine/leaf_batch44_a.cpp
-0x00319a6c,272,matching,unknown,func_00319a6c,src/engine/leaf_batch38_b.cpp
+0x00319a6c,272,non_matching,unknown,func_00319a6c,src/engine/leaf_batch38_b.cpp
 0x00319b7c,64,matching,unknown,func_00319b7c,src/engine/leaf_batch15_c.cpp
 0x00319bbc,2972,matching,engine,engine_func_00319bbc,src/engine/leaf_batch44_a.cpp
 0x0031a758,256,matching,engine,effPolygonFlash_func_0031a758,src/engine/leaf_batch37_c.cpp
