@@ -88,15 +88,9 @@ extern "C" uint32_t engine_func_0020e5a4(int32_t a0) {
 }
 
 // DECOMP_FUNC(0x0020e5bc, 24)
-extern "C" __attribute__((naked)) void script_vm_func_0020e5bc() {
-    asm volatile(
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r1, [r0]\n"
-        "mov r0, #1\n"
-        "strb r0, [r1, #0xc]\n"
-        "bx lr\n"
-        ".word 0x0044cda0\n"
-    );
+extern "C" int script_vm_func_0020e5bc() {
+    (*reinterpret_cast<uint8_t**>(0x0044cda0))[0x0c] = 1;
+    return 1;
 }
 
 // DECOMP_FUNC(0x0020fdc8, 24)
