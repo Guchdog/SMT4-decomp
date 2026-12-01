@@ -62,20 +62,14 @@ extern "C" void script_vm_func_0020ce84(uint32_t a0, uint32_t a1) {
 }
 
 // DECOMP_FUNC(0x0020ced4, 44)
-extern "C" __attribute__((naked)) void script_vm_func_0020ced4() {
-    asm volatile(
-        "ldr r2, [pc, #0x20]\n"
-        "mov r3, #0\n"
-        "ldr r2, [r2]\n"
-        "strh r3, [r2, #0xa]\n"
-        "strh r3, [r2, #0xc]\n"
-        "strh r0, [r2, #6]\n"
-        "strh r1, [r2, #8]\n"
-        "str r3, [r2, #0x10]\n"
-        "strb r3, [r2, #0x14]\n"
-        "bx lr\n"
-        ".word 0x00447a48\n"
-    );
+extern "C" void script_vm_func_0020ced4(uint32_t a0, uint32_t a1) {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x00447a48);
+    *reinterpret_cast<uint16_t*>(p + 0x0a) = 0;
+    *reinterpret_cast<uint16_t*>(p + 0x0c) = 0;
+    *reinterpret_cast<uint16_t*>(p + 6) = static_cast<uint16_t>(a0);
+    *reinterpret_cast<uint16_t*>(p + 8) = static_cast<uint16_t>(a1);
+    *reinterpret_cast<uint32_t*>(p + 0x10) = 0;
+    p[0x14] = 0;
 }
 
 // DECOMP_FUNC(0x0020cf00, 36)
