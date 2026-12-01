@@ -8362,148 +8362,94 @@ extern "C" void camp_func_003389c4(uint8_t* self) {
 }
 
 // DECOMP_FUNC(0x0039d2ec, 1092)
-extern "C" __attribute__((naked)) void ui_func_0039d2ec() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4ff0, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x0f59, 0xe280, 0x8b02, 0xed2d\n"
-        ".hword 0xd01c, 0xe24d, 0x1010, 0xe28d\n"
-        ".hword 0x5290, 0xebfa, 0x040c, 0xe59f\n"
-        ".hword 0x940c, 0xe59f, 0x7a12, 0xe285\n"
-        ".hword 0x03e0, 0xe590, 0x0000, 0xe350\n"
-        ".hword 0x0030, 0x1a00, 0x1001, 0xe3a0\n"
-        ".hword 0x0001, 0xe1a0, 0xa313, 0xebfc\n"
-        ".hword 0x2000, 0xe1a0, 0x0000, 0xe599\n"
-        ".hword 0x1003, 0xe3a0, 0x8727, 0xebfc\n"
-        ".hword 0x0000, 0xe599, 0x1000, 0xe3a0\n"
-        ".hword 0x927c, 0xebfc, 0x01b4, 0xe597\n"
-        ".hword 0x63d0, 0xe59f, 0x4000, 0xe3a0\n"
-        ".hword 0x0000, 0xe350, 0x001e, 0xda00\n"
-        ".hword 0x0084, 0xe084, 0x0200, 0xe085\n"
-        ".hword 0x0a06, 0xe280, 0x0f6d, 0xe280\n"
-        ".hword 0x1000, 0xe5d0, 0x0000, 0xe351\n"
-        ".hword 0x1001, 0x15d0, 0x0000, 0x1351\n"
-        ".hword 0x0011, 0x0a00, 0x1a08, 0xedd0\n"
-        ".hword 0x0a07, 0xedd0, 0x1010, 0xe28d\n"
-        ".hword 0x1ae1, 0xeef8, 0x3ae0, 0xeef8\n"
-        ".hword 0x2a02, 0xecd1, 0x3006, 0xe1a0\n"
-        ".hword 0x0a0a, 0xed90, 0x1a09, 0xed90\n"
-        ".hword 0x2003, 0xe1a0, 0x2a0b, 0xed90\n"
-        ".hword 0x1a41, 0xeeb8, 0x1002, 0xe1a0\n"
-        ".hword 0x0a83, 0xee71, 0x1a40, 0xeef8\n"
-        ".hword 0x0aa2, 0xee33, 0x0001, 0xe1a0\n"
-        ".hword 0x8dd4, 0xebfc, 0x01b4, 0xe597\n"
-        ".hword 0x4001, 0xe284, 0x0004, 0xe150\n"
-        ".hword 0xffe0, 0xcaff, 0x0000, 0xe599\n"
-        ".hword 0x1003, 0xe3a0, 0x86e8, 0xebfc\n"
-        ".hword 0x1000, 0xe3a0, 0x0003, 0xe3a0\n"
-        ".hword 0xa2e2, 0xebfc, 0x2000, 0xe1a0\n"
-        ".hword 0x0000, 0xe599, 0x1003, 0xe3a0\n"
-        ".hword 0x86f6, 0xebfc, 0x8a06, 0xe285\n"
-        ".hword 0x6000, 0xe3a0, 0x01b0, 0xe598\n"
-        ".hword 0x0000, 0xe350, 0x0027, 0xda00\n"
-        ".hword 0x0086, 0xe086, 0x0206, 0xe080\n"
-        ".hword 0x0100, 0xe085, 0x4a05, 0xe280\n"
-        ".hword 0x4ea9, 0xe284, 0x03b4, 0xe1d4\n"
-        ".hword 0x0000, 0xe350, 0x001b, 0x0a00\n"
-        ".hword 0x0048, 0xe594, 0x8427, 0xebfc\n"
-        ".hword 0x0048, 0xe594, 0x00ff, 0xe200\n"
-        ".hword 0xa593, 0xebfa, 0x0a0f, 0xed94\n"
-        ".hword 0x1a05, 0xed9d, 0x1040, 0xe594\n"
-        ".hword 0x0ac0, 0xeeb8, 0x0a11, 0xedd4\n"
-        ".hword 0x0086, 0xe1a0, 0x000b, 0xe280\n"
-        ".hword 0x0a01, 0xee30, 0x0ac0, 0xeebd\n"
-        ".hword 0x0a00, 0xed8d, 0x1004, 0xe58d\n"
-        ".hword 0x0a02, 0xedcd, 0x000c, 0xe58d\n"
-        ".hword 0x0a0e, 0xed94, 0x0a04, 0xeddd\n"
-        ".hword 0x23b6, 0xe1d4, 0x0ac0, 0xeeb8\n"
-        ".hword 0x1000, 0xe594, 0x0009, 0xe3a0\n"
-        ".hword 0x0a20, 0xee30, 0x0ac0, 0xeebd\n"
-        ".hword 0x3a10, 0xee10, 0x4d18, 0xebfc\n"
-        ".hword 0x01b0, 0xe598, 0x6001, 0xe286\n"
-        ".hword 0x0006, 0xe150, 0xffd7, 0xcaff\n"
-        ".hword 0x0000, 0xe599, 0x1003, 0xe3a0\n"
-        ".hword 0x86b1, 0xebfc, 0x0254, 0xe59f\n"
-        ".hword 0x03e4, 0xe5d0, 0x0000, 0xe350\n"
-        ".hword 0x0057, 0x0a00, 0x1000, 0xe3a0\n"
-        ".hword 0x0001, 0xe3a0, 0xa2a7, 0xebfc\n"
-        ".hword 0x2000, 0xe1a0, 0x0000, 0xe599\n"
-        ".hword 0x1003, 0xe3a0, 0x86bb, 0xebfc\n"
-        ".hword 0x0000, 0xe599, 0x1000, 0xe3a0\n"
-        ".hword 0x9210, 0xebfc, 0x01b4, 0xe597\n"
-        ".hword 0x4000, 0xe3a0, 0x0000, 0xe350\n"
-        ".hword 0x0046, 0xda00, 0xa218, 0xe59f\n"
-        ".hword 0x8a86, 0xed9f, 0x6040, 0xe24a\n"
-        ".hword 0xb86a, 0xe1a0, 0x88c6, 0xe08b\n"
-        ".hword 0x0084, 0xe084, 0x1200, 0xe085\n"
-        ".hword 0x1a06, 0xe281, 0x1f6d, 0xe281\n"
-        ".hword 0x0000, 0xe5d1, 0x0000, 0xe350\n"
-        ".hword 0x0001, 0x15d1, 0x0000, 0x1350\n"
-        ".hword 0x0019, 0x0a00, 0x0a08, 0xed91\n"
-        ".hword 0x0a07, 0xedd1, 0x1a0a, 0xed91\n"
-        ".hword 0x2a09, 0xedd1, 0x3ac0, 0xeef8\n"
-        ".hword 0x0ae0, 0xeeb8, 0x1a41, 0xeeb8\n"
-        ".hword 0x2a62, 0xeef8, 0x1a04, 0xeddd\n"
-        ".hword 0x3a05, 0xed9d, 0x0008, 0xe591\n"
-        ".hword 0x2a0b, 0xed91, 0x0001, 0xe370\n"
-        ".hword 0x0a83, 0xee73, 0x0a21, 0xee30\n"
-        ".hword 0x1a48, 0xee71, 0x1ac8, 0xee32\n"
-        ".hword 0x000a, 0x11a0, 0x000b, 0x01a0\n"
-        ".hword 0x3000, 0xe1a0, 0x2003, 0xe1a0\n"
-        ".hword 0x1002, 0xe1a0, 0x8d5f, 0xebfc\n"
-        ".hword 0xf000, 0xe320, 0xf000, 0xe320\n"
-        ".hword 0x001a, 0xea00, 0x00f6, 0xe1d1\n"
-        ".hword 0x26d0, 0xe1d5, 0x0002, 0xe150\n"
-        ".hword 0x0016, 0x1a00, 0x2020, 0xe281\n"
-        ".hword 0x0a0a, 0xedd1, 0x0a07, 0xed91\n"
-        ".hword 0x0008, 0xe591, 0x2a0b, 0xed91\n"
-        ".hword 0x0ac0, 0xeeb8, 0x1a02, 0xec92\n"
-        ".hword 0x2010, 0xe28d, 0x0001, 0xe370\n"
-        ".hword 0x2a02, 0xecd2, 0x3ac1, 0xeef8\n"
-        ".hword 0x1a60, 0xeeb8, 0x0006, 0x11a0\n"
-        ".hword 0x0008, 0x01a0, 0x3000, 0xe1a0\n"
-        ".hword 0x0a22, 0xee30, 0x2003, 0xe1a0\n"
-        ".hword 0x1002, 0xe1a0, 0x0a83, 0xee73\n"
-        ".hword 0x3a61, 0xeeb8, 0x1a48, 0xee71\n"
-        ".hword 0x1a48, 0xee33, 0x8d41, 0xebfc\n"
-        ".hword 0x01b4, 0xe597, 0x4001, 0xe284\n"
-        ".hword 0x0004, 0xe150, 0xffbd, 0xcaff\n"
-        ".hword 0x0000, 0xe599, 0x1003, 0xe3a0\n"
-        ".hword 0x8655, 0xebfc, 0x1000, 0xe3a0\n"
-        ".hword 0x0001, 0xe3a0, 0xa24f, 0xebfc\n"
-        ".hword 0x2000, 0xe1a0, 0x0000, 0xe599\n"
-        ".hword 0x1003, 0xe3a0, 0x8663, 0xebfc\n"
-        ".hword 0x7b16, 0xe285, 0x7fa2, 0xe287\n"
-        ".hword 0x6000, 0xe3a0, 0x0000, 0xe597\n"
-        ".hword 0x0000, 0xe350, 0x800b, 0xc3a0\n"
-        ".hword 0x0024, 0xda00, 0x0086, 0xe086\n"
-        ".hword 0x0206, 0xe080, 0x0100, 0xe085\n"
-        ".hword 0x4b03, 0xe280, 0x4fa2, 0xe284\n"
-        ".hword 0x03b4, 0xe1d4, 0x0000, 0xe350\n"
-        ".hword 0x0018, 0x0a00, 0x0048, 0xe594\n"
-        ".hword 0x8392, 0xebfc, 0x0048, 0xe594\n"
-        ".hword 0x00ff, 0xe200, 0xa4fe, 0xebfa\n"
-        ".hword 0x0a0f, 0xed94, 0x0a05, 0xeddd\n"
-        ".hword 0x0044, 0xe594, 0x0ac0, 0xeeb8\n"
-        ".hword 0x1008, 0xe28d, 0x0a20, 0xee30\n"
-        ".hword 0x0a10, 0xedd4, 0x0ac0, 0xeebd\n"
-        ".hword 0x0a02, 0xec8d, 0x0101, 0xe881\n"
-        ".hword 0x0009, 0xe3a0, 0x0a0e, 0xed94\n"
-        ".hword 0x0a04, 0xeddd, 0x23b6, 0xe1d4\n"
-        ".hword 0x0ac0, 0xeeb8, 0x1000, 0xe594\n"
-        ".hword 0x0a20, 0xee30, 0x0ac0, 0xeebd\n"
-        ".hword 0x3a10, 0xee10, 0x4c86, 0xebfc\n"
-        ".hword 0x0000, 0xe597, 0x6001, 0xe286\n"
-        ".hword 0x0006, 0xe150, 0xffda, 0xcaff\n"
-        ".hword 0xf000, 0xe320, 0x8603, 0xebfc\n"
-        ".hword 0x0000, 0xe599, 0x1003, 0xe3a0\n"
-        ".hword 0x861d, 0xebfc, 0xd01c, 0xe28d\n"
-        ".hword 0x8b02, 0xecbd, 0x8ff0, 0xe8bd\n"
-        ".hword 0xf91c, 0x0049, 0xea00, 0x0044\n"
-        ".hword 0x8000, 0xf080, 0x8080, 0xff80\n"
-        ".hword 0x0000, 0x4000\n"
-    );
-};
+extern "C" void ui_func_0039d2ec(uint8_t* self) {
+    float out_vec[2];
+    reinterpret_cast<void (*)(uint8_t*, float*)>(0x00231d4c)(self + 0x164, out_vec);
+
+    const uint8_t* const g_cfg = reinterpret_cast<const uint8_t*>(0x0049f91c);
+    uint32_t* const g_44ea00 = reinterpret_cast<uint32_t*>(0x0044ea00);
+
+    auto draw_box = [&](const uint8_t* ent, uint32_t col, float shrink) {
+        const float x = static_cast<float>(*reinterpret_cast<const int32_t*>(ent + 0x1c)) + out_vec[0];
+        const float y = static_cast<float>(*reinterpret_cast<const int32_t*>(ent + 0x20)) + out_vec[1];
+        const float w = static_cast<float>(*reinterpret_cast<const uint32_t*>(ent + 0x24)) - shrink;
+        const float h = static_cast<float>(*reinterpret_cast<const uint32_t*>(ent + 0x28)) - shrink;
+        const float z = *reinterpret_cast<const float*>(ent + 0x2c);
+        reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t, uint32_t, float, float, float, float, float)>(
+            0x002c0b1c)(col, col, col, col, x, y, w, h, z);
+    };
+
+    auto draw_sprites = [&](uint32_t base_off, int32_t count, bool per_idx_layer) {
+        for (int32_t i = 0; i < count; ++i) {
+            const uint8_t* const ent = self + i * 76 + base_off;
+            if (*reinterpret_cast<const uint16_t*>(ent + 0x34) == 0u) {
+                continue;
+            }
+            reinterpret_cast<void (*)(uint32_t)>(0x002be4dc)(
+                *reinterpret_cast<const uint32_t*>(ent + 0x48));
+            reinterpret_cast<void (*)(uint32_t)>(0x00246a98)(
+                *reinterpret_cast<const uint32_t*>(ent + 0x48) & 0xffu);
+            const int32_t draw_x = static_cast<int32_t>(
+                static_cast<float>(*reinterpret_cast<const int32_t*>(ent + 0x38)) + out_vec[0]);
+            const int32_t draw_y = static_cast<int32_t>(
+                static_cast<float>(*reinterpret_cast<const int32_t*>(ent + 0x3c)) + out_vec[1]);
+            reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t, int32_t, int32_t, uint32_t, uint32_t, int32_t)>(
+                0x002b0908)(
+                9u,
+                *reinterpret_cast<const uint32_t*>(ent),
+                *reinterpret_cast<const uint16_t*>(ent + 0x36),
+                draw_x,
+                draw_y,
+                *reinterpret_cast<const uint32_t*>(ent + 0x40),
+                *reinterpret_cast<const uint32_t*>(ent + 0x44),
+                per_idx_layer ? (i * 2 + 11) : 11);
+        }
+    };
+
+    if (*reinterpret_cast<const uint32_t*>(g_cfg + 0x3e0) == 0u) {
+        const uint32_t tok = reinterpret_cast<uint32_t (*)(uint32_t, uint32_t)>(0x002c5f7c)(1u, 1u);
+        reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t)>(0x002befdc)(*g_44ea00, 3u, tok);
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002c1d3c)(*g_44ea00, 0u);
+        for (int32_t i = 0; i < *reinterpret_cast<const int32_t*>(self + 0x121b4); ++i) {
+            const uint8_t* const ent = self + i * 48 + 0x61b4;
+            if (ent[0] != 0u && ent[1] != 0u) {
+                draw_box(ent, 0xf0808000u, 0.0f);
+            }
+        }
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002bef88)(*g_44ea00, 3u);
+    }
+
+    {
+        const uint32_t tok = reinterpret_cast<uint32_t (*)(uint32_t, uint32_t)>(0x002c5f7c)(3u, 0u);
+        reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t)>(0x002befdc)(*g_44ea00, 3u, tok);
+        draw_sprites(0x5a90u, *reinterpret_cast<const int32_t*>(self + 0x61b0), true);
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002bef88)(*g_44ea00, 3u);
+    }
+
+    if (*(g_cfg + 0x3e4) != 0u) {
+        const uint32_t tok = reinterpret_cast<uint32_t (*)(uint32_t, uint32_t)>(0x002c5f7c)(1u, 0u);
+        reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t)>(0x002befdc)(*g_44ea00, 3u, tok);
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002c1d3c)(*g_44ea00, 0u);
+        for (int32_t i = 0; i < *reinterpret_cast<const int32_t*>(self + 0x121b4); ++i) {
+            const uint8_t* const ent = self + i * 48 + 0x61b4;
+            const bool neg = (*reinterpret_cast<const int32_t*>(ent + 8) == -1);
+            if (ent[0] != 0u && ent[1] != 0u) {
+                draw_box(ent, neg ? 0x8080ff80u : 0xff808080u, 2.0f);
+            } else if (*reinterpret_cast<const int16_t*>(ent + 6) == *reinterpret_cast<const int8_t*>(self + 0x60)) {
+                draw_box(ent, neg ? 0x8080fb84u : 0xff808040u, 2.0f);
+            }
+        }
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002bef88)(*g_44ea00, 3u);
+    }
+
+    {
+        const uint32_t tok = reinterpret_cast<uint32_t (*)(uint32_t, uint32_t)>(0x002c5f7c)(1u, 0u);
+        reinterpret_cast<void (*)(uint32_t, uint32_t, uint32_t)>(0x002befdc)(*g_44ea00, 3u, tok);
+        draw_sprites(0xe88u, *reinterpret_cast<const int32_t*>(self + 0x5a88), false);
+        reinterpret_cast<void (*)()>(0x002bef14)();
+        reinterpret_cast<void (*)(uint32_t, uint32_t)>(0x002bef88)(*g_44ea00, 3u);
+    }
+}
 
 // DECOMP_FUNC(0x001dfb60, 1116)
 extern "C" __attribute__((naked)) void ui_func_001dfb60() {
