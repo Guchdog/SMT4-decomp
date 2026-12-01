@@ -6893,7 +6893,7 @@ address,size,status,category,name,src_file
 0x00302764,12,matching,unknown,func_00302764,src/engine/leaf_matching.cpp
 0x00302770,40,non_matching,unknown,func_00302770,src/engine/leaf_batch31_b.cpp
 0x00302798,3044,matching,engine,engine_func_00302798,src/engine/leaf_batch44_a.cpp
-0x0030337c,272,matching,unknown,func_0030337c,src/engine/leaf_batch38_b.cpp
+0x0030337c,272,non_matching,unknown,func_0030337c,src/engine/leaf_batch38_b.cpp
 0x0030348c,64,matching,unknown,func_0030348c,src/engine/leaf_batch15_c.cpp
 0x003034cc,928,matching,ui,ui_func_003034cc,src/engine/leaf_batch43_b.cpp
 0x0030386c,576,matching,unknown,func_0030386c,src/engine/leaf_batch42_b.cpp
