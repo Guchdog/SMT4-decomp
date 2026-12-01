@@ -19,14 +19,8 @@ extern "C" uint8_t* func_00200b1c(int32_t a0) {
 }
 
 // DECOMP_FUNC(0x002013d4, 20)
-extern "C" __attribute__((naked)) void camp_func_002013d4() {
-    asm volatile(
-        "ldr r1, [pc, #8]\n"
-        "ldr r1, [r1]\n"
-        "strb r0, [r1, #0x25]\n"
-        "bx lr\n"
-        ".word 0x0043e278\n"
-    );
+extern "C" void camp_func_002013d4(uint32_t a0) {
+    (*reinterpret_cast<uint8_t**>(0x0043e278))[0x25] = static_cast<uint8_t>(a0);
 }
 
 // DECOMP_FUNC(0x00201440, 24)
