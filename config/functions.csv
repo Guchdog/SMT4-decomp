@@ -7640,7 +7640,7 @@ address,size,status,category,name,src_file
 0x003387b8,384,matching,script_vm,script_vm_func_003387b8,src/engine/leaf_batch25_c.cpp
 0x00338938,80,matching,script_vm,script_vm_func_00338938,src/engine/leaf_batch25_c.cpp
 0x00338988,60,non_matching,ui,ui_func_00338988,src/engine/leaf_batch31_a.cpp
-0x003389c4,1092,matching,camp,camp_func_003389c4,src/engine/leaf_batch46_a.cpp
+0x003389c4,1092,non_matching,camp,camp_func_003389c4,src/engine/leaf_batch46_a.cpp
 0x00338e08,8,matching,camp,camp_func_00338e08,src/engine/leaf_batch36_c.cpp
 0x00338e10,92,matching,battle,battle_func_00338e10,src/engine/leaf_batch23_c.cpp
 0x00338e6c,196,matching,script_vm,script_vm_func_00338e6c,src/engine/leaf_batch25_c.cpp
