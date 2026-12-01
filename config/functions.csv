@@ -7442,7 +7442,7 @@ address,size,status,category,name,src_file
 0x0032715c,16,matching,unknown,func_0032715c,src/engine/leaf_batch37_a.cpp
 0x0032716c,68,matching,ui,ui_func_0032716c,src/engine/leaf_batch29_c.cpp
 0x003271b0,32,matching,unknown,func_003271b0,src/engine/leaf_batch37_b.cpp
-0x003271d0,1060,matching,ui,ui_func_003271d0,src/engine/leaf_batch46_a.cpp
+0x003271d0,1060,non_matching,ui,ui_func_003271d0,src/engine/leaf_batch46_a.cpp
 0x003275f4,64,matching,script_vm,script_vm_func_003275f4,src/engine/leaf_batch24_c.cpp
 0x00327634,488,matching,engine,Npc2d_func_00327634,src/engine/asd_render_ui.cpp
 0x0032781c,112,matching,battle,battle_func_0032781c,src/engine/leaf_batch22_c.cpp
