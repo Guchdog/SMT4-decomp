@@ -2670,7 +2670,7 @@ address,size,status,category,name,src_file
 0x00200410,44,matching,camp,camp_func_00200410,src/engine/leaf_batch19_a.cpp
 0x0020043c,76,matching,camp,camp_func_0020043c,src/engine/leaf_batch27_b.cpp
 0x00200488,984,matching,unknown,func_00200488,src/engine/leaf_batch40_a.cpp
-0x00200860,28,matching,unknown,func_00200860,src/engine/leaf_batch20_b.cpp
+0x00200860,28,non_matching,unknown,func_00200860,src/engine/leaf_batch20_b.cpp
 0x0020087c,56,matching,engine,engine_func_0020087c,src/engine/leaf_batch29_b.cpp
 0x002008b4,248,matching,engine,engine_func_002008b4,src/engine/leaf_batch32_b.cpp
 0x002009ac,20,matching,battle,battle_func_002009ac,src/engine/leaf_batch38_a.cpp

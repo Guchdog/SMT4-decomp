@@ -6,16 +6,10 @@ extern "C" int camp_func_002003f8() {
     return *reinterpret_cast<uint32_t*>(0x0043db10) != 0 ? 1 : 0;
 }
 // DECOMP_FUNC(0x00200860, 28)
-extern "C" __attribute__((naked)) void func_00200860() {
-    asm volatile(
-        "ldr r1, [pc, #0x10]\n"
-        "mov r2, #3\n"
-        "ldr r1, [r1]\n"
-        "str r2, [r1, #0x14]\n"
-        "strh r0, [r1, #0x18]\n"
-        "bx lr\n"
-        ".word 0x0043e0f8\n"
-    );
+extern "C" void func_00200860(uint32_t a0) {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0043e0f8);
+    *reinterpret_cast<int32_t*>(p + 0x14) = 3;
+    *reinterpret_cast<uint16_t*>(p + 0x18) = static_cast<uint16_t>(a0);
 }
 
 // DECOMP_FUNC(0x00200b1c, 28)
