@@ -7673,7 +7673,7 @@ address,size,status,category,name,src_file
 0x0033a648,396,matching,battle,btlMain_func_0033a648,src/engine/leaf_batch44_b.cpp
 0x0033a7d4,76,matching,script_vm,script_vm_func_0033a7d4,src/engine/leaf_batch16_a.cpp
 0x0033a820,132,matching,ui,ui_func_0033a820,src/engine/leaf_batch16_b.cpp
-0x0033a8a4,272,matching,script_vm,script_vm_func_0033a8a4,src/engine/leaf_batch38_b.cpp
+0x0033a8a4,272,non_matching,script_vm,script_vm_func_0033a8a4,src/engine/leaf_batch38_b.cpp
 0x0033a9b4,120,matching,nn_sdk,nn_sdk_func_0033a9b4,src/engine/leaf_batch16_b.cpp
 0x0033aa2c,1120,non_matching,ui,ui_func_0033aa2c,src/engine/leaf_batch45_c.cpp
 0x0033ae8c,416,matching,engine,engine_func_0033ae8c,src/engine/leaf_batch25_c.cpp
