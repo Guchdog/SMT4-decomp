@@ -10173,7 +10173,7 @@ address,size,status,category,name,src_file
 0x003e2270,544,matching,unknown,func_003e2270,src/engine/leaf_batch44_c.cpp
 0x003e2490,260,matching,unknown,func_003e2490,src/engine/leaf_batch29_c.cpp
 0x003e2594,244,matching,engine,engine_func_003e2594,src/engine/leaf_batch43_a.cpp
-0x003e2688,1052,matching,ui,ui_func_003e2688,src/engine/leaf_batch46_a.cpp
+0x003e2688,1052,non_matching,ui,ui_func_003e2688,src/engine/leaf_batch46_a.cpp
 0x003e2aa4,252,matching,unknown,func_003e2aa4,src/engine/leaf_batch29_c.cpp
 0x003e2ba0,388,matching,ui,ui_func_003e2ba0,src/engine/leaf_batch28_c.cpp
 0x003e2d24,284,matching,unknown,func_003e2d24,src/engine/leaf_batch16_c.cpp
