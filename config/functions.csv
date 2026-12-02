@@ -2905,7 +2905,7 @@ address,size,status,category,name,src_file
 0x00215a68,248,non_matching,ui,StatusDown_SetPartySlots,src/ui/status_down.cpp
 0x00215b60,64,non_matching,unknown,func_00215b60,src/engine/leaf_batch20_b.cpp
 0x00215ba0,32,non_matching,script_vm,script_vm_func_00215ba0,src/engine/leaf_batch20_b.cpp
-0x00215bc0,24,matching,camp,camp_func_00215bc0,src/engine/leaf_batch20_b.cpp
+0x00215bc0,24,non_matching,camp,camp_func_00215bc0,src/engine/leaf_batch20_b.cpp
 0x00215bd8,148,non_matching,script_vm,script_vm_func_00215bd8,src/engine/leaf_batch30_c.cpp
 0x00215c6c,3092,matching,ui,ui_func_00215c6c,src/engine/leaf_batch46_c.cpp
 0x00216880,52,matching,camp,camp_func_00216880,src/engine/leaf_batch26_b.cpp

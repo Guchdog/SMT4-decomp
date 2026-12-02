@@ -180,15 +180,9 @@ extern "C" int script_vm_func_00215ba0() {
 }
 
 // DECOMP_FUNC(0x00215bc0, 24)
-extern "C" __attribute__((naked)) void camp_func_00215bc0() {
-    asm volatile(
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r0, [r0]\n"
-        "add r0, r0, #0x500\n"
-        "ldrsb r0, [r0, #0xc5]\n"
-        "bx lr\n"
-        ".word 0x0043dd50\n"
-    );
+extern "C" int32_t camp_func_00215bc0() {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0043dd50);
+    return *reinterpret_cast<const int8_t*>(p + 0x5c5);
 }
 
 // DECOMP_FUNC(0x002168b4, 28)
