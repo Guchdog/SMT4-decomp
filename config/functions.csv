@@ -10943,7 +10943,7 @@ address,size,status,category,name,src_file
 0x003f9e74,236,matching,unknown,func_003f9e74,src/engine/leaf_batch35_b.cpp
 0x003f9f60,252,matching,unknown,func_003f9f60,src/engine/leaf_batch34_a.cpp
 0x003fa05c,2928,matching,script_vm,script_vm_func_003fa05c,src/engine/leaf_batch44_a.cpp
-0x003fabcc,276,matching,unknown,func_003fabcc,src/engine/leaf_batch38_b.cpp
+0x003fabcc,276,non_matching,unknown,func_003fabcc,src/engine/leaf_batch38_b.cpp
 0x003face0,1640,matching,unknown,func_003face0,src/engine/leaf_batch43_a.cpp
 0x003fb348,420,matching,unknown,func_003fb348,src/engine/leaf_batch43_a.cpp
 0x003fb4ec,8,matching,unknown,func_003fb4ec,src/engine/leaf_batch36_c.cpp
