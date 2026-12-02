@@ -9071,7 +9071,7 @@ address,size,status,category,name,src_file
 0x003846b0,584,matching,script_vm,script_vm_func_003846b0,src/engine/leaf_batch42_b.cpp
 0x003848f8,280,matching,ui,ui_func_003848f8,src/engine/leaf_batch36_b.cpp
 0x00384a10,184,matching,script_vm,script_vm_func_00384a10,src/engine/leaf_batch37_c.cpp
-0x00384ac8,280,matching,engine,engine_func_00384ac8,src/engine/leaf_batch38_b.cpp
+0x00384ac8,280,non_matching,engine,engine_func_00384ac8,src/engine/leaf_batch38_b.cpp
 0x00384be0,264,matching,script_vm,script_vm_func_00384be0,src/engine/leaf_batch40_b.cpp
 0x00384ce8,224,matching,ui,ui_func_00384ce8,src/engine/leaf_batch43_c.cpp
 0x00384dc8,48,non_matching,ui,ui_func_00384dc8,src/engine/leaf_batch31_a.cpp
