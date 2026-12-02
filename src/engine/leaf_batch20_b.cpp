@@ -164,25 +164,13 @@ extern "C" int32_t engine_func_00215928() {
 }
 
 // DECOMP_FUNC(0x00215b60, 64)
-extern "C" __attribute__((naked)) void func_00215b60() {
-    asm volatile(
-        "ldr r1, [pc, #0x34]\n"
-        "ldr r2, [pc, #0x30]\n"
-        "ldr r1, [r1, #4]\n"
-        "ldr r2, [r2, #4]\n"
-        "add r1, r1, #0x9000\n"
-        "add r1, r1, #0x870\n"
-        "add r3, r2, #0x8c\n"
-        "ldr r2, [r1]\n"
-        "add r1, r3, #0x9400\n"
-        "add r1, r1, #0x3e4\n"
-        "cmp r2, r0\n"
-        "movlo r0, #0\n"
-        "subhs r0, r2, r0\n"
-        "str r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0043e2a8\n"
-    );
+extern "C" uint32_t func_00215b60(uint32_t a0) {
+    uint8_t* base = *reinterpret_cast<uint8_t**>(0x0043e2ac);
+    uint32_t* val = reinterpret_cast<uint32_t*>(base + 0x9870);
+    uint32_t cur = *val;
+    uint32_t res = (cur < a0) ? 0u : (cur - a0);
+    *val = res;
+    return res;
 }
 
 // DECOMP_FUNC(0x00215ba0, 32)
