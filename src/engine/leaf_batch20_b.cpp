@@ -127,24 +127,14 @@ extern "C" void func_0021176c(uint32_t a0, uint32_t a1) {
 }
 
 // DECOMP_FUNC(0x002117e8, 60)
-extern "C" __attribute__((naked)) void func_002117e8() {
-    asm volatile(
-        "ldr r1, [pc, #0x30]\n"
-        "str r4, [sp, #-4]!\n"
-        "mov r2, r0\n"
-        "mov r4, #3\n"
-        "ldr r1, [r1, #8]\n"
-        "mov r3, #0\n"
-        "mov r0, #1\n"
-        "strb r4, [r1, #0x7c]\n"
-        "str r2, [r1, #0x70]\n"
-        "str r2, [r1, #0x74]\n"
-        "strb r3, [r1, #0x81]\n"
-        "str r3, [r1, #0x64]\n"
-        "pop {r4}\n"
-        "bx lr\n"
-        ".word 0x0043e188\n"
-    );
+extern "C" int func_002117e8(uint32_t a0) {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0043e190);
+    p[0x7c] = 3;
+    *reinterpret_cast<uint32_t*>(p + 0x70) = a0;
+    *reinterpret_cast<uint32_t*>(p + 0x74) = a0;
+    p[0x81] = 0;
+    *reinterpret_cast<uint32_t*>(p + 0x64) = 0;
+    return 1;
 }
 
 // DECOMP_FUNC(0x00211b44, 40)
