@@ -119,17 +119,11 @@ extern "C" int camp_func_00211688() {
 }
 
 // DECOMP_FUNC(0x0021176c, 32)
-extern "C" __attribute__((naked)) void func_0021176c() {
-    asm volatile(
-        "ldr r2, [pc, #0x14]\n"
-        "mov r3, #2\n"
-        "ldr r2, [r2]\n"
-        "str r3, [r2, #0x14]\n"
-        "strh r0, [r2, #0x18]\n"
-        "strb r1, [r2, #0x11]\n"
-        "bx lr\n"
-        ".word 0x0043e0f8\n"
-    );
+extern "C" void func_0021176c(uint32_t a0, uint32_t a1) {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0043e0f8);
+    *reinterpret_cast<int32_t*>(p + 0x14) = 2;
+    *reinterpret_cast<uint16_t*>(p + 0x18) = static_cast<uint16_t>(a0);
+    p[0x11] = static_cast<uint8_t>(a1);
 }
 
 // DECOMP_FUNC(0x002117e8, 60)
