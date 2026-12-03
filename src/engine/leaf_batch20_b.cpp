@@ -279,16 +279,12 @@ extern "C" int ui_func_002253c8() {
 }
 
 // DECOMP_FUNC(0x002253e0, 28)
-extern "C" __attribute__((naked)) void camp_func_002253e0() {
-    asm volatile(
-        "ldr r0, [pc, #0x10]\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0\n"
-        "addne r0, r0, #0x200\n"
-        "ldrsbne r0, [r0, #0xf5]\n"
-        "bx lr\n"
-        ".word 0x00434210\n"
-    );
+extern "C" int32_t camp_func_002253e0() {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x00434210);
+    if (p == nullptr) {
+        return 0;
+    }
+    return *reinterpret_cast<const int8_t*>(p + 0x2f5);
 }
 
 // DECOMP_FUNC(0x00225704, 76)
