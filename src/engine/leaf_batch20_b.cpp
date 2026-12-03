@@ -295,16 +295,14 @@ extern "C" float func_00225704(float s0, float s1, float s2, float s3, float s4,
 }
 
 // DECOMP_FUNC(0x00228b14, 28)
-extern "C" __attribute__((naked)) void func_00228b14() {
-    asm volatile(
-        "cmp r1, #0\n"
-        "vldrne s1, [pc, #8]\n"
-        "vldreq s1, [pc, #8]\n"
-        "vmul.f32 s0, s0, s1\n"
-        "bx lr\n"
-        ".word 0x3fc00000\n"
-        ".word 0x3f2aaaab\n"
-    );
+extern "C" float func_00228b14(float s0, int32_t a0, int32_t a1) {
+    (void)a0;
+    union {
+        uint32_t u;
+        float f;
+    } c = {0x3f2aaaabU};
+    float scale = (a1 != 0) ? 1.5f : c.f;
+    return s0 * scale;
 }
 
 // DECOMP_FUNC(0x00229c68, 60)

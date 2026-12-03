@@ -3170,7 +3170,7 @@ address,size,status,category,name,src_file
 0x002283b4,1512,non_matching,ui,ui_func_002283b4,src/engine/leaf_batch45_c.cpp
 0x0022899c,296,matching,ui,ui_func_0022899c,src/engine/leaf_batch32_b.cpp
 0x00228ac4,80,matching,script_vm,script_vm_func_00228ac4,src/engine/leaf_batch29_b.cpp
-0x00228b14,28,matching,unknown,func_00228b14,src/engine/leaf_batch20_b.cpp
+0x00228b14,28,non_matching,unknown,func_00228b14,src/engine/leaf_batch20_b.cpp
 0x00228b30,1788,matching,ui,ui_func_00228b30,src/engine/leaf_batch46_b.cpp
 0x0022922c,128,non_matching,unknown,func_0022922c,src/engine/leaf_batch30_c.cpp
 0x002292ac,1476,matching,ui,ui_func_002292ac,src/engine/leaf_batch44_a.cpp
