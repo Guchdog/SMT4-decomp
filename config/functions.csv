@@ -3019,7 +3019,7 @@ address,size,status,category,name,src_file
 0x00220888,880,matching,unknown,func_00220888,src/engine/leaf_batch32_b.cpp
 0x00220bf8,24,non_matching,unknown,func_00220bf8,src/engine/leaf_batch20_b.cpp
 0x00220c10,24,non_matching,camp,camp_func_00220c10,src/engine/leaf_batch20_b.cpp
-0x00220c28,20,matching,ui,ui_func_00220c28,src/engine/leaf_batch20_b.cpp
+0x00220c28,20,non_matching,ui,ui_func_00220c28,src/engine/leaf_batch20_b.cpp
 0x00220c3c,32,matching,unknown,func_00220c3c,src/engine/leaf_batch18_b.cpp
 0x00220c5c,516,matching,ui,ui_func_00220c5c,src/engine/leaf_batch32_b.cpp
 0x00220e60,84,matching,camp,camp_func_00220e60,src/engine/leaf_batch34_b.cpp
