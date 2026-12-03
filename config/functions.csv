@@ -3112,7 +3112,7 @@ address,size,status,category,name,src_file
 0x002253e0,28,non_matching,camp,camp_func_002253e0,src/engine/leaf_batch20_b.cpp
 0x002253fc,636,matching,ui,ui_func_002253fc,src/engine/leaf_batch42_b.cpp
 0x00225678,140,matching,unknown,func_00225678,src/engine/leaf_batch25_b.cpp
-0x00225704,76,matching,unknown,func_00225704,src/engine/leaf_batch20_b.cpp
+0x00225704,76,non_matching,unknown,func_00225704,src/engine/leaf_batch20_b.cpp
 0x00225750,212,matching,unknown,func_00225750,src/engine/leaf_batch42_c.cpp
 0x00225824,592,matching,unknown,func_00225824,src/engine/leaf_batch16_c.cpp
 0x00225a74,172,matching,battle,battle_func_00225a74,src/engine/leaf_batch35_b.cpp

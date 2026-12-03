@@ -288,28 +288,10 @@ extern "C" int32_t camp_func_002253e0() {
 }
 
 // DECOMP_FUNC(0x00225704, 76)
-extern "C" __attribute__((naked)) void func_00225704() {
-    asm volatile(
-        "vdiv.f32 s6, s4, s5\n"
-        "vldr s10, [pc, #0x34]\n"
-        "vldr s7, [pc, #0x34]\n"
-        "vldr s9, [pc, #0x34]\n"
-        "vsub.f32 s8, s0, s2\n"
-        "vnmls.f32 s7, s6, s10\n"
-        "vsub.f32 s2, s6, s9\n"
-        "vmul.f32 s3, s6, s3\n"
-        "vmul.f32 s5, s6, s6\n"
-        "vmul.f32 s6, s8, s7\n"
-        "vmul.f32 s1, s2, s1\n"
-        "vmul.f32 s2, s4, s2\n"
-        "vmla.f32 s0, s6, s5\n"
-        "vadd.f32 s1, s1, s3\n"
-        "vmla.f32 s0, s2, s1\n"
-        "bx lr\n"
-        ".word 0x40000000\n"
-        ".word 0x40400000\n"
-        ".word 0x3f800000\n"
-    );
+extern "C" float func_00225704(float s0, float s1, float s2, float s3, float s4, float s5) {
+    float t = s4 / s5;
+    float tm1 = t - 1.0f;
+    return s0 + (s0 - s2) * (2.0f * t - 3.0f) * (t * t) + (s4 * tm1) * (tm1 * s1 + t * s3);
 }
 
 // DECOMP_FUNC(0x00228b14, 28)
