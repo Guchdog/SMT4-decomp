@@ -6849,7 +6849,7 @@ address,size,status,category,name,src_file
 0x002ff4c4,292,non_matching,engine,engine_func_002ff4c4,src/engine/leaf_batch38_b.cpp
 0x002ff5e8,344,matching,engine,engine_func_002ff5e8,src/engine/leaf_batch38_b.cpp
 0x002ff740,488,matching,battle,battle_func_002ff740,src/engine/leaf_batch40_a.cpp
-0x002ff928,292,matching,engine,engine_func_002ff928,src/engine/leaf_batch38_b.cpp
+0x002ff928,292,non_matching,engine,engine_func_002ff928,src/engine/leaf_batch38_b.cpp
 0x002ffa4c,304,matching,engine,engine_func_002ffa4c,src/engine/leaf_batch38_b.cpp
 0x002ffb7c,272,matching,ui,ui_func_002ffb7c,src/engine/leaf_batch35_b.cpp
 0x002ffc8c,264,matching,ui,ui_func_002ffc8c,src/engine/leaf_batch35_b.cpp
