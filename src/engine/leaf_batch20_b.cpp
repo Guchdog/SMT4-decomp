@@ -224,27 +224,18 @@ extern "C" void ui_func_00220c28(uint32_t a0) {
 }
 
 // DECOMP_FUNC(0x00221678, 72)
-extern "C" __attribute__((naked)) void func_00221678() {
-    asm volatile(
-        "ldr r1, [pc, #0x38]\n"
-        "ldr r3, [pc, #0x38]\n"
-        "mov r0, #0\n"
-        "str r0, [r1, #0x60]\n"
-        "str r0, [r1, #0x64]\n"
-        "str r0, [r1, #0x68]\n"
-        "ldr r1, [r3, #0x10]\n"
-        "add r2, r3, #0x70\n"
-        "orr r1, r1, #0x10\n"
-        "str r1, [r3, #0x10]\n"
-        "ldr r1, [r2, #0x10]\n"
-        "orr r1, r1, #0x10\n"
-        "str r1, [r2, #0x10]\n"
-        "str r0, [r3, #0xc]\n"
-        "str r0, [r2, #0xc]\n"
-        "bx lr\n"
-        ".word 0x0044ea80\n"
-        ".word 0x0044fd88\n"
-    );
+extern "C" int func_00221678() {
+    uint8_t* p1 = reinterpret_cast<uint8_t*>(0x0044ea80);
+    *reinterpret_cast<uint32_t*>(p1 + 0x60) = 0;
+    *reinterpret_cast<uint32_t*>(p1 + 0x64) = 0;
+    *reinterpret_cast<uint32_t*>(p1 + 0x68) = 0;
+
+    uint8_t* p2 = reinterpret_cast<uint8_t*>(0x0044fd88);
+    *reinterpret_cast<uint32_t*>(p2 + 0x10) |= 0x10u;
+    *reinterpret_cast<uint32_t*>(p2 + 0x80) |= 0x10u;
+    *reinterpret_cast<uint32_t*>(p2 + 0x0c) = 0;
+    *reinterpret_cast<uint32_t*>(p2 + 0x7c) = 0;
+    return 0;
 }
 
 // DECOMP_FUNC(0x00221a60, 24)
