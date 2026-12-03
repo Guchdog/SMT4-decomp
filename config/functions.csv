@@ -3001,7 +3001,7 @@ address,size,status,category,name,src_file
 0x0021edec,40,matching,engine,engine_func_0021edec,src/engine/leaf_batch26_b.cpp
 0x0021ee14,1416,matching,shop,shopMain_DrawDown,src/shop/shop.cpp
 0x0021f39c,92,non_matching,camp,camp_func_0021f39c,src/engine/leaf_batch32_b.cpp
-0x0021f3f8,24,matching,script_vm,script_vm_func_0021f3f8,src/engine/leaf_batch20_b.cpp
+0x0021f3f8,24,non_matching,script_vm,script_vm_func_0021f3f8,src/engine/leaf_batch20_b.cpp
 0x0021f410,44,matching,engine,engine_func_0021f410,src/engine/leaf_batch26_b.cpp
 0x0021f43c,68,matching,engine,engine_func_0021f43c,src/engine/leaf_batch29_b.cpp
 0x0021f480,316,matching,engine,engine_func_0021f480,src/engine/leaf_batch41_a.cpp
