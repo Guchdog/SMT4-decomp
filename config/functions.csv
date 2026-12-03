@@ -6800,7 +6800,7 @@ address,size,status,category,name,src_file
 0x002fccd4,16,matching,unknown,func_002fccd4,src/engine/leaf_batch17_a.cpp
 0x002fcce4,60,matching,unknown,func_002fcce4,src/engine/leaf_batch27_b.cpp
 0x002fcd20,4160,matching,engine,EffectEditor_func_002fcd20,src/engine/asd_model.cpp
-0x002fdd60,304,matching,ui,ui_func_002fdd60,src/engine/leaf_batch38_b.cpp
+0x002fdd60,304,non_matching,ui,ui_func_002fdd60,src/engine/leaf_batch38_b.cpp
 0x002fde90,44,matching,unknown,func_002fde90,src/engine/leaf_batch23_b.cpp
 0x002fdebc,60,matching,unknown,func_002fdebc,src/engine/leaf_batch29_b.cpp
 0x002fdef8,8,matching,battle,battle_func_002fdef8,src/engine/leaf_batch36_c.cpp
