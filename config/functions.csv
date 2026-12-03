@@ -6714,7 +6714,7 @@ address,size,status,category,name,src_file
 0x002f70c0,72,matching,engine,engine_func_002f70c0,src/engine/leaf_batch27_b.cpp
 0x002f7108,96,non_matching,battle,battle_func_002f7108,src/engine/leaf_batch30_b.cpp
 0x002f7168,280,matching,ui,ui_func_002f7168,src/engine/leaf_batch35_b.cpp
-0x002f7280,288,matching,engine,engine_func_002f7280,src/engine/leaf_batch38_b.cpp
+0x002f7280,288,non_matching,engine,engine_func_002f7280,src/engine/leaf_batch38_b.cpp
 0x002f73a0,60,matching,engine,engine_func_002f73a0,src/engine/leaf_batch24_b.cpp
 0x002f73dc,272,matching,ui,ui_func_002f73dc,src/engine/leaf_batch35_b.cpp
 0x002f74ec,288,matching,ui,ui_func_002f74ec,src/engine/leaf_batch38_b.cpp
