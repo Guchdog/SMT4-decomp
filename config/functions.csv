@@ -6764,7 +6764,7 @@ address,size,status,category,name,src_file
 0x002f9f4c,8,matching,unknown,func_002f9f4c,src/engine/leaf_matching.cpp
 0x002f9f54,3636,matching,unknown,func_002f9f54,src/engine/runtime_blocks2.cpp
 0x002fad88,92,matching,unknown,func_002fad88,src/engine/leaf_batch37_c.cpp
-0x002fade4,292,matching,engine,effPolygonWind_func_002fade4,src/engine/leaf_batch38_b.cpp
+0x002fade4,292,non_matching,engine,effPolygonWind_func_002fade4,src/engine/leaf_batch38_b.cpp
 0x002faf08,12,matching,unknown,func_002faf08,src/engine/leaf_matching.cpp
 0x002faf14,40,matching,unknown,func_002faf14,src/engine/leaf_batch23_b.cpp
 0x002faf3c,16,matching,script_vm,script_vm_func_002faf3c,src/engine/leaf_batch17_a.cpp
