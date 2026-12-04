@@ -3272,7 +3272,7 @@ address,size,status,category,name,src_file
 0x0022e694,32,matching,ui,Status_SetFlag1E65,src/ui/status.cpp
 0x0022e6b4,24,matching,ui,Status_IsActive,src/ui/status.cpp
 0x0022e6cc,248,matching,shop,shop_func_0022e6cc,src/engine/leaf_batch32_b.cpp
-0x0022e7c4,24,matching,unknown,func_0022e7c4,src/engine/leaf_batch20_b.cpp
+0x0022e7c4,24,non_matching,unknown,func_0022e7c4,src/engine/leaf_batch20_b.cpp
 0x0022e7dc,248,matching,shop,shop_func_0022e7dc,src/engine/leaf_batch43_a.cpp
 0x0022e8d4,216,matching,shop,shop_func_0022e8d4,src/engine/leaf_batch40_b.cpp
 0x0022e9ac,528,matching,shop,shop_func_0022e9ac,src/engine/leaf_batch16_a.cpp
