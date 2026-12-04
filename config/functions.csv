@@ -5990,7 +5990,7 @@ address,size,status,category,name,src_file
 0x002cbde4,252,matching,engine,engine_func_002cbde4,src/engine/leaf_batch37_c.cpp
 0x002cbee0,88,matching,engine,engine_func_002cbee0,src/engine/leaf_batch29_b.cpp
 0x002cbf38,164,non_matching,engine,engine_func_002cbf38,src/engine/leaf_batch32_c.cpp
-0x002cbfdc,308,matching,script_vm,script_vm_func_002cbfdc,src/engine/leaf_batch38_b.cpp
+0x002cbfdc,308,non_matching,script_vm,script_vm_func_002cbfdc,src/engine/leaf_batch38_b.cpp
 0x002cc110,108,matching,script_vm,script_vm_func_002cc110,src/engine/leaf_batch37_c.cpp
 0x002cc17c,16,matching,unknown,func_002cc17c,src/engine/leaf_batch21_b.cpp
 0x002cc18c,16,matching,unknown,func_002cc18c,src/engine/leaf_batch21_b.cpp
