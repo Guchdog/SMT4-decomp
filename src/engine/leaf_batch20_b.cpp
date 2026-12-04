@@ -315,13 +315,8 @@ extern "C" void func_00229c68(const uint8_t* const* a0) {
 }
 
 // DECOMP_FUNC(0x0022a018, 16)
-extern "C" __attribute__((naked)) void camp_func_0022a018() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldr r0, [r0, #0xc]\n"
-        "bx lr\n"
-        ".word 0x0043e2a8\n"
-    );
+extern "C" uint32_t camp_func_0022a018() {
+    return *reinterpret_cast<uint32_t*>(0x0043e2b4);
 }
 
 // DECOMP_FUNC(0x0022af18, 24)
