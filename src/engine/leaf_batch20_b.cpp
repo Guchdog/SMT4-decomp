@@ -329,14 +329,8 @@ extern "C" void ui_func_0022af18(uint32_t a0, uint32_t a1) {
 }
 
 // DECOMP_FUNC(0x0022b130, 20)
-extern "C" __attribute__((naked)) void engine_func_0022b130() {
-    asm volatile(
-        "ldr r1, [pc, #8]\n"
-        "ldr r1, [r1]\n"
-        "strb r0, [r1, #0x20]\n"
-        "bx lr\n"
-        ".word 0x0043e128\n"
-    );
+extern "C" void engine_func_0022b130(uint32_t a0) {
+    (*reinterpret_cast<uint8_t**>(0x0043e128))[0x20] = static_cast<uint8_t>(a0);
 }
 
 // DECOMP_FUNC(0x0022cb04, 24)
