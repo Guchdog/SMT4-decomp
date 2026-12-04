@@ -3333,7 +3333,7 @@ address,size,status,category,name,src_file
 0x00231d60,216,matching,camp,camp_func_00231d60,src/engine/leaf_batch32_b.cpp
 0x00231e38,136,matching,unknown,func_00231e38,src/engine/leaf_batch25_b.cpp
 0x00231ec0,132,matching,ui,ui_func_00231ec0,src/engine/leaf_batch38_c.cpp
-0x00231f44,20,matching,unknown,func_00231f44,src/engine/leaf_batch20_b.cpp
+0x00231f44,20,non_matching,unknown,func_00231f44,src/engine/leaf_batch20_b.cpp
 0x00231f58,20,matching,unknown,func_00231f58,src/engine/leaf_batch20_b.cpp
 0x00231f6c,20,matching,unknown,func_00231f6c,src/engine/leaf_batch20_b.cpp
 0x00231f80,1896,matching,ui,ui_func_00231f80,src/engine/leaf_batch43_a.cpp
