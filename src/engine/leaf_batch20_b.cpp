@@ -306,24 +306,12 @@ extern "C" float func_00228b14(float s0, int32_t a0, int32_t a1) {
 }
 
 // DECOMP_FUNC(0x00229c68, 60)
-extern "C" __attribute__((naked)) void func_00229c68() {
-    asm volatile(
-        "ldr r1, [r0]\n"
-        "ldr ip, [pc, #0x2c]\n"
-        "ldr r2, [pc, #0x24]\n"
-        "ldr r0, [r1, #0x84]\n"
-        "ldr r3, [r1, #0x7c]\n"
-        "ldr r1, [r2, #4]\n"
-        "mul r0, r0, ip\n"
-        "tst r3, #1\n"
-        "add r0, r1, r0, lsl #2\n"
-        "movne r1, #0xa\n"
-        "moveq r1, #0xb\n"
-        "strb r1, [r0, #9]\n"
-        "bx lr\n"
-        ".word 0x00434278\n"
-        ".word 0x000003c7\n"
-    );
+extern "C" void func_00229c68(const uint8_t* const* a0) {
+    const uint8_t* obj = *a0;
+    uint32_t idx = *reinterpret_cast<const uint32_t*>(obj + 0x84);
+    uint32_t flags = *reinterpret_cast<const uint32_t*>(obj + 0x7c);
+    uint8_t* base = *reinterpret_cast<uint8_t**>(0x0043427c);
+    base[idx * 0xf1c + 9] = (flags & 1u) ? 0x0a : 0x0b;
 }
 
 // DECOMP_FUNC(0x0022a018, 16)

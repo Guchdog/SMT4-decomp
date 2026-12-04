@@ -3182,7 +3182,7 @@ address,size,status,category,name,src_file
 0x00229b2c,140,non_matching,script_vm,script_vm_func_00229b2c,src/engine/leaf_batch30_c.cpp
 0x00229bb8,24,matching,unknown,func_00229bb8,src/engine/leaf_batch39_a.cpp
 0x00229bd0,152,non_matching,battle,battle_func_00229bd0,src/engine/leaf_batch30_c.cpp
-0x00229c68,60,matching,unknown,func_00229c68,src/engine/leaf_batch20_b.cpp
+0x00229c68,60,non_matching,unknown,func_00229c68,src/engine/leaf_batch20_b.cpp
 0x00229ca4,332,matching,script_vm,script_vm_func_00229ca4,src/engine/leaf_batch43_c.cpp
 0x00229df0,56,matching,unknown,func_00229df0,src/engine/leaf_batch39_b.cpp
 0x00229e28,496,matching,camp,camp_func_00229e28,src/engine/leaf_batch32_b.cpp
