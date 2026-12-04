@@ -3315,7 +3315,7 @@ address,size,status,category,name,src_file
 0x002310d8,160,matching,engine,engine_func_002310d8,src/engine/leaf_batch38_c.cpp
 0x00231178,392,matching,ui,ui_func_00231178,src/engine/leaf_batch41_c.cpp
 0x00231300,24,matching,unknown,func_00231300,src/engine/leaf_matching.cpp
-0x00231318,32,matching,unknown,func_00231318,src/engine/leaf_batch20_b.cpp
+0x00231318,32,non_matching,unknown,func_00231318,src/engine/leaf_batch20_b.cpp
 0x00231338,156,matching,shop,shop_func_00231338,src/engine/leaf_batch42_a.cpp
 0x002313d4,24,matching,shop,shop_func_002313d4,src/engine/leaf_matching.cpp
 0x002313ec,456,non_matching,unknown,func_002313ec,src/engine/leaf_batch41_c.cpp

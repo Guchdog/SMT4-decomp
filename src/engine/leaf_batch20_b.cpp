@@ -366,17 +366,9 @@ extern "C" void shop_func_00230f84(uint32_t a0) {
 }
 
 // DECOMP_FUNC(0x00231318, 32)
-extern "C" __attribute__((naked)) void func_00231318() {
-    asm volatile(
-        "ldr r0, [pc, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        "ldr r0, [r0, #0x10]\n"
-        "cmp r0, #1\n"
-        "movne r0, #1\n"
-        "moveq r0, #0\n"
-        "bx lr\n"
-        ".word 0x0043da28\n"
-    );
+extern "C" int func_00231318() {
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0043da2c);
+    return *reinterpret_cast<uint32_t*>(p + 0x10) != 1u ? 1 : 0;
 }
 
 // DECOMP_FUNC(0x00231b38, 28)
