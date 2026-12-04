@@ -3267,7 +3267,7 @@ address,size,status,category,name,src_file
 0x0022e490,88,matching,unite,unite_func_0022e490,src/engine/leaf_batch16_c.cpp
 0x0022e4e8,164,non_matching,camp,camp_func_0022e4e8,src/engine/leaf_batch31_c.cpp
 0x0022e58c,136,matching,camp,camp_func_0022e58c,src/engine/leaf_batch35_b.cpp
-0x0022e614,36,matching,engine,engine_func_0022e614,src/engine/leaf_batch20_b.cpp
+0x0022e614,36,non_matching,engine,engine_func_0022e614,src/engine/leaf_batch20_b.cpp
 0x0022e638,92,matching,shop,shop_func_0022e638,src/engine/leaf_batch34_b.cpp
 0x0022e694,32,matching,ui,Status_SetFlag1E65,src/ui/status.cpp
 0x0022e6b4,24,matching,ui,Status_IsActive,src/ui/status.cpp

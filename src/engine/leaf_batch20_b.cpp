@@ -340,18 +340,13 @@ extern "C" uint8_t* unite_func_0022cb04(int32_t a0) {
 }
 
 // DECOMP_FUNC(0x0022e614, 36)
-extern "C" __attribute__((naked)) void engine_func_0022e614() {
-    asm volatile(
-        "vldr s0, [pc, #0x18]\n"
-        "mvn r1, #0\n"
-        "vstr s0, [r0]\n"
-        "vstr s0, [r0, #4]\n"
-        "vstr s0, [r0, #8]\n"
-        "vstr s0, [r0, #0xc]\n"
-        "str r1, [r0, #0x10]\n"
-        "bx lr\n"
-        ".word 0x00000000\n"
-    );
+extern "C" void engine_func_0022e614(uint8_t* a0) {
+    float* f = reinterpret_cast<float*>(a0);
+    f[0] = 0.0f;
+    f[1] = 0.0f;
+    f[2] = 0.0f;
+    f[3] = 0.0f;
+    *reinterpret_cast<int32_t*>(a0 + 0x10) = -1;
 }
 
 // DECOMP_FUNC(0x0022e7c4, 24)
