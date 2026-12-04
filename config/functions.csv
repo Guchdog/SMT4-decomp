@@ -5796,7 +5796,7 @@ address,size,status,category,name,src_file
 0x002c26a8,88,matching,battle,battle_func_002c26a8,src/engine/leaf_batch28_b.cpp
 0x002c2700,236,matching,battle,battle_func_002c2700,src/engine/leaf_batch37_c.cpp
 0x002c27ec,264,non_matching,battle,battle_func_002c27ec,src/engine/leaf_batch38_b.cpp
-0x002c28f4,312,matching,battle,battle_func_002c28f4,src/engine/leaf_batch38_b.cpp
+0x002c28f4,312,non_matching,battle,battle_func_002c28f4,src/engine/leaf_batch38_b.cpp
 0x002c2a2c,48,matching,battle,battle_func_002c2a2c,src/engine/leaf_batch26_b.cpp
 0x002c2a5c,192,matching,battle,battle_func_002c2a5c,src/engine/leaf_batch42_c.cpp
 0x002c2b1c,24,matching,engine,engine_func_002c2b1c,src/engine/leaf_batch22_b.cpp
