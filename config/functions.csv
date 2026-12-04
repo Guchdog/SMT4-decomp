@@ -3212,7 +3212,7 @@ address,size,status,category,name,src_file
 0x0022ac9c,216,matching,unknown,func_0022ac9c,src/engine/leaf_batch42_c.cpp
 0x0022ad74,92,matching,unknown,func_0022ad74,src/engine/leaf_batch34_b.cpp
 0x0022add0,328,matching,camp,camp_func_0022add0,src/engine/leaf_batch32_b.cpp
-0x0022af18,24,matching,ui,ui_func_0022af18,src/engine/leaf_batch20_b.cpp
+0x0022af18,24,non_matching,ui,ui_func_0022af18,src/engine/leaf_batch20_b.cpp
 0x0022af30,72,matching,engine,engine_func_0022af30,src/engine/leaf_batch29_b.cpp
 0x0022af78,440,matching,camp,camp_func_0022af78,src/engine/leaf_batch44_c.cpp
 0x0022b130,20,matching,engine,engine_func_0022b130,src/engine/leaf_batch20_b.cpp

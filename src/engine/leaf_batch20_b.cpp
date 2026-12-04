@@ -320,15 +320,12 @@ extern "C" uint32_t camp_func_0022a018() {
 }
 
 // DECOMP_FUNC(0x0022af18, 24)
-extern "C" __attribute__((naked)) void ui_func_0022af18() {
-    asm volatile(
-        "ldr r2, [pc, #0xc]\n"
-        "ldr r2, [r2, #4]\n"
-        "cmp r2, #0\n"
-        "strdne r0, r1, [r2]\n"
-        "bx lr\n"
-        ".word 0x00464fa8\n"
-    );
+extern "C" void ui_func_0022af18(uint32_t a0, uint32_t a1) {
+    uint32_t* p = *reinterpret_cast<uint32_t**>(0x00464fac);
+    if (p != nullptr) {
+        p[0] = a0;
+        p[1] = a1;
+    }
 }
 
 // DECOMP_FUNC(0x0022b130, 20)
