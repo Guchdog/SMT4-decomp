@@ -372,16 +372,11 @@ extern "C" int func_00231318() {
 }
 
 // DECOMP_FUNC(0x00231b38, 28)
-extern "C" __attribute__((naked)) void func_00231b38() {
-    asm volatile(
-        "ldr r0, [pc, #0x10]\n"
-        "ldm r1, {r1, r2}\n"
-        "ldr r0, [r0]\n"
-        "str r1, [r0, #0x38]\n"
-        "str r2, [r0, #0x3c]\n"
-        "bx lr\n"
-        ".word 0x0044cdf0\n"
-    );
+extern "C" void func_00231b38(uint32_t a0, const uint32_t* a1) {
+    (void)a0;
+    uint8_t* p = *reinterpret_cast<uint8_t**>(0x0044cdf0);
+    *reinterpret_cast<uint32_t*>(p + 0x38) = a1[0];
+    *reinterpret_cast<uint32_t*>(p + 0x3c) = a1[1];
 }
 
 // DECOMP_FUNC(0x00231f44, 20)
