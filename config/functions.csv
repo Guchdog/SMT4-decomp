@@ -9426,7 +9426,7 @@ address,size,status,category,name,src_file
 0x003a31a4,424,matching,ui,ui_func_003a31a4,src/engine/leaf_batch44_a.cpp
 0x003a334c,548,non_matching,script_vm,script_vm_func_003a334c,src/engine/leaf_batch46_a.cpp
 0x003a3570,1160,matching,shop,shop_func_003a3570,src/engine/leaf_batch40_a.cpp
-0x003a39f8,312,matching,ui,ui_func_003a39f8,src/engine/leaf_batch38_b.cpp
+0x003a39f8,312,non_matching,ui,ui_func_003a39f8,src/engine/leaf_batch38_b.cpp
 0x003a3b30,392,matching,script_vm,script_vm_func_003a3b30,src/engine/leaf_batch44_a.cpp
 0x003a3cb8,480,matching,shop,shop_func_003a3cb8,src/engine/leaf_batch44_c.cpp
 0x003a3e98,684,non_matching,shop,shop_func_003a3e98,src/engine/leaf_batch45_a.cpp
