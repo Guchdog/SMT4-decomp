@@ -9757,7 +9757,7 @@ address,size,status,category,name,src_file
 0x003bcbe0,24,matching,camp,camp_func_003bcbe0,src/engine/leaf_batch12_a.cpp
 0x003bcbf8,584,matching,ui,ui_func_003bcbf8,src/engine/leaf_batch36_b.cpp
 0x003bce40,88,matching,battle,battle_func_003bce40,src/engine/leaf_batch29_c.cpp
-0x003bce98,304,matching,ui,ui_func_003bce98,src/engine/leaf_batch38_b.cpp
+0x003bce98,304,non_matching,ui,ui_func_003bce98,src/engine/leaf_batch38_b.cpp
 0x003bcfc8,16,non_matching,unknown,func_003bcfc8,src/engine/leaf_batch31_b.cpp
 0x003bcfd8,824,matching,ui,ui_func_003bcfd8,src/engine/leaf_batch23_c.cpp
 0x003bd310,60,matching,battle,battle_func_003bd310,src/engine/leaf_batch13_a.cpp
