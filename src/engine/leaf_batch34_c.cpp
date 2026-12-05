@@ -3466,264 +3466,172 @@ extern "C" __attribute__((naked)) void func_00139014() {
 }
 
 // DECOMP_FUNC(0x001393e0, 976)
-extern "C" __attribute__((naked)) void func_001393e0() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8, sb, sl, fp, lr}\n"
-        "sub sp, sp, #0x7c\n"
-        "mov r4, r0\n"
-        "add r0, sp, #0x10\n"
-        "bl engine_func_002c586c\n"
-        "ldrd r0, r1, [sp, #0x10]\n"
-        "strd r0, r1, [sp, #0x70]\n"
-        "add r1, sp, #0x70\n"
-        "mov r0, sp\n"
-        "bl engine_func_002ad8f8\n"
-        "ldm sp, {r0, r1, r2}\n"
-        "add r3, sp, #0x34\n"
-        "mov sb, #0\n"
-        "stm r3, {r0, r1, r2}\n"
-        "add r1, sp, #0x34\n"
-        "strb sb, [sp, #0x3c]\n"
-        "strb sb, [sp, #0x3d]\n"
-        "mov r0, sp\n"
-        "strb sb, [sp, #0x3b]\n"
-        "strh sb, [sp, #0x3e]\n"
-        "bl func_00139f20\n"
-        "ldm sp, {r7, r8}\n"
-        "str sb, [sp]\n"
-        "str sb, [sp, #4]\n"
-        "str sb, [sp, #8]\n"
-        "str sb, [sp, #0xc]\n"
-        "ldrsb r3, [r4, #0x13]\n"
-        "ldrsb r2, [r4, #0x12]\n"
-        "ldrsh r1, [r4, #0x10]\n"
-        "add r0, sp, #0x18\n"
-        "bl func_002ad714\n"
-        "add r0, sp, #0x18\n"
-        "ldm r0, {r5, r6}\n"
-        "bl func_0013924c\n"
-        "str r0, [sp, #0xc]\n"
-        "subs r0, r7, r5\n"
-        "sbcs r0, r8, r6\n"
-        "str r5, [sp, #0x28]\n"
-        "str r6, [sp, #0x24]\n"
-        "blt .L_001394b4\n"
-        "ldr r0, [r4, #8]\n"
-        "ldr r1, [sp, #0xc]\n"
-        "cmp r0, r1\n"
-        "ldrhls r1, [r4, #4]\n"
-        "cmpls r1, #0x12c\n"
-        "bhs .L_001394b4\n"
-        "eor r1, r7, r5\n"
-        "eor r2, r8, r6\n"
-        "orrs r1, r1, r2\n"
-        "bne .L_00139520\n"
-        "ldrh r1, [r4, #6]\n"
-        "cmp r1, #0xa\n"
-        "blo .L_00139520\n"
-        ".L_001394b4:\n"
-        "eor r1, r7, r5\n"
-        "eor r0, r8, r6\n"
-        "orrs r0, r0, r1\n"
-        "strhne sb, [r4, #6]\n"
-        "ldr r0, [sp, #0xc]\n"
-        "mov r2, r7\n"
-        "mov r3, r8\n"
-        "str r0, [r4, #8]\n"
-        "mov r1, #0x18\n"
-        "add r0, sp, #0x40\n"
-        "bl func_00139230\n"
-        "ldrh r0, [sp, #0x40]\n"
-        "ldrh r5, [sp, #0x42]\n"
-        "add r3, sp, #0x40\n"
-        "mov ip, #0\n"
-        "mov r1, #0xb\n"
-        ".L_001394f4:\n"
-        "ldrh r2, [r3, #4]!\n"
-        "add r0, r0, r5\n"
-        "ldrh r5, [r3, #2]\n"
-        "subs r1, r1, #1\n"
-        "add ip, ip, r2\n"
-        "bne .L_001394f4\n"
-        "ldrh r1, [sp, #0x6e]\n"
-        "add r0, r0, ip\n"
-        "add r0, r0, r1\n"
-        "str r0, [r4, #0xc]\n"
-        "b .L_0013976c\n"
-        ".L_00139520:\n"
-        "ldr r1, [sp, #0xc]\n"
-        "sub r0, r1, r0\n"
-        "cmp r0, #0x64\n"
-        "blo .L_00139794\n"
-        ".L_00139530:\n"
-        "subs r0, r7, r5\n"
-        "sbcs r0, r8, r6\n"
-        "blt .L_0013976c\n"
-        "mov r2, r5\n"
-        "mov r3, r6\n"
-        "mov r1, #0x18\n"
-        "add r0, sp, #0x40\n"
-        "bl func_00139230\n"
-        "ldrh r1, [sp, #0x40]\n"
-        "ldrh ip, [sp, #0x42]\n"
-        "add r0, sp, #0x40\n"
-        "mov r2, #0\n"
-        "mov r3, #0xb\n"
-        ".L_00139564:\n"
-        "ldrh sb, [r0, #4]!\n"
-        "add r1, r1, ip\n"
-        "ldrh ip, [r0, #2]\n"
-        "subs r3, r3, #1\n"
-        "add r2, r2, sb\n"
-        "bne .L_00139564\n"
-        "ldrh r3, [sp, #0x6e]\n"
-        "add r0, r1, r2\n"
-        "mov ip, #0\n"
-        "add lr, r3, r0\n"
-        "ldrd r0, r1, [sp, #0x24]\n"
-        "mov r2, ip\n"
-        "eor r1, r1, r5\n"
-        "eor r0, r0, r6\n"
-        "orrs r0, r0, r1\n"
-        "bne .L_001395b0\n"
-        "ldr r0, [r4, #0xc]\n"
-        "ldrh ip, [r4, #6]\n"
-        "uxth r2, r0\n"
-        ".L_001395b0:\n"
-        "mov r1, #0\n"
-        "subs sl, lr, r2\n"
-        "mov sb, r1\n"
-        "sbc r0, r1, r1\n"
-        "subs r1, r1, sl\n"
-        ".word 0xe59f11d0\n"
-        "sbcs r0, sb, r0\n"
-        "movge r0, #0\n"
-        "subslt r0, lr, r2\n"
-        "mvn r3, #0x18\n"
-        "umull r2, r1, r1, r0\n"
-        "lsr r1, r1, #5\n"
-        "mul r2, r1, r3\n"
-        "add r3, r0, r2, lsl #2\n"
-        "uxtah r0, ip, r1\n"
-        "uxth r2, r1\n"
-        "cmp r0, #0xa\n"
-        "blo .L_0013960c\n"
-        "rsb r0, ip, #0xa\n"
-        "cmp r0, #0\n"
-        "movle r0, #0\n"
-        "mov r3, #0\n"
-        "uxth r2, r0\n"
-        ".L_0013960c:\n"
-        "ldrh r0, [r4, #4]\n"
-        "add r1, r0, r2\n"
-        "cmp r1, #0x12c\n"
-        "blo .L_00139630\n"
-        "rsb r0, r0, #0x12c\n"
-        "cmp r0, #0\n"
-        "movle r0, #0\n"
-        "mov r3, #0\n"
-        "uxth r2, r0\n"
-        ".L_00139630:\n"
-        "eor r0, r5, r7\n"
-        "eor r1, r6, r8\n"
-        "orrs r0, r0, r1\n"
-        "bne .L_00139698\n"
-        "ldr r0, [sp, #0xc]\n"
-        "mov sb, #0\n"
-        "add ip, ip, r2\n"
-        "subs r0, r0, r3\n"
-        "sbc r1, sb, sb\n"
-        "subs r0, sb, r0\n"
-        "sbcs r0, sb, r1\n"
-        "strh ip, [r4, #6]\n"
-        "ldrlt r0, [sp, #0xc]\n"
-        "movge r0, #0\n"
-        "mov r1, #0\n"
-        "subslt r0, r0, r3\n"
-        "mov fp, r1\n"
-        "mov sl, r1\n"
-        "subs sb, lr, r3\n"
-        "sbc r1, r1, r1\n"
-        "subs ip, fp, sb\n"
-        "str r0, [r4, #8]\n"
-        "sbcs r0, sl, r1\n"
-        "movge r0, #0\n"
-        "subslt r0, lr, r3\n"
-        "str r0, [r4, #0xc]\n"
-        ".L_00139698:\n"
-        "ldrh r0, [r4, #4]\n"
-        ".word 0xe59fb100\n"
-        "mov r1, #0\n"
-        "add r0, r0, r2\n"
-        "strh r0, [r4, #4]\n"
-        ".word 0xe59f00ec\n"
-        ".word 0xe59f20f0\n"
-        "asr sb, fp, #0x1f\n"
-        "str r1, [sp, #0x40]\n"
-        "str sb, [sp, #0x2c]\n"
-        "umull sl, sb, r0, r2\n"
-        "mov r3, r1\n"
-        "mla sb, r1, r2, sb\n"
-        "str r1, [sp, #0x44]\n"
-        "mov ip, r1\n"
-        "str r1, [sp, #0x30]\n"
-        "mla r1, r0, r3, sb\n"
-        ".word 0xe59fe0c8\n"
-        "str r1, [sp, #0x18]\n"
-        "ldr sb, [sp, #0x2c]\n"
-        "umull sl, r1, fp, r2\n"
-        "mla r2, sb, r2, r1\n"
-        "ldr r1, [sp, #0x18]\n"
-        "mla r2, fp, r3, r2\n"
-        "adds r3, sl, r1\n"
-        "str r3, [sp, #0x48]\n"
-        "adc ip, ip, r2\n"
-        "ldr r1, [sp, #0x30]\n"
-        "umull r2, r3, r0, lr\n"
-        "ldr sl, [sp, #0x40]\n"
-        "mla r1, r1, lr, r3\n"
-        "mla r0, r0, sl, r1\n"
-        "umull r1, r3, fp, lr\n"
-        "mla r3, sb, lr, r3\n"
-        "ldr sb, [sp, #0x48]\n"
-        "mla sl, fp, sl, r3\n"
-        "ldr r3, [sp, #0x44]\n"
-        "adds r2, r2, sb\n"
-        "adc r0, r0, r3\n"
-        "asr r2, r0, #0x1f\n"
-        "adds r0, r0, ip\n"
-        "adc r2, r2, ip, asr #31\n"
-        "adds r0, r0, r1\n"
-        "adc r2, r2, sl\n"
-        "lsr ip, r0, #0x12\n"
-        "orr r0, ip, r2, lsl #14\n"
-        "lsr r1, fp, #0x1f\n"
-        "adds r1, r1, r0\n"
-        "asr r2, r2, #0x12\n"
-        "adc r0, r2, #0\n"
-        "adds r5, r5, r1\n"
-        "adc r6, r6, r0\n"
-        "b .L_00139530\n"
-        ".L_0013976c:\n"
-        "ldr r0, [sp, #0x34]\n"
-        "ldrh r1, [r4, #4]\n"
-        "strh r0, [r4, #0x10]\n"
-        "ldrb r0, [sp, #0x38]\n"
-        "cmp r1, #0x12c\n"
-        "strb r0, [r4, #0x12]\n"
-        "ldrb r0, [sp, #0x39]\n"
-        "strb r0, [r4, #0x13]\n"
-        "movhi r0, #0x12c\n"
-        "strhhi r0, [r4, #4]\n"
-        ".L_00139794:\n"
-        "add sp, sp, #0x7c\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}\n"
-        ".word 0x51eb851f\n"
-        ".word 0x914f0000\n"
-        ".word 0x00004e94\n"
-        ".word 0xd7b634db\n"
-        ".word 0x431bde82\n"
-    );
+//
+// Calendar regeneration tick.  `state` holds a stored date and three
+// accumulators; the routine compares the stored date against the current
+// calendar date and, when a reprocessing pass is due, walks forward one day at
+// a time until the stored timestamp reaches the present one, charging the
+// per-day checksum into the saturating counters.
+
+struct RegenDate {
+    u32 year;          // +0x00  calendar year (only low16 kept by callers)
+    s8 month;          // +0x04
+    s8 day;            // +0x05
+    s8 unknown06;      // +0x06  copied through, never reinterpreted
+    s8 hour;           // +0x07
+    s8 minute;         // +0x08
+    s8 second;         // +0x09
+    s16 millisecond;   // +0x0a
+};
+static_assert(sizeof(RegenDate) == 0x0C, "date record layout");
+
+struct RegenState {
+    u8 reserved00[4];  // +0x00
+    u16 counterA;      // +0x04  saturates at 300 (0x12c)
+    u16 counterB;      // +0x06  saturates at 10 (0x0a)
+    u32 lastStamp;     // +0x08  compared against 0x0013924c()
+    u32 accum;         // +0x0c  sum of the 24 calendar words
+    s16 year;          // +0x10
+    s8 month;          // +0x12
+    s8 day;            // +0x13
+};
+static_assert(offsetof(RegenState, counterA) == 0x04, "state layout");
+static_assert(offsetof(RegenState, counterB) == 0x06, "state layout");
+static_assert(offsetof(RegenState, lastStamp) == 0x08, "state layout");
+static_assert(offsetof(RegenState, accum) == 0x0c, "state layout");
+static_assert(offsetof(RegenState, year) == 0x10, "state layout");
+static_assert(offsetof(RegenState, month) == 0x12, "state layout");
+static_assert(offsetof(RegenState, day) == 0x13, "state layout");
+
+// Typed aliases for helpers that are declared without prototypes at file scope.
+// The assembly labels keep the direct-call symbols used by the pinned image.
+extern "C" void regen_now_ms(u64* out) __asm__("engine_func_002c586c");
+extern "C" void regen_breakdown(RegenDate* out, const u64* timestamp)
+    __asm__("engine_func_002ad8f8");
+extern "C" void regen_date_to_ms(s64* out, const RegenDate* date)
+    __asm__("func_00139f20");
+extern "C" void regen_parts_to_ms(s64* out, s32 year, s32 month, s32 day,
+                                  s32 hour, s32 minute, s32 second,
+                                  s32 millisecond) __asm__("func_002ad714");
+extern "C" u32 regen_frame_counter() __asm__("func_0013924c");
+extern "C" void regen_calendar_words(u16* out, u32 kind, s64 timestamp)
+    __asm__("func_00139230");
+
+namespace {
+constexpr u32 kRegenCounterACap = 300;     // 0x12c
+constexpr u32 kRegenCounterBCap = 10;      // 0x0a
+constexpr u32 kRegenStampDelta = 100;      // 0x64
+constexpr u32 kRegenAccumUnit = 100;       // checksum units per counter step
+constexpr u64 kRegenMsPerDay = 86400000;   // 0x05265c00
+}  // namespace
+
+extern "C" u32 func_001393e0(RegenState* state) {
+    u64 raw = 0;
+    regen_now_ms(&raw);
+
+    u64 snapshot = raw;
+    RegenDate converted;
+    regen_breakdown(&converted, &snapshot);
+
+    RegenDate date = converted;
+    date.hour = 0;
+    date.minute = 0;
+    date.second = 0;
+    date.millisecond = 0;
+
+    s64 first = 0;
+    regen_date_to_ms(&first, &date);
+
+    s64 second = 0;
+    regen_parts_to_ms(&second, state->year, state->month, state->day, 0, 0, 0, 0);
+    const s64 initialSecond = second;
+
+    const u32 cur = regen_frame_counter();
+
+    u32 total = 0;
+    if (first < second ||
+        state->lastStamp > cur ||
+        state->counterA >= kRegenCounterACap) {
+        goto rebuild;
+    }
+    if (first == second && state->counterB >= kRegenCounterBCap) {
+        goto rebuild;
+    }
+    if (static_cast<u32>(cur - state->lastStamp) < kRegenStampDelta) {
+        return cur - state->lastStamp;
+    }
+
+    for (;;) {
+        if (first < second) {
+            goto finish;
+        }
+
+        {
+            u16 calendar[24];
+            regen_calendar_words(calendar, 0x18, second);
+            total = 0;
+            for (u32 i = 0; i < 24; ++i) {
+                total += calendar[i];
+            }
+        }
+
+        const u32 base = second == initialSecond ? state->accum & 0xffffu : 0;
+        const u32 bBase = second == initialSecond ? state->counterB : 0;
+        const u32 elapsed = total >= base ? total - base : 0;
+        const u32 steps = elapsed / kRegenAccumUnit;
+        u32 remainder = elapsed % kRegenAccumUnit;
+
+        u32 delta = steps & 0xffffu;
+        if (bBase + steps >= kRegenCounterBCap) {
+            delta = bBase < kRegenCounterBCap ? kRegenCounterBCap - bBase : 0;
+            remainder = 0;
+        }
+
+        if (static_cast<u32>(state->counterA) + delta >= kRegenCounterACap) {
+            delta = state->counterA < kRegenCounterACap
+                        ? kRegenCounterACap - state->counterA
+                        : 0;
+            remainder = 0;
+        }
+
+        if (first == second) {
+            state->counterB = static_cast<u16>(bBase + delta);
+            state->lastStamp = cur < remainder ? 0 : cur - remainder;
+            state->accum = total < remainder ? 0 : total - remainder;
+        }
+        state->counterA = static_cast<u16>(state->counterA + delta);
+
+        second = static_cast<s64>(static_cast<u64>(second) + kRegenMsPerDay);
+    }
+
+rebuild:
+    if (first != second) {
+        state->counterB = 0;
+    }
+    state->lastStamp = cur;
+    {
+        u16 calendar[24];
+        regen_calendar_words(calendar, 0x18, first);
+        total = 0;
+        for (u32 i = 0; i < 24; ++i) {
+            total += calendar[i];
+        }
+    }
+    state->accum = total;
+
+finish:
+    {
+        const u32 oldA = state->counterA;
+        state->year = static_cast<s16>(date.year & 0xffffu);
+        state->month = date.month;
+        state->day = date.day;
+        if (oldA > kRegenCounterACap) {
+            state->counterA = static_cast<u16>(kRegenCounterACap);
+        }
+        return oldA > kRegenCounterACap
+                   ? kRegenCounterACap
+                   : static_cast<u32>(static_cast<u8>(date.day));
+    }
 }
 
 // DECOMP_FUNC(0x001399a0, 68)
@@ -4107,336 +4015,274 @@ extern "C" s32 camp_func_0013b508(u32* first_output, u32* second_output,
     }
 }
 
+// ---------------------------------------------------------------------------
+// func_0013d460 -- reserve the remaining layered layout of one packed draw
+// descriptor on the shared stream cursor.
+//
+// ABI: r0 = stream, r1 = packed, r2 = request.  r3 and the incoming ip word are
+// never read.  The only caller is `bl 0x0013d460` at 0x0012B66C inside the
+// builder at 0x0012B638, which passes its own r0/r1 and discards r0; the
+// original nevertheless leaves the final stream->cursor in r0 on every exit,
+// so that value is returned here.
+//
+// `stream` is the same {cursor, unit, high-water unit} allocator 0x0012E3A0
+// uses.  Every reservation is `cursor = align_up(cursor, unit) + size` with
+// the 32-bit bitwise align_up form `(v + u - 1) & ~(u - 1)`, so a zero unit
+// floors the result to zero.  Only stream+0x00, +0x04 and +0x08 are written.
+//
+// `request` is read once per field at entry (all six reads happen before the
+// first helper call): flags(+0x00, only the signed byte at bits 8..15 is
+// observed), count_04(+0x04), stride_08(+0x08, the preamble stride word),
+// entry_stride_0C(+0x0C, the per-entry stride of the block-C run),
+// word_10(+0x10), range_14(+0x14) and count_1C(+0x1C, re-read for each of the
+// last two reservations).  `packed` supplies the counts at
+// +0x28/+0xB4/+0xBC/+0xCC and the two self-relative entry-list words at
+// +0x2C/+0xC0.
+//
+// Control flow:
+//  1. 0x0013D4AC: force the unit to 32 for one 32-aligned 4*stride_08
+//     reservation, restore the old unit, and raise stream->max_unit to the
+//     maximum of the old value, 32 and the restored unit (unsigned compares).
+//  2. 0x0013D4F8 and 0x0013D5B8: two identical "0x14 header, optional
+//     4*count_04 run" blocks; the second is interleaved with the block-C
+//     reservation below.
+//  3. 0x0013D544: when the signed flag byte is non-zero and packed->count_28
+//     is non-zero, reserve a 0x2C block, 4*count_28 bytes and
+//     4*(count_28*entry_stride_0C) bytes.
+//  4. 0x0013D5FC: five unconditional reservations built from packed+0xB4 (n)
+//     and packed+0xCC (m): 4*n, 0x88*n, n, 8*m, m.
+//  5. If range_14 is non-null, reserve the (end-begin) span rounded down to a
+//     multiple of four; otherwise reserve 4*packed->count_bc and call
+//     0x0014B6C0 once per entry with marker = (word_10 != 0) and word_10 as
+//     the fourth argument.
+//  6. A third "0x14 / 4*count_04" pair, then, when the signed flag byte is
+//     non-zero and packed->count_28 > 0, walk the +0x2C entry list, reserve
+//     0x68 and call 0x002B43B0 for every entry whose type word (+0x0C) is 2
+//     or 3.
+//  7. An 8-byte tail when range_14 is null, then two 4*count_1C reservations.
+//
+// Both entry walks resolve a self-relative owner word, add index*0x10, and
+// follow the second self-relative word at entry+0x28 (see
+// ResolveEntryAddress).  A null resolvent is forwarded to 0x0014B6C0, but the
+// typed walk dereferences it at +0x0C, exactly like the original (a null entry
+// faults at 0x0C).
+//
+// 0x002B43B0 receives r0 = stream, r1 = entry, r2 = s8(((stale & ~0xFF) | 1)),
+// which is always 1 here; its r3 input is dead (the callee overwrites r3 at
+// its second instruction) and the original leaves a cursor-derived value
+// there, so no fourth argument is modelled.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kPreambleAlignment = 0x20;  // 0x0013D4B4
+constexpr u32 kFlagBlockBytes = 0x2C;      // 0x0013D578
+constexpr u32 kFinalSpanBytes = 8;         // 0x0013D8DC
+constexpr u32 kEntryListRange = 0xC0;      // rel word read by the 0x0014B6C0 loop
+constexpr u32 kEntryListTyped = 0x2C;      // rel word read by the 0x002B43B0 loop
+
+// Allocator state read/written by this body; only the three leading words are
+// touched.  0x0012E3A0 uses the same object through DrawStreamState.
+struct LayoutStream {
+    u32 cursor;    // +0x00: bumped by align_up(unit) + size
+    u32 unit;      // +0x04: alignment mask source
+    u32 max_unit;  // +0x08: high-water alignment mark
+};
+static_assert(offsetof(LayoutStream, unit) == 0x04, "stream layout");
+static_assert(offsetof(LayoutStream, max_unit) == 0x08, "stream layout");
+
+// The request word bundle (third argument).  Field names describe only how
+// this body uses each word, not their meaning in the packet.
+struct LayoutRequest {
+    u32 flags;         // +0x00: signed byte at bits 8..15 gates two blocks
+    u32 count_04;      // +0x04: non-zero selects the extra 4*count runs
+    u32 stride_08;     // +0x08: multiplied by four in the preamble
+    u32 entry_stride_0C; // +0x0C: multiplied by packed->count_28 in block C
+    u32 word_10;       // +0x10: zero/non-zero becomes the 0x0014B6C0 marker
+    u32 range_14;      // +0x14: null selects the 0x0014B6C0 entry loop
+    u32 unused_18;     // +0x18: never read
+    u32 count_1C;      // +0x1C: reserved twice as 4*count at the end
+};
+static_assert(offsetof(LayoutRequest, flags) == 0x00, "request layout");
+static_assert(offsetof(LayoutRequest, count_04) == 0x04, "request layout");
+static_assert(offsetof(LayoutRequest, stride_08) == 0x08, "request layout");
+static_assert(offsetof(LayoutRequest, entry_stride_0C) == 0x0C,
+              "request layout");
+static_assert(offsetof(LayoutRequest, word_10) == 0x10, "request layout");
+static_assert(offsetof(LayoutRequest, range_14) == 0x14, "request layout");
+static_assert(offsetof(LayoutRequest, count_1C) == 0x1C, "request layout");
+
+// cursor = align_up(stream->cursor, stream->unit) + size, published at once.
+// Both stream words are reloaded per reservation, so a helper that advances
+// the shared cursor between calls is observed exactly as in the original.
+inline u32 ReserveAligned(LayoutStream* stream, u32 size) {
+    const u32 unit = stream->unit;
+    const u32 cursor = AlignUp(stream->cursor, unit) + size;
+    stream->cursor = cursor;
+    return cursor;
+}
+
+// A word load that keeps the original address visible even at address zero.
+// Reading the typed entry at entry+0x0C is unguarded in the original, and a
+// plain C++ dereference of a resolvent that may be null is undefined behaviour
+// the compiler is allowed to optimise away; the volatile access prevents it.
+inline u32 LoadWordAt(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(address);
+}
+
+// Resolve one entry of a self-relative list as an integer address (0 = none):
+// `owner + field_offset` holds a displacement; the entry stride is 0x10 and the
+// entry's +0x28 word is a second self-relative displacement.  Returning an
+// integer rather than a pointer keeps both zero-checks alive (a null resolvent
+// is forwarded to 0x0014B6C0, and the typed walk faults reading address 0x0C).
+inline u32 ResolveEntryAddress(const u8* owner, u32 field_offset, s32 index) {
+    const u32 relative = LoadWordAt(reinterpret_cast<u32>(owner) + field_offset);
+    const u32 base = (relative != 0)
+        ? reinterpret_cast<u32>(owner) + field_offset + relative
+        : 0;
+    if (base == 0) {
+        return 0;
+    }
+    const u32 entry = base + static_cast<u32>(index) * kEntryStride;
+    const u32 inner = LoadWordAt(entry + kEntryInner);
+    return (inner != 0) ? entry + kEntryInner + inner : 0;
+}
+
+}  // namespace
+
+// Exact register contracts for the two direct calls in this body.  The
+// translation unit also declares the naked definitions elsewhere; these
+// aliases only give this call site a prototype.
+extern "C" void emit_entry_0013d460(LayoutStream* stream, void* entry,
+                                    u32 marker, u32 value)
+    __asm__("func_0014b6c0");
+extern "C" void emit_type_0013d460(LayoutStream* stream, void* entry, s32 mode)
+    __asm__("func_002b43b0");
+
 // DECOMP_FUNC(0x0013d460, 1240)
-extern "C" __attribute__((naked)) void func_0013d460() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8, sb, sl, fp, lr}\n"
-        "mov r6, r0\n"
-        "sub sp, sp, #0xc\n"
-        "mov sb, r2\n"
-        "add r2, r2, #8\n"
-        "ldm sb, {r3, sl}\n"
-        "add r7, sb, #0x10\n"
-        "ldm r2, {r2, r8}\n"
-        "bic ip, ip, #0xff\n"
-        "lsl r0, r3, #0x10\n"
-        "ldm r7, {r7, fp}\n"
-        "asr r0, r0, #0x18\n"
-        "str r3, [sp]\n"
-        "and r3, r3, #0xff\n"
-        "orr r3, r3, ip\n"
-        "lsl r0, r0, #8\n"
-        "bic r3, r3, #0xff00\n"
-        "and r0, r0, #0xff00\n"
-        "orr r4, r3, r0\n"
-        "lsl r3, r2, #2\n"
-        "ldr r2, [r6, #4]\n"
-        "mov ip, #0x20\n"
-        "str ip, [r6, #4]\n"
-        "ldr r0, [r6, #8]\n"
-        "mov r5, r1\n"
-        "cmp r0, #0x20\n"
-        "movlo r0, ip\n"
-        "str r0, [r6, #8]\n"
-        "ldr r0, [r6]\n"
-        "add r0, r0, #0x1f\n"
-        "bic ip, r0, #0x1f\n"
-        "add r0, ip, r3\n"
-        "stm r6, {r0, r2}\n"
-        "mov r0, r6\n"
-        "ldr r3, [r6, #8]\n"
-        "cmp r3, r2\n"
-        "movhs r2, r3\n"
-        "str r2, [r6, #8]\n"
-        "ldr r2, [r6, #4]\n"
-        "ldr r3, [r6]\n"
-        "cmp sl, #0\n"
-        "add r3, r3, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r3, r3, #1\n"
-        "biceq r2, r3, r2\n"
-        "addeq r2, r2, #0x14\n"
-        "beq .L_0013d53c\n"
-        "bic r3, r3, r2\n"
-        "add r3, r3, #0x14\n"
-        "str r3, [r0]\n"
-        "ldr lr, [r0, #4]\n"
-        "add r3, r3, lr\n"
-        "sub r3, r3, #1\n"
-        "bic r2, r3, r2\n"
-        "add r2, r2, sl, lsl #2\n"
-        ".L_0013d53c:\n"
-        "lsl r0, r4, #0x10\n"
-        "str r2, [r6]\n"
-        "asrs r0, r0, #0x18\n"
-        "cmpne r1, #0\n"
-        "ldrne r3, [r5, #0x28]\n"
-        "cmpne r3, #0\n"
-        "beq .L_0013d5b8\n"
-        "ldr r1, [r6, #4]\n"
-        "ldr r2, [r6]\n"
-        "mov r0, r6\n"
-        "mul ip, r3, r8\n"
-        "add r2, r2, r1\n"
-        "sub r1, r1, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r1, r2, r1\n"
-        "add r1, r1, #0x2c\n"
-        "str r1, [r6]\n"
-        "ldr r2, [r6, #4]\n"
-        "add r1, r1, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r1, r1, #1\n"
-        "bic r1, r1, r2\n"
-        "add r1, r1, r3, lsl #2\n"
-        "str r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "add r1, r1, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r1, r1, #1\n"
-        "bic r1, r1, r2\n"
-        "add r1, r1, ip, lsl #2\n"
-        "str r1, [r6]\n"
-        ".L_0013d5b8:\n"
-        "cmp sl, #0\n"
-        "mov r0, r6\n"
-        "beq .L_0013d6c8\n"
-        "ldm r0, {r1, r3}\n"
-        "add r1, r1, r3\n"
-        "sub r3, r3, #1\n"
-        "sub r1, r1, #1\n"
-        "bic r1, r1, r3\n"
-        "add r1, r1, #0x14\n"
-        "str r1, [r0]\n"
-        "ldr r3, [r0, #4]\n"
-        "add r1, r1, r3\n"
-        "sub r3, r3, #1\n"
-        "sub r1, r1, #1\n"
-        "bic r1, r1, r3\n"
-        "add r1, r1, sl, lsl #2\n"
-        ".L_0013d5f8:\n"
-        "str r1, [r6]\n"
-        "ldr r0, [r5, #0xb4]\n"
-        "ldr r3, [r6, #4]\n"
-        "ldr ip, [r6]\n"
-        "ldr r1, [r5, #0xcc]\n"
-        "add r2, r0, r0, lsl #4\n"
-        "add ip, ip, r3\n"
-        "sub r3, r3, #1\n"
-        "sub ip, ip, #1\n"
-        "lsl lr, r2, #3\n"
-        "ldr r2, [r6, #4]\n"
-        "bic r3, ip, r3\n"
-        "add r3, r3, r0, lsl #2\n"
-        "add r3, r3, r2\n"
-        "ldr ip, [r6, #4]\n"
-        "sub r2, r2, #1\n"
-        "sub r3, r3, #1\n"
-        "bic r2, r3, r2\n"
-        "add r2, r2, lr\n"
-        "add r2, r2, ip\n"
-        "sub ip, ip, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r2, r2, ip\n"
-        "add r0, r0, r2\n"
-        "ldr r2, [r6, #4]\n"
-        "ldr r3, [r6, #4]\n"
-        "cmp fp, #0\n"
-        "add r0, r0, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r0, r0, #1\n"
-        "bic r0, r0, r2\n"
-        "add r0, r0, r1, lsl #3\n"
-        "add r0, r0, r3\n"
-        "sub r3, r3, #1\n"
-        "sub r0, r0, #1\n"
-        "bic r0, r0, r3\n"
-        "add r0, r0, r1\n"
-        "str r0, [r6]\n"
-        "beq .L_0013d6e8\n"
-        "ldr r1, [fp, #0x168]\n"
-        "ldr r2, [fp, #0x164]\n"
-        "sub r1, r1, r2\n"
-        "asr r2, r1, #2\n"
-        "lsl r3, r2, #2\n"
-        "ldr r2, [r6, #4]\n"
-        "add r0, r0, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r0, r0, #1\n"
-        "bic r0, r0, r2\n"
-        "add r0, r0, r3\n"
-        "str r0, [r6]\n"
-        "b .L_0013d770\n"
-        ".L_0013d6c8:\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r2, [r0]\n"
-        "add r2, r2, r1\n"
-        "sub r1, r1, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r1, r2, r1\n"
-        "add r1, r1, #0x14\n"
-        "b .L_0013d5f8\n"
-        ".L_0013d6e8:\n"
-        "cmp r7, #0\n"
-        "ldr r8, [r5, #0xbc]\n"
-        "movne r1, #1\n"
-        "moveq r1, #0\n"
-        "str r1, [sp, #4]\n"
-        "ldr r2, [r6, #4]\n"
-        "cmp r8, #0\n"
-        "mov r4, #0\n"
-        "add r0, r0, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r0, r0, #1\n"
-        "bic r0, r0, r2\n"
-        "add r0, r0, r8, lsl #2\n"
-        "str r0, [r6]\n"
-        "ble .L_0013d770\n"
-        ".L_0013d724:\n"
-        "ldr r1, [r5, #0xc0]\n"
-        "add r0, r5, #0xc0\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, #0\n"
-        "cmp r0, #0\n"
-        "moveq r1, #0\n"
-        "beq .L_0013d754\n"
-        "add r0, r0, r4, lsl #4\n"
-        "ldr r1, [r0, #0x28]!\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, r0\n"
-        ".L_0013d754:\n"
-        "ldr r2, [sp, #4]\n"
-        "mov r3, r7\n"
-        "mov r0, r6\n"
-        "bl func_0014b6c0\n"
-        "add r4, r4, #1\n"
-        "cmp r4, r8\n"
-        "blt .L_0013d724\n"
-        ".L_0013d770:\n"
-        "ldr r1, [r6, #4]\n"
-        "ldr r2, [r6]\n"
-        "cmp sl, #0\n"
-        "mov r0, r6\n"
-        "add r2, r2, r1\n"
-        "sub r1, r1, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r1, r2, r1\n"
-        "beq .L_0013d858\n"
-        "ldr r3, [r0, #4]\n"
-        "add r2, r1, #0x14\n"
-        "lsl r1, sl, #2\n"
-        "add r2, r2, r3\n"
-        "sub r3, r3, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r2, r2, r3\n"
-        "add r2, r2, r1\n"
-        "str r2, [r6]\n"
-        "ldr r3, [r0, #4]\n"
-        "add r2, r2, r3\n"
-        "sub r3, r3, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r2, r2, r3\n"
-        "add r3, r2, #0x14\n"
-        "str r3, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "add r3, r3, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r3, r3, #1\n"
-        "bic r2, r3, r2\n"
-        "add r1, r1, r2\n"
-        ".L_0013d7ec:\n"
-        "str r1, [r6]\n"
-        "ldr r0, [sp]\n"
-        "lsl r0, r0, #0x10\n"
-        "asrs r0, r0, #0x18\n"
-        "beq .L_0013d8bc\n"
-        "ldr r8, [r5, #0x28]\n"
-        "mov r4, #0\n"
-        "cmp r8, #0\n"
-        "movgt sl, #1\n"
-        "ble .L_0013d8bc\n"
-        ".L_0013d814:\n"
-        "ldr r1, [r5, #0x2c]\n"
-        "add r0, r5, #0x2c\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, #0\n"
-        "cmp r0, #0\n"
-        "moveq r1, #0\n"
-        "beq .L_0013d844\n"
-        "add r0, r0, r4, lsl #4\n"
-        "ldr r1, [r0, #0x28]!\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, r0\n"
-        ".L_0013d844:\n"
-        "ldr r0, [r1, #0xc]\n"
-        "cmp r0, #2\n"
-        "cmpne r0, #3\n"
-        "bne .L_0013d8b0\n"
-        "b .L_0013d87c\n"
-        ".L_0013d858:\n"
-        "add r1, r1, #0x14\n"
-        "str r1, [r6]\n"
-        "ldr r2, [r0, #4]\n"
-        "add r1, r1, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r1, r1, #1\n"
-        "bic r1, r1, r2\n"
-        "add r1, r1, #0x14\n"
-        "b .L_0013d7ec\n"
-        ".L_0013d87c:\n"
-        "bic ip, r2, #0xff\n"
-        "ldr r2, [r6, #4]\n"
-        "ldr r3, [r6]\n"
-        "orr ip, ip, sl\n"
-        "mov r0, r6\n"
-        "add r3, r3, r2\n"
-        "sub r2, r2, #1\n"
-        "sub r3, r3, #1\n"
-        "bic r2, r3, r2\n"
-        "add r2, r2, #0x68\n"
-        "str r2, [r6]\n"
-        "sxtb r2, ip\n"
-        "bl func_002b43b0\n"
-        ".L_0013d8b0:\n"
-        "add r4, r4, #1\n"
-        "cmp r4, r8\n"
-        "blt .L_0013d814\n"
-        ".L_0013d8bc:\n"
-        "cmp fp, #0\n"
-        "bne .L_0013d8e4\n"
-        "ldr r1, [r6, #4]\n"
-        "ldr r2, [r6]\n"
-        "add r2, r2, r1\n"
-        "sub r1, r1, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r1, r2, r1\n"
-        "add r1, r1, #8\n"
-        "str r1, [r6]\n"
-        ".L_0013d8e4:\n"
-        "ldr r0, [sb, #0x1c]\n"
-        "ldr r2, [r6]\n"
-        "lsl r1, r0, #2\n"
-        "ldr r0, [r6, #4]\n"
-        "add r2, r2, r0\n"
-        "sub r0, r0, #1\n"
-        "sub r2, r2, #1\n"
-        "bic r0, r2, r0\n"
-        "add r0, r0, r1\n"
-        "str r0, [r6]\n"
-        "ldr r1, [sb, #0x1c]\n"
-        "lsl r2, r1, #2\n"
-        "ldr r1, [r6, #4]\n"
-        "add r0, r0, r1\n"
-        "sub r1, r1, #1\n"
-        "sub r0, r0, #1\n"
-        "bic r0, r0, r1\n"
-        "add r0, r0, r2\n"
-        "str r0, [r6]\n"
-        "add sp, sp, #0xc\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}\n"
-    );
+extern "C" u32 func_0013d460(LayoutStream* stream, PacketWords* packed,
+                             LayoutRequest* request) {
+    // 0x0013D474..0x0013D4A8: every request word is latched once.  The word at
+    // +0x00 is kept whole; its signed byte at bits 8..15 is the only part
+    // examined by the two gates at 0x0013D544 and 0x0013D7FC.
+    const u32 flags = request->flags;
+    const s8 selector = static_cast<s8>(flags >> kFlagsByteShift);
+    const u32 count_04 = request->count_04;
+    const u32 stride_08 = request->stride_08;
+    const u32 entry_stride_0C = request->entry_stride_0C;
+    const u32 word_10 = request->word_10;
+    const u32 range_14 = request->range_14;
+
+    // 0x0013D4AC..0x0013D4F4: raise the high-water mark to at least 32, reserve
+    // 4*stride_08 at a 32-byte boundary, restore the previous unit, then raise
+    // the mark again to at least that unit (unsigned `lo` / `hs` compares).
+    const u32 saved_unit = stream->unit;
+    stream->unit = kPreambleAlignment;
+    if (stream->max_unit < kPreambleAlignment) {
+        stream->max_unit = kPreambleAlignment;
+    }
+    stream->cursor =
+        AlignUp(stream->cursor, kPreambleAlignment) + 4u * stride_08;
+    stream->unit = saved_unit;
+    if (stream->max_unit < saved_unit) {
+        stream->max_unit = saved_unit;
+    }
+
+    // 0x0013D4F8..0x0013D540: 0x14 header, then 4*count_04 when selected.
+    ReserveAligned(stream, kTailHeader);
+    if (count_04 != 0) {
+        ReserveAligned(stream, 4u * count_04);
+    }
+
+    // 0x0013D544..0x0013D5B4: the packed->count_28 > 0 arm.  The count is read
+    // only after the selector and the packed pointer have both been accepted.
+    // The block-C stride word is request+0x0C (r8), not the preamble +0x08.
+    if (selector != 0 && packed != nullptr) {
+        const u32 entry_count = packed->count_28;
+        if (entry_count != 0) {
+            ReserveAligned(stream, kFlagBlockBytes);
+            ReserveAligned(stream, 4u * entry_count);
+            ReserveAligned(stream, 4u * (entry_count * entry_stride_0C));
+        }
+    }
+
+    // 0x0013D5B8..0x0013D5F8: a second 0x14 header plus the optional run.
+    ReserveAligned(stream, kTailHeader);
+    if (count_04 != 0) {
+        ReserveAligned(stream, 4u * count_04);
+    }
+
+    // 0x0013D5FC..0x0013D68C: the five unconditional reservations.  The
+    // original forms the 0x88 stride as (n*17) << 3 and adds the counts in
+    // this order; all arithmetic is 32-bit modular.
+    const u32 count_b4 = packed->count_b4;
+    const u32 count_cc = packed->count_cc;
+    ReserveAligned(stream, kInitialCount4Bytes * count_b4);
+    ReserveAligned(stream, kInitialStrideBytes * count_b4);
+    ReserveAligned(stream, count_b4);
+    ReserveAligned(stream, kInitialTailBytes * count_cc);
+    ReserveAligned(stream, count_cc);
+
+    if (range_14 != 0) {
+        // 0x0013D690..0x0013D6C4: (end - begin) rounded down to four bytes.
+        const RangeSpan* range = reinterpret_cast<const RangeSpan*>(range_14);
+        const u32 span = (range->end_168 - range->begin_164) & ~u32{3};
+        ReserveAligned(stream, span);
+    } else {
+        // 0x0013D6C8..0x0013D76C: 4*count_bc, then one 0x0014B6C0 call per
+        // entry.  marker = (word_10 != 0); the raw word_10 is the fourth word.
+        const s32 entries = packed->count_bc;
+        const u32 marker = (word_10 != 0) ? 1u : 0u;
+        ReserveAligned(stream, 4u * static_cast<u32>(entries));
+        const u8* const packed_bytes = reinterpret_cast<const u8*>(packed);
+        for (s32 index = 0; index < entries; ++index) {
+            emit_entry_0013d460(
+                stream,
+                reinterpret_cast<void*>(
+                    ResolveEntryAddress(packed_bytes, kEntryListRange, index)),
+                marker, word_10);
+        }
+    }
+
+    // 0x0013D770..0x0013D7EC: the third and last 0x14 / 4*count_04 pair.
+    ReserveAligned(stream, kTailHeader);
+    if (count_04 != 0) {
+        ReserveAligned(stream, 4u * count_04);
+        ReserveAligned(stream, kTailHeader);
+        ReserveAligned(stream, 4u * count_04);
+    } else {
+        ReserveAligned(stream, kTailHeader);
+    }
+
+    // 0x0013D7F0..0x0013D8B8: typed-entry loop.  The bound is latched (signed)
+    // but the list owner word is re-read on every iteration.  Only types 2 and
+    // 3 reserve the 0x68 block and call 0x002B43B0; the mode byte is always 1.
+    if (selector != 0) {
+        const s32 typed_count = packed->count_28;
+        if (typed_count > 0) {
+            const u8* const packed_bytes = reinterpret_cast<const u8*>(packed);
+            for (s32 index = 0; index < typed_count; ++index) {
+                const u32 entry =
+                    ResolveEntryAddress(packed_bytes, kEntryListTyped, index);
+                const u32 type = LoadWordAt(entry + kEntryType);
+                if (type != 2u && type != 3u) {
+                    continue;
+                }
+                ReserveAligned(stream, kTypeHeader);
+                emit_type_0013d460(stream, reinterpret_cast<void*>(entry), 1);
+            }
+        }
+    }
+
+    // 0x0013D8BC..0x0013D8E0: an 8-byte tail only when no range is present.
+    if (range_14 == 0) {
+        ReserveAligned(stream, kFinalSpanBytes);
+    }
+
+    // 0x0013D8E4..0x0013D934: two 4*count_1C word reservations, each with a
+    // fresh read of request->count_1C.
+    ReserveAligned(stream, 4u * request->count_1C);
+    ReserveAligned(stream, 4u * request->count_1C);
+    return stream->cursor;
 }
 
 // ---------------------------------------------------------------------------
@@ -4807,776 +4653,645 @@ extern "C" __attribute__((naked)) void func_00146d20() {
     );
 }
 
-// DECOMP_FUNC(0x00148dec, 1208)
-extern "C" __attribute__((naked)) void engine_func_00148dec() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8, sb, sl, lr}\n"
-        "mov r4, r0\n"
-        "mov r8, r1\n"
-        "mov sl, #0\n"
-        "ldr sb, [r8]\n"
-        ".word 0xe59f148c\n"
-        "mov r5, sl\n"
-        "mov r3, sl\n"
-        "ldr r0, [sb]\n"
-        "mov r6, sl\n"
-        "mov r7, sl\n"
-        "cmp r0, r1\n"
-        "sub r1, r0, r1\n"
-        "beq .L_00148ff8\n"
-        "bgt .L_00148e9c\n"
-        "cmp r0, #0x100000\n"
-        "moveq r5, #0x54\n"
-        "beq .L_00148ffc\n"
-        "bgt .L_00148e70\n"
-        "cmp r0, #0x20000\n"
-        "moveq r5, #0x24\n"
-        "beq .L_00148ffc\n"
-        "bgt .L_00148e5c\n"
-        "cmp r0, #0x80000000\n"
-        "beq .L_00148efc\n"
-        "cmp r0, #0\n"
-        "bne .L_00148ffc\n"
-        "b .L_00148ef4\n"
-        ".L_00148e5c:\n"
-        "cmp r0, #0x40000\n"
-        "beq .L_00148ff8\n"
-        "cmp r0, #0x80000\n"
-        "bne .L_00148ffc\n"
-        "b .L_00148efc\n"
-        ".L_00148e70:\n"
-        "cmp r0, #0x200000\n"
-        "moveq r5, #0x2c\n"
-        "beq .L_00148ffc\n"
-        "cmp r0, #0x400000\n"
-        "subne r0, r0, #0x400000\n"
-        "subsne r0, r0, #1\n"
-        "beq .L_00148efc\n"
-        ".word 0xe59f1404\n"
-        "adds r0, r0, r1\n"
-        "beq .L_00148ff8\n"
-        "b .L_00148ffc\n"
-        ".L_00148e9c:\n"
-        ".word 0xe59f23f8\n"
-        "cmp r1, r2\n"
-        "sub r0, r1, r2\n"
-        "beq .L_00148f04\n"
-        "bge .L_00148ed8\n"
-        "cmp r1, #1\n"
-        "cmpne r1, #3\n"
-        "beq .L_00148ff8\n"
-        ".word 0xe59f03dc\n"
-        "adds r0, r0, r1\n"
-        "moveq r5, #0x18\n"
-        "beq .L_00148ffc\n"
-        "cmp r0, #0x1000000\n"
-        "beq .L_00148efc\n"
-        "b .L_00148ffc\n"
-        ".L_00148ed8:\n"
-        "cmp r0, #0x4000000\n"
-        "cmpne r0, #0xc000000\n"
-        "cmpne r0, #0x1c000000\n"
-        "moveq r5, #0x20\n"
-        "beq .L_00148ffc\n"
-        "cmp r0, #0x3c000000\n"
-        "bne .L_00148ffc\n"
-        ".L_00148ef4:\n"
-        "mov r5, #0x10\n"
-        "b .L_00148ffc\n"
-        ".L_00148efc:\n"
-        "mov r5, #0x14\n"
-        "b .L_00148ffc\n"
-        ".L_00148f04:\n"
-        "cmp sb, #0\n"
-        "mov r5, #0x20\n"
-        "beq .L_00148f1c\n"
-        "ldr r0, [sb]\n"
-        "tst r0, #0x4000000\n"
-        "moveq sb, #0\n"
-        ".L_00148f1c:\n"
-        "add r0, sb, #0x10\n"
-        "ldr r1, [sb, #0x10]\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, sl\n"
-        "bl engine_func_002c3290\n"
-        "ldr r1, [sb, #0x14]\n"
-        "add r3, r0, #1\n"
-        "add r0, sb, #0x14\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "ldr r1, [sb, #0x18]!\n"
-        "moveq r0, sl\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, sb\n"
-        "moveq r1, sl\n"
-        "cmp r0, #0\n"
-        "beq .L_00148fc4\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0x8000000\n"
-        "moveq r6, #0x18\n"
-        "beq .L_00148fc4\n"
-        "bge .L_00148f98\n"
-        "cmp r0, #0x80000000\n"
-        "moveq r6, #0x1c\n"
-        "beq .L_00148fc4\n"
-        "cmp r0, #0\n"
-        "beq .L_00148fb8\n"
-        "cmp r0, #0x4000000\n"
-        "bne .L_00148fc4\n"
-        "b .L_00148fc0\n"
-        ".L_00148f98:\n"
-        "cmp r0, #0x10000000\n"
-        "beq .L_00148fb8\n"
-        "cmp r0, #0x20000000\n"
-        "moveq r6, #0x24\n"
-        "beq .L_00148fc4\n"
-        "cmp r0, #0x40000000\n"
-        "beq .L_00148fc0\n"
-        "b .L_00148fc4\n"
-        ".L_00148fb8:\n"
-        "mov r6, #8\n"
-        "b .L_00148fc4\n"
-        ".L_00148fc0:\n"
-        "mov r6, #0x28\n"
-        ".L_00148fc4:\n"
-        "cmp r1, #0\n"
-        "beq .L_00148ffc\n"
-        "ldr r0, [r1]\n"
-        "cmp r0, #0x80000000\n"
-        "beq .L_00148ff0\n"
-        "cmp r0, #0x10000000\n"
-        "cmpne r0, #0x20000000\n"
-        "moveq r7, #0x10\n"
-        "beq .L_00148ffc\n"
-        "cmp r0, #0x40000000\n"
-        "bne .L_00148ffc\n"
-        ".L_00148ff0:\n"
-        "mov r7, #4\n"
-        "b .L_00148ffc\n"
-        ".L_00148ff8:\n"
-        "mov r5, #0x1c\n"
-        ".L_00148ffc:\n"
-        "ldr r0, [r8]\n"
-        "mov lr, #0\n"
-        "mov r2, lr\n"
-        "mov ip, lr\n"
-        "ldr r8, [r0, #0xc]!\n"
-        "mov r1, lr\n"
-        "cmp r8, #0\n"
-        "addne r0, r0, r8\n"
-        "moveq r0, sl\n"
-        "cmp r0, #0\n"
-        "beq .L_00149074\n"
-        "ldr lr, [r0, #0x1c]\n"
-        "ldr r8, [r0, #4]!\n"
-        "mov sb, #0x24\n"
-        "ldr r2, [r0, #0x10]\n"
-        "cmp r8, #0\n"
-        "addne sl, r8, r0\n"
-        "cmp sl, #0\n"
-        "lsl ip, lr, #2\n"
-        "beq .L_0014906c\n"
-        "ldr r0, [sl]\n"
-        "cmp r0, #0x80000000\n"
-        "cmpne r0, #0\n"
-        "cmpne r0, #0x20000000\n"
-        "moveq r1, #8\n"
-        "beq .L_0014906c\n"
-        "cmp r0, #0x40000000\n"
-        "moveq r1, #0x10\n"
-        ".L_0014906c:\n"
-        "add r0, sb, r2, lsl #2\n"
-        "add lr, r0, lr, lsl #2\n"
-        ".L_00149074:\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r8, #4\n"
-        "str r8, [r4, #4]\n"
-        "ldr sb, [r4, #8]\n"
-        "cmp sb, #4\n"
-        "movhs r8, sb\n"
-        "str r8, [r4, #8]\n"
-        "ldr r8, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r8, r8, #3\n"
-        "bic r8, r8, #3\n"
-        "add r5, r5, r8\n"
-        "str r5, [r4]\n"
-        "ldr r5, [r4, #8]\n"
-        "cmp r5, r0\n"
-        "movhs r0, r5\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r5, #4\n"
-        "str r5, [r4, #4]\n"
-        "ldr r8, [r4, #8]\n"
-        "cmp r8, #4\n"
-        "movhs r5, r8\n"
-        "str r5, [r4, #8]\n"
-        "ldr r5, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r5, r5, #3\n"
-        "bic r5, r5, #3\n"
-        "add lr, lr, r5\n"
-        "str lr, [r4]\n"
-        "ldr lr, [r4, #8]\n"
-        "cmp lr, r0\n"
-        "movhs r0, lr\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov lr, #4\n"
-        "str lr, [r4, #4]\n"
-        "ldr r5, [r4, #8]\n"
-        "cmp r5, #4\n"
-        "movlo r5, lr\n"
-        "str r5, [r4, #8]\n"
-        "ldr lr, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "cmp r5, r0\n"
-        "add lr, lr, #3\n"
-        "bic lr, lr, #3\n"
-        "add r2, r2, lr\n"
-        "str r2, [r4]\n"
-        "movhs r0, r5\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r2, #4\n"
-        "str r2, [r4, #4]\n"
-        "ldr lr, [r4, #8]\n"
-        "cmp lr, #4\n"
-        "movhs r2, lr\n"
-        "str r2, [r4, #8]\n"
-        "ldr r2, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r2, r2, #3\n"
-        "bic r2, r2, #3\n"
-        "add r2, r2, ip\n"
-        "str r2, [r4]\n"
-        "ldr r2, [r4, #8]\n"
-        "cmp r2, r0\n"
-        "movhs r0, r2\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r2, #4\n"
-        "str r2, [r4, #4]\n"
-        "ldr ip, [r4, #8]\n"
-        "cmp ip, #4\n"
-        "movhs r2, ip\n"
-        "str r2, [r4, #8]\n"
-        "ldr r2, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r2, r2, #3\n"
-        "bic r2, r2, #3\n"
-        "add r1, r1, r2\n"
-        "str r1, [r4]\n"
-        "ldr r1, [r4, #8]\n"
-        "cmp r1, r0\n"
-        "movhs r0, r1\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r1, #4\n"
-        "str r1, [r4, #4]\n"
-        "ldr r2, [r4, #8]\n"
-        "cmp r2, #4\n"
-        "movhs r1, r2\n"
-        "str r1, [r4, #8]\n"
-        "ldr r1, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r1, r1, #3\n"
-        "bic r1, r1, #3\n"
-        "add r1, r1, r3\n"
-        "str r1, [r4]\n"
-        "ldr r1, [r4, #8]\n"
-        "cmp r1, r0\n"
-        "movhs r0, r1\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r1, #4\n"
-        "str r1, [r4, #4]\n"
-        "ldr r2, [r4, #8]\n"
-        "cmp r2, #4\n"
-        "movhs r1, r2\n"
-        "str r1, [r4, #8]\n"
-        "ldr r1, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r1, r1, #3\n"
-        "bic r1, r1, #3\n"
-        "add r1, r1, r6\n"
-        "str r1, [r4]\n"
-        "ldr r1, [r4, #8]\n"
-        "cmp r1, r0\n"
-        "movhs r0, r1\n"
-        "str r0, [r4, #8]\n"
-        "ldr r0, [r4, #4]\n"
-        "mov r1, #4\n"
-        "str r1, [r4, #4]\n"
-        "ldr r2, [r4, #8]\n"
-        "cmp r2, #4\n"
-        "movhs r1, r2\n"
-        "str r1, [r4, #8]\n"
-        "ldr r1, [r4]\n"
-        "str r0, [r4, #4]\n"
-        "add r1, r1, #3\n"
-        "bic r1, r1, #3\n"
-        "add r1, r1, r7\n"
-        "str r1, [r4]\n"
-        "ldr r1, [r4, #8]\n"
-        "cmp r1, r0\n"
-        "movhs r0, r1\n"
-        "str r0, [r4, #8]\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, pc}\n"
-        ".word 0x00800001\n"
-        ".word 0xffc00001\n"
-        ".word 0x037fffff\n"
-        ".word 0xff800001\n"
-    );
+// ---------------------------------------------------------------------------
+// 0x00148DEC -- reserve the serialized footprint of one type record.
+//
+// ABI: r0 = layout cursor (three u32 words: offset, alignment, max alignment),
+// r1 = pointer to the type-record pointer.  The pointed-to record only has its
+// first word (the type tag) and its self-relative fields at +0x0C/+0x10/+0x14/
+// +0x18 dereferenced.  The only object written is the cursor.
+//
+// The tag chooses the fixed header size.  Tag 0x04000000 additionally resolves
+// three self-relative children: a NUL-terminated name (strlen(name)+1 bytes),
+// a child type selected by the field at +0x14 and a third type selected by the
+// field at +0x18; each child's own tag contributes a fixed size.  The field at
+// +0x0C resolves a sub-record whose +0x14 and +0x1C counts drive three further
+// reservations (the +0x04 field selects an inner tagged record).
+//
+// Every one of the eight reservations aligns the cursor to four bytes, adds its
+// size, and folds 4 plus the previous alignment word into the running maximum,
+// even when the size is zero.  The function returns the final maximum.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct LayoutCursor {
+    u32 offset;         // +0x00: bumped by each reservation
+    u32 alignment;      // +0x04: saved and restored around every reservation
+    u32 max_alignment;  // +0x08: running maximum
+};
+
+constexpr u32 kPointerTag = 0x04000000u;
+
+inline u32 ReadU32(const void* base, u32 offset) {
+    return *reinterpret_cast<const u32*>(
+        static_cast<const u8*>(base) + offset);
 }
 
+// A self-relative field: the word adds the field's own address when non-zero.
+inline u8* ResolveRelative(u8* base, u32 offset) {
+    const u32 relative = ReadU32(base, offset);
+    return (relative != 0) ? base + offset + relative : nullptr;
+}
+
+constexpr u32 Align4(u32 value) {
+    return (value + 3u) & ~u32{3};
+}
+
+// Header size selected by the record's tag.
+constexpr u32 HeaderSizeForTag(u32 tag) {
+    switch (tag) {
+        case 0x00000000u: return 0x10;
+        case 0x00020000u: return 0x24;
+        case 0x00040000u: return 0x1c;
+        case 0x00080000u: return 0x14;
+        case 0x00100000u: return 0x54;
+        case 0x00200000u: return 0x2c;
+        case 0x00400000u: return 0x14;
+        case 0x00400001u: return 0x14;
+        case 0x00800000u: return 0x1c;
+        case 0x00800001u: return 0x1c;
+        case 0x00800002u: return 0x1c;
+        case 0x00800004u: return 0x1c;
+        case 0x01000000u: return 0x18;
+        case 0x02000000u: return 0x14;
+        case 0x04000000u: return 0x20;
+        case 0x08000000u: return 0x20;
+        case 0x10000000u: return 0x20;
+        case 0x20000000u: return 0x20;
+        case 0x40000000u: return 0x10;
+        case 0x80000000u: return 0x14;
+        default: return 0;
+    }
+}
+
+// Size of the type selected by the pointer record's +0x14 child.
+constexpr u32 ChildSizeForTag(u32 tag) {
+    switch (tag) {
+        case 0x00000000u: return 0x08;
+        case 0x04000000u: return 0x28;
+        case 0x08000000u: return 0x18;
+        case 0x10000000u: return 0x08;
+        case 0x20000000u: return 0x24;
+        case 0x40000000u: return 0x28;
+        case 0x80000000u: return 0x1c;
+        default: return 0;
+    }
+}
+
+// Size of the type selected by the pointer record's +0x18 child.
+constexpr u32 TailSizeForTag(u32 tag) {
+    switch (tag) {
+        case 0x10000000u: return 0x10;
+        case 0x20000000u: return 0x10;
+        case 0x40000000u: return 0x04;
+        case 0x80000000u: return 0x04;
+        default: return 0;
+    }
+}
+
+// Size of the inner type selected by the sub-record's +0x04 child.
+constexpr u32 InnerSizeForTag(u32 tag) {
+    switch (tag) {
+        case 0x00000000u: return 0x08;
+        case 0x20000000u: return 0x08;
+        case 0x40000000u: return 0x10;
+        case 0x80000000u: return 0x08;
+        default: return 0;
+    }
+}
+
+// One four-byte-aligned reservation.  The original stores 4 into the alignment
+// word, restores it afterwards, and updates the maximum with both values.
+u32 Reserve4(LayoutCursor* cursor, u32 size) {
+    const u32 previous_alignment = cursor->alignment;
+    cursor->alignment = 4;
+    u32 max_alignment = cursor->max_alignment;
+    if (max_alignment < 4u) {
+        max_alignment = 4u;
+    }
+    cursor->max_alignment = max_alignment;
+    u32 offset = cursor->offset;
+    cursor->alignment = previous_alignment;
+    offset = Align4(offset) + size;
+    cursor->offset = offset;
+    if (previous_alignment > max_alignment) {
+        max_alignment = previous_alignment;
+    }
+    cursor->max_alignment = max_alignment;
+    return offset;
+}
+
+}  // namespace
+
+extern "C" u32 engine_strlen_002c3290(const char* text)
+    __asm__("engine_func_002c3290");
+
+extern "C" u32 engine_func_00148dec(LayoutCursor* layout, u8** type_slot) {
+    u8* type = *type_slot;
+    const u32 tag = ReadU32(type, 0);
+    u32 header_size = HeaderSizeForTag(tag);
+    u32 child_size = 0;
+    u32 tail_size = 0;
+    u32 name_size = 0;
+
+    if (tag == kPointerTag) {
+        // The pinned code clears its local record pointer only when the
+        // pointer tag's own 0x04000000 bit is absent; that bit is always set
+        // here, so this is a faithful no-op preserved from the branch.
+        if (type != nullptr && (tag & kPointerTag) == 0) {
+            type = nullptr;
+        }
+        const u8* name = ResolveRelative(type, 0x10);
+        name_size = engine_strlen_002c3290(
+                        reinterpret_cast<const char*>(name)) + 1u;
+        u8* child = ResolveRelative(type, 0x14);
+        u8* tail = ResolveRelative(type, 0x18);
+        if (child != nullptr) {
+            child_size = ChildSizeForTag(ReadU32(child, 0));
+        }
+        if (tail != nullptr) {
+            tail_size = TailSizeForTag(ReadU32(tail, 0));
+        }
+    }
+
+    u8* const record = *type_slot;
+    u32 table_size = 0;
+    u32 count_14 = 0;
+    u32 count_bytes = 0;
+    u32 inner_size = 0;
+    u8* const sub = ResolveRelative(record, 0x0C);
+    if (sub != nullptr) {
+        const u32 count_1c = ReadU32(sub, 0x1C);
+        const u32 relative4 = ReadU32(sub, 0x04);
+        count_14 = ReadU32(sub, 0x14);
+        u8* const inner = (relative4 != 0) ? sub + 4 + relative4 : nullptr;
+        if (inner != nullptr) {
+            inner_size = InnerSizeForTag(ReadU32(inner, 0));
+        }
+        count_bytes = count_1c << 2;
+        table_size = 0x24u + ((count_14 + count_1c) << 2);
+    }
+
+    Reserve4(layout, header_size);
+    Reserve4(layout, table_size);
+    Reserve4(layout, count_14);
+    Reserve4(layout, count_bytes);
+    Reserve4(layout, inner_size);
+    Reserve4(layout, name_size);
+    Reserve4(layout, child_size);
+    Reserve4(layout, tail_size);
+    return layout->max_alignment;
+}
+
+// ---------------------------------------------------------------------------
+// 0x001493A0 -- emit the two GPU command streams described by a render
+// descriptor and fill the option block it points at.
+//
+// ABI: r0 = descriptor, r1 = optional state record.  Nothing else in r2/r3 is
+// read; the function returns the descriptor (r0 survives the epilogue).  The
+// descriptor fields recovered from the listing are:
+//
+//   +0x0C / +0x10  the two destination type buffers (one outer pass each)
+//   +0x14 / +0x18  receives the byte size of the matching type buffer
+//   +0x1C          a second command buffer
+//   +0x20          receives the byte size of the second command buffer
+//   +0x24          the option block filled by the final section
+//   +0x28          receives 0x78
+//   +0x30          byte switch between the two words of a record argument
+//   +0x34          signed record count
+//   +0x38          records, stride 0x1C:
+//                    +0x00 word whose low nibble feeds the type +0x10 map
+//                    +0x04 tag word (0x1400/0x1401/0x1402/0x1406)
+//                    +0x08 byte count of the element array at +0x0C
+//                    +0x09 presence byte (non-zero = first pass)
+//                    +0x0C / +0x10 two helper-argument words
+//                    +0x14 / +0x18 receive the pass offsets of the block
+//                                   written for this record
+//
+// Per outer pass the listing calls 0x002C39A4(0x20000) and then
+// 0x002BC300(framebuffer) to obtain the physical base, writes a twelve-word
+// type header, and appends three words per present record (the translated
+// argument minus the base, the record index, and a tagged constant) plus a
+// six-word block per absent record.  The absent blocks are preceded by three
+// zero words each and an even-word pad.  A four-word tail follows.
+//
+// The second buffer gets a two-word command per present record followed by a
+// six-word block per present record.  The option block is a constant template
+// selected by the optional state record's tag.
+//
+// Domain limits (the original faults or overruns its own frame there):
+//   - both type-buffer pointers must be valid and word aligned;
+//   - record +0x0C must point at +0x08 readable element words when that count
+//     is non-zero;
+//   - the element count must be <= 4: the original writes the four sink words
+//     into a four-word stack scratch and larger counts overwrite its locals;
+//   - the optional state record is dereferenced at +0x08; a null state word
+//     makes the original read address 0x44, and a zero relative field at
+//     +0x44 makes it read address 0.
+// ---------------------------------------------------------------------------
+namespace engine_1493a0 {
+
+// 0x001493B8: framebuffer screen passed to 0x002C39A4.
+constexpr u32 kScreenFrameBuffer = 0x00020000u;
+
+// Type-buffer header words -- literal pool 0x001499EC..0x00149A18.
+constexpr u32 kTypeWord04 = 0x000b02b9u;
+constexpr u32 kTypeWord0C = 0x00010242u;
+constexpr u32 kTypeWord14 = 0x801f02bbu;
+constexpr u32 kTypeWord24Base = 0x80000000u;
+constexpr u32 kTypeWord24Mask = 0x000f0000u;
+constexpr u32 kTypeWord24Flag = 0x00000200u;
+constexpr u32 kAbsentBlockWord1 = 0x803f0232u;
+constexpr u32 kTailWord0 = 0x76543210u;
+constexpr u32 kTailWord1 = 0x801f028bu;
+constexpr u32 kTailWord2 = 0xfedcba98u;
+
+// Record tag base -- 0x001494F4 and 0x00149580.
+constexpr u32 kTagBase = 0x00001400u;
+
+// Second-buffer command words -- 0x0014983C..0x00149858.
+constexpr u32 kPresentEntryBase = 0x00000205u;
+constexpr u32 kPresentEntryMask = 0x000f0000u;
+constexpr u32 kPresentEntryStep = 3u;
+
+// Option-block template -- 0x00149924..0x001499D8.
+constexpr u32 kOptionCommand04 = 0x804f02b0u;
+constexpr u32 kOptionWord1C = 0x00020229u;
+constexpr u32 kOptionWord24 = 0x00020253u;
+constexpr u32 kOptionWord2C = 0x0002025eu;
+constexpr u32 kOptionWord34 = 0x000f025fu;
+constexpr u32 kOptionWord3C = 0x00010245u;
+constexpr u32 kOptionWord44 = kOptionWord34 - 0x30u;
+constexpr u32 kOptionWord54 = kOptionWord44 + (kOptionWord3C >> 15);
+constexpr u32 kOptionWord5C = kOptionWord2C + 0x60000u;
+constexpr u32 kOptionWord6C = kOptionWord54 - 0x120u;
+constexpr u32 kOptionWord74 = kOptionWord6C & ~(kOptionWord3C >> 6);
+constexpr u32 kOptionSize = 0x78u;
+
+// Descriptor fields.
+constexpr u32 kDescTypePointer = 0x0cu;  // +0x0C and +0x10
+constexpr u32 kDescTypeSize = 0x14u;     // +0x14 and +0x18
+constexpr u32 kDescStream = 0x1cu;
+constexpr u32 kDescStreamSize = 0x20u;
+constexpr u32 kDescOptionBlock = 0x24u;
+constexpr u32 kDescOptionSize = 0x28u;
+constexpr u32 kDescArgumentSwitch = 0x30u;
+constexpr u32 kDescRecordCount = 0x34u;
+constexpr u32 kDescRecords = 0x38u;
+
+// Record fields.
+constexpr u32 kRecordNibbleWord = 0x00u;
+constexpr u32 kRecordTag = 0x04u;
+constexpr u32 kRecordArrayCount = 0x08u;
+constexpr u32 kRecordPresence = 0x09u;
+constexpr u32 kRecordArgument = 0x0cu;  // +0x0C and +0x10
+constexpr u32 kRecordSlots = 0x14u;     // +0x14 and +0x18
+constexpr u32 kRecordStride = 0x1cu;
+
+inline u32 LoadWord(const void* base, u32 offset) {
+    return *reinterpret_cast<const u32*>(
+        static_cast<const u8*>(base) + offset);
+}
+
+inline u8 LoadByte(const void* base, u32 offset) {
+    return *reinterpret_cast<const u8*>(
+        static_cast<const u8*>(base) + offset);
+}
+
+inline void StoreWord(void* base, u32 offset, u32 value) {
+    *reinterpret_cast<u32*>(static_cast<u8*>(base) + offset) = value;
+}
+
+inline u32 LoadAddress(u32 address) {
+    return *reinterpret_cast<const u32*>(
+        static_cast<std::uintptr_t>(address));
+}
+
+// OR `value` into nibble `index` of the nibble map based at `map`.  The
+// original advances the +0x10 map by `index & ~7` *bytes* (one word every
+// eight entries) but the +0x28 map by `(index >> 3) * 4` bytes, so the two
+// maps use distinct addressing.
+// 0x001494B8..0x001494E4 and 0x00149674..0x001496A0.
+inline void OrNibbleSpaced(u32* map, u32 index, u32 value) {
+    u32* const slot = reinterpret_cast<u32*>(
+        reinterpret_cast<u8*>(map) + (index & ~7u));
+    *slot |= value << ((index & 7u) * 4u);
+}
+
+// 0x00149520..0x00149540.
+inline void OrNibblePacked(u32* map, u32 index, u32 value) {
+    map[index >> 3] |= value << ((index & 7u) * 4u);
+}
+
+}  // namespace engine_1493a0
+
+extern "C" u32 engine_screen_address_002c39a4(u32 screen)
+    __asm__("engine_func_002c39a4");
+extern "C" u32 engine_physical_address_002bc300(u32 address)
+    __asm__("engine_func_002bc300");
+
 // DECOMP_FUNC(0x001493a0, 1660)
-extern "C" __attribute__((naked)) void engine_func_001493a0() {
-    asm volatile(
-        "push {r0, r1, r4, r5, r6, r7, r8, sb, sl, fp, lr}\n"
-        "sub sp, sp, #0x2c\n"
-        "mov r0, #0\n"
-        "str r0, [sp, #0xc]\n"
-        ".L_001493b0:\n"
-        "and r1, r0, #0xff\n"
-        "ldr r6, [sp, #0x2c]\n"
-        "mov r0, #0x20000\n"
-        "str r1, [sp, #8]\n"
-        "bl engine_func_002c39a4\n"
-        "nop\n"
-        "nop\n"
-        "bl engine_func_002bc300\n"
-        "ldr r1, [sp, #8]\n"
-        ".word 0xe59f4618\n"
-        ".word 0xe59f3610\n"
-        ".word 0xe59f2608\n"
-        "add r1, r6, r1, lsl #2\n"
-        "strd r0, r1, [sp]\n"
-        "ldr r5, [r1, #0xc]\n"
-        "ldr r0, [r6, #0x34]\n"
-        "ldr r1, [sp]\n"
-        "str r0, [sp, #0x10]\n"
-        "ldr ip, [sp, #0x10]\n"
-        "lsr r8, r1, #3\n"
-        "add r1, r5, #0x10\n"
-        "sub ip, ip, #1\n"
-        "orr r7, ip, #0xa0000000\n"
-        "mov r0, #0\n"
-        "str r7, [r5]\n"
-        "stm r1, {r0, r4}\n"
-        "add r1, r5, #0x1c\n"
-        "str r0, [r5, #0x18]\n"
-        "str r3, [r5, #0xc]\n"
-        "stm r1, {r0, r8}\n"
-        "add r1, r5, #4\n"
-        "mov r7, #0xc\n"
-        "stm r1, {r2, ip}\n"
-        "mov r2, #0x80000000\n"
-        "ldr r1, [sp, #0x10]\n"
-        "ldr r0, [sp, #0x10]\n"
-        "mov r8, #0\n"
-        "add r1, r1, r1, lsl #1\n"
-        "add r1, r1, #2\n"
-        "and r1, r1, #0xff\n"
-        "orr r1, r2, r1, lsl #20\n"
-        "orr r1, r1, #0xf0000\n"
-        "lsl r2, r0, #0x1c\n"
-        "orr r1, r1, #0x200\n"
-        "mov r0, #0\n"
-        "str r1, [r5, #0x24]\n"
-        "add r1, r2, #0xf0000000\n"
-        "mov r4, r0\n"
-        "strd r0, r1, [r5, #0x28]\n"
-        "add r0, r5, #0x10\n"
-        "str r0, [sp, #0x20]\n"
-        "add r0, r5, #0x28\n"
-        "str r0, [sp, #0x14]\n"
-        "add r0, r5, #0x2c\n"
-        "str r0, [sp, #0x24]\n"
-        "ldr r0, [r6, #0x34]\n"
-        "cmp r0, #0\n"
-        "ble .L_001495ec\n"
-        "ldr r0, [sp, #8]\n"
-        "rsb r0, r0, #1\n"
-        "str r0, [sp, #0x18]\n"
-        ".L_001494a4:\n"
-        "rsb r2, r8, r8, lsl #3\n"
-        "add sb, r6, r2, lsl #2\n"
-        "ldrb r2, [sb, #0x41]\n"
-        "cmp r2, #0\n"
-        "beq .L_001495dc\n"
-        "asr r2, r4, #0x1f\n"
-        "ldr r3, [sb, #0x38]\n"
-        "add lr, r4, r2, lsr #29\n"
-        "ldr r2, [sp, #0x20]\n"
-        "and ip, r3, #0xf\n"
-        "bic r3, lr, #7\n"
-        "add r2, r2, r3\n"
-        "sub r3, r4, r3\n"
-        "ldr sl, [r2]\n"
-        "lsl r3, r3, #2\n"
-        "orr ip, sl, ip, lsl r3\n"
-        "str ip, [r2]\n"
-        "ldr fp, [sb, #0x3c]\n"
-        "ldrb sl, [sb, #0x40]\n"
-        "mov r2, #0\n"
-        "cmp fp, #0x1400\n"
-        "beq .L_00149520\n"
-        "sub ip, fp, #0x1400\n"
-        "subs ip, ip, #1\n"
-        "moveq r2, #1\n"
-        "beq .L_00149520\n"
-        "cmp ip, #1\n"
-        "moveq r2, #2\n"
-        "beq .L_00149520\n"
-        "cmp ip, #5\n"
-        "moveq r2, #3\n"
-        ".L_00149520:\n"
-        "add r2, r2, sl, lsl #2\n"
-        "sub ip, r2, #4\n"
-        "ldr r0, [sp, #0x14]\n"
-        "asr r2, lr, #3\n"
-        "lsl r3, ip, r3\n"
-        "add r2, r0, r2, lsl #2\n"
-        "ldr ip, [r2]\n"
-        "orr r3, r3, ip\n"
-        "str r3, [r2]\n"
-        "ldrb r3, [sb, #0x41]\n"
-        "ldr r2, [sp, #8]\n"
-        "cmp r3, #0\n"
-        "moveq r2, #0\n"
-        "beq .L_00149570\n"
-        "ldrb r3, [r6, #0x30]\n"
-        "cmp r3, #0\n"
-        "ldrne r0, [sp, #0x18]\n"
-        "andne r2, r0, #0xff\n"
-        "add r2, sb, r2, lsl #2\n"
-        "ldr r2, [r2, #0x44]\n"
-        ".L_00149570:\n"
-        "mov r0, r2\n"
-        "bl engine_func_002bc300\n"
-        "ldr ip, [sp, #8]\n"
-        "add r3, r5, r7, lsl #2\n"
-        "cmp fp, #0x1400\n"
-        "add ip, sb, ip, lsl #2\n"
-        "ldr sb, [sp]\n"
-        "str r3, [ip, #0x4c]\n"
-        "subne r3, fp, #0x1400\n"
-        "sub r2, r0, sb\n"
-        "str r2, [r5, r7, lsl #2]\n"
-        "add r2, r7, #1\n"
-        "subsne r3, r3, #1\n"
-        "str r4, [r5, r2, lsl #2]\n"
-        "add r2, r7, #2\n"
-        "beq .L_001495c8\n"
-        "cmp r3, #1\n"
-        "lsleq sl, sl, #1\n"
-        "beq .L_001495c8\n"
-        "cmp r3, #5\n"
-        "movne sl, #0\n"
-        "lsleq sl, sl, #2\n"
-        ".L_001495c8:\n"
-        "mov r3, #0x10000000\n"
-        "add r3, r3, sl, lsl #16\n"
-        "add r4, r4, #1\n"
-        "add r7, r2, #1\n"
-        "str r3, [r5, r2, lsl #2]\n"
-        ".L_001495dc:\n"
-        "ldr r2, [r6, #0x34]\n"
-        "add r8, r8, #1\n"
-        "cmp r2, r8\n"
-        "bgt .L_001494a4\n"
-        ".L_001495ec:\n"
-        "ldr r0, [sp, #0x10]\n"
-        "sub r0, r0, r4\n"
-        "add ip, r0, r0, lsl #1\n"
-        "cmp ip, #0\n"
-        "ble .L_00149638\n"
-        "tst r0, #1\n"
-        "add r1, r5, r7, lsl #2\n"
-        "sub r0, r1, #4\n"
-        "beq .L_00149618\n"
-        "mov r1, #0\n"
-        "str r1, [r0, #4]!\n"
-        ".L_00149618:\n"
-        "asrs r2, ip, #1\n"
-        "movne r3, #0\n"
-        "beq .L_00149634\n"
-        ".L_00149624:\n"
-        "str r3, [r0, #4]\n"
-        "subs r2, r2, #1\n"
-        "str r3, [r0, #8]!\n"
-        "bne .L_00149624\n"
-        ".L_00149634:\n"
-        "add r7, r7, ip\n"
-        ".L_00149638:\n"
-        "tst r7, #1\n"
-        "beq .L_0014964c\n"
-        "mov r0, #0\n"
-        "str r0, [r5, r7, lsl #2]\n"
-        "add r7, r7, #1\n"
-        ".L_0014964c:\n"
-        "ldr r0, [r6, #0x34]\n"
-        "mov r3, #0\n"
-        "cmp r0, #0\n"
-        "addgt r1, sp, #0x10\n"
-        "ble .L_001497c4\n"
-        ".L_00149660:\n"
-        "rsb r0, r3, r3, lsl #3\n"
-        "add r8, r6, r0, lsl #2\n"
-        "ldrb r0, [r8, #0x41]\n"
-        "cmp r0, #0\n"
-        "bne .L_001497b4\n"
-        "ldr r2, [r8, #0x38]\n"
-        "asr r0, r4, #0x1f\n"
-        "and ip, r2, #0xf\n"
-        "add r0, r4, r0, lsr #29\n"
-        "bic r2, r0, #7\n"
-        "ldr r0, [sp, #0x20]\n"
-        "add r0, r0, r2\n"
-        "sub r2, r4, r2\n"
-        "ldr sb, [r0]\n"
-        "lsl r2, r2, #2\n"
-        "orr r2, sb, ip, lsl r2\n"
-        "str r2, [r0]\n"
-        "mov r0, #0\n"
-        "str r0, [sp, #0x10]\n"
-        "str r0, [sp, #0x14]\n"
-        "str r0, [sp, #0x18]\n"
-        "str r0, [sp, #0x1c]\n"
-        "ldrb r0, [r8, #0x41]\n"
-        "ldrb sb, [r8, #0x40]\n"
-        "mov r2, #0\n"
-        "cmp r0, #0\n"
-        "ldreq sl, [r8, #0x44]\n"
-        "movne sl, #0\n"
-        "cmp sb, #0\n"
-        "ble .L_00149734\n"
-        ".L_001496d8:\n"
-        "ldr ip, [sl, r2, lsl #2]\n"
-        "ands r0, ip, #0x80000000\n"
-        "lsl fp, ip, #9\n"
-        "lsl lr, ip, #1\n"
-        "lsr fp, fp, #9\n"
-        "movne r0, #0x800000\n"
-        "bics ip, ip, #0x80000000\n"
-        "lsr lr, lr, #0x18\n"
-        "lsreq fp, fp, #7\n"
-        "beq .L_00149718\n"
-        "subs ip, lr, #0x40\n"
-        "lsr fp, fp, #7\n"
-        "bmi .L_00149724\n"
-        "cmp ip, #0x7f\n"
-        "movgt r0, #0x7f0000\n"
-        "bgt .L_00149724\n"
-        ".L_00149718:\n"
-        "and ip, ip, #0x7f\n"
-        "orr r0, r0, fp\n"
-        "orr r0, r0, ip, lsl #16\n"
-        ".L_00149724:\n"
-        "str r0, [r1, r2, lsl #2]\n"
-        "add r2, r2, #1\n"
-        "cmp r2, sb\n"
-        "blt .L_001496d8\n"
-        ".L_00149734:\n"
-        "ldr r0, [sp, #8]\n"
-        ".word 0xe59f92b8\n"
-        "mov r2, #0\n"
-        "add sl, r4, #0x10\n"
-        "add r8, r8, r0, lsl #2\n"
-        "add r0, r5, r7, lsl #2\n"
-        "add ip, r0, #8\n"
-        "str ip, [r8, #0x4c]\n"
-        "str r4, [r5, r7, lsl #2]\n"
-        "str sb, [r0, #4]\n"
-        "ldr r8, [sp, #0x1c]\n"
-        "ldr sb, [sp, #0x18]\n"
-        "mov ip, #1\n"
-        "add r4, r4, #1\n"
-        "lsl r8, r8, #8\n"
-        "orr r8, r8, sb, lsr #16\n"
-        "str r8, [r0, #8]\n"
-        "ldr r8, [sp, #0x18]\n"
-        "ldr sb, [sp, #0x14]\n"
-        "add r7, r7, #6\n"
-        "lsl r8, r8, #0x10\n"
-        "orr r8, r8, sb, lsr #8\n"
-        "str r8, [r0, #0xc]\n"
-        "ldrd r8, sb, [sp, #0x10]\n"
-        "orr r8, r8, sb, lsl #24\n"
-        "str r8, [r0, #0x10]!\n"
-        "str r2, [r0, #4]\n"
-        "ldr r0, [sp, #0x24]\n"
-        "ldr r2, [sp, #0x24]\n"
-        "ldr r0, [r0]\n"
-        "orr r0, r0, ip, lsl sl\n"
-        "str r0, [r2]\n"
-        ".L_001497b4:\n"
-        "ldr r0, [r6, #0x34]\n"
-        "add r3, r3, #1\n"
-        "cmp r0, r3\n"
-        "bgt .L_00149660\n"
-        ".L_001497c4:\n"
-        ".word 0xe59f1234\n"
-        ".word 0xe59f222c\n"
-        ".word 0xe59f3230\n"
-        "add r0, r5, r7, lsl #2\n"
-        "add r0, r0, #4\n"
-        "mov ip, #0\n"
-        "str r1, [r5, r7, lsl #2]\n"
-        "stm r0, {r2, r3, ip}\n"
-        "add r1, r7, #4\n"
-        "ldr r0, [sp, #4]\n"
-        "lsl r1, r1, #2\n"
-        "str r1, [r0, #0x14]\n"
-        "ldr r0, [sp, #0xc]\n"
-        "add r0, r0, #1\n"
-        "cmp r0, #2\n"
-        "str r0, [sp, #0xc]\n"
-        "blt .L_001493b0\n"
-        "ldr r3, [sp, #0x2c]\n"
-        "mov r1, #0\n"
-        "mov r2, r1\n"
-        "ldr r0, [r3, #0x34]\n"
-        "ldr r7, [r3, #0x1c]\n"
-        "cmp r0, #0\n"
-        "movgt r4, #0\n"
-        "ble .L_00149870\n"
-        ".L_00149828:\n"
-        "rsb r5, r4, r4, lsl #3\n"
-        "add r5, r3, r5, lsl #2\n"
-        "ldrb r5, [r5, #0x41]\n"
-        "cmp r5, #0\n"
-        "beq .L_00149864\n"
-        "add r5, r1, r1, lsl #1\n"
-        "add r5, r5, #0x200\n"
-        "add r5, r5, #5\n"
-        "str ip, [r7, r2, lsl #2]\n"
-        "uxth r5, r5\n"
-        "add r2, r2, #1\n"
-        "orr r5, r5, #0xf0000\n"
-        "str r5, [r7, r2, lsl #2]\n"
-        "add r1, r1, #1\n"
-        "add r2, r2, #1\n"
-        ".L_00149864:\n"
-        "subs r0, r0, #1\n"
-        "add r4, r4, #1\n"
-        "bne .L_00149828\n"
-        ".L_00149870:\n"
-        ".word 0xe59f6180\n"
-        "cmp r1, #0\n"
-        "ble .L_001498b4\n"
-        "mov r5, r1\n"
-        "mov r4, #0\n"
-        "add r0, r7, r2, lsl #2\n"
-        ".L_00149888:\n"
-        "add r7, r0, #4\n"
-        "subs r5, r5, #1\n"
-        "stm r7, {r6, ip}\n"
-        "str ip, [r0, #0xc]\n"
-        "str ip, [r0, #0x10]\n"
-        "str r4, [r0], #0x14\n"
-        "add r4, r4, #1\n"
-        "str ip, [r0], #4\n"
-        "bne .L_00149888\n"
-        "add r0, r1, r1, lsl #1\n"
-        "add r2, r2, r0, lsl #1\n"
-        ".L_001498b4:\n"
-        "lsl r0, r2, #2\n"
-        "str r0, [r3, #0x20]\n"
-        "ldr r0, [sp, #0x30]\n"
-        "ldr r1, [r0, #8]\n"
-        "cmp r1, #0\n"
-        "beq .L_001498dc\n"
-        "ldr r0, [r1]\n"
-        "mov r2, #0x40000001\n"
-        "bics r0, r2, r0\n"
-        "movne r1, #0\n"
-        ".L_001498dc:\n"
-        "ldr r0, [sp, #0x2c]\n"
-        "ldr r3, [r1, #0x44]!\n"
-        "cmp r3, #0\n"
-        "addne r1, r1, r3\n"
-        "moveq r1, #0\n"
-        "ldr r0, [r0, #0x24]\n"
-        "ldr r1, [r1]\n"
-        "cmp r1, #0x80000000\n"
-        "moveq r2, #0\n"
-        "beq .L_00149924\n"
-        "cmp r1, #0x10000000\n"
-        "moveq r2, #5\n"
-        "beq .L_00149924\n"
-        "cmp r1, #0x20000000\n"
-        "moveq r2, #3\n"
-        "beq .L_00149924\n"
-        "cmp r1, #0x40000000\n"
-        "moveq r2, #8\n"
-        ".L_00149924:\n"
-        ".word 0xe59f30e8\n"
-        ".word 0xe59f70e0\n"
-        ".word 0xe59f40d8\n"
-        "str r3, [r0, #0x3c]\n"
-        "sub r8, r7, #0x30\n"
-        "add sb, r8, r3, asr #15\n"
-        "sub sl, sb, #0x120\n"
-        "bic fp, sl, r3, asr #6\n"
-        "str r3, [r0, #0x4c]\n"
-        "mov r3, #0x300\n"
-        "str r3, [r0, #0x28]\n"
-        "add r6, r4, #0x35\n"
-        "str r6, [r0, #0x2c]\n"
-        "add r5, r4, #0x2a\n"
-        "str r4, [r0, #0x1c]\n"
-        "str r5, [r0, #0x24]\n"
-        "str r7, [r0, #0x34]\n"
-        "str r8, [r0, #0x44]\n"
-        "mov r1, #0\n"
-        "str sb, [r0, #0x54]\n"
-        "str r1, [r0, #8]\n"
-        "str r1, [r0, #0xc]\n"
-        "str r1, [r0, #0x10]\n"
-        "str r1, [r0, #0x14]\n"
-        "str r1, [r0, #0x18]\n"
-        "str r1, [r0, #0x20]\n"
-        "str r1, [r0, #0x38]\n"
-        "mov lr, #1\n"
-        "str r1, [r0, #0x58]\n"
-        ".word 0xe59f3078\n"
-        "str lr, [r0, #0x30]\n"
-        ".word 0xe59fc060\n"
-        "str lr, [r0, #0x40]\n"
-        "str lr, [r0, #0x48]\n"
-        "orr r2, r3, r2, lsl #1\n"
-        "str lr, [r0, #0x50]\n"
-        "stm r0, {r2, ip}\n"
-        "add r2, r6, #0x60000\n"
-        "add r3, r0, #0x64\n"
-        "str r1, [r0, #0x60]\n"
-        "str r2, [r0, #0x5c]\n"
-        "stm r3, {r2, lr}\n"
-        "mov r1, #0x78\n"
-        "str fp, [r0, #0x74]\n"
-        "add r0, r0, #0x6c\n"
-        "stm r0, {sl, lr}\n"
-        "ldr r0, [sp, #0x2c]\n"
-        "str r1, [r0, #0x28]\n"
-        "add sp, sp, #0x34\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}\n"
-        ".word 0x000b02b9\n"
-        ".word 0x00010242\n"
-        ".word 0x801f02bb\n"
-        ".word 0x803f0232\n"
-        ".word 0x801f028b\n"
-        ".word 0x76543210\n"
-        ".word 0xfedcba98\n"
-        ".word 0x804f02b0\n"
-        ".word 0x00020229\n"
-        ".word 0x000f025f\n"
-        ".word 0x00010245\n"
-        ".word 0x7fff0000\n"
-    );
+extern "C" u32 engine_func_001493a0(void* descriptor_arg, void* optional_arg) {
+    using namespace engine_1493a0;
+
+    u8* const descriptor = static_cast<u8*>(descriptor_arg);
+
+    // 0x001493B0..0x00149804: two identical passes, one per type buffer.
+    for (u32 pass = 0; pass < 2u; ++pass) {
+        const u32 index = pass & 0xffu;
+
+        // 0x001493C0..0x001493CC: translate 0x20000 through both helpers.
+        const u32 base = engine_physical_address_002bc300(
+            engine_screen_address_002c39a4(kScreenFrameBuffer));
+
+        u8* const type = reinterpret_cast<u8*>(
+            LoadWord(descriptor, kDescTypePointer + 4u * index));
+        const u32 count = LoadWord(descriptor, kDescRecordCount);
+
+        // 0x00149400..0x00149470: twelve-word type header.
+        StoreWord(type, 0x00, 0xa0000000u | (count - 1u));
+        StoreWord(type, 0x04, kTypeWord04);
+        StoreWord(type, 0x08, count - 1u);
+        StoreWord(type, 0x0c, kTypeWord0C);
+        StoreWord(type, 0x10, 0u);
+        StoreWord(type, 0x14, kTypeWord14);
+        StoreWord(type, 0x18, 0u);
+        StoreWord(type, 0x1c, 0u);
+        StoreWord(type, 0x20, base >> 3);
+        StoreWord(type, 0x24,
+                  kTypeWord24Base |
+                      (((count * 3u + 2u) & 0xffu) << 20) |
+                      kTypeWord24Mask | kTypeWord24Flag);
+        StoreWord(type, 0x28, 0u);
+        StoreWord(type, 0x2c, (count << 28) + 0xf0000000u);
+
+        u32 handled = 0;   // r4: records already given a nibble slot
+        u32 word = 0x0cu;  // r7: next type-buffer word
+
+        // 0x0014948C..0x001495E8: present records.  The count is re-read on
+        // every iteration, as the listing does at 0x001495DC.
+        for (s32 entry = 0;
+             entry < static_cast<s32>(LoadWord(descriptor, kDescRecordCount));
+             ++entry) {
+            u8* const record = descriptor + kDescRecords +
+                               kRecordStride * static_cast<u32>(entry);
+            if (LoadByte(record, kRecordPresence) == 0) {
+                continue;
+            }
+
+            OrNibbleSpaced(reinterpret_cast<u32*>(type + 0x10), handled,
+                     LoadWord(record, kRecordNibbleWord) & 0x0fu);
+
+            const u32 tag = LoadWord(record, kRecordTag);
+            const u32 value_byte = LoadByte(record, kRecordArrayCount);
+            u32 selection = 0;
+            if (tag != kTagBase) {
+                const u32 relative = tag - kTagBase - 1u;
+                if (relative == 0u) {
+                    selection = 1;
+                } else if (relative == 1u) {
+                    selection = 2;
+                } else if (relative == 5u) {
+                    selection = 3;
+                }
+            }
+            OrNibblePacked(reinterpret_cast<u32*>(type + 0x28), handled,
+                     selection + (value_byte << 2) - 4u);
+
+            // 0x00149544..0x00149574: the helper argument is the first or the
+            // second word of the record's argument pair.
+            u32 argument;
+            if (LoadByte(record, kRecordPresence) == 0) {
+                argument = 0u;
+            } else if (LoadByte(descriptor, kDescArgumentSwitch) == 0) {
+                argument = LoadWord(record, kRecordArgument + 4u * index);
+            } else {
+                argument = LoadWord(
+                    record, kRecordArgument + 4u * ((1u - index) & 0xffu));
+            }
+            const u32 physical = engine_physical_address_002bc300(argument);
+
+            // 0x00149578..0x001495D8: three words per present record.
+            const u32 block =
+                static_cast<u32>(reinterpret_cast<std::uintptr_t>(type)) +
+                4u * word;
+            StoreWord(record, kRecordSlots + 4u * index, block);
+            StoreWord(type, 4u * word, physical - base);
+            StoreWord(type, 4u * (word + 1u), handled);
+            u32 value;
+            if (tag == kTagBase + 2u) {
+                value = value_byte << 1;
+            } else if (tag == kTagBase + 6u) {
+                value = value_byte << 2;
+            } else if (tag == kTagBase || tag == kTagBase + 1u) {
+                value = value_byte;
+            } else {
+                value = 0u;
+            }
+            StoreWord(type, 4u * (word + 2u), 0x10000000u + (value << 16));
+            handled += 1u;
+            word += 3u;
+        }
+
+        // 0x001495EC..0x00149648: three zero words per absent record and an
+        // even-word pad.  The absent count uses the header copy of the count.
+        const u32 absent = count - handled;
+        const u32 fill_words = absent + (absent << 1);
+        if (static_cast<s32>(fill_words) > 0) {
+            u32* cursor = reinterpret_cast<u32*>(type + 4u * word);
+            u32 remaining = fill_words;
+            if ((absent & 1u) != 0u) {
+                *cursor++ = 0u;
+                remaining -= 1u;
+            }
+            for (u32 pairs = remaining >> 1; pairs != 0u; --pairs) {
+                *cursor++ = 0u;
+                *cursor++ = 0u;
+            }
+            word += fill_words;
+        }
+        if ((word & 1u) != 0u) {
+            StoreWord(type, 4u * word, 0u);
+            word += 1u;
+        }
+
+        // 0x0014964C..0x001497C4: absent records.  The count is re-read on
+        // every iteration, as the listing does at 0x001497B4.
+        for (s32 entry = 0;
+             entry < static_cast<s32>(LoadWord(descriptor, kDescRecordCount));
+             ++entry) {
+            u8* const record = descriptor + kDescRecords +
+                               kRecordStride * static_cast<u32>(entry);
+            if (LoadByte(record, kRecordPresence) != 0) {
+                continue;
+            }
+
+            OrNibbleSpaced(reinterpret_cast<u32*>(type + 0x10), handled,
+                     LoadWord(record, kRecordNibbleWord) & 0x0fu);
+
+            // Four scratch words at sp+0x10..sp+0x1C.  The original indexes a
+            // four-word stack slot directly, so the element count must be <= 4.
+            u32 sink[4] = {0u, 0u, 0u, 0u};
+            const u32 element_count = LoadByte(record, kRecordArrayCount);
+            const u32 array = (LoadByte(record, kRecordPresence) == 0)
+                                  ? LoadWord(record, kRecordArgument)
+                                  : 0u;
+            for (u32 element = 0; element < element_count; ++element) {
+                const u32 raw = LoadAddress(array + 4u * element);
+                const u32 sign = (raw & 0x80000000u) != 0u ? 0x00800000u : 0u;
+                u32 fraction = (raw << 9) >> 9;
+                const u32 exponent = (raw >> 23) & 0xffu;
+                if ((raw & 0x7fffffffu) == 0u) {
+                    fraction >>= 7;
+                    sink[element] = sign | fraction;
+                } else {
+                    fraction >>= 7;
+                    const s32 delta = static_cast<s32>(exponent) - 0x40;
+                    if (delta < 0) {
+                        sink[element] = sign;
+                    } else if (delta > 0x7f) {
+                        sink[element] = 0x007f0000u;
+                    } else {
+                        sink[element] =
+                            sign | fraction | (static_cast<u32>(delta) << 16);
+                    }
+                }
+            }
+
+            // 0x00149734..0x001497B0: six words per absent record.
+            StoreWord(record, kRecordSlots + 4u * index,
+                      static_cast<u32>(reinterpret_cast<std::uintptr_t>(type)) +
+                          4u * (word + 2u));
+            StoreWord(type, 4u * word, handled);
+            StoreWord(type, 4u * (word + 1u), kAbsentBlockWord1);
+            StoreWord(type, 4u * (word + 2u),
+                      (sink[3] << 8) | (sink[2] >> 16));
+            StoreWord(type, 4u * (word + 3u),
+                      (sink[2] << 16) | (sink[1] >> 8));
+            StoreWord(type, 4u * (word + 4u), sink[0] | (sink[1] << 24));
+            StoreWord(type, 4u * (word + 5u), 0u);
+
+            // 0x001497A0..0x001497B0: bit (record index + 0x10) of +0x2C.
+            // The ARM register shift uses the low byte of the count and
+            // produces zero for amounts 32..255.
+            const u32 shift = (handled + 0x10u) & 0xffu;
+            if (shift < 32u) {
+                StoreWord(type, 0x2c, LoadWord(type, 0x2c) | (1u << shift));
+            }
+            word += 6u;
+            handled += 1u;
+        }
+
+        // 0x001497C4..0x001497F0: four-word tail and the buffer byte size.
+        StoreWord(type, 4u * word, kTailWord0);
+        StoreWord(type, 4u * (word + 1u), kTailWord1);
+        StoreWord(type, 4u * (word + 2u), kTailWord2);
+        StoreWord(type, 4u * (word + 3u), 0u);
+        StoreWord(descriptor, kDescTypeSize + 4u * index,
+                  (word + 4u) * 4u);
+    }
+
+    // 0x00149808..0x001498B8: second command buffer.  Every present record
+    // contributes two command words, then six words per present record.
+    u8* const stream = reinterpret_cast<u8*>(LoadWord(descriptor, kDescStream));
+    const s32 stream_count =
+        static_cast<s32>(LoadWord(descriptor, kDescRecordCount));
+    u32 present = 0;
+    u32 command_word = 0;
+    for (s32 entry = 0; entry < stream_count; ++entry) {
+        u8* const record = descriptor + kDescRecords +
+                           kRecordStride * static_cast<u32>(entry);
+        if (LoadByte(record, kRecordPresence) == 0) {
+            continue;
+        }
+        const u32 command =
+            kPresentEntryMask |
+            ((kPresentEntryBase + kPresentEntryStep * present) & 0xffffu);
+        StoreWord(stream, 4u * command_word, 0u);
+        command_word += 1u;
+        StoreWord(stream, 4u * command_word, command);
+        command_word += 1u;
+        present += 1u;
+    }
+    if (present > 0) {
+        u32* out = reinterpret_cast<u32*>(stream + 4u * command_word);
+        for (u32 block = 0; block < present; ++block) {
+            out[0] = block;
+            out[1] = kAbsentBlockWord1;
+            out[2] = 0u;
+            out[3] = 0u;
+            out[4] = 0u;
+            out[5] = 0u;
+            out += 6;
+        }
+        command_word += 6u * present;
+    }
+    StoreWord(descriptor, kDescStreamSize, command_word * 4u);
+
+    // 0x001498BC..0x00149920: resolve the optional state record and select the
+    // option-block tag.  The selector keeps the stream word count when the
+    // state word is absent, and keeps 0x40000001 when the state record is
+    // rejected but non-null.
+    u8* const optional = static_cast<u8*>(optional_arg);
+    u32 state = LoadWord(optional, 0x08);
+    u32 selector;
+    if (state == 0u) {
+        selector = command_word;
+    } else {
+        selector = 0x40000001u;
+        if ((0x40000001u & ~LoadAddress(state)) != 0u) {
+            state = 0u;
+        }
+    }
+    const u32 relative = LoadAddress(state + 0x44u);
+    const u32 target = (relative != 0u) ? state + 0x44u + relative : 0u;
+    const u32 state_tag = LoadAddress(target);
+    if (state_tag == 0x80000000u) {
+        selector = 0u;
+    } else if (state_tag == 0x10000000u) {
+        selector = 5u;
+    } else if (state_tag == 0x20000000u) {
+        selector = 3u;
+    } else if (state_tag == 0x40000000u) {
+        selector = 8u;
+    }
+
+    // 0x00149924..0x001499E0: constant option block.
+    u32* const option = reinterpret_cast<u32*>(static_cast<std::uintptr_t>(
+        LoadWord(descriptor, kDescOptionBlock)));
+    option[0x00 / 4] = 0x7fff0000u | (selector << 1);
+    option[0x04 / 4] = kOptionCommand04;
+    option[0x08 / 4] = 0u;
+    option[0x0c / 4] = 0u;
+    option[0x10 / 4] = 0u;
+    option[0x14 / 4] = 0u;
+    option[0x18 / 4] = 0u;
+    option[0x1c / 4] = kOptionWord1C;
+    option[0x20 / 4] = 0u;
+    option[0x24 / 4] = kOptionWord24;
+    option[0x28 / 4] = 0x300u;
+    option[0x2c / 4] = kOptionWord2C;
+    option[0x30 / 4] = 1u;
+    option[0x34 / 4] = kOptionWord34;
+    option[0x38 / 4] = 0u;
+    option[0x3c / 4] = kOptionWord3C;
+    option[0x40 / 4] = 1u;
+    option[0x44 / 4] = kOptionWord44;
+    option[0x48 / 4] = 1u;
+    option[0x4c / 4] = kOptionWord3C;
+    option[0x50 / 4] = 1u;
+    option[0x54 / 4] = kOptionWord54;
+    option[0x58 / 4] = 0u;
+    option[0x5c / 4] = kOptionWord5C;
+    option[0x60 / 4] = 0u;
+    option[0x64 / 4] = kOptionWord5C;
+    option[0x68 / 4] = 1u;
+    option[0x6c / 4] = kOptionWord6C;
+    option[0x70 / 4] = 1u;
+    option[0x74 / 4] = kOptionWord74;
+
+    StoreWord(descriptor, kDescOptionSize, kOptionSize);
+    return static_cast<u32>(reinterpret_cast<std::uintptr_t>(descriptor));
 }
 
 //
@@ -5761,274 +5476,97 @@ extern "C" int func_0014ad58(u32 node, u32 context) {
     return static_cast<int>(result);
 }
 
-// DECOMP_FUNC(0x0014b0f0, 984)
-extern "C" __attribute__((naked)) void func_0014b0f0() {
-    asm volatile(
-        "push {r3, r4, r5, r6, r7, r8, sb, lr}\n"
-        "mov r5, r0\n"
-        "mov r4, #0\n"
-        "mov r7, r4\n"
-        "ldr r0, [r0]\n"
-        "mov r8, r2\n"
-        "ldr r1, [r0, #0xc]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b1a4\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0xc]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b158\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b158:\n"
-        "mov r1, r2\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b1a0\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0xc]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "str r0, [sp]\n"
-        "mov r0, sp\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b1a0:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b1a4:\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x10]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b244\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x10]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b1f8\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b1f8:\n"
-        "mov r1, r8\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b240\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x10]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "str r0, [sp]\n"
-        "mov r0, sp\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b240:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b244:\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0]\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b2e4\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0]\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b298\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b298:\n"
-        "mov r1, r8\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b2e0\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0]\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "str r0, [sp]\n"
-        "mov r0, sp\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b2e0:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b2e4:\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #4]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b384\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #4]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b338\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b338:\n"
-        "mov r1, r8\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b380\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #4]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "str r0, [sp]\n"
-        "mov r0, sp\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b380:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b384:\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b424\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b3d8\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b3d8:\n"
-        "mov r1, r8\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b420\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "str r0, [sp]\n"
-        "mov r0, sp\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b420:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b424:\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x14]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b4c0\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x14]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "cmp r0, #0\n"
-        "beq .L_0014b478\n"
-        "ldr r1, [r0]\n"
-        "tst r1, #0x40000000\n"
-        "moveq r0, #0\n"
-        ".L_0014b478:\n"
-        "mov r1, r8\n"
-        "bl func_002b5318\n"
-        "mov r6, r0\n"
-        "ands r0, r0, #0x80000000\n"
-        "bmi .L_0014b4bc\n"
-        "ldr r0, [r5]\n"
-        "ldr r1, [r0, #0x14]!\n"
-        "cmp r1, #0\n"
-        "addne r0, r0, r1\n"
-        "moveq r0, r7\n"
-        "ldr r1, [r0, #8]!\n"
-        "cmp r1, #0\n"
-        "addne r7, r1, r0\n"
-        "mov r0, sp\n"
-        "str r7, [sp]\n"
-        "bl func_002b52c8\n"
-        "orr r4, r4, r0\n"
-        ".L_0014b4bc:\n"
-        "orr r4, r4, r6\n"
-        ".L_0014b4c0:\n"
-        "mov r0, r4\n"
-        "pop {r3, r4, r5, r6, r7, r8, sb, pc}\n"
-    );
+// 0x0014B0F0 -- walk the six slot words of a resolved slot container and drive
+// the per-child query/dispatch pair.
+//
+// The only direct caller is func_0013f68c (0x0013F68C): it resolves the node's
+// +0x28 container, stores that container pointer in a stack word, and passes
+// the address of that word in r0.  This routine therefore dereferences r0 to
+// obtain the container and never reads r1.  r2 is forwarded unchanged to
+// func_002b5318.
+//
+// For every slot in the order 0x0C, 0x10, 0x00, 0x04, 0x08, 0x14:
+//   * the slot word is a self-relative offset added to its own address; a zero
+//     slot word, or a first hop that wraps to zero, skips the whole slot;
+//   * the first hop must expose a second self-relative offset at +0x08, added to
+//     its own address with the same wrapped-zero rule;
+//   * the resulting child is accepted only when its first word has bit 30
+//     (0x40000000) set, otherwise a null child is queried;
+//   * func_002b5318(child, r2) is called with that child;
+//   * only when its result has bit 31 clear is the plain (unfiltered) child
+//     resolved a second time, placed in a stack word, and passed by address to
+//     func_002b52c8; both results are OR-ed into the return value.
+//
+// The original re-reads the container pointer from r0 and the slot word from the
+// container before each resolution, so the helpers may mutate both; the
+// candidate keeps those reloads.
+//
+// Both callees are opaque here and have their own reconstruction entries.
+// 0x002B52C8 in particular dispatches through a global function-pointer pair
+// selected by the child's first word and makes indirect calls this routine does
+// not own.
+
+extern "C" s32 child_query_002b5318(u32 child, u32 tag) __asm__("func_002b5318");
+extern "C" s32 child_dispatch_002b52c8(u32* child) __asm__("func_002b52c8");
+
+namespace func_0014b0f0_detail {
+
+// 0x0014B100..0x0014B114: first self-relative hop.  A slot word of zero fails
+// immediately; the sum is then tested for the wrapped-zero case.
+inline u32 first_hop(u32 container, u32 slot_offset) {
+    const u32 relative = *reinterpret_cast<const u32*>(container + slot_offset);
+    if (relative == 0) {
+        return 0;
+    }
+    return container + slot_offset + relative;
+}
+
+// 0x0014B134..0x0014B140: second self-relative hop at child + 0x08.
+inline u32 second_hop(u32 first) {
+    const u32 relative = *reinterpret_cast<const u32*>(first + 8);
+    if (relative == 0) {
+        return 0;
+    }
+    return first + 8 + relative;
+}
+
+// One slot group.  `slot_ref` is r0: the word it points at holds the container.
+inline void inspect_slot(u32 slot_ref, u32 slot_offset, u32 tag, u32& result) {
+    const u32 container = *reinterpret_cast<const u32*>(slot_ref);
+    const u32 first = first_hop(container, slot_offset);
+    if (first == 0) {
+        return;
+    }
+
+    u32 candidate = second_hop(first);
+    if (candidate != 0 &&
+        (*reinterpret_cast<const u32*>(candidate) & 0x40000000u) == 0) {
+        candidate = 0;
+    }
+
+    const u32 status = static_cast<u32>(child_query_002b5318(candidate, tag));
+    if ((status & 0x80000000u) == 0) {
+        // The original reloads the container pointer and the slot word here and
+        // deliberately does NOT apply the bit-30 filter to this second result.
+        u32 child = second_hop(first_hop(*reinterpret_cast<const u32*>(slot_ref),
+                                         slot_offset));
+        result |= static_cast<u32>(child_dispatch_002b52c8(&child));
+    }
+    result |= status;
+}
+
+}  // namespace func_0014b0f0_detail
+
+extern "C" int func_0014b0f0(u32 slot_ref, u32 unused, u32 tag) {
+    (void)unused;
+    u32 result = 0;
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x0C, tag, result);
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x10, tag, result);
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x00, tag, result);
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x04, tag, result);
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x08, tag, result);
+    func_0014b0f0_detail::inspect_slot(slot_ref, 0x14, tag, result);
+    return static_cast<int>(result);
 }
 
 // DECOMP_FUNC(0x0014f42c, 56)
@@ -6304,298 +5842,281 @@ extern "C" __attribute__((naked)) void camp_func_0019296c() {
     );
 }
 
+// Helpers for 0x001A8FFC. The shared declarations at the top of this file are
+// prototype-less, so the recovered signatures are applied through typed
+// function pointers here.
+using ScriptVmIndexPredicate = s32 (*)(u32 index);
+using ScriptVmSlotReader = s32 (*)(u32 index, s32 slot, void* out);
+using ScriptVmPlot = void (*)(u32 mode, u32 arg1, u32 arg2);
+using ScriptVmMarkConsumed = void (*)(u32 index, u32 value);
+using ScriptVmRoot = u8* (*)();
+using ScriptVmRowLookup = u8* (*)(s32 id);
+using ScriptVmPlaySelect = void (*)(s32 id, s32 enabled);
+using ScriptVmBoolean = s32 (*)();
+
+namespace {
+
+// Slot record filled by 0x002990DC. Only +0x00 and +0x04 are read here.
+struct ScriptSlotInfo {
+    s32 amount;
+    u16 id;
+    u8 flag;
+    u8 reserved;
+    s32 capacity;
+};
+static_assert(sizeof(ScriptSlotInfo) == 0x0C, "slot record layout");
+
+// Global state block referenced by the original literal pool word 0x0049F91C.
+constexpr u32 kScriptGlobal = 0x0049F91Cu;
+constexpr u32 kPendingEntryOffset = 0xAC;
+constexpr u32 kStoredSelectionOffset = 0xB0;
+
+// Root-relative view used by the original after `add r0, r0, #0x1000`.
+constexpr u32 kSelectionStateOffset = 0x1000;
+constexpr u32 kLowerLimitOffset = 0x60;
+constexpr u32 kZeroTargetOffset = 0x62;
+constexpr u32 kLowTargetOffset = 0x64;
+constexpr u32 kHighTargetOffset = 0x66;
+
+constexpr u32 kFirstIndex = 0x64;
+constexpr u32 kIndexLimit = 0x190;
+constexpr s32 kSlotCount = 6;
+
+} // namespace
+
 // DECOMP_FUNC(0x001a8ffc, 1036)
-extern "C" __attribute__((naked)) void script_vm_func_001a8ffc() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8, sb, sl, fp, lr}\n"
-        "sub sp, sp, #0x4c\n"
-        "mov r0, #0\n"
-        "str r0, [sp, #0x2c]\n"
-        "bl engine_func_002c2b1c\n"
-        ".word 0xe59f43ec\n"
-        "mov r1, #0\n"
-        "str r1, [sp, #0x30]\n"
-        "ldrb r1, [r4, #0xac]\n"
-        "cmp r1, #0\n"
-        "beq .L_001a9054\n"
-        "ldrsh r0, [r0, #0x2a]\n"
-        "bl script_vm_func_00287b10\n"
-        "ldrsh r0, [r0, #0x12]\n"
-        "mov r1, #1\n"
-        "str r0, [r4, #0xb0]\n"
-        "bl script_vm_func_00295cbc\n"
-        "mov r0, #0\n"
-        "strb r0, [r4, #0xac]\n"
-        "add sp, sp, #0x4c\n"
-        "mov r0, #4\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}\n"
-        ".L_001a9054:\n"
-        "add r0, r0, #0x1000\n"
-        "mov r8, #0x64\n"
-        "str r0, [sp, #0x24]\n"
-        ".L_001a9060:\n"
-        "mov r0, r8\n"
-        "bl script_vm_func_00299064\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a93a8\n"
-        "mov r0, r8\n"
-        "bl script_vm_func_00287afc\n"
-        "cmp r0, #1\n"
-        "nop\n"
-        "beq .L_001a9094\n"
-        "cmp r0, #0\n"
-        "beq .L_001a9214\n"
-        "b .L_001a93a8\n"
-        ".L_001a9094:\n"
-        "mov sb, #0\n"
-        "str sb, [sp, #0x3c]\n"
-        "mov r5, sb\n"
-        "mov r7, sb\n"
-        "mov r0, r8\n"
-        "str sb, [sp, #0x40]\n"
-        "str sb, [sp, #0x44]\n"
-        "str sb, [sp, #0x28]\n"
-        "bl script_vm_func_00287adc\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a93a8\n"
-        "ldr r0, [sp, #0x24]\n"
-        "mov r6, #0\n"
-        "mov r4, r6\n"
-        "ldrsh sl, [r0, #0x64]\n"
-        "ldrsh fp, [r0, #0x66]\n"
-        ".L_001a90d8:\n"
-        "add r2, sp, #4\n"
-        "mov r1, r4\n"
-        "mov r0, r8\n"
-        "bl script_vm_func_002990dc\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a9138\n"
-        "ldr r0, [sp, #4]\n"
-        "add r5, r5, #1\n"
-        "cmp r0, #0\n"
-        "ldrh r0, [sp, #8]\n"
-        "ble .L_001a9124\n"
-        "cmp r0, fp\n"
-        "strne r0, [sp, #0x40]\n"
-        "ldr r0, [sp, #4]\n"
-        "moveq sb, #1\n"
-        "streq r0, [sp, #0x3c]\n"
-        "strne r0, [sp, #0x44]\n"
-        "b .L_001a9130\n"
-        ".L_001a9124:\n"
-        "cmp r0, sl\n"
-        "add r7, r7, #1\n"
-        "moveq sb, #1\n"
-        ".L_001a9130:\n"
-        "ldr r0, [sp, #4]\n"
-        "add r6, r6, r0\n"
-        ".L_001a9138:\n"
-        "add r4, r4, #1\n"
-        "cmp r4, #6\n"
-        "blt .L_001a90d8\n"
-        "ldr r0, [sp, #0x28]\n"
-        "bics r0, sb, r0\n"
-        "beq .L_001a91fc\n"
-        "cmp r5, #2\n"
-        "blt .L_001a91d4\n"
-        "cmp r6, #0\n"
-        "beq .L_001a9184\n"
-        "cmp sl, #0\n"
-        "beq .L_001a91c0\n"
-        "sub r0, r5, r7\n"
-        "cmp r0, #2\n"
-        "blt .L_001a91a4\n"
-        "uxth r2, r0\n"
-        "uxth r1, sl\n"
-        "mov r0, #7\n"
-        "b .L_001a91b8\n"
-        ".L_001a9184:\n"
-        "uxth r1, sl\n"
-        "mov r2, #0\n"
-        "mov r0, #6\n"
-        ".L_001a9190:\n"
-        "bl script_vm_func_002e8558\n"
-        "mov r0, #1\n"
-        "str r0, [sp, #0x30]\n"
-        ".L_001a919c:\n"
-        "str r0, [sp, #0x2c]\n"
-        "b .L_001a91fc\n"
-        ".L_001a91a4:\n"
-        "ldr r0, [sp, #0x44]\n"
-        "uxth r2, r0\n"
-        "ldr r0, [sp, #0x40]\n"
-        "uxth r1, r0\n"
-        "mov r0, #8\n"
-        ".L_001a91b8:\n"
-        "bl script_vm_func_002e8558\n"
-        "b .L_001a91fc\n"
-        ".L_001a91c0:\n"
-        "ldr r0, [sp, #0x3c]\n"
-        "uxth r1, fp\n"
-        "uxth r2, r0\n"
-        "mov r0, #9\n"
-        "b .L_001a91b8\n"
-        ".L_001a91d4:\n"
-        "cmp r6, #0\n"
-        "ldrne r0, [sp, #0x3c]\n"
-        "uxtheq r1, sl\n"
-        "uxthne r1, fp\n"
-        "moveq r2, #0\n"
-        "uxthne r2, r0\n"
-        "moveq r0, #0xa\n"
-        "movne r0, #0xb\n"
-        "beq .L_001a9190\n"
-        "b .L_001a91b8\n"
-        ".L_001a91fc:\n"
-        "mov r1, #0\n"
-        "mov r0, r8\n"
-        "bl engine_func_00287ab4\n"
-        "nop\n"
-        "nop\n"
-        "b .L_001a93a8\n"
-        ".L_001a9214:\n"
-        "mov sl, #0\n"
-        "mov r5, sl\n"
-        "mov r7, sl\n"
-        "mov sb, sl\n"
-        "mov r0, r8\n"
-        "str sl, [sp, #0x40]\n"
-        "str sl, [sp, #0x44]\n"
-        "str sl, [sp, #0x28]\n"
-        "bl script_vm_func_00287adc\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a93a8\n"
-        "mov r0, r8\n"
-        "bl script_vm_func_0028f460\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a91fc\n"
-        "ldr r0, [sp, #0x24]\n"
-        "mov r6, #0\n"
-        "mov r4, r6\n"
-        "ldrsh fp, [r0, #0x62]\n"
-        "ldrsh r0, [r0, #0x60]\n"
-        "str r0, [sp, #0x3c]\n"
-        ".L_001a9270:\n"
-        "add r2, sp, #4\n"
-        "mov r1, r4\n"
-        "mov r0, r8\n"
-        "bl script_vm_func_002990dc\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001a92e4\n"
-        "ldr r0, [sp, #4]\n"
-        "add r5, r5, #1\n"
-        "cmp r0, #0\n"
-        "ldrh r0, [sp, #8]\n"
-        "ble .L_001a92d0\n"
-        "ldr r1, [sp, #0x3c]\n"
-        "cmp r0, r1\n"
-        "bne .L_001a92c0\n"
-        "ldr r1, [sp, #4]\n"
-        "cmp sb, #0\n"
-        "mov sl, #1\n"
-        "str r1, [sp, #0x40]\n"
-        "bne .L_001a92dc\n"
-        ".L_001a92c0:\n"
-        "mov sb, r0\n"
-        "ldr r0, [sp, #4]\n"
-        "str r0, [sp, #0x44]\n"
-        "b .L_001a92dc\n"
-        ".L_001a92d0:\n"
-        "cmp r0, fp\n"
-        "add r7, r7, #1\n"
-        "moveq sl, #1\n"
-        ".L_001a92dc:\n"
-        "ldr r0, [sp, #4]\n"
-        "add r6, r6, r0\n"
-        ".L_001a92e4:\n"
-        "add r4, r4, #1\n"
-        "cmp r4, #6\n"
-        "blt .L_001a9270\n"
-        "ldr r0, [sp, #0x28]\n"
-        "bic r1, sl, r0\n"
-        "ldr r0, [sp, #0x30]\n"
-        "bics r0, r1, r0\n"
-        "beq .L_001a91fc\n"
-        "cmp r5, #2\n"
-        "blt .L_001a9370\n"
-        "cmp r6, #0\n"
-        "beq .L_001a9340\n"
-        "cmp fp, #0\n"
-        "beq .L_001a9358\n"
-        "sub r0, r5, r7\n"
-        "cmp r0, #2\n"
-        "ldrlt r0, [sp, #0x44]\n"
-        "uxthge r1, fp\n"
-        "uxthlt r1, sb\n"
-        "uxth r2, r0\n"
-        "movge r0, #1\n"
-        "movlt r0, #2\n"
-        "b .L_001a9350\n"
-        ".L_001a9340:\n"
-        "mov r2, #0\n"
-        "uxth r1, fp\n"
-        "mov r0, r2\n"
-        "b .L_001a939c\n"
-        ".L_001a9350:\n"
-        "bl script_vm_func_002e876c\n"
-        "b .L_001a91fc\n"
-        ".L_001a9358:\n"
-        "ldr r0, [sp, #0x40]\n"
-        "uxth r2, r0\n"
-        "ldr r0, [sp, #0x3c]\n"
-        "uxth r1, r0\n"
-        "mov r0, #3\n"
-        "b .L_001a9350\n"
-        ".L_001a9370:\n"
-        "cmp r6, #0\n"
-        "beq .L_001a9390\n"
-        "ldr r0, [sp, #0x40]\n"
-        "uxth r2, r0\n"
-        "ldr r0, [sp, #0x3c]\n"
-        "uxth r1, r0\n"
-        "mov r0, #5\n"
-        "b .L_001a9350\n"
-        ".L_001a9390:\n"
-        "uxth r1, fp\n"
-        "mov r2, #0\n"
-        "mov r0, #4\n"
-        ".L_001a939c:\n"
-        "bl script_vm_func_002e876c\n"
-        "mov r0, #2\n"
-        "b .L_001a919c\n"
-        ".L_001a93a8:\n"
-        "add r0, r8, #1\n"
-        "uxth r8, r0\n"
-        "cmp r8, #0x190\n"
-        "blo .L_001a9060\n"
-        "ldr r0, [sp, #0x2c]\n"
-        "cmp r0, #0\n"
-        "bne .L_001a93d4\n"
-        "bl script_vm_func_00287a68\n"
-        "cmp r0, #0\n"
-        "movne r0, #3\n"
-        "strne r0, [sp, #0x2c]\n"
-        ".L_001a93d4:\n"
-        "ldr r1, [sp, #0x24]\n"
-        "mov r0, #0\n"
-        "strh r0, [r1, #0x64]\n"
-        "ldr r1, [sp, #0x24]\n"
-        "strh r0, [r1, #0x66]\n"
-        "ldr r1, [sp, #0x24]\n"
-        "strh r0, [r1, #0x62]\n"
-        "ldr r1, [sp, #0x24]\n"
-        "strh r0, [r1, #0x60]\n"
-        "ldr r0, [sp, #0x2c]\n"
-        "add sp, sp, #0x4c\n"
-        "pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}\n"
-        ".word 0x0049f91c\n"
-    );
+// Resolves the pending script-VM selection at startup; otherwise walks indices
+// 0x64..0x18F and classifies each index's six inventory slots, reporting one
+// selection per index through 0x002E8558 (kind 1) or 0x002E876C (kind 0).
+// Returns 0 (nothing reported), 1, 2, 3 (0x00287A68 still pending) or 4 (a
+// pending entry was consumed and stored).
+extern "C" u32 script_vm_func_001a8ffc() {
+    const ScriptVmRoot get_root =
+        reinterpret_cast<ScriptVmRoot>(engine_func_002c2b1c);
+    const ScriptVmIndexPredicate has_entries =
+        reinterpret_cast<ScriptVmIndexPredicate>(script_vm_func_00299064);
+    const ScriptVmIndexPredicate get_kind =
+        reinterpret_cast<ScriptVmIndexPredicate>(script_vm_func_00287afc);
+    const ScriptVmIndexPredicate is_active =
+        reinterpret_cast<ScriptVmIndexPredicate>(script_vm_func_00287adc);
+    const ScriptVmIndexPredicate has_any_entry =
+        reinterpret_cast<ScriptVmIndexPredicate>(script_vm_func_0028f460);
+    const ScriptVmSlotReader read_slot =
+        reinterpret_cast<ScriptVmSlotReader>(script_vm_func_002990dc);
+    const ScriptVmPlot plot_kind_one =
+        reinterpret_cast<ScriptVmPlot>(script_vm_func_002e8558);
+    const ScriptVmPlot plot_kind_zero =
+        reinterpret_cast<ScriptVmPlot>(script_vm_func_002e876c);
+    const ScriptVmMarkConsumed mark_consumed =
+        reinterpret_cast<ScriptVmMarkConsumed>(engine_func_00287ab4);
+    const ScriptVmRowLookup lookup_row =
+        reinterpret_cast<ScriptVmRowLookup>(script_vm_func_00287b10);
+    const ScriptVmPlaySelect play_select =
+        reinterpret_cast<ScriptVmPlaySelect>(script_vm_func_00295cbc);
+    const ScriptVmBoolean has_pending =
+        reinterpret_cast<ScriptVmBoolean>(script_vm_func_00287a68);
+
+    u8* const root = get_root();
+    u8* const script_global = reinterpret_cast<u8*>(kScriptGlobal);
+
+    // 0x001A901C..0x001A9050: a pending entry is resolved, stored and played
+    // before the inventory walk; the pending byte is then cleared.
+    if (script_global[kPendingEntryOffset] != 0) {
+        const s32 entry_id = *reinterpret_cast<const s16*>(root + 0x2A);
+        const u8* const row = lookup_row(entry_id);
+        const s32 selection = *reinterpret_cast<const s16*>(row + 0x12);
+        *reinterpret_cast<s32*>(script_global + kStoredSelectionOffset) =
+            selection;
+        play_select(selection, 1);
+        script_global[kPendingEntryOffset] = 0;
+        return 4;
+    }
+
+    u8* const state = root + kSelectionStateOffset;
+    u32 result = 0;
+    // Set when a kind-one (or zero-filled kind-zero) index already reported a
+    // selection; kind-zero reporting is suppressed for the rest of the walk.
+    u32 suppressed = 0;
+
+    for (u32 index = kFirstIndex; index < kIndexLimit; ++index) {
+        if (has_entries(index) == 0) {
+            continue;
+        }
+        const s32 kind = get_kind(index);
+        if (kind == 1) {
+            // 0x001A9094..0x001A9210.
+            if (is_active(index) == 0) {
+                continue;
+            }
+            const s32 low_target =
+                *reinterpret_cast<const s16*>(state + kLowTargetOffset);
+            const s32 high_target =
+                *reinterpret_cast<const s16*>(state + kHighTargetOffset);
+
+            u32 present = 0;
+            u32 non_positive = 0;
+            u32 total = 0;
+            u32 found = 0;
+            s32 matched_amount = 0;
+            u32 other_id = 0;
+            s32 other_amount = 0;
+
+            for (s32 slot = 0; slot < kSlotCount; ++slot) {
+                ScriptSlotInfo info{};
+                if (read_slot(index, slot, &info) == 0) {
+                    continue;
+                }
+                const s32 amount = info.amount;
+                const u32 id = info.id;
+                ++present;
+                if (amount > 0) {
+                    if (id != static_cast<u32>(high_target)) {
+                        other_id = id;
+                    }
+                    if (id == static_cast<u32>(high_target)) {
+                        found = 1;
+                        matched_amount = amount;
+                    } else {
+                        other_amount = amount;
+                    }
+                } else {
+                    if (id == static_cast<u32>(low_target)) {
+                        found = 1;
+                    }
+                    ++non_positive;
+                }
+                total += static_cast<u32>(amount);
+            }
+
+            if (found == 0) {
+                mark_consumed(index, 0);
+                continue;
+            }
+            if (present < 2) {
+                if (total == 0) {
+                    plot_kind_one(0xA, static_cast<u16>(low_target), 0);
+                    suppressed = 1;
+                    result = 1;
+                } else {
+                    plot_kind_one(0xB, static_cast<u16>(high_target),
+                                  static_cast<u16>(matched_amount));
+                }
+            } else if (total == 0) {
+                plot_kind_one(6, static_cast<u16>(low_target), 0);
+                suppressed = 1;
+                result = 1;
+            } else if (low_target == 0) {
+                plot_kind_one(9, static_cast<u16>(high_target),
+                              static_cast<u16>(matched_amount));
+            } else {
+                const s32 remaining =
+                    static_cast<s32>(present) - static_cast<s32>(non_positive);
+                if (remaining < 2) {
+                    plot_kind_one(8, static_cast<u16>(other_id),
+                                  static_cast<u16>(other_amount));
+                } else {
+                    plot_kind_one(7, static_cast<u16>(low_target),
+                                  static_cast<u16>(remaining));
+                }
+            }
+            mark_consumed(index, 0);
+        } else if (kind == 0) {
+            // 0x001A9214..0x001A93A4.
+            if (is_active(index) == 0) {
+                continue;
+            }
+            if (has_any_entry(index) == 0) {
+                mark_consumed(index, 0);
+                continue;
+            }
+            const s32 lower_limit =
+                *reinterpret_cast<const s16*>(state + kLowerLimitOffset);
+            const s32 zero_target =
+                *reinterpret_cast<const s16*>(state + kZeroTargetOffset);
+
+            u32 present = 0;
+            u32 non_positive = 0;
+            u32 total = 0;
+            u32 found = 0;
+            u32 last_id = 0;
+            s32 matched_amount = 0;
+            s32 other_amount = 0;
+
+            for (s32 slot = 0; slot < kSlotCount; ++slot) {
+                ScriptSlotInfo info{};
+                if (read_slot(index, slot, &info) == 0) {
+                    continue;
+                }
+                const s32 amount = info.amount;
+                const u32 id = info.id;
+                ++present;
+                if (amount > 0) {
+                    if (id == static_cast<u32>(lower_limit)) {
+                        found = 1;
+                        matched_amount = amount;
+                        if (last_id != 0) {
+                            total += static_cast<u32>(amount);
+                            continue;
+                        }
+                    }
+                    last_id = id;
+                    other_amount = amount;
+                } else {
+                    if (id == static_cast<u32>(zero_target)) {
+                        found = 1;
+                    }
+                    ++non_positive;
+                }
+                total += static_cast<u32>(amount);
+            }
+
+            // 0x001A92F0..0x001A9300: no match, or a previous index already
+            // reported one, so this index is only marked consumed.
+            if (found == 0 || suppressed != 0) {
+                mark_consumed(index, 0);
+                continue;
+            }
+            if (present < 2) {
+                if (total == 0) {
+                    plot_kind_zero(4, static_cast<u16>(zero_target), 0);
+                    result = 2;
+                } else {
+                    plot_kind_zero(5, static_cast<u16>(lower_limit),
+                                   static_cast<u16>(matched_amount));
+                }
+            } else if (total == 0) {
+                plot_kind_zero(0, static_cast<u16>(zero_target), 0);
+                result = 2;
+            } else if (zero_target == 0) {
+                plot_kind_zero(3, static_cast<u16>(lower_limit),
+                               static_cast<u16>(matched_amount));
+            } else {
+                const s32 remaining =
+                    static_cast<s32>(present) - static_cast<s32>(non_positive);
+                if (remaining < 2) {
+                    plot_kind_zero(2, static_cast<u16>(last_id),
+                                   static_cast<u16>(other_amount));
+                } else {
+                    plot_kind_zero(1, static_cast<u16>(zero_target),
+                                   static_cast<u16>(remaining));
+                }
+            }
+            mark_consumed(index, 0);
+        }
+    }
+
+    // 0x001A93B8..0x001A9400: fall back to the pending query and clear the
+    // four selection counters.
+    if (result == 0) {
+        if (has_pending() != 0) {
+            result = 3;
+        }
+    }
+    *reinterpret_cast<u16*>(state + kLowTargetOffset) = 0;
+    *reinterpret_cast<u16*>(state + kHighTargetOffset) = 0;
+    *reinterpret_cast<u16*>(state + kZeroTargetOffset) = 0;
+    *reinterpret_cast<u16*>(state + kLowerLimitOffset) = 0;
+    return result;
 }
 
 // DECOMP_FUNC(0x001b0a94, 84)
@@ -6730,233 +6251,295 @@ extern "C" __attribute__((naked)) void camp_func_001b15a4() {
     );
 }
 
-// DECOMP_FUNC(0x001b5054, 836)
-extern "C" __attribute__((naked)) void script_vm_func_001b5054() {
-    asm volatile(
-        "push {r4, r5, r6, lr}\n"
-        "bl ui_func_002c0ac8\n"
-        "mov r5, r0\n"
-        "add r0, r0, #0x4400\n"
-        "add r0, r0, #0xa8\n"
-        ".word 0xe59f1310\n"
-        "ldr r0, [r0]\n"
-        "tst r0, r1\n"
-        "beq .L_001b50ac\n"
-        "add r2, r5, #0x4000\n"
-        "add r2, r2, #0x4a0\n"
-        "ldr r1, [r2]\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r2]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "beq .L_001b5378\n"
-        ".L_001b5098:\n"
-        "mov r0, #1\n"
-        "bl script_vm_func_00295e48\n"
-        "nop\n"
-        "nop\n"
-        "b .L_001b5378\n"
-        ".L_001b50ac:\n"
-        "add r4, r5, #0x4000\n"
-        "add r4, r4, #0x4a0\n"
-        "ldr r0, [r4]\n"
-        "tst r0, #0x100000\n"
-        "beq .L_001b50dc\n"
-        "bic r1, r0, #0x140\n"
-        "str r1, [r4]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "b .L_001b5098\n"
-        ".L_001b50dc:\n"
-        "tst r0, #0x200\n"
-        "bne .L_001b5260\n"
-        "ldr r0, [r5, #0x20]\n"
-        "bl battle_func_002bf41c\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5118\n"
-        "ldr r1, [r4]\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r4]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "b .L_001b5098\n"
-        ".L_001b5118:\n"
-        "ldr r0, [r5, #0x7c]\n"
-        "tst r0, #1\n"
-        "beq .L_001b5144\n"
-        "ldr r1, [r4]\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r4]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "b .L_001b5098\n"
-        ".L_001b5144:\n"
-        "ldr r0, [r5, #0x64]\n"
-        "cmp r0, #0x16\n"
-        "beq .L_001b5240\n"
-        "cmp r0, #0x14\n"
-        "cmpne r0, #0x15\n"
-        "beq .L_001b5260\n"
-        ".word 0xe59f0220\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0\n"
-        "beq .L_001b5198\n"
-        "bl script_vm_func_0027eb98\n"
-        "cmp r0, #0\n"
-        "ldrne r0, [r0, #0x28]\n"
-        "cmpne r0, #0\n"
-        "beq .L_001b5198\n"
-        "add r0, r0, #0x100\n"
-        "ldrsh r0, [r0, #0x4c]\n"
-        "cmp r0, #7\n"
-        "cmpne r0, #9\n"
-        "cmpne r0, #0xd\n"
-        "beq .L_001b5274\n"
-        ".L_001b5198:\n"
-        ".word 0xe59f01e8\n"
-        "mov r1, #0x2a\n"
-        "ldr r0, [r0]\n"
-        "bl func_00345164\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "bgt .L_001b5378\n"
-        ".word 0xe59f01d0\n"
-        "ldr r0, [r0]\n"
-        "cmp r0, #0\n"
-        "beq .L_001b5270\n"
-        "bl script_vm_func_003adcd8\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5270\n"
-        "mov r0, r5\n"
-        "bl script_vm_func_0033851c\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5270\n"
-        "ldr r0, [r4]\n"
-        ".word 0xe59f619c\n"
-        "tst r0, #0x40\n"
-        "beq .L_001b5294\n"
-        "mov r1, #1\n"
-        "mov r0, r1\n"
-        "bl camp_func_002c1830\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "bl script_vm_func_0027eae4\n"
-        "mov r0, #1\n"
-        "nop\n"
-        "bl script_vm_func_00295e48\n"
-        "ldr r1, [r4]\n"
-        "mov r0, r6\n"
-        "bic r1, r1, #0x40\n"
-        "str r1, [r4]\n"
-        "bl camp_func_002bc200\n"
-        "nop\n"
-        "nop\n"
-        "b .L_001b5378\n"
-        ".L_001b5240:\n"
-        "ldr r1, [r4]\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r4]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "bne .L_001b5098\n"
-        "b .L_001b5378\n"
-        ".L_001b5260:\n"
-        "ldr r1, [r4]\n"
-        "mov r0, #0\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r4]\n"
-        ".L_001b5270:\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".L_001b5274:\n"
-        "ldr r1, [r4]\n"
-        "bic r1, r1, #0x140\n"
-        "str r1, [r4]\n"
-        "bl script_vm_func_00295e74\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "b .L_001b5098\n"
-        ".L_001b5294:\n"
-        "tst r0, #0x100\n"
-        "mov r1, #1\n"
-        "beq .L_001b52e4\n"
-        "mov r0, #1\n"
-        "bl camp_func_002c1830\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "bl script_vm_func_0027eae4\n"
-        "mov r0, #1\n"
-        "nop\n"
-        "bl script_vm_func_00295e48\n"
-        "ldr r1, [r4]\n"
-        "mov r0, r6\n"
-        "bic r1, r1, #0x100\n"
-        "str r1, [r4]\n"
-        "bl camp_func_002bc200\n"
-        "nop\n"
-        "nop\n"
-        "b .L_001b5378\n"
-        ".L_001b52e4:\n"
-        "mov r0, #7\n"
-        "bl camp_func_002c1830\n"
-        ".word 0xe59f60a0\n"
-        "cmp r0, #0\n"
-        "beq .L_001b5328\n"
-        "bl script_vm_func_0027eae4\n"
-        "mov r1, #0\n"
-        "mov r0, r1\n"
-        "bl battle_func_003c0564\n"
-        "ldr r1, [r4]\n"
-        "mov r0, r6\n"
-        "orr r1, r1, #0x40\n"
-        "str r1, [r4]\n"
-        "bl camp_func_002bc200\n"
-        "nop\n"
-        "nop\n"
-        "b .L_001b5378\n"
-        ".L_001b5328:\n"
-        "mov r1, #1\n"
-        "mov r0, #8\n"
-        "bl camp_func_002c1830\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "mov r0, r5\n"
-        "bl func_00337558\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001b5378\n"
-        "bl script_vm_func_0027eae4\n"
-        "mov r1, #0\n"
-        "mov r0, #1\n"
-        "bl battle_func_003c0564\n"
-        "ldr r1, [r4]\n"
-        "mov r0, r6\n"
-        "orr r1, r1, #0x100\n"
-        "str r1, [r4]\n"
-        "bl camp_func_002bc200\n"
-        ".L_001b5378:\n"
-        "mov r0, #0\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".word 0x00080001\n"
-        ".word 0x0043427c\n"
-        ".word 0x00434290\n"
-        ".word 0x00439ca8\n"
-        ".word 0x0100016e\n"
-        ".word 0x0100016d\n"
-    );
+// ---------------------------------------------------------------------------
+// 0x001B5054 -- script VM scene state advance.
+//
+// Recovered contract (ARM 0x001B5054..0x001B538F plus the literal pool at
+// 0x001B5380 = 0x00080001, 0x001B5384 = 0x0043427C, 0x001B5388 = 0x00434290,
+// 0x001B538C = 0x00439CA8, 0x001B5390 = 0x0100016E, 0x001B5394 = 0x0100016D;
+// 0x001B5398 starts the next function):
+//
+//   * The entry r0 is a packed scene handle.  0x002C0AC8 resolves it to the
+//     scene object; the result stays in r5 for the whole body.
+//   * The scene has a flag word at +0x44A0 and a lookup word at +0x44A8.
+//     When (+0x44A8 & 0x00080001) is non-zero, bits 6 and 8 of +0x44A0 are
+//     cleared and 0x00295E74() decides whether 0x00295E48(1) still runs.
+//   * Otherwise, in order:
+//       - bit 20 of +0x44A0: clear bits 6/8, then the same 0x00295E74 gate;
+//       - bit 9 of +0x44A0: clear bits 6/8 and return without the gate;
+//       - 0x002BF41C(scene->+0x20) non-zero: clear bits 6/8, then the gate;
+//       - bit 0 of scene->+0x7C: clear bits 6/8, then the gate;
+//       - scene->+0x64 == 0x16: clear bits 6/8, run 0x00295E48(1) only when
+//         0x00295E74() is non-zero (inverse of the other gates);
+//       - scene->+0x64 == 0x14 or 0x15: clear bits 6/8 and return.
+//   * With none of those taken, the active script VM context
+//     (*0x0043427C) is passed to 0x0027EB98.  When the returned object and its
+//     +0x28 word are non-null, the signed halfword at +0x14C selects the
+//     "message" path for the values 7, 9 and 13: clear bits 6/8 of +0x44A0 and
+//     run 0x00295E48(1) only when 0x00295E74() is non-zero.
+//   * Next, 0x00345164(*0x00434290, 0x2A) counts action nodes carrying the
+//     signed byte id 0x2A.  A positive count returns immediately.
+//   * *0x00439CA8 must be non-null and both 0x003ADCD8 (passed that value) and
+//     0x0033851C (passed the scene; the callee ignores it) must return
+//     non-zero.  Then the +0x44A0 bit 6 (0x40) path wins over bit 8 (0x100):
+//       - bit 6: 0x002C1830(1, 1) must succeed; 0x0027EAE4();
+//         0x00295E48(1); clear bit 6; 0x002BC200(0x0100016E);
+//       - bit 8: the same sequence but clearing bit 8;
+//       - neither: 0x002C1830(7, 1) non-zero selects 0x0027EAE4();
+//         0x003C0564(0, 0); set bit 6; 0x002BC200(0x0100016D);
+//         otherwise 0x002C1830(8, 1) and 0x00337558(scene) must both be
+//         non-zero, then 0x0027EAE4(); 0x003C0564(1, 0); set bit 8;
+//         0x002BC200(0x0100016D).
+//   * Every return path returns 0.  The prologue saves r4/r5/r6 and lr; r7-r11
+//     are untouched.  Every helper above is a direct ARM BL target, so this
+//     body owns no indirect call.
+// ---------------------------------------------------------------------------
+namespace script_vm_1b5054 {
+
+// Offset view over the resolved scene object.  Only the words reached by this
+// routine are named; names stay offset-based because the ARM only fixes their
+// role here.  Padding keeps every recovered offset exact.
+struct Scene {
+    u8 pad_00[0x20];
+    u32 task_20;          // +0x20: pointer tested by 0x002BF41C
+    u8 pad_24[0x40];      // +0x24..+0x63
+    u32 state_64;         // +0x64: compared against 0x14/0x15/0x16
+    u8 pad_68[0x14];      // +0x68..+0x7B
+    u32 flags_7C;         // +0x7C: bit 0 gate
+    u8 pad_80[0x4420];    // +0x80..+0x449F
+    u32 flags_44A0;       // +0x44A0: bit 6 / bit 8 / bit 9 / bit 20 flags
+    u8 pad_44A4[0x04];    // +0x44A4
+    u32 flags_44A8;       // +0x44A8: 0x00080001 lookup word
+};
+static_assert(offsetof(Scene, task_20) == 0x20, "scene task");
+static_assert(offsetof(Scene, state_64) == 0x64, "scene state");
+static_assert(offsetof(Scene, flags_7C) == 0x7C, "scene flags 0x7C");
+static_assert(offsetof(Scene, flags_44A0) == 0x44A0, "scene flags 0x44A0");
+static_assert(offsetof(Scene, flags_44A8) == 0x44A8, "scene flags 0x44A8");
+
+// 0x0027EB98 result view: the word at +0x28 is the next object and the signed
+// halfword at +0x14C is the selector.
+struct VmContext {
+    u8 pad_00[0x28];
+    void* owner_28;       // +0x28
+};
+static_assert(offsetof(VmContext, owner_28) == 0x28, "context owner");
+
+struct ActionOwner {
+    u8 pad_00[0x14C];
+    s16 action_14C;       // +0x14C: signed halfword selector
+};
+static_assert(offsetof(ActionOwner, action_14C) == 0x14C, "owner action");
+
+// Global slots loaded through the literal pool.
+constexpr u32 kScriptVmContextSlot = 0x0043427Cu;
+constexpr u32 kActionManagerSlot = 0x00434290u;
+constexpr u32 kGameOverTargetSlot = 0x00439CA8u;
+
+// Literal-pool constants.
+constexpr u32 kLookupMask = 0x00080001u;   // 0x001B5380
+constexpr u32 kClearMask = ~0x140u;         // bits 6 and 8
+constexpr u32 kSelectBitA = 0x40u;          // bit 6
+constexpr u32 kSelectBitB = 0x100u;         // bit 8
+constexpr u32 kEarlyOutBit = 0x200u;        // bit 9
+constexpr u32 kTaskGateBit = 0x100000u;     // bit 20
+constexpr u32 kStateMessage = 0x16u;        // +0x64
+constexpr u32 kStateClearA = 0x14u;         // +0x64
+constexpr u32 kStateClearB = 0x15u;         // +0x64
+constexpr u32 kActionNodeId = 0x2Au;        // 0x00345164 key
+constexpr u32 kEntryBit = 1u;               // scene +0x7C bit 0
+constexpr u32 kDispatchKeyA = 0x0100016Eu;  // 0x001B5390
+constexpr u32 kDispatchKeyB = 0x0100016Du;  // 0x001B5394
+
+// Signed halfword at ActionOwner +0x14C: 7, 9 and 13 take the message path.
+constexpr s16 kOwnerActionA = 7;
+constexpr s16 kOwnerActionB = 9;
+constexpr s16 kOwnerActionC = 13;
+
+// Direct call targets.  The `__asm__` labels keep the original symbol names;
+// the file-wide declarations of these symbols are unprototyped `void` forms
+// shared with other naked spans.
+extern "C" void* lookup_scene(u32 handle) __asm__("ui_func_002c0ac8");
+extern "C" u32 selection_flag() __asm__("script_vm_func_00295e74");
+extern "C" void signal_reset(u32 value) __asm__("script_vm_func_00295e48");
+extern "C" u32 task_present(void* task) __asm__("battle_func_002bf41c");
+extern "C" void* vm_context(void* context) __asm__("script_vm_func_0027eb98");
+extern "C" s32 count_action_nodes(void* manager, u32 id)
+    __asm__("func_00345164");
+extern "C" u32 game_over_pending(void* target)
+    __asm__("script_vm_func_003adcd8");
+extern "C" u32 script_ready(void* scene) __asm__("script_vm_func_0033851c");
+extern "C" u32 camp_request(u32 id, u32 mode) __asm__("camp_func_002c1830");
+extern "C" void clear_script_state() __asm__("script_vm_func_0027eae4");
+extern "C" void dispatch_ui_command(s32 value) __asm__("camp_func_002bc200");
+extern "C" void apply_battle_command(s32 a, s32 b)
+    __asm__("battle_func_003c0564");
+extern "C" u32 scene_probe(void* scene) __asm__("func_00337558");
+
+inline void clear_selection_bits(Scene* scene) {
+    scene->flags_44A0 &= kClearMask;
+}
+
+// 0x001B5098: request the reset and fall through to the shared `return 0`.
+inline void signal_reset_path() {
+    signal_reset(1u);
+}
+
+}  // namespace script_vm_1b5054
+
+extern "C" u32 script_vm_func_001b5054(u32 handle) {
+    using namespace script_vm_1b5054;
+
+    Scene* const scene = static_cast<Scene*>(lookup_scene(handle));
+
+    // 0x001B5060..0x001B50A8
+    if ((scene->flags_44A8 & kLookupMask) != 0u) {
+        clear_selection_bits(scene);
+        if (selection_flag() == 0u) {
+            return 0;
+        }
+        signal_reset_path();
+        return 0;
+    }
+
+    // 0x001B50AC..0x001B50D8
+    if ((scene->flags_44A0 & kTaskGateBit) != 0u) {
+        clear_selection_bits(scene);
+        if (selection_flag() == 0u) {
+            return 0;
+        }
+        signal_reset_path();
+        return 0;
+    }
+
+    // 0x001B50DC..0x001B50E0
+    if ((scene->flags_44A0 & kEarlyOutBit) != 0u) {
+        clear_selection_bits(scene);
+        return 0;
+    }
+
+    // 0x001B50E4..0x001B5114
+    if (task_present(reinterpret_cast<void*>(scene->task_20)) != 0u) {
+        clear_selection_bits(scene);
+        if (selection_flag() == 0u) {
+            return 0;
+        }
+        signal_reset_path();
+        return 0;
+    }
+
+    // 0x001B5118..0x001B5140
+    if ((scene->flags_7C & kEntryBit) != 0u) {
+        clear_selection_bits(scene);
+        if (selection_flag() == 0u) {
+            return 0;
+        }
+        signal_reset_path();
+        return 0;
+    }
+
+    // 0x001B5144..0x001B5158
+    const u32 state = scene->state_64;
+    if (state == kStateMessage) {
+        // 0x001B5240: clear, then reset only when the selection flag is set.
+        clear_selection_bits(scene);
+        if (selection_flag() != 0u) {
+            signal_reset_path();
+        }
+        return 0;
+    }
+    if (state == kStateClearA || state == kStateClearB) {
+        // 0x001B5260: clear and return.
+        clear_selection_bits(scene);
+        return 0;
+    }
+
+    // 0x001B515C..0x001B5194: active VM context and owned action selector.
+    void* const active_context =
+        *reinterpret_cast<void* const*>(kScriptVmContextSlot);
+    if (active_context != nullptr) {
+        VmContext* const context =
+            static_cast<VmContext*>(vm_context(active_context));
+        if (context != nullptr && context->owner_28 != nullptr) {
+            const s16 action =
+                reinterpret_cast<const ActionOwner*>(context->owner_28)
+                    ->action_14C;
+            if (action == kOwnerActionA || action == kOwnerActionB ||
+                action == kOwnerActionC) {
+                // 0x001B5274: clear, then the 0x001B5098 gate.
+                clear_selection_bits(scene);
+                if (selection_flag() == 0u) {
+                    return 0;
+                }
+                signal_reset_path();
+                return 0;
+            }
+        }
+    }
+
+    // 0x001B5198..0x001B51B0: a positive action count returns immediately.
+    void* const manager = *reinterpret_cast<void* const*>(kActionManagerSlot);
+    if (count_action_nodes(manager, kActionNodeId) > 0) {
+        return 0;
+    }
+
+    // 0x001B51B4..0x001B51E4
+    void* const game_over_target =
+        *reinterpret_cast<void* const*>(kGameOverTargetSlot);
+    if (game_over_target == nullptr) {
+        return 0;
+    }
+    if (game_over_pending(game_over_target) == 0u) {
+        return 0;
+    }
+    if (script_ready(scene) == 0u) {
+        return 0;
+    }
+
+    // 0x001B51E8..0x001B523C
+    const u32 flags = scene->flags_44A0;
+    if ((flags & kSelectBitA) != 0u) {
+        if (camp_request(1u, 1u) == 0u) {
+            return 0;
+        }
+        clear_script_state();
+        signal_reset(1u);
+        scene->flags_44A0 &= ~kSelectBitA;
+        dispatch_ui_command(kDispatchKeyA);
+        return 0;
+    }
+    if ((flags & kSelectBitB) != 0u) {
+        // 0x001B5294..0x001B52E0
+        if (camp_request(1u, 1u) == 0u) {
+            return 0;
+        }
+        clear_script_state();
+        signal_reset(1u);
+        scene->flags_44A0 &= ~kSelectBitB;
+        dispatch_ui_command(kDispatchKeyA);
+        return 0;
+    }
+    if (camp_request(7u, 1u) != 0u) {
+        // 0x001B52E4..0x001B5324
+        clear_script_state();
+        apply_battle_command(0, 0);
+        scene->flags_44A0 |= kSelectBitA;
+        dispatch_ui_command(kDispatchKeyB);
+        return 0;
+    }
+    if (camp_request(8u, 1u) == 0u) {
+        // 0x001B5328..0x001B533C
+        return 0;
+    }
+    if (scene_probe(scene) == 0u) {
+        // 0x001B5340..0x001B5350
+        return 0;
+    }
+    clear_script_state();
+    apply_battle_command(1, 0);
+    scene->flags_44A0 |= kSelectBitB;
+    dispatch_ui_command(kDispatchKeyB);
+    return 0;
 }
 
 // DECOMP_FUNC(0x001b5398, 600)
@@ -7759,249 +7342,238 @@ extern "C" void camp_func_001ce19c(u8* work) {
     }
 }
 
+// Direct helpers called by 0x001D1728.  The untyped declarations at the top of
+// this translation unit cannot describe their arguments or return values, so
+// the typed views below keep the original external symbol names.
+extern "C" u8* camp_save_header_002a8a08(void)
+    __asm__("camp_func_002a8a08");                      // 0x002A8A08
+extern "C" s32 camp_save_entry_count_002a8a1c(void)
+    __asm__("camp_func_002a8a1c");                      // 0x002A8A1C
+extern "C" u8* camp_save_entry_002a89e4(s32 index)
+    __asm__("camp_func_002a89e4");                      // 0x002A89E4
+extern "C" u8* camp_unit_record_002b0824(u32 id)
+    __asm__("camp_func_002b0824");                      // 0x002B0824
+extern "C" void camp_unite_clear_00269e28(u8* work)
+    __asm__("camp_func_00269e28");                      // 0x00269E28
+// Rewrites the 64-bit unite descriptor at `descriptor` from the two records
+// and returns non-zero when the pair is accepted.
+extern "C" u32 camp_unite_pair_002626f0(u8* work, const u8* first,
+                                        const u8* second, u8* descriptor)
+    __asm__("camp_func_002626f0");                      // 0x002626F0
+extern "C" void camp_unite_seed_0029df14(u16 unite_id, u8* dst)
+    __asm__("camp_func_0029df14");                      // 0x0029DF14
+extern "C" void camp_unite_combine_0029c7c8(u8* work, const u8* first,
+                                             const u8* second, u32 mode,
+                                             u8* dst)
+    __asm__("camp_func_0029c7c8");                      // 0x0029C7C8
+extern "C" void camp_unite_init_0029b3cc(const u16* units, s32 count,
+                                         const void* descriptor,
+                                         const u16* fallback)
+    __asm__("Unite_Init");                              // 0x0029B3CC
+extern "C" s32 camp_unite_slot_count_0029cb94(void)
+    __asm__("script_vm_func_0029cb94");                 // 0x0029CB94
+extern "C" s32 camp_unite_list_contains_0029d080(const u16* list, s32 count,
+                                                 u16 value)
+    __asm__("camp_func_0029d080");                      // 0x0029D080
+extern "C" void camp_unite_finish_0029c950(u8* work)
+    __asm__("script_vm_func_0029c950");                 // 0x0029C950
+
+namespace {
+
+// Camp manager reached through the global pointer at 0x0043DCF0.
+constexpr u32 kCampManagerPointer = 0x0043DCF0;
+
+// Manager fields touched by this function.
+constexpr u32 kCampSelectedUnits = 0xB34;    // u32[2], low halfword = record id
+constexpr u32 kCampUniteDescriptor = 0xB48;  // 64-bit descriptor (written by above)
+constexpr u32 kCampUniteResult = 0xB50;      // unite result record
+constexpr u32 kCampUniteSlots = 0xB84;       // u16[8] visible unite slots
+constexpr u32 kCampPartyObject = 0x115C;     // pointer to the fusion workspace
+
+// Save-record layout (only halfwords are ever loaded here).
+constexpr u32 kCampRecordId = 0x46;          // u16
+constexpr u32 kUniteRetryRecordUnitList = 0x34;    // u16[8]
+
+constexpr u32 kCampSelectedUnitCount = 2;
+constexpr u32 kUniteRetryRecordUnitCount = 8;
+constexpr u32 kCampCollectedUnitCount = 16;  // 8 ids from each source record
+constexpr u32 kCampVisibleUnitCount = 8;     // only the first 8 ids are used
+
+// Descriptor bit fields: 15 bits each.
+constexpr u32 kCampUniteIdMask = 0x7FFFu;
+
+inline u8* CampLoadPointer(const u8* base, u32 offset) {
+    u32 value;
+    __builtin_memcpy(&value, base + offset, sizeof(value));
+    return reinterpret_cast<u8*>(static_cast<uintptr_t>(value));
+}
+
+inline u16 CampLoadU16(const u8* base, u32 offset) {
+    u16 value;
+    __builtin_memcpy(&value, base + offset, sizeof(value));
+    return value;
+}
+
+inline u32 CampLoadU32(const u8* base, u32 offset) {
+    u32 value;
+    __builtin_memcpy(&value, base + offset, sizeof(value));
+    return value;
+}
+
+inline u64 CampLoadU64(const u8* base, u32 offset) {
+    u64 value;
+    __builtin_memcpy(&value, base + offset, sizeof(value));
+    return value;
+}
+
+inline s8 CampLoadS8(const u8* base, u32 offset) {
+    s8 value;
+    __builtin_memcpy(&value, base + offset, sizeof(value));
+    return value;
+}
+
+inline void CampStoreU16(u8* base, u32 offset, u16 value) {
+    __builtin_memcpy(base + offset, &value, sizeof(value));
+}
+
+// The save-entry count is produced by an external helper; its value is
+// re-read after every mismatch exactly as in the listing.
+inline s32 CampEntryCount(void) {
+    return camp_save_entry_count_002a8a1c();
+}
+
+// The original read of a missing record lands on the platform's low vector
+// page (r0 = 0, then +0x34..).  C++ would treat that as an invalid pointer and
+// the optimizer would then prove the miss path unreachable, deleting the count
+// bound.  This register barrier preserves the raw address so the reads stay
+// observable; it does not change any value.
+inline const u8* CampPlatformPointer(const u8* pointer) {
+    uintptr_t address = reinterpret_cast<uintptr_t>(pointer);
+    __asm__ volatile("" : "+r"(address));
+    return reinterpret_cast<const u8*>(address);
+}
+
+// Resolves the save record whose id halfword equals `id`.  The active-entry
+// count and the record base are re-read exactly as in the listing: the count
+// starts the loop, the base is fetched once per probe, and the count is
+// re-checked after every mismatch.  A missing record yields a null pointer,
+// which the caller still dereferences (the original reads the vector page).
+inline u8* CampFindRecord(u32 id) {
+    s32 index = 0;
+    s32 limit = CampEntryCount();
+    while (limit > index) {
+        const u8* const base = camp_save_header_002a8a08();
+        const s8 entry = CampLoadS8(
+            base, 0x9000u + 0xF0u + static_cast<u32>(index));
+        u8* const record = camp_save_entry_002a89e4(entry);
+        if (CampLoadU16(record, kCampRecordId) == id) {
+            return record;
+        }
+        ++index;
+        limit = CampEntryCount();
+    }
+    return nullptr;
+}
+
+// Appends the non-zero id halfwords at record+0x34..+0x42.  Each field is read
+// once and stored in ascending order; zeros are skipped.
+inline u32 CampCollectUnits(const u8* record, u16* units, u32 count) {
+    const u8* const base = CampPlatformPointer(record);
+    for (u32 i = 0; i < kUniteRetryRecordUnitCount; ++i) {
+        const u16 unit = CampLoadU16(base, kUniteRetryRecordUnitList + i * 2);
+        if (unit != 0) {
+            units[count++] = unit;
+        }
+    }
+    return count;
+}
+
+} // namespace
+
 // DECOMP_FUNC(0x001d1728, 868)
-extern "C" __attribute__((naked)) void camp_func_001d1728() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8, sb, lr}\n"
-        "sub sp, sp, #0x44\n"
-        ".word 0xe59f0350\n"
-        "ldr r4, [r0]\n"
-        "bl camp_func_002a8a08\n"
-        "mov r7, #0\n"
-        "mov r5, r7\n"
-        "add r6, sp, #0x30\n"
-        "str r7, [sp, #0x30]\n"
-        "str r7, [sp, #0x34]\n"
-        ".L_001d1750:\n"
-        "add r0, r4, r5, lsl #2\n"
-        "ldr r0, [r0, #0xb34]\n"
-        "uxth r0, r0\n"
-        "bl camp_func_002b0824\n"
-        "str r0, [r6, r5, lsl #2]\n"
-        "add r5, r5, #1\n"
-        "cmp r5, #2\n"
-        "blt .L_001d1750\n"
-        "ldr r0, [sp, #0x30]\n"
-        "cmp r0, #0\n"
-        "ldrne r0, [sp, #0x34]\n"
-        "cmpne r0, #0\n"
-        "beq .L_001d1a7c\n"
-        "add r5, r4, #0x1000\n"
-        "ldr r0, [r5, #0x15c]\n"
-        "bl camp_func_00269e28\n"
-        "add r0, sp, #0x30\n"
-        "add r3, r4, #0x800\n"
-        "ldm r0, {r1, r2}\n"
-        "add r3, r3, #0x348\n"
-        "ldr r0, [r5, #0x15c]\n"
-        "mov r6, r3\n"
-        "bl camp_func_002626f0\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "beq .L_001d1a7c\n"
-        "add r0, r4, #0x800\n"
-        "add r0, r0, #0x348\n"
-        "ldm r0, {r0, r1}\n"
-        "lsl r1, r1, #0xf\n"
-        "orr r0, r1, r0, lsr #17\n"
-        "add r1, r4, #0xb50\n"
-        "lsr r0, r0, #0x11\n"
-        "bl camp_func_0029df14\n"
-        "add r0, r4, #0xb50\n"
-        "str r0, [sp]\n"
-        "add r0, sp, #0x30\n"
-        "mov r3, #0\n"
-        "ldm r0, {r1, r2}\n"
-        "ldr r0, [r5, #0x15c]\n"
-        "bl camp_func_0029c7c8\n"
-        "str r7, [sp, #8]\n"
-        "str r7, [sp, #0xc]\n"
-        "str r7, [sp, #0x10]\n"
-        "str r7, [sp, #0x14]\n"
-        "str r7, [sp, #0x18]\n"
-        "str r7, [sp, #0x1c]\n"
-        "str r7, [sp, #0x20]\n"
-        "str r7, [sp, #0x24]\n"
-        "ldr r0, [r6]\n"
-        "mov r5, #0\n"
-        "mov r6, r5\n"
-        "lsl r7, r0, #0x11\n"
-        "lsr r7, r7, #0x11\n"
-        "bl camp_func_002a8a1c\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "ble .L_001d1870\n"
-        ".L_001d1838:\n"
-        "nop\n"
-        "bl camp_func_002a8a08\n"
-        "add r0, r0, r6\n"
-        "add r0, r0, #0x9000\n"
-        "ldrsb r0, [r0, #0xf0]\n"
-        "bl camp_func_002a89e4\n"
-        "ldrh r1, [r0, #0x46]\n"
-        "cmp r1, r7\n"
-        "beq .L_001d1874\n"
-        "add r6, r6, #1\n"
-        "bl camp_func_002a8a1c\n"
-        "cmp r0, r6\n"
-        "nop\n"
-        "bgt .L_001d1838\n"
-        ".L_001d1870:\n"
-        "mov r0, #0\n"
-        ".L_001d1874:\n"
-        "add sb, sp, #8\n"
-        "ldrh r1, [r0, #0x34]\n"
-        "add r2, r0, #0x32\n"
-        "cmp r1, #0\n"
-        "beq .L_001d1894\n"
-        "add r3, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r1, [r3]\n"
-        ".L_001d1894:\n"
-        "add r1, r2, #2\n"
-        "ldrh r2, [r2, #4]\n"
-        "mov ip, #3\n"
-        ".L_001d18a0:\n"
-        "ldrh r3, [r1, #4]!\n"
-        "cmp r2, #0\n"
-        "beq .L_001d18b8\n"
-        "add r6, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r2, [r6]\n"
-        ".L_001d18b8:\n"
-        "ldrh r2, [r1, #2]\n"
-        "cmp r3, #0\n"
-        "beq .L_001d18d0\n"
-        "add r6, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r3, [r6]\n"
-        ".L_001d18d0:\n"
-        "subs ip, ip, #1\n"
-        "bne .L_001d18a0\n"
-        "ldrh r0, [r0, #0x42]\n"
-        "cmp r0, #0\n"
-        "beq .L_001d18f0\n"
-        "add r1, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r0, [r1]\n"
-        ".L_001d18f0:\n"
-        "ldr r0, [r4, #0xb48]\n"
-        "mov r6, #0\n"
-        "lsl r0, r0, #2\n"
-        "lsr r7, r0, #0x11\n"
-        "bl camp_func_002a8a1c\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "ble .L_001d1948\n"
-        ".L_001d1910:\n"
-        "nop\n"
-        "bl camp_func_002a8a08\n"
-        "add r0, r0, r6\n"
-        "add r0, r0, #0x9000\n"
-        "ldrsb r0, [r0, #0xf0]\n"
-        "bl camp_func_002a89e4\n"
-        "ldrh r1, [r0, #0x46]\n"
-        "cmp r1, r7\n"
-        "beq .L_001d194c\n"
-        "add r6, r6, #1\n"
-        "bl camp_func_002a8a1c\n"
-        "cmp r0, r6\n"
-        "nop\n"
-        "bgt .L_001d1910\n"
-        ".L_001d1948:\n"
-        "mov r0, #0\n"
-        ".L_001d194c:\n"
-        "add r1, r0, #0x32\n"
-        "ldrh r2, [r0, #0x34]\n"
-        "cmp r2, #0\n"
-        "beq .L_001d1968\n"
-        "add r3, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r2, [r3]\n"
-        ".L_001d1968:\n"
-        "add r1, r1, #2\n"
-        "mov r3, #3\n"
-        "ldrh r2, [r1, #2]\n"
-        ".L_001d1974:\n"
-        "ldrh ip, [r1, #4]!\n"
-        "cmp r2, #0\n"
-        "beq .L_001d198c\n"
-        "add r6, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r2, [r6]\n"
-        ".L_001d198c:\n"
-        "ldrh r2, [r1, #2]\n"
-        "cmp ip, #0\n"
-        "beq .L_001d19a4\n"
-        "add r6, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh ip, [r6]\n"
-        ".L_001d19a4:\n"
-        "subs r3, r3, #1\n"
-        "bne .L_001d1974\n"
-        "ldrh r0, [r0, #0x42]\n"
-        "cmp r0, #0\n"
-        "beq .L_001d19c4\n"
-        "add r1, sb, r5, lsl #1\n"
-        "add r5, r5, #1\n"
-        "strh r0, [r1]\n"
-        ".L_001d19c4:\n"
-        "mov r3, #0\n"
-        "mov r2, r3\n"
-        "mov r1, r5\n"
-        "add r0, sp, #8\n"
-        "bl Unite_Init\n"
-        "add r0, r4, #0xb50\n"
-        "nop\n"
-        "bl script_vm_func_0029cb94\n"
-        "add r8, r4, #0x800\n"
-        "mov r5, r0\n"
-        "mov r6, #0\n"
-        "add r8, r8, #0x384\n"
-        ".L_001d19f4:\n"
-        "add r7, sb, r6, lsl #1\n"
-        "ldrh r2, [r7]\n"
-        "cmp r2, #0\n"
-        "beq .L_001d1a48\n"
-        "mov r1, r5\n"
-        "mov r0, r8\n"
-        "bl camp_func_0029d080\n"
-        "cmp r0, #0\n"
-        "nop\n"
-        "bne .L_001d1a48\n"
-        "cmp r5, #0\n"
-        "mov r0, #0\n"
-        "ble .L_001d1a48\n"
-        ".L_001d1a28:\n"
-        "add r1, r4, r0, lsl #1\n"
-        "add r1, r1, #0xb00\n"
-        "ldrh r1, [r1, #0x84]\n"
-        "cmp r1, #0\n"
-        "beq .L_001d1a68\n"
-        "add r0, r0, #1\n"
-        "cmp r5, r0\n"
-        "bgt .L_001d1a28\n"
-        ".L_001d1a48:\n"
-        "add r6, r6, #1\n"
-        "cmp r6, #8\n"
-        "blt .L_001d19f4\n"
-        "add r0, r4, #0xb50\n"
-        "bl script_vm_func_0029c950\n"
-        "add sp, sp, #0x44\n"
-        "mov r0, #1\n"
-        "pop {r4, r5, r6, r7, r8, sb, pc}\n"
-        ".L_001d1a68:\n"
-        "ldrh r1, [r7]\n"
-        "add r0, r4, r0, lsl #1\n"
-        "add r0, r0, #0xb00\n"
-        "strh r1, [r0, #0x84]\n"
-        "b .L_001d1a48\n"
-        ".L_001d1a7c:\n"
-        "add sp, sp, #0x44\n"
-        "mov r0, #0\n"
-        "pop {r4, r5, r6, r7, r8, sb, pc}\n"
-        ".word 0x0043dcf0\n"
-    );
+//
+// Retries the two-member unite that 0x001C5AB4/0x001C61EC trigger once two
+// party members have been selected.  The manager at 0x0043DCF0 holds the two
+// selected record ids at +0xB34/+0xB38; those ids are resolved to save records
+// and, when both exist, the fusion workspace at +0x115C is reset and the pair
+// is validated.  0x002626F0 then rebuilds the 64-bit descriptor at +0xB48:
+//   * bits  0..14  primary record id,
+//   * bits 15..29  secondary record id,
+//   * bits 34..48  unite (result) id.
+// The result record at +0xB50 is seeded from the unite id and combined from
+// both records.  The unit ids of both source records (+0x34..+0x42) are
+// collected into a 16-entry stack list, passed through Unite_Init with an empty
+// descriptor, and the first eight of them are inserted into the first
+// `0x0029CB94()` empty slots of the visible list at +0xB84.
+// Returns 1 after the list is finalised, or 0 on either early-exit path.
+extern "C" u32 camp_func_001d1728(void) {
+    u8* const manager =
+        CampLoadPointer(reinterpret_cast<const u8*>(kCampManagerPointer), 0);
+
+    // The savedata accessor is called for its refresh side effect only; the
+    // listing discards its result before the selected records are resolved.
+    static_cast<void>(camp_save_header_002a8a08());
+
+    u8* records[kCampSelectedUnitCount];
+    for (u32 i = 0; i < kCampSelectedUnitCount; ++i) {
+        const u32 raw = CampLoadU32(manager, kCampSelectedUnits + i * 4);
+        records[i] = camp_unit_record_002b0824(static_cast<u16>(raw));
+    }
+
+    if (records[0] == nullptr || records[1] == nullptr) {
+        return 0;
+    }
+
+    camp_unite_clear_00269e28(CampLoadPointer(manager, kCampPartyObject));
+    if (camp_unite_pair_002626f0(CampLoadPointer(manager, kCampPartyObject),
+                                 records[0], records[1],
+                                 manager + kCampUniteDescriptor) == 0) {
+        return 0;
+    }
+
+    const u64 descriptor = CampLoadU64(manager, kCampUniteDescriptor);
+    camp_unite_seed_0029df14(
+        static_cast<u16>((descriptor >> 34) & kCampUniteIdMask),
+        manager + kCampUniteResult);
+    camp_unite_combine_0029c7c8(CampLoadPointer(manager, kCampPartyObject),
+                                records[0], records[1], 0,
+                                manager + kCampUniteResult);
+
+    u16 units[kCampCollectedUnitCount] = {};
+
+    const u32 pair = CampLoadU32(manager, kCampUniteDescriptor);
+    u32 count = 0;
+    count = CampCollectUnits(
+        CampFindRecord(pair & kCampUniteIdMask), units, count);
+    count = CampCollectUnits(
+        CampFindRecord((pair >> 15) & kCampUniteIdMask), units, count);
+
+    camp_unite_init_0029b3cc(units, static_cast<s32>(count), nullptr, nullptr);
+
+    const s32 slot_count = camp_unite_slot_count_0029cb94();
+    u8* const slot_base = manager + kCampUniteSlots;
+    for (u32 i = 0; i < kCampVisibleUnitCount; ++i) {
+        const u16 unit = units[i];
+        if (unit == 0) {
+            continue;
+        }
+        if (camp_unite_list_contains_0029d080(
+                reinterpret_cast<const u16*>(slot_base), slot_count, unit) != 0) {
+            continue;
+        }
+        if (slot_count <= 0) {
+            continue;
+        }
+        for (s32 slot = 0; slot < slot_count; ++slot) {
+            if (CampLoadU16(slot_base, static_cast<u32>(slot) * 2) == 0) {
+                CampStoreU16(slot_base, static_cast<u32>(slot) * 2, unit);
+                break;
+            }
+        }
+    }
+
+    camp_unite_finish_0029c950(manager + kCampUniteResult);
+    return 1;
 }
 
 // DECOMP_FUNC(0x001db890, 188)
@@ -9534,385 +9106,160 @@ extern "C" __attribute__((naked)) void script_vm_func_00206b40() {
     );
 }
 
-// DECOMP_FUNC(0x0020cf24, 1496)
-extern "C" __attribute__((naked)) void engine_func_0020cf24() {
-    asm volatile(
-        "push {r4, r5, r6, lr}\n"
-        "mov r1, #0\n"
-        "mov r0, #0xa\n"
-        "bl AsdTMTexTable_func_002c5b04\n"
-        "mov r1, #0x1f\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1f\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        ".word 0xe59f5574\n"
-        "mov r4, #1\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x88]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x88]\n"
-        "mov r1, #0x22\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x22\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x78]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x78]\n"
-        "mov r1, #0x21\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x21\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x80]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x80]\n"
-        "mov r1, #0x23\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x23\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x7c]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x7c]\n"
-        "mov r1, #0x24\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x24\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x84]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x84]\n"
-        "mov r1, #0x19\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x19\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x58]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x58]\n"
-        "mov r1, #0x1c\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1c\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x6c]\n"
-        "mov r1, #0x1e\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1e\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x70]\n"
-        "mov r1, #0x1d\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1d\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x74]\n"
-        "mov r1, #0\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #1\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xe\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xe\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1]\n"
-        "mov r1, #0x11\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x11\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #4]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #4]\n"
-        "mov r1, #0xf\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xf\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #8]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #8]\n"
-        "mov r1, #0x10\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x10\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0xc]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0xc]\n"
-        "mov r1, #0xd\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xd\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x10]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x10]\n"
-        "mov r1, #0xc\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xc\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x14]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x14]\n"
-        "mov r1, #0x16\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x16\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x34]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x34]\n"
-        "mov r1, #0x13\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x13\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x38]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x38]\n"
-        "mov r1, #0x15\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x15\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x30]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x30]\n"
-        "mov r1, #0x12\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x12\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x3c]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x3c]\n"
-        "mov r1, #0x14\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x14\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x40]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x40]\n"
-        "mov r1, #0x26\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x26\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x44]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x44]\n"
-        "mov r1, #0x1b\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1b\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x48]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x48]\n"
-        "mov r1, #8\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #8\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x18]\n"
-        "mov r1, #9\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #9\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x24]\n"
-        "mov r1, #0xb\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xb\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x28]\n"
-        "mov r1, #6\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #6\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x2c]\n"
-        "mov r1, #7\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #7\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x1c]\n"
-        "mov r1, #0xa\n"
-        "mov r0, r1\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0xa\n"
-        "mov r0, r1\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x20]\n"
-        "mov r1, #2\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #2\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x60]\n"
-        "mov r1, #0x17\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x17\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x4c]\n"
-        "mov r1, #5\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #5\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x68]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x68]\n"
-        "mov r1, #0x18\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x18\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x50]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x50]\n"
-        "mov r1, #0x1a\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl engine_func_002c5ab8\n"
-        "mov r1, #0x1a\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x54]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x54]\n"
-        "mov r1, #0\n"
-        "str r4, [r0, #0x40]\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x64]\n"
-        "mov r1, #1\n"
-        "mov r0, #0xa\n"
-        "bl script_vm_func_002c1de4\n"
-        "ldr r1, [r5, #4]\n"
-        "str r0, [r1, #0x5c]\n"
-        "ldr r0, [r1, #0x64]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x64]\n"
-        "str r4, [r0, #0x40]\n"
-        "ldr r0, [r1, #0x5c]\n"
-        "str r4, [r0, #0x3c]\n"
-        "ldr r0, [r1, #0x5c]\n"
-        "str r4, [r0, #0x40]\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".word 0x00447a78\n"
-        ".word 0xe59f0024\n"
-        ".word 0xe5900000\n"
-        ".word 0xe5d01018\n"
-        ".word 0xe3510000\n"
-        ".word 0x0a000004\n"
-        ".word 0xe3a01000\n"
-        ".word 0xe5c01018\n"
-        ".word 0xe580101c\n"
-        ".word 0xe3a00001\n"
-        ".word 0xea022254\n"
-        ".word 0xe12fff1e\n"
-        ".word 0x00447a78\n"
-    );
+// ---------------------------------------------------------------------------
+// 0x0020CF24 -- publish the fixed title-screen widget table.
+//
+// A single AsdRow group (key 0x0A) supplies every widget.  For each entry the
+// original selects the row with engine_func_002c5ab8(0x0A, sub), fetches that
+// row's widget pointer through 0x002C1DE4(0x0A, sub), publishes it in the table
+// pointed to by *(u32*)0x00447A7C, and, for the entries whose +0x3C/+0x40 flag
+// pair is set, writes 1 to both words.  There is no branch or loop: the whole
+// sequence is a straight-line table build.  The table base and each published
+// slot are re-read where the ARM reads them, so a helper that retargets the
+// table is observed.
+// ---------------------------------------------------------------------------
+
+// Precise prototypes for the three direct callees.  The `__asm__` labels keep
+// the original symbol names because the top-of-file prototypes are
+// unprototyped `void` forms shared with other naked spans.
+extern "C" void* AsdTextureTable_Load(u32 group, u32 flags)
+    __asm__("AsdTMTexTable_func_002c5b04");
+extern "C" void AsdRow_LoadNow(u32 group, u32 sub)
+    __asm__("engine_func_002c5ab8");
+extern "C" void* AsdRow_GetWidget(u32 group, u32 sub)
+    __asm__("script_vm_func_002c1de4");
+
+namespace title_table_20cf24 {
+
+constexpr u32 kGroup = 0x0A;               // `mov r0,#0xa` before every call
+constexpr u32 kNodeTableSlot = 0x00447A7C; // `ldr r5,[pc,#0x574]` -> 0x00447A78,
+                                           // table base is the word at [r5+4]
+constexpr u32 kWidgetEnableOffset = 0x3C;  // `str r4,[r0,#0x3c]`
+constexpr u32 kWidgetEnabledOffset = 0x40; // `str r4,[r0,#0x40]`
+constexpr u32 kLastSlot = 0x5C;
+constexpr u32 kEnabled = 1;                // `mov r4,#1`
+
+inline u8* NodeTable() {
+    return reinterpret_cast<u8*>(*reinterpret_cast<u32*>(kNodeTableSlot));
 }
+
+inline void Publish(u32 offset, void* node) {
+    *reinterpret_cast<void**>(NodeTable() + offset) = node;
+}
+
+// The original stores through the widget pointer unconditionally (a null widget
+// faults at +0x3C); the volatile access keeps that unconditional store without
+// relying on undefined behaviour for a null pointer.
+inline void StoreWidgetWord(void* node, u32 offset, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<u8*>(node) + offset) = value;
+}
+
+// The published slot is loaded twice: the first store uses the fresh widget
+// pointer, the second one uses the word re-read from the table (exactly the
+// `ldr r0,[r1,#off]` at 0x0020CF60 / 0x0020CF8C / ... pattern).
+inline void* EnableWidget(u32 offset) {
+    u8* table = NodeTable();
+    void* node = *reinterpret_cast<void**>(table + offset);
+    StoreWidgetWord(node, kWidgetEnableOffset, kEnabled);
+    node = *reinterpret_cast<void**>(table + offset);
+    StoreWidgetWord(node, kWidgetEnabledOffset, kEnabled);
+    return node;
+}
+
+// One table entry: select the row, fetch its widget, publish it, and enable it
+// when the entry carries the +0x3C/+0x40 pair.
+inline void* RegisterNode(u32 sub, u32 offset, bool enable) {
+    AsdRow_LoadNow(kGroup, sub);
+    void* node = AsdRow_GetWidget(kGroup, sub);
+    Publish(offset, node);
+    if (enable) {
+        node = EnableWidget(offset);
+    }
+    return node;
+}
+
+}  // namespace title_table_20cf24
+
+extern "C" void* engine_func_0020cf24() {
+    using namespace title_table_20cf24;
+
+    // 0x0020CF28..0x0020CF30: load the group's texture table once.
+    AsdTextureTable_Load(kGroup, 0);
+
+    // 0x0020CF34..0x0020D0A0: the first nine entries.
+    RegisterNode(0x1F, 0x88, true);
+    RegisterNode(0x22, 0x78, true);
+    RegisterNode(0x21, 0x80, true);
+    RegisterNode(0x23, 0x7C, true);
+    RegisterNode(0x24, 0x84, true);
+    RegisterNode(0x19, 0x58, true);
+    RegisterNode(0x1C, 0x6C, false);
+    RegisterNode(0x1E, 0x70, false);
+    RegisterNode(0x1D, 0x74, false);
+
+    // 0x0020D0A4..0x0020D0D8: before row 0x0E is fetched the original selects
+    // sub-rows 0 and 1 as well (three consecutive row loads, one fetch).
+    AsdRow_LoadNow(kGroup, 0x00);
+    AsdRow_LoadNow(kGroup, 0x01);
+    RegisterNode(0x0E, 0x00, true);
+
+    // 0x0020D0DC..0x0020D2FC: entries 0x11..0x1B.
+    RegisterNode(0x11, 0x04, true);
+    RegisterNode(0x0F, 0x08, true);
+    RegisterNode(0x10, 0x0C, true);
+    RegisterNode(0x0D, 0x10, true);
+    RegisterNode(0x0C, 0x14, true);
+    RegisterNode(0x16, 0x34, true);
+    RegisterNode(0x13, 0x38, true);
+    RegisterNode(0x15, 0x30, true);
+    RegisterNode(0x12, 0x3C, true);
+    RegisterNode(0x14, 0x40, true);
+    RegisterNode(0x26, 0x44, true);
+    RegisterNode(0x1B, 0x48, true);
+
+    // 0x0020D300..0x0020D3F4: entries that are published without the flag pair.
+    RegisterNode(0x08, 0x18, false);
+    RegisterNode(0x09, 0x24, false);
+    RegisterNode(0x0B, 0x28, false);
+    RegisterNode(0x06, 0x2C, false);
+    RegisterNode(0x07, 0x1C, false);
+    RegisterNode(0x0A, 0x20, false);
+    RegisterNode(0x02, 0x60, false);
+    RegisterNode(0x17, 0x4C, false);
+
+    // 0x0020D3F8..0x0020D47C: the last three enabled entries.
+    RegisterNode(0x05, 0x68, true);
+    RegisterNode(0x18, 0x50, true);
+    RegisterNode(0x1A, 0x54, true);
+
+    // 0x0020D484..0x0020D4C0: rows 0 and 1 are published without a preceding
+    // row select, then both are enabled in the order 0x64, 0x5C.
+    Publish(0x64, AsdRow_GetWidget(kGroup, 0x00));
+    Publish(0x5C, AsdRow_GetWidget(kGroup, 0x01));
+    EnableWidget(0x64);
+    return EnableWidget(kLastSlot);
+}
+
+// The 1496-byte ledger span also covers an unreferenced 44-byte leaf at
+// 0x0020D4CC (it has no ledger row of its own): if the global object pointed to
+// by 0x00447A78 has its +0x18 byte set, clear it and +0x1C, then tail-call
+// 0x00295E48(1).  It is kept verbatim so the span still emits the same code; it
+// is not part of engine_func_0020cf24's contract.
+asm(".text\n"
+    ".balign 4\n"
+    ".word 0xe59f0024\n"  // 0x0020D4CC: ldr r0,[pc,#0x24]  (-> 0x00447A78)
+    ".word 0xe5900000\n"  // 0x0020D4D0: ldr r0,[r0]
+    ".word 0xe5d01018\n"  // 0x0020D4D4: ldrb r1,[r0,#0x18]
+    ".word 0xe3510000\n"  // 0x0020D4D8: cmp r1,#0
+    ".word 0x0a000004\n"  // 0x0020D4DC: beq 0x0020D4F4
+    ".word 0xe3a01000\n"  // 0x0020D4E0: mov r1,#0
+    ".word 0xe5c01018\n"  // 0x0020D4E4: strb r1,[r0,#0x18]
+    ".word 0xe580101c\n"  // 0x0020D4E8: str r1,[r0,#0x1c]
+    ".word 0xe3a00001\n"  // 0x0020D4EC: mov r0,#1
+    ".word 0xea022254\n"  // 0x0020D4F0: b 0x00295E48
+    ".word 0xe12fff1e\n"  // 0x0020D4F4: bx lr
+    ".word 0x00447a78\n"  // 0x0020D4F8: literal
+    );
 
 // DECOMP_FUNC(0x00214854, 272)
 extern "C" __attribute__((naked)) void engine_func_00214854() {
@@ -11410,6733 +10757,2006 @@ extern "C" u32 func_0015f514(u8* base, u32 index, const ChannelRecord* record,
     return 1;
 }
 
-// DECOMP_FUNC(0x0015f7bc, 1000)
-extern "C" __attribute__((naked)) void func_0015f7bc() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        "sub r2, r2, #8\n"
-        "sub r3, r3, #8\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        ".word 0xe59fc3b4\n"
-        ".word 0xe59fe3b4\n"
-        "add r0, r0, #0x2000\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_0015f800:\n"
-        "pld [r0, #-0x7e0]\n"
-        "ldr r1, [r0, #-0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r2, [r0, #-0x400]\n"
-        "ldr r3, [r0]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x400]\n"
-        "str fp, [r0]\n"
-        "pld [r0, #-0x3e0]\n"
-        "ldr r1, [r0, #-0x7fc]\n"
-        "ldr r4, [r0, #0x404]\n"
-        "ldr r2, [r0, #-0x3fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x3fc]\n"
-        "str fp, [r0, #4]\n"
-        "pld [r0, #0x20]\n"
-        "ldr r1, [r0, #-0x7f8]\n"
-        "ldr r4, [r0, #0x408]\n"
-        "ldr r2, [r0, #-0x3f8]\n"
-        "ldr r3, [r0, #8]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x3f8]\n"
-        "str fp, [r0, #8]\n"
-        "pld [r0, #0x420]\n"
-        "ldr r1, [r0, #-0x7f4]\n"
-        "ldr r4, [r0, #0x40c]\n"
-        "ldr r2, [r0, #-0x3f4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x3f4]\n"
-        "str fp, [r0, #0xc]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x10\n"
-        "subs r1, r1, #0x10\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_0015f800\n"
-        "blt .L_0015fb74\n"
-        "ldr r1, [r0, #-0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r2, [r0, #-0x400]\n"
-        "ldr r3, [r0]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x400]\n"
-        "str fp, [r0]\n"
-        "ldr r1, [r0, #-0x7fc]\n"
-        "ldr r4, [r0, #0x404]\n"
-        "ldr r2, [r0, #-0x3fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "str sl, [r0, #-0x3fc]\n"
-        "str fp, [r0, #4]\n"
-        "add r0, r0, #8\n"
-        ".L_0015fb74:\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x2000\n"
-        "sub r0, r0, #8\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_0015f800\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-        ".word 0x01010101\n"
-        ".word 0x20202020\n"
-    );
+// ---------------------------------------------------------------------------
+// 0x0015F7BC -- byte-wise edge filter over four strided 32-bit words.
+//
+// The config object supplies five words that this routine reads:
+//   +0x04  base address of the filtered buffer
+//   +0x08  horizontal byte count, consumed as (count - 8)
+//   +0x0C  vertical byte count,   consumed as (count - 8)
+//   +0x10  threshold word A       (prefix-OR expanded; centre comparison, r8)
+//   +0x14  threshold word B       (prefix-OR expanded; outer distances, sb)
+// +0x00 is never read.  The return value is the config pointer itself (the
+// original restores r0 from `push {r0, lr}` before `pop {r0, pc}`).
+//
+// The routine starts at base + 0x2000 and walks 16-byte chunks.  For each of
+// the four word lanes in a chunk it combines the word two rows up (-0x800),
+// the two centre words (-0x400, 0) and the word one row down (+0x400), then
+// writes back only the two centre words.  The inner counter is the horizontal
+// count minus 8 and drops by 16 per chunk; after it lands exactly on zero the
+// trailing 8 bytes are filtered as well, while a negative value leaves them
+// untouched.  The outer loop adds a 0x2000-byte band and repeats until the
+// vertical counter, reduced by 8 per band, reaches zero.
+//
+// The packed arithmetic is the ARM parallel-byte set used by the original:
+//   uhadd8 -> (a + b) >> 1 per byte      uqsub8 -> max(a - b, 0) per byte
+//   uqadd8 -> min(a + b, 255) per byte   uadd8  -> (a + b) & 0xFF per byte
+//   ssub8  -> (a - b) & 0xFF, GE = signed(a_byte) >= signed(b_byte)
+//   sel    -> GE ? Rn : Rm per byte
+// The literal pool words 0x01010101 and 0x20202020 are reproduced by the two
+// named constants below.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct EdgeFilterConfig {
+    u32 unused_00;      // +0x00: not read by this routine
+    u32 base;           // +0x04: absolute buffer address
+    u32 width_bytes;    // +0x08
+    u32 height_bytes;   // +0x0C
+    u32 threshold_a;    // +0x10
+    u32 threshold_b;    // +0x14
+};
+
+constexpr u32 kPackedOne = 0x01010101u;      // literal at 0x0015FB9C
+constexpr u32 kPackedTwenty = 0x20202020u;   // literal at 0x0015FBA0
+constexpr u32 kBandBytes = 0x2000u;
+constexpr u32 kRowStride = 0x400u;
+constexpr u32 kChunkBytes = 0x10u;
+constexpr u32 kWidthBias = 8u;
+constexpr u32 kHeightBias = 8u;
+constexpr u32 kHeightStep = 8u;
+
+static_assert(sizeof(EdgeFilterConfig) == 0x18, "edge filter config layout");
+
+// The original `orr rX, rX, rX, lsl #8` / `#16` pair.  Each byte becomes the
+// OR of itself and every lower byte, not a plain replication.
+inline u32 prefix_or_bytes(u32 value) {
+    value |= value << 8;
+    value |= value << 16;
+    return value;
 }
+
+inline u32 byte_uhadd8(u32 first, u32 second) {
+    u32 result = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const u32 left = (first >> shift) & 0xFFu;
+        const u32 right = (second >> shift) & 0xFFu;
+        result |= ((left + right) >> 1) << shift;
+    }
+    return result;
+}
+
+inline u32 byte_uqsub8(u32 first, u32 second) {
+    u32 result = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const u32 left = (first >> shift) & 0xFFu;
+        const u32 right = (second >> shift) & 0xFFu;
+        result |= (left > right ? left - right : 0u) << shift;
+    }
+    return result;
+}
+
+inline u32 byte_uqadd8(u32 first, u32 second) {
+    u32 result = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const u32 sum = ((first >> shift) & 0xFFu) +
+                        ((second >> shift) & 0xFFu);
+        result |= (sum > 0xFFu ? 0xFFu : sum) << shift;
+    }
+    return result;
+}
+
+inline u32 byte_uadd8(u32 first, u32 second) {
+    u32 result = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const u32 sum = ((first >> shift) & 0xFFu) +
+                        ((second >> shift) & 0xFFu);
+        result |= (sum & 0xFFu) << shift;
+    }
+    return result;
+}
+
+// GE mask produced by `ssub8 first, second`: 0xFF per byte whose signed
+// difference is non-negative.  Only the flags matter in this routine.
+inline u32 ssub8_ge_mask(u32 first, u32 second) {
+    u32 mask = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const s32 left =
+            static_cast<s32>(static_cast<s8>((first >> shift) & 0xFFu));
+        const s32 right =
+            static_cast<s32>(static_cast<s8>((second >> shift) & 0xFFu));
+        if (left >= right) {
+            mask |= 0xFFu << shift;
+        }
+    }
+    return mask;
+}
+
+// `sel Rd, Rn, Rm`: GE ? Rn : Rm, per byte.
+inline u32 select_bytes(u32 ge_mask, u32 when_ge, u32 when_clear) {
+    return (ge_mask & when_ge) | (~ge_mask & when_clear);
+}
+
+inline u32 load_word(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(address);
+}
+
+inline void store_word(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(address) = value;
+}
+
+struct EdgeWords {
+    u32 lower;   // stored at centre - 0x400
+    u32 upper;   // stored at centre
+};
+
+// One lane of the filter.  `above`, `lower`, `upper` and `below` are the four
+// strided words, in the original load order.  `threshold_a` is the expanded
+// +0x10 word (compared against |lower - upper|); `threshold_b` is the expanded
+// +0x14 word (compared against |above - lower| and |upper - below|).
+__attribute__((always_inline)) inline EdgeWords
+filter_lane(u32 above, u32 lower, u32 upper, u32 below, u32 threshold_a,
+            u32 threshold_b) {
+    u32 mixed = ~below;
+    mixed = byte_uhadd8(mixed, above);
+    u32 average = byte_uhadd8(lower, upper);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 positive = byte_uqsub8(above, lower);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 difference = byte_uqsub8(lower, above);
+    u32 raise = byte_uqsub8(mixed, kPackedTwenty);
+    mixed = byte_uqsub8(kPackedTwenty, mixed);
+    u32 lower_out = byte_uqadd8(average, raise);
+    difference = byte_uadd8(difference, positive);
+    lower_out = byte_uqsub8(lower_out, mixed);
+    positive = byte_uqsub8(average, raise);
+    u32 below_minus_upper = byte_uqsub8(upper, below);
+    positive = byte_uqadd8(positive, mixed);
+    u32 upper_minus_below = byte_uqsub8(below, upper);
+
+    const u32 mask_above = ssub8_ge_mask(difference, threshold_b);
+    lower_out = select_bytes(mask_above, lower, lower_out);
+    u32 upper_out = select_bytes(mask_above, upper, positive);
+
+    const u32 below_distance = byte_uadd8(below_minus_upper, upper_minus_below);
+    const u32 lower_minus_upper = byte_uqsub8(lower, upper);
+    const u32 upper_minus_lower = byte_uqsub8(upper, lower);
+
+    const u32 mask_below = ssub8_ge_mask(below_distance, threshold_b);
+    lower_out = select_bytes(mask_below, lower, lower_out);
+    upper_out = select_bytes(mask_below, upper, upper_out);
+
+    const u32 centre_distance = byte_uadd8(lower_minus_upper, upper_minus_lower);
+    const u32 mask_centre = ssub8_ge_mask(centre_distance, threshold_a);
+    lower_out = select_bytes(mask_centre, lower, lower_out);
+    upper_out = select_bytes(mask_centre, upper, upper_out);
+
+    return EdgeWords{lower_out, upper_out};
+}
+
+// Filter the word lane at `centre + lane`: load above, below, lower and upper
+// in the original order, then write back the two centre words.
+__attribute__((always_inline)) inline void filter_lane_at(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 above = load_word(centre - kRowStride * 2u + lane);
+    const u32 below = load_word(centre + kRowStride + lane);
+    const u32 lower = load_word(centre - kRowStride + lane);
+    const u32 upper = load_word(centre + lane);
+    const EdgeWords output =
+        filter_lane(above, lower, upper, below, threshold_a, threshold_b);
+    store_word(centre - kRowStride + lane, output.lower);
+    store_word(centre + lane, output.upper);
+}
+
+} // namespace
+
+// DECOMP_FUNC(0x0015f7bc, 1000)
+extern "C" void* func_0015f7bc(void* config_pointer) {
+    EdgeFilterConfig* const config =
+        static_cast<EdgeFilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kWidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->height_bytes - kHeightBias;
+    u32 address = config->base + kBandBytes;
+    u32 inner = width_counter;
+
+    for (;;) {
+        for (;;) {
+            for (u32 lane = 0; lane < kChunkBytes; lane += 4u) {
+                filter_lane_at(address, lane, threshold_a, threshold_b);
+            }
+            address += kChunkBytes;
+            inner -= kChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            if (static_cast<s32>(inner) < 0) {
+                break;
+            }
+            // The counter landed exactly on zero: filter the trailing 8 bytes.
+            for (u32 lane = 0; lane < 8u; lane += 4u) {
+                filter_lane_at(address, lane, threshold_a, threshold_b);
+            }
+            address += 8u;
+            break;
+        }
+
+        // 0x0015FB74: advance one band, then re-arm or leave.
+        const u32 next_band = band_counter - kHeightStep;
+        address += kBandBytes;
+        address -= 8u;
+        if (next_band != 0) {
+            address -= width_counter;
+            inner = width_counter;
+            band_counter = next_band;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
+}
+
+// ---------------------------------------------------------------------------
+// 0x0015FBA4 -- byte-wise edge filter over four strided rows of 32-bit words.
+//
+// The config object supplies the same six words as the neighbouring
+// 0x0015F7BC routine:
+//   +0x04  base address of the filtered buffer
+//   +0x08  horizontal byte count, consumed as (count - 32)
+//   +0x0C  vertical band count, consumed in steps of 4
+//   +0x10  threshold word A (prefix-OR expanded, r8; used by the last compare)
+//   +0x14  threshold word B (prefix-OR expanded, sb; used by the first two)
+// +0x00 is never read.  The return value is the config pointer itself.
+//
+// A "group" is one 8-byte window per row: the word at +0x04 and the word at
+// +0x08, repeated in four rows spaced 0x400 bytes apart (offsets +0x000,
+// +0x400, +0x800, +0xC00).  From those eight words the routine gathers four
+// packed byte vectors and recomputes two output bytes per row: it replaces the
+// top byte of the +0x04 word (offset +0x07) and the low byte of the +0x08 word
+// (offset +0x08).  Only these bytes are written; every other byte is preserved.
+//
+// Horizontal walk: each chunk filters four consecutive groups covering 32
+// bytes and advances 0x20.  The counter starts at (width - 32) and drops by
+// 0x20; another chunk runs while the signed remainder stays positive.  On
+// leaving the chunk loop the tail count is (remainder + 0x18): when non-zero,
+// eight-byte groups are filtered (the loop body runs at least once); when zero
+// the tail loop is skipped.  A row band is four rows (stride 0x400); the
+// vertical counter drops by 4 per band until it reaches exactly zero, so the
+// configured band count must be a positive multiple of 4 to terminate.  When
+// the initial (width - 32) is signed-non-positive the routine takes a short
+// path that only runs the eight-byte group loop.
+//
+// The packed arithmetic is the ARM parallel-byte set used by the original:
+//   uhadd8 -> (a + b) >> 1 per byte      uqsub8 -> max(a - b, 0) per byte
+//   uqadd8 -> min(a + b, 255) per byte   uadd8  -> (a + b) & 0xFF per byte
+//   ssub8  -> (a - b) & 0xFF, GE = signed(a_byte) >= signed(b_byte)
+//   sel    -> GE ? Rn : Rm per byte
+// The literal pool words 0x01010101 and 0x02020202 are reproduced below.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct QuadRowFilterConfig {
+    u32 unused_00;      // +0x00: not read by this routine
+    u32 base;           // +0x04: absolute buffer address
+    u32 width_bytes;    // +0x08
+    u32 band_count;     // +0x0C: consumed in steps of 4
+    u32 threshold_a;    // +0x10
+    u32 threshold_b;    // +0x14
+};
+
+constexpr u32 kQuadRowPackedTwo = 0x02020202u;  // literal at 0x0015FBA0
+constexpr u32 kQuadRowStride = 0x400u;          // row spacing
+constexpr u32 kQuadRowBandBytes = 0x1000u;      // four rows
+constexpr u32 kQuadRowWidthBias = 0x20u;
+constexpr u32 kQuadRowChunkBytes = 0x20u;
+constexpr u32 kQuadRowGroupBytes = 0x08u;
+constexpr u32 kQuadRowTailBias = 0x18u;
+constexpr u32 kQuadRowBandStep = 0x04u;
+
+static_assert(sizeof(QuadRowFilterConfig) == 0x18, "quad-row filter config layout");
+
+inline void store_byte(u32 address, u32 value) {
+    *reinterpret_cast<volatile u8*>(address) = static_cast<u8>(value);
+}
+
+struct QuadRowGroupOutput {
+    u32 upper;   // written to the +0x04 word's top byte
+    u32 lower;   // written to the +0x08 word's low byte
+};
+
+// Core byte filter for one group.  `a_low`/`a_high` are bytes 2 and 3 of the
+// four +0x04 words, `b_low`/`b_high` bytes 0 and 1 of the four +0x08 words,
+// one lane per row.  The returned `upper` replaces a_high, `lower` replaces
+// b_low.  Each `sel` stage keeps the computed value only when its signed
+// comparison is strictly below the threshold; a set GE mask restores the
+// original input byte (`a_high`/`b_low`) instead.
+__attribute__((always_inline)) inline QuadRowGroupOutput
+filter_quad_row_group(u32 a_low, u32 a_high, u32 b_low, u32 b_high,
+                      u32 threshold_a, u32 threshold_b) {
+    u32 mixed = byte_uhadd8(~b_high, a_low);
+    u32 average = byte_uhadd8(a_high, b_low);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 a_low_minus_high = byte_uqsub8(a_low, a_high);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 a_high_minus_low = byte_uqsub8(a_high, a_low);
+    u32 raise = byte_uqsub8(mixed, kQuadRowPackedTwo);
+    u32 drain = byte_uqsub8(kQuadRowPackedTwo, mixed);
+    u32 upper_out = byte_uqadd8(average, raise);
+    a_high_minus_low = byte_uadd8(a_high_minus_low, a_low_minus_high);
+    upper_out = byte_uqsub8(upper_out, drain);
+    u32 lower_out = byte_uqsub8(average, raise);
+    u32 b_low_minus_high = byte_uqsub8(b_low, b_high);
+    lower_out = byte_uqadd8(lower_out, drain);
+    u32 b_high_minus_low = byte_uqsub8(b_high, b_low);
+
+    // 1) |a_high - a_low| versus threshold B.
+    const u32 mask_a = ssub8_ge_mask(a_high_minus_low, threshold_b);
+    upper_out = select_bytes(mask_a, a_high, upper_out);
+    lower_out = select_bytes(mask_a, b_low, lower_out);
+
+    // 2) |b_high - b_low| versus threshold B.
+    const u32 b_span = byte_uadd8(b_low_minus_high, b_high_minus_low);
+    const u32 a_high_minus_b_low = byte_uqsub8(a_high, b_low);
+    const u32 b_low_minus_a_high = byte_uqsub8(b_low, a_high);
+
+    const u32 mask_b = ssub8_ge_mask(b_span, threshold_b);
+    upper_out = select_bytes(mask_b, a_high, upper_out);
+    lower_out = select_bytes(mask_b, b_low, lower_out);
+
+    // 3) |a_high - b_low| versus threshold A.
+    const u32 cross_span = byte_uadd8(a_high_minus_b_low, b_low_minus_a_high);
+    const u32 mask_centre = ssub8_ge_mask(cross_span, threshold_a);
+    upper_out = select_bytes(mask_centre, a_high, upper_out);
+    lower_out = select_bytes(mask_centre, b_low, lower_out);
+
+    return QuadRowGroupOutput{upper_out, lower_out};
+}
+
+// Load and store one group at `centre + lane`.  The eight 32-bit loads happen
+// before any store, so the two output bytes may also be read inputs.
+__attribute__((always_inline)) inline void filter_quad_row_group_at(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 a1 = load_word(centre + kQuadRowStride + 0x004u + lane);
+    const u32 b1 = load_word(centre + kQuadRowStride + 0x008u + lane);
+    const u32 a3 = load_word(centre + kQuadRowStride * 3u + 0x004u + lane);
+    const u32 b3 = load_word(centre + kQuadRowStride * 3u + 0x008u + lane);
+    const u32 a0 = load_word(centre + 0x004u + lane);
+    const u32 b0 = load_word(centre + 0x008u + lane);
+    const u32 a2 = load_word(centre + kQuadRowStride * 2u + 0x004u + lane);
+    const u32 b2 = load_word(centre + kQuadRowStride * 2u + 0x008u + lane);
+
+    // Gather one byte per row into four lane vectors (lane i is row i):
+    //   a_low  = byte 2 of every +0x04 word
+    //   a_high = byte 3 of every +0x04 word (the value replaced by `upper`)
+    //   b_low  = byte 0 of every +0x08 word (the value replaced by `lower`)
+    //   b_high = byte 1 of every +0x08 word
+    const u32 a_low =
+        ((a0 >> 16) & 0xFFu) | (((a1 >> 16) & 0xFFu) << 8) |
+        (((a2 >> 16) & 0xFFu) << 16) | (((a3 >> 16) & 0xFFu) << 24);
+    const u32 a_high =
+        ((a0 >> 24) & 0xFFu) | (((a1 >> 24) & 0xFFu) << 8) |
+        (((a2 >> 24) & 0xFFu) << 16) | (((a3 >> 24) & 0xFFu) << 24);
+    const u32 b_low =
+        (b0 & 0xFFu) | ((b1 & 0xFFu) << 8) |
+        ((b2 & 0xFFu) << 16) | ((b3 & 0xFFu) << 24);
+    const u32 b_high =
+        ((b0 >> 8) & 0xFFu) | (((b1 >> 8) & 0xFFu) << 8) |
+        (((b2 >> 8) & 0xFFu) << 16) | (((b3 >> 8) & 0xFFu) << 24);
+
+    const QuadRowGroupOutput output = filter_quad_row_group(
+        a_low, a_high, b_low, b_high, threshold_a, threshold_b);
+
+    store_byte(centre + 0x007u + lane, output.upper);
+    store_byte(centre + 0x008u + lane, output.lower);
+    store_byte(centre + kQuadRowStride + 0x007u + lane, output.upper >> 8);
+    store_byte(centre + kQuadRowStride + 0x008u + lane, output.lower >> 8);
+    store_byte(centre + kQuadRowStride * 2u + 0x007u + lane, output.upper >> 16);
+    store_byte(centre + kQuadRowStride * 2u + 0x008u + lane, output.lower >> 16);
+    store_byte(centre + kQuadRowStride * 3u + 0x007u + lane, output.upper >> 24);
+    store_byte(centre + kQuadRowStride * 3u + 0x008u + lane, output.lower >> 24);
+}
+
+} // namespace
 
 // DECOMP_FUNC(0x0015fba4, 1848)
-extern "C" __attribute__((naked)) void func_0015fba4() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        "subs r2, r2, #0x20\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        ".word 0xe51fc030\n"
-        ".word 0xe51fe030\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        "ble .L_0016018c\n"
-        ".L_0015fbe4:\n"
-        "pld [r0, #0x20]\n"
-        "ldr r2, [r0, #0x404]\n"
-        "ldr r6, [r0, #0x408]\n"
-        "ldr r4, [r0, #0xc04]\n"
-        "ldr fp, [r0, #0xc08]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x804]\n"
-        "ldr sl, [r0, #0x808]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x807]\n"
-        "strb fp, [r0, #0x808]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc07]\n"
-        "strb fp, [r0, #0xc08]\n"
-        "pld [r0, #0x420]\n"
-        "ldr r2, [r0, #0x40c]\n"
-        "ldr r6, [r0, #0x410]\n"
-        "ldr r4, [r0, #0xc0c]\n"
-        "ldr fp, [r0, #0xc10]\n"
-        "ldr r1, [r0, #0xc]\n"
-        "ldr r5, [r0, #0x10]\n"
-        "ldr r3, [r0, #0x80c]\n"
-        "ldr sl, [r0, #0x810]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0xf]\n"
-        "strb fp, [r0, #0x10]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x40f]\n"
-        "strb fp, [r0, #0x410]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x80f]\n"
-        "strb fp, [r0, #0x810]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc0f]\n"
-        "strb fp, [r0, #0xc10]\n"
-        "pld [r0, #0x820]\n"
-        "ldr r2, [r0, #0x414]\n"
-        "ldr r6, [r0, #0x418]\n"
-        "ldr r4, [r0, #0xc14]\n"
-        "ldr fp, [r0, #0xc18]\n"
-        "ldr r1, [r0, #0x14]\n"
-        "ldr r5, [r0, #0x18]\n"
-        "ldr r3, [r0, #0x814]\n"
-        "ldr sl, [r0, #0x818]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x17]\n"
-        "strb fp, [r0, #0x18]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x417]\n"
-        "strb fp, [r0, #0x418]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x817]\n"
-        "strb fp, [r0, #0x818]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc17]\n"
-        "strb fp, [r0, #0xc18]\n"
-        "pld [r0, #0xc40]\n"
-        "ldr r2, [r0, #0x41c]\n"
-        "ldr r6, [r0, #0x420]\n"
-        "ldr r4, [r0, #0xc1c]\n"
-        "ldr fp, [r0, #0xc20]\n"
-        "ldr r1, [r0, #0x1c]\n"
-        "ldr r5, [r0, #0x20]\n"
-        "ldr r3, [r0, #0x81c]\n"
-        "ldr sl, [r0, #0x820]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x1f]\n"
-        "strb fp, [r0, #0x20]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x41f]\n"
-        "strb fp, [r0, #0x420]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x81f]\n"
-        "strb fp, [r0, #0x820]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc1f]\n"
-        "strb fp, [r0, #0xc20]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_0015fbe4\n"
-        "adds r1, r1, #0x18\n"
-        "strne r1, [sp]\n"
-        "beq .L_00160164\n"
-        ".L_00160044:\n"
-        "ldr r2, [r0, #0x404]\n"
-        "ldr r6, [r0, #0x408]\n"
-        "ldr r4, [r0, #0xc04]\n"
-        "ldr fp, [r0, #0xc08]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x804]\n"
-        "ldr sl, [r0, #0x808]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x807]\n"
-        "strb fp, [r0, #0x808]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc07]\n"
-        "strb fp, [r0, #0xc08]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00160044\n"
-        ".L_00160164:\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x1000\n"
-        "sub r0, r0, #0x18\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_0015fbe4\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-        ".L_0016018c:\n"
-        "add r2, r2, #0x18\n"
-        "str r2, [sp]\n"
-        "str r2, [sp, #4]\n"
-        ".L_00160198:\n"
-        "ldr r2, [r0, #0x404]\n"
-        "ldr r6, [r0, #0x408]\n"
-        "ldr r4, [r0, #0xc04]\n"
-        "ldr fp, [r0, #0xc08]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x804]\n"
-        "ldr sl, [r0, #0x808]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x807]\n"
-        "strb fp, [r0, #0x808]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0xc07]\n"
-        "strb fp, [r0, #0xc08]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00160198\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x1000\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_00160198\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_0015fba4(void* config_pointer) {
+    QuadRowFilterConfig* const config =
+        static_cast<QuadRowFilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kQuadRowWidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->band_count;
+    u32 address = config->base;
+
+    if (static_cast<s32>(width_counter) <= 0) {
+        // Short path: only the eight-byte group loop runs, and the horizontal
+        // reset value becomes (width_counter + 0x18).
+        const u32 reset = width_counter + kQuadRowTailBias;
+        u32 inner = reset;
+        for (;;) {
+            do {
+                filter_quad_row_group_at(address, 0, threshold_a, threshold_b);
+                address += kQuadRowGroupBytes;
+                inner -= kQuadRowGroupBytes;
+            } while (static_cast<s32>(inner) > 0);
+
+            address += kQuadRowBandBytes;
+            band_counter -= kQuadRowBandStep;
+            if (band_counter == 0) {
+                return config_pointer;
+            }
+            address -= reset;
+            inner = reset;
+        }
+    }
+
+    u32 inner = width_counter;
+    for (;;) {
+        // Full 32-byte chunks: four groups per chunk.
+        for (;;) {
+            for (u32 lane = 0; lane < kQuadRowChunkBytes;
+                 lane += kQuadRowGroupBytes) {
+                filter_quad_row_group_at(address, lane, threshold_a, threshold_b);
+            }
+            address += kQuadRowChunkBytes;
+            inner -= kQuadRowChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            break;
+        }
+
+        // Remaining eight-byte groups.  A negative remainder plus 0x18 is the
+        // original's tail count; zero skips the loop entirely.
+        const u32 tail = inner + kQuadRowTailBias;
+        if (tail != 0) {
+            inner = tail;
+            do {
+                filter_quad_row_group_at(address, 0, threshold_a, threshold_b);
+                address += kQuadRowGroupBytes;
+                inner -= kQuadRowGroupBytes;
+            } while (static_cast<s32>(inner) > 0);
+        }
+
+        // Advance one four-row band and re-arm the horizontal counter.
+        address += kQuadRowBandBytes;
+        address -= kQuadRowTailBias;
+        band_counter -= kQuadRowBandStep;
+        if (band_counter == 0) {
+            return config_pointer;
+        }
+        address -= width_counter;
+        inner = width_counter;
+    }
 }
+
+// ---------------------------------------------------------------------------
+// 0x001602DC -- byte-wise edge filter over four strided centre rows.
+//
+// The config object has the same layout as the neighbouring edge filters:
+//   +0x04  base address of the filtered buffer
+//   +0x08  horizontal byte count, consumed as (count - 0x10)
+//   +0x0C  vertical band count,    consumed as (count - 8), stepped by 8
+//   +0x10  threshold word A (prefix-OR expanded; last comparison, r8)
+//   +0x14  threshold word B (prefix-OR expanded; the three earlier compares, sb)
+// +0x00 is never read.  The return value is the config pointer itself (the
+// prologue keeps it in the `push {r0, lr}` slot and the epilogue restores r0
+// from there before `pop {r0, pc}`).
+//
+// Starting at base + 0x2000 the routine filters 0x20 bytes per iteration.
+// Every 4-byte lane combines six consecutive rows at
+//   centre - 0x0C00, -0x0800, -0x0400, 0, +0x0400, +0x0800;
+// the four middle rows are rewritten while the two outer rows are only read.
+// The counter is (width - 0x10) and drops by 0x20: while positive the loop
+// repeats, when it lands exactly on zero four trailing lanes (0x10 bytes) are
+// filtered as well, and when it goes negative those trailing lanes are skipped
+// (the routine has already processed a full 0x20-byte chunk in that case).
+// Each pass over the horizontal count advances one 0x2000-byte band until the
+// vertical counter, reduced by 8 per band, reaches zero.
+//
+// The packed arithmetic is the ARM parallel-byte set:
+//   uhadd8 -> (a + b) >> 1 per byte      uqsub8 -> max(a - b, 0) per byte
+//   uqadd8 -> min(a + b, 255) per byte   uadd8  -> (a + b) & 0xFF per byte
+//   usub8  -> (a - b) & 0xFF per byte,  GE = unsigned a >= b per byte
+//   mvn    -> bitwise NOT                sel    -> GE ? Rn : Rm per byte
+// Unlike 0x0015F7BC/0x0015FBA4 this kernel compares with `usub8`, i.e. the
+// selects use *unsigned* GE, so they are driven by byte_uge8_mask below rather
+// than the signed ssub8_ge_mask helper used by the neighbouring filters.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kFourRowChunkBytes = 0x20u;   // eight 4-byte lanes per iteration
+constexpr u32 kFourRowTailBytes = 0x10u;    // four trailing lanes on exact zero
+constexpr u32 kFourRowLaneBytes = 4u;
+constexpr u32 kFourRowWidthBias = 0x10u;    // horizontal counter bias
+constexpr u32 kFourRowHeightBias = 8u;      // vertical counter bias
+constexpr u32 kFourRowHeightStep = 8u;      // vertical counter step
+
+// GE mask produced by `usub8 first, second`: 0xFF per byte whose unsigned
+// difference did not borrow, i.e. unsigned first >= second per byte.  The
+// wrapped difference itself is not consumed by this kernel, only the flags.
+inline u32 byte_uge8_mask(u32 first, u32 second) {
+    u32 mask = 0;
+    for (u32 index = 0; index < 4; ++index) {
+        const u32 shift = index * 8u;
+        const u32 left = (first >> shift) & 0xFFu;
+        const u32 right = (second >> shift) & 0xFFu;
+        if (right <= left) {
+            mask |= 0xFFu << shift;
+        }
+    }
+    return mask;
+}
+
+struct FourRowOutputs {
+    u32 inner_above;   // written to centre - 2 * kRowStride
+    u32 centre_low;    // written to centre -     kRowStride
+    u32 centre_high;   // written to centre
+    u32 inner_below;   // written to centre +     kRowStride
+};
+
+// One 4-byte lane over six rows.  The arguments are in the original load
+// order: outer_above (-3 strides), inner_above (-2), centre_low (-1),
+// centre_high (0), inner_below (+1), outer_below (+2).  `threshold_b` guards
+// the |outer_above - centre_low|, |outer_below - centre_high|,
+// |inner_above - centre_low| and |centre_high - inner_below| comparisons;
+// `threshold_a` guards the final |centre_low - centre_high| comparison.
+__attribute__((always_inline)) inline FourRowOutputs filter_four_centre_rows(
+    u32 outer_above, u32 inner_above, u32 centre_low, u32 centre_high,
+    u32 inner_below, u32 outer_below, u32 threshold_a, u32 threshold_b) {
+    // 0x0016033C: `uhadd8 ip, r2, r3` -- average of the two centre rows.
+    const u32 pair_average = byte_uhadd8(centre_low, centre_high);
+
+    // 0x00160340..0x00160354: outer_above vs centre_low, keep inner_above on
+    // |outer_above - centre_low| >= threshold_b, otherwise average the pair
+    // average with outer_above.
+    u32 above_out = byte_uhadd8(pair_average, outer_above);
+    u32 distance = byte_uadd8(byte_uqsub8(outer_above, centre_low),
+                              byte_uqsub8(centre_low, outer_above));
+    u32 mask = byte_uge8_mask(distance, threshold_b);
+    above_out = select_bytes(mask, inner_above, above_out);
+
+    // 0x00160358..0x00160384: the mirrored below/above relation.
+    u32 below_out = byte_uhadd8(pair_average, outer_below);
+    distance = byte_uadd8(byte_uqsub8(outer_below, centre_high),
+                          byte_uqsub8(centre_high, outer_below));
+    mask = byte_uge8_mask(distance, threshold_b);
+    below_out = select_bytes(mask, inner_below, below_out);
+
+    // 0x00160360..0x0016039C: sharpen the two centre outputs around the
+    // packed 0x20 bias.  `sl` starts as ~inner_below, is averaged twice with
+    // inner_above and twice with 0x01010101, then split around 0x20202020.
+    u32 sharpen = ~inner_below;
+    sharpen = byte_uhadd8(sharpen, inner_above);
+    sharpen = byte_uhadd8(sharpen, kPackedOne);
+    sharpen = byte_uhadd8(sharpen, kPackedOne);
+    const u32 raise = byte_uqsub8(sharpen, kPackedTwenty);
+    const u32 fall = byte_uqsub8(kPackedTwenty, sharpen);
+    u32 centre_low_out = byte_uqadd8(pair_average, raise);
+    u32 centre_high_out = byte_uqsub8(pair_average, raise);
+    centre_low_out = byte_uqsub8(centre_low_out, fall);
+    centre_high_out = byte_uqadd8(centre_high_out, fall);
+
+    // 0x001603A0..0x001603C0: |inner_above - centre_low| >= threshold_b.
+    distance = byte_uadd8(byte_uqsub8(inner_above, centre_low),
+                          byte_uqsub8(centre_low, inner_above));
+    mask = byte_uge8_mask(distance, threshold_b);
+    centre_low_out = select_bytes(mask, centre_low, centre_low_out);
+    centre_high_out = select_bytes(mask, centre_high, centre_high_out);
+    above_out = select_bytes(mask, inner_above, above_out);
+    below_out = select_bytes(mask, inner_below, below_out);
+
+    // 0x001603C4..0x001603E0: |centre_high - inner_below| >= threshold_b.
+    distance = byte_uadd8(byte_uqsub8(centre_high, inner_below),
+                          byte_uqsub8(inner_below, centre_high));
+    mask = byte_uge8_mask(distance, threshold_b);
+    centre_low_out = select_bytes(mask, centre_low, centre_low_out);
+    centre_high_out = select_bytes(mask, centre_high, centre_high_out);
+    above_out = select_bytes(mask, inner_above, above_out);
+    below_out = select_bytes(mask, inner_below, below_out);
+
+    // 0x001603E4..0x00160400: |centre_low - centre_high| >= threshold_a.
+    distance = byte_uadd8(byte_uqsub8(centre_low, centre_high),
+                          byte_uqsub8(centre_high, centre_low));
+    mask = byte_uge8_mask(distance, threshold_a);
+    centre_low_out = select_bytes(mask, centre_low, centre_low_out);
+    centre_high_out = select_bytes(mask, centre_high, centre_high_out);
+    above_out = select_bytes(mask, inner_above, above_out);
+    below_out = select_bytes(mask, inner_below, below_out);
+
+    return FourRowOutputs{above_out, centre_low_out, centre_high_out,
+                          below_out};
+}
+
+// Filter the 4-byte lane at `centre + lane`: load the six rows in the original
+// order, then write back the four middle rows.
+__attribute__((always_inline)) inline void filter_four_centre_rows_at(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 outer_above = load_word(centre - 3u * kRowStride + lane);
+    const u32 inner_above = load_word(centre - 2u * kRowStride + lane);
+    const u32 centre_low = load_word(centre - kRowStride + lane);
+    const u32 centre_high = load_word(centre + lane);
+    const u32 inner_below = load_word(centre + kRowStride + lane);
+    const u32 outer_below = load_word(centre + 2u * kRowStride + lane);
+
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(centre - 2u * kRowStride + lane, output.inner_above);
+    store_word(centre - kRowStride + lane, output.centre_low);
+    store_word(centre + lane, output.centre_high);
+    store_word(centre + kRowStride + lane, output.inner_below);
+}
+
+} // namespace
 
 // DECOMP_FUNC(0x001602dc, 2996)
-extern "C" __attribute__((naked)) void func_001602dc() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        ".word 0xe51f4760\n"
-        ".word 0xe51f5760\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x2000\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_00160324:\n"
-        "ldr r6, [r0, #-0xc00]\n"
-        "ldr r1, [r0, #-0x800]\n"
-        "ldr r2, [r0, #-0x400]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0xbe0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x800]\n"
-        "str r5, [r0, #-0x400]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x400]\n"
-        "ldr r6, [r0, #-0xbfc]\n"
-        "ldr r1, [r0, #-0x7fc]\n"
-        "ldr r2, [r0, #-0x3fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x404]\n"
-        "ldr r7, [r0, #0x804]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x7e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7fc]\n"
-        "str r5, [r0, #-0x3fc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x404]\n"
-        "ldr r6, [r0, #-0xbf8]\n"
-        "ldr r1, [r0, #-0x7f8]\n"
-        "ldr r2, [r0, #-0x3f8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x408]\n"
-        "ldr r7, [r0, #0x808]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x3e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7f8]\n"
-        "str r5, [r0, #-0x3f8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x408]\n"
-        "ldr r6, [r0, #-0xbf4]\n"
-        "ldr r1, [r0, #-0x7f4]\n"
-        "ldr r2, [r0, #-0x3f4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x40c]\n"
-        "ldr r7, [r0, #0x80c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x20]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7f4]\n"
-        "str r5, [r0, #-0x3f4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x40c]\n"
-        "ldr r6, [r0, #-0xbf0]\n"
-        "ldr r1, [r0, #-0x7f0]\n"
-        "ldr r2, [r0, #-0x3f0]\n"
-        "ldr r3, [r0, #0x10]\n"
-        "ldr r4, [r0, #0x410]\n"
-        "ldr r7, [r0, #0x810]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x420]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7f0]\n"
-        "str r5, [r0, #-0x3f0]\n"
-        "str ip, [r0, #0x10]\n"
-        "str r7, [r0, #0x410]\n"
-        "ldr r6, [r0, #-0xbec]\n"
-        "ldr r1, [r0, #-0x7ec]\n"
-        "ldr r2, [r0, #-0x3ec]\n"
-        "ldr r3, [r0, #0x14]\n"
-        "ldr r4, [r0, #0x414]\n"
-        "ldr r7, [r0, #0x814]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x820]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7ec]\n"
-        "str r5, [r0, #-0x3ec]\n"
-        "str ip, [r0, #0x14]\n"
-        "str r7, [r0, #0x414]\n"
-        "ldr r6, [r0, #-0xbe8]\n"
-        "ldr r1, [r0, #-0x7e8]\n"
-        "ldr r2, [r0, #-0x3e8]\n"
-        "ldr r3, [r0, #0x18]\n"
-        "ldr r4, [r0, #0x418]\n"
-        "ldr r7, [r0, #0x818]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7e8]\n"
-        "str r5, [r0, #-0x3e8]\n"
-        "str ip, [r0, #0x18]\n"
-        "str r7, [r0, #0x418]\n"
-        "ldr r6, [r0, #-0xbe4]\n"
-        "ldr r1, [r0, #-0x7e4]\n"
-        "ldr r2, [r0, #-0x3e4]\n"
-        "ldr r3, [r0, #0x1c]\n"
-        "ldr r4, [r0, #0x41c]\n"
-        "ldr r7, [r0, #0x81c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7e4]\n"
-        "str r5, [r0, #-0x3e4]\n"
-        "str ip, [r0, #0x1c]\n"
-        "str r7, [r0, #0x41c]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00160324\n"
-        "blt .L_00160e68\n"
-        "ldr r6, [r0, #-0xc00]\n"
-        "ldr r1, [r0, #-0x800]\n"
-        "ldr r2, [r0, #-0x400]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x800]\n"
-        "str r5, [r0, #-0x400]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x400]\n"
-        "ldr r6, [r0, #-0xbfc]\n"
-        "ldr r1, [r0, #-0x7fc]\n"
-        "ldr r2, [r0, #-0x3fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x404]\n"
-        "ldr r7, [r0, #0x804]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7fc]\n"
-        "str r5, [r0, #-0x3fc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x404]\n"
-        "ldr r6, [r0, #-0xbf8]\n"
-        "ldr r1, [r0, #-0x7f8]\n"
-        "ldr r2, [r0, #-0x3f8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x408]\n"
-        "ldr r7, [r0, #0x808]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7f8]\n"
-        "str r5, [r0, #-0x3f8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x408]\n"
-        "ldr r6, [r0, #-0xbf4]\n"
-        "ldr r1, [r0, #-0x7f4]\n"
-        "ldr r2, [r0, #-0x3f4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x40c]\n"
-        "ldr r7, [r0, #0x80c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x7f4]\n"
-        "str r5, [r0, #-0x3f4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x40c]\n"
-        "add r0, r0, #0x10\n"
-        ".L_00160e68:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x2000\n"
-        "sub r0, r0, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_00160324\n"
-        "add sp, sp, #0x14\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_001602dc(void* config_pointer) {
+    EdgeFilterConfig* const config =
+        static_cast<EdgeFilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kFourRowWidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->height_bytes - kFourRowHeightBias;
+    u32 address = config->base + kBandBytes;
+    u32 inner = width_counter;
+
+    for (;;) {
+        for (;;) {
+            // 0x00160324..0x00160AAC: eight 4-byte lanes per 0x20-byte chunk.
+            for (u32 lane = 0; lane < kFourRowChunkBytes;
+                 lane += kFourRowLaneBytes) {
+                filter_four_centre_rows_at(address, lane, threshold_a,
+                                           threshold_b);
+            }
+            address += kFourRowChunkBytes;
+            inner -= kFourRowChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            if (static_cast<s32>(inner) == 0) {
+                // 0x00160AB4..0x00160E64: counter landed exactly on zero, so
+                // the four trailing lanes are filtered as well.
+                for (u32 lane = 0; lane < kFourRowTailBytes;
+                     lane += kFourRowLaneBytes) {
+                    filter_four_centre_rows_at(address, lane, threshold_a,
+                                               threshold_b);
+                }
+                address += kFourRowTailBytes;
+            }
+            break;
+        }
+
+        // 0x00160E68..0x00160E84: advance one band and re-arm or leave.
+        address += kBandBytes;
+        address -= kFourRowTailBytes;
+        band_counter -= kFourRowHeightStep;
+        if (band_counter != 0) {
+            address -= width_counter;
+            inner = width_counter;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
 }
+
+
+// ---------------------------------------------------------------------------
+// 0x00161D50 -- byte-wise edge filter over eight strided rows of 32-bit words.
+//
+// Config object (r0), six words:
+//   +0x00  u32 source       absolute address of the read buffer
+//   +0x04  u32 destination  absolute address of the written buffer
+//   +0x08  u32 width_bytes  horizontal byte count, consumed as `width - 0x10`
+//   +0x0C  u32 height_rows  vertical row count, consumed from row 8 in steps of 8
+//   +0x10  u32 threshold_a  prefix-OR expanded; guards |low - high|
+//   +0x14  u32 threshold_b  prefix-OR expanded; guards the four outer gaps
+// The original saves only {r0, lr}, restores r0 and therefore returns the config
+// pointer unchanged.
+//
+// The function first copies four rows verbatim at the top of the buffer and four
+// at the bottom (`height - 4`).  It then walks the rows from row 8 upwards in
+// bands of eight rows, each band 0x2000 bytes apart.  For every 4-byte lane it
+// loads the eight rows `source{-4,-3,-2,-1,0,+1,+2,+3} * 0x400`, copies the
+// four outer rows to the destination unchanged, and runs the same four-centre-
+// row kernel as 0x001602DC (see `filter_four_centre_rows`) on the middle six.
+//
+// Horizontal walk: eight lanes (0x20 bytes) per chunk; the counter starts at
+// `width - 0x10` and drops by 0x20 with a signed `> 0` repeat.  Exactly zero
+// filters four trailing lanes (0x10 bytes); negative skips them after the
+// unconditional first chunk.  The vertical counter (`height - 8`) drops by 8
+// per band and repeats while non-zero (`subs`/`bne`), so heights whose
+// `height - 8` is not a positive multiple of 8 never terminate (out of domain).
+//
+// The packed arithmetic (uhadd8/uqsub8/uqadd8/uadd8/usub8/sel) lives in the
+// shared helpers above; the selects use unsigned `usub8` GE, as in 0x001602DC.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kEightRowChunkBytes = 0x20u;   // eight 4-byte lanes per chunk
+constexpr u32 kEightRowTailBytes = 0x10u;    // four trailing lanes on exact zero
+constexpr u32 kEightRowLaneBytes = 4u;
+constexpr u32 kEightRowWidthBias = 0x10u;    // horizontal counter bias
+constexpr u32 kEightRowHeightBias = 8u;      // vertical counter bias
+constexpr u32 kEightRowHeightStep = 8u;      // vertical counter step
+constexpr u32 kEightRowCopyRows = 4u;        // rows seeded verbatim at each end
+
+struct EightRowFilterConfig {
+    u32 source;        // +0x00: read buffer base
+    u32 destination;   // +0x04: written buffer base
+    u32 width_bytes;   // +0x08
+    u32 height_rows;   // +0x0C
+    u32 threshold_a;   // +0x10
+    u32 threshold_b;   // +0x14
+};
+
+static_assert(sizeof(EightRowFilterConfig) == 0x18,
+              "eight-row filter config layout");
+
+// 0x00161D64 copy burst: the original ldrd/strd block loads all eight words of
+// the 0x20-byte chunk before storing any of them.
+__attribute__((always_inline)) inline void copy_eight_row_chunk_32(
+    u32 source, u32 destination) {
+    const u32 word0 = load_word(source + 0x00);
+    const u32 word1 = load_word(source + 0x04);
+    const u32 word2 = load_word(source + 0x08);
+    const u32 word3 = load_word(source + 0x0C);
+    const u32 word4 = load_word(source + 0x10);
+    const u32 word5 = load_word(source + 0x14);
+    const u32 word6 = load_word(source + 0x18);
+    const u32 word7 = load_word(source + 0x1C);
+    store_word(destination + 0x00, word0);
+    store_word(destination + 0x04, word1);
+    store_word(destination + 0x08, word2);
+    store_word(destination + 0x0C, word3);
+    store_word(destination + 0x10, word4);
+    store_word(destination + 0x14, word5);
+    store_word(destination + 0x18, word6);
+    store_word(destination + 0x1C, word7);
+}
+
+// 0x00161D64../0x00161DD4: copy four rows spaced 0x400 bytes apart, each
+// `width_bytes` long but rounded up to whole 0x20-byte chunks (always at least
+// one chunk).  The signed remainder rewinds to the exact row end, then the next
+// row starts one stride further on.
+__attribute__((always_inline)) inline void copy_four_rows_0x400(
+    u32 source, u32 destination, u32 width_bytes) {
+    for (u32 row = 0; row < kEightRowCopyRows; ++row) {
+        u32 remaining = width_bytes;
+        do {
+            copy_eight_row_chunk_32(source, destination);
+            source += kEightRowChunkBytes;
+            destination += kEightRowChunkBytes;
+            remaining -= kEightRowChunkBytes;
+        } while (static_cast<s32>(remaining) > 0);
+        source += remaining;
+        destination += remaining;
+        source += kRowStride - width_bytes;
+        destination += kRowStride - width_bytes;
+    }
+}
+
+// 0x00161E74../0x00162B6C lane: load the eight strided rows, copy the four
+// outer rows, then rewrite the four middle rows with the shared kernel.
+__attribute__((always_inline)) inline void filter_eight_rows_at(
+    u32 source, u32 destination, u32 lane, u32 threshold_a,
+    u32 threshold_b) {
+    // Original order: the four lower rows are loaded and the two outermost are
+    // copied before the upper half is read.
+    const u32 outer_below_far = load_word(source + 3u * kRowStride + lane);
+    const u32 outer_below = load_word(source + 2u * kRowStride + lane);
+    const u32 inner_below = load_word(source + kRowStride + lane);
+    const u32 centre_high = load_word(source + lane);
+    store_word(destination + 3u * kRowStride + lane, outer_below_far);
+    store_word(destination + 2u * kRowStride + lane, outer_below);
+
+    const u32 outer_above_far = load_word(source - 4u * kRowStride + lane);
+    const u32 outer_above = load_word(source - 3u * kRowStride + lane);
+    const u32 inner_above = load_word(source - 2u * kRowStride + lane);
+    const u32 centre_low = load_word(source - kRowStride + lane);
+    store_word(destination - 4u * kRowStride + lane, outer_above_far);
+    store_word(destination - 3u * kRowStride + lane, outer_above);
+
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(destination - 2u * kRowStride + lane, output.inner_above);
+    store_word(destination - kRowStride + lane, output.centre_low);
+    store_word(destination + lane, output.centre_high);
+    store_word(destination + kRowStride + lane, output.inner_below);
+}
+
+}  // namespace
 
 // DECOMP_FUNC(0x00161d50, 3668)
-extern "C" __attribute__((naked)) void func_00161d50() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "ldr r3, [r0, #8]\n"
-        "mov ip, #4\n"
-        ".L_00161d64:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_00161d64\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x400\n"
-        "add r2, r2, #0x400\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_00161d64\n"
-        "ldr r4, [r0, #0xc]\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "sub r4, r4, #4\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, r4, lsl #10\n"
-        "add r2, r2, r4, lsl #10\n"
-        "mov ip, #4\n"
-        ".L_00161dd4:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_00161dd4\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x400\n"
-        "add r2, r2, #0x400\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_00161dd4\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "str r8, [sp, #-4]!\n"
-        "ldr r8, [r0, #4]\n"
-        "ldr r0, [r0]\n"
-        ".word 0xe51f4108\n"
-        ".word 0xe51f5108\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x2000\n"
-        "add r8, r8, #0x2000\n"
-        "str r2, [sp, #-4]!\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_00161e74:\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc00]\n"
-        "str r7, [r8, #0x800]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xc00]\n"
-        "str r6, [r8, #-0x800]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0xfc0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x800]\n"
-        "str r5, [r8, #-0x400]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x400]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc04]\n"
-        "str r7, [r8, #0x804]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbfc]\n"
-        "str r6, [r8, #-0x7fc]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0xbc0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7fc]\n"
-        "str r5, [r8, #-0x3fc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x404]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc08]\n"
-        "str r7, [r8, #0x808]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbf8]\n"
-        "str r6, [r8, #-0x7f8]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x7c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7f8]\n"
-        "str r5, [r8, #-0x3f8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x408]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc0c]\n"
-        "str r7, [r8, #0x80c]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbf4]\n"
-        "str r6, [r8, #-0x7f4]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x3c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7f4]\n"
-        "str r5, [r8, #-0x3f4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x40c]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc10]\n"
-        "str r7, [r8, #0x810]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbf0]\n"
-        "str r6, [r8, #-0x7f0]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x40]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7f0]\n"
-        "str r5, [r8, #-0x3f0]\n"
-        "str ip, [r8, #0x10]\n"
-        "str r7, [r8, #0x410]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc14]\n"
-        "str r7, [r8, #0x814]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbec]\n"
-        "str r6, [r8, #-0x7ec]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x440]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7ec]\n"
-        "str r5, [r8, #-0x3ec]\n"
-        "str ip, [r8, #0x14]\n"
-        "str r7, [r8, #0x414]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc18]\n"
-        "str r7, [r8, #0x818]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbe8]\n"
-        "str r6, [r8, #-0x7e8]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x840]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7e8]\n"
-        "str r5, [r8, #-0x3e8]\n"
-        "str ip, [r8, #0x18]\n"
-        "str r7, [r8, #0x418]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc1c]\n"
-        "str r7, [r8, #0x81c]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbe4]\n"
-        "str r6, [r8, #-0x7e4]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0xc40]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7e4]\n"
-        "str r5, [r8, #-0x3e4]\n"
-        "str ip, [r8, #0x1c]\n"
-        "str r7, [r8, #0x41c]\n"
-        "ldr r1, [sp]\n"
-        "add r8, r8, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00161e74\n"
-        "blt .L_00162b70\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc00]\n"
-        "str r7, [r8, #0x800]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xc00]\n"
-        "str r6, [r8, #-0x800]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x800]\n"
-        "str r5, [r8, #-0x400]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x400]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc04]\n"
-        "str r7, [r8, #0x804]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbfc]\n"
-        "str r6, [r8, #-0x7fc]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7fc]\n"
-        "str r5, [r8, #-0x3fc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x404]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc08]\n"
-        "str r7, [r8, #0x808]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbf8]\n"
-        "str r6, [r8, #-0x7f8]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7f8]\n"
-        "str r5, [r8, #-0x3f8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x408]\n"
-        "ldr fp, [r0, #0xc00]\n"
-        "ldr r7, [r0, #0x800]\n"
-        "ldr r4, [r0, #0x400]\n"
-        "ldr r3, [r0], #-0x400\n"
-        "str fp, [r8, #0xc0c]\n"
-        "str r7, [r8, #0x80c]\n"
-        "sub r8, r8, #0x400\n"
-        "ldr sl, [r0, #-0xc00]\n"
-        "ldr r6, [r0, #-0x800]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0], #0x404\n"
-        "str sl, [r8, #-0xbf4]\n"
-        "str r6, [r8, #-0x7f4]\n"
-        "add r8, r8, #0x400\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x7f4]\n"
-        "str r5, [r8, #-0x3f4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x40c]\n"
-        "add r8, r8, #0x10\n"
-        ".L_00162b70:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x2000\n"
-        "add r8, r8, #0x2000\n"
-        "sub r0, r0, #0x10\n"
-        "sub r8, r8, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "subne r8, r8, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_00161e74\n"
-        "add sp, sp, #0x18\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_00161d50(void* config_pointer) {
+    EightRowFilterConfig* const config =
+        static_cast<EightRowFilterConfig*>(config_pointer);
+
+    const u32 width_bytes = config->width_bytes;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    const u32 height_rows = config->height_rows;
+
+    // 0x00161D54..0x00161E20: seed the first and last four rows verbatim.
+    copy_four_rows_0x400(config->source, config->destination, width_bytes);
+    const u32 tail_row = height_rows - kEightRowCopyRows;
+    copy_four_rows_0x400(config->source + tail_row * kRowStride,
+                         config->destination + tail_row * kRowStride,
+                         width_bytes);
+
+    // 0x00161E24..0x00162BA0: filter rows 8 .. height_rows-1 in bands.
+    u32 source = config->source + kBandBytes;
+    u32 destination = config->destination + kBandBytes;
+    const u32 band_width = width_bytes - kEightRowWidthBias;
+    u32 band_counter = height_rows - kEightRowHeightBias;
+
+    for (;;) {
+        s32 remaining = static_cast<s32>(band_width);
+        for (;;) {
+            for (u32 lane = 0; lane < kEightRowChunkBytes;
+                 lane += kEightRowLaneBytes) {
+                filter_eight_rows_at(source, destination, lane, threshold_a,
+                                     threshold_b);
+            }
+            source += kEightRowChunkBytes;
+            destination += kEightRowChunkBytes;
+            remaining -= kEightRowChunkBytes;
+            if (remaining > 0) {
+                continue;
+            }
+            if (remaining == 0) {
+                // Counter landed exactly on zero: four trailing lanes.
+                for (u32 lane = 0; lane < kEightRowTailBytes;
+                     lane += kEightRowLaneBytes) {
+                    filter_eight_rows_at(source, destination, lane,
+                                         threshold_a, threshold_b);
+                }
+                source += kEightRowTailBytes;
+                destination += kEightRowTailBytes;
+            }
+            break;
+        }
+
+        // 0x00162B70..0x00162B98: advance one band and re-arm or leave.
+        source += kBandBytes - kEightRowTailBytes;
+        destination += kBandBytes - kEightRowTailBytes;
+        band_counter -= kEightRowHeightStep;
+        if (band_counter != 0) {
+            source -= band_width;
+            destination -= band_width;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
 }
+
+
+// ---------------------------------------------------------------------------
+// 0x0016391C -- byte-wise edge filter over four strided rows of 32-bit words.
+//
+// Same packed-byte edge filter as 0x0015FBA4 (see the comment above that
+// function); only the row spacing and the band stride differ.  The config
+// object supplies the same six words:
+//   +0x04  base address of the filtered buffer
+//   +0x08  horizontal byte count, consumed as (count - 32)
+//   +0x0C  vertical band count, consumed in steps of 4
+//   +0x10  threshold word A (prefix-OR expanded, r8; used by the last compare)
+//   +0x14  threshold word B (prefix-OR expanded, sb; used by the first two)
+// +0x00 is never read.  The return value is the config pointer itself.
+//
+// A "group" is one 8-byte window per row: the word at +0x04 and the word at
+// +0x08, repeated in four rows spaced 0x100 bytes apart (offsets +0x000,
+// +0x100, +0x200, +0x300).  From those eight words the routine gathers four
+// packed byte vectors and recomputes two output bytes per row: it replaces the
+// top byte of the +0x04 word (offset +0x07) and the low byte of the +0x08 word
+// (offset +0x08).  Only these bytes are written; every other byte is preserved.
+//
+// Horizontal walk: each chunk filters four consecutive groups covering 32
+// bytes and advances 0x20.  The counter starts at (width - 32) and drops by
+// 0x20; another chunk runs while the signed remainder stays positive.  On
+// leaving the chunk loop the tail count is (remainder + 0x18): when non-zero,
+// eight-byte groups are filtered (the loop body runs at least once); when zero
+// the tail loop is skipped.  A row band is four rows (stride 0x100, 0x400
+// bytes); the vertical counter drops by 4 per band until it reaches exactly
+// zero, so the configured band count must be a positive multiple of 4 to
+// terminate.  When the initial (width - 32) is signed-non-positive the routine
+// takes a short path that only runs the eight-byte group loop.
+//
+// The packed arithmetic is the ARM parallel-byte set used by the original:
+//   uhadd8 -> (a + b) >> 1 per byte      uqsub8 -> max(a - b, 0) per byte
+//   uqadd8 -> min(a + b, 255) per byte   uadd8  -> (a + b) & 0xFF per byte
+//   ssub8  -> (a - b) & 0xFF, GE = signed(a_byte) >= signed(b_byte)
+//   sel    -> GE ? Rn : Rm per byte
+// The literal pool words 0x01010101 (ip) and 0x02020202 (lr) are read from
+// 0x00163914 / 0x00163918, immediately before the function, and are reproduced
+// by kPackedOne / kQuadRow100PackedTwo below.
+// ---------------------------------------------------------------------------
+namespace {
+
+struct QuadRow100FilterConfig {
+    u32 unused_00;      // +0x00: not read by this routine
+    u32 base;           // +0x04: absolute buffer address
+    u32 width_bytes;    // +0x08
+    u32 band_count;     // +0x0C: consumed in steps of 4
+    u32 threshold_a;    // +0x10
+    u32 threshold_b;    // +0x14
+};
+
+constexpr u32 kQuadRow100PackedTwo = 0x02020202u;  // literal at 0x00163918
+constexpr u32 kQuadRow100Stride = 0x100u;          // row spacing
+constexpr u32 kQuadRow100BandBytes = 0x400u;       // four rows
+constexpr u32 kQuadRow100WidthBias = 0x20u;
+constexpr u32 kQuadRow100ChunkBytes = 0x20u;
+constexpr u32 kQuadRow100GroupBytes = 0x08u;
+constexpr u32 kQuadRow100TailBias = 0x18u;
+constexpr u32 kQuadRow100BandStep = 0x04u;
+
+static_assert(sizeof(QuadRow100FilterConfig) == 0x18,
+              "quad-row-100 filter config layout");
+
+struct QuadRow100GroupOutput {
+    u32 upper;   // written to the +0x04 word's top byte
+    u32 lower;   // written to the +0x08 word's low byte
+};
+
+// Core byte filter for one group; the arithmetic is identical to 0x0015FBA4's
+// filter_quad_row_group.  `a_low`/`a_high` are bytes 2 and 3 of the four +0x04
+// words, `b_low`/`b_high` bytes 0 and 1 of the four +0x08 words, one lane per
+// row.  The returned `upper` replaces a_high, `lower` replaces b_low.  Each
+// `sel` stage keeps the computed value only when its signed comparison is
+// strictly below the threshold; a set GE mask restores the original input byte
+// (`a_high`/`b_low`) instead.
+__attribute__((always_inline)) inline QuadRow100GroupOutput
+filter_quad_row_100_group(u32 a_low, u32 a_high, u32 b_low, u32 b_high,
+                          u32 threshold_a, u32 threshold_b) {
+    u32 mixed = byte_uhadd8(~b_high, a_low);
+    u32 average = byte_uhadd8(a_high, b_low);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 a_low_minus_high = byte_uqsub8(a_low, a_high);
+    mixed = byte_uhadd8(mixed, kPackedOne);
+    u32 a_high_minus_low = byte_uqsub8(a_high, a_low);
+    u32 raise = byte_uqsub8(mixed, kQuadRow100PackedTwo);
+    u32 drain = byte_uqsub8(kQuadRow100PackedTwo, mixed);
+    u32 upper_out = byte_uqadd8(average, raise);
+    a_high_minus_low = byte_uadd8(a_high_minus_low, a_low_minus_high);
+    upper_out = byte_uqsub8(upper_out, drain);
+    u32 lower_out = byte_uqsub8(average, raise);
+    u32 b_low_minus_high = byte_uqsub8(b_low, b_high);
+    lower_out = byte_uqadd8(lower_out, drain);
+    u32 b_high_minus_low = byte_uqsub8(b_high, b_low);
+
+    // 1) |a_high - a_low| versus threshold B.
+    const u32 mask_a = ssub8_ge_mask(a_high_minus_low, threshold_b);
+    upper_out = select_bytes(mask_a, a_high, upper_out);
+    lower_out = select_bytes(mask_a, b_low, lower_out);
+
+    // 2) |b_high - b_low| versus threshold B.
+    const u32 b_span = byte_uadd8(b_low_minus_high, b_high_minus_low);
+    const u32 a_high_minus_b_low = byte_uqsub8(a_high, b_low);
+    const u32 b_low_minus_a_high = byte_uqsub8(b_low, a_high);
+
+    const u32 mask_b = ssub8_ge_mask(b_span, threshold_b);
+    upper_out = select_bytes(mask_b, a_high, upper_out);
+    lower_out = select_bytes(mask_b, b_low, lower_out);
+
+    // 3) |a_high - b_low| versus threshold A.
+    const u32 cross_span = byte_uadd8(a_high_minus_b_low, b_low_minus_a_high);
+    const u32 mask_centre = ssub8_ge_mask(cross_span, threshold_a);
+    upper_out = select_bytes(mask_centre, a_high, upper_out);
+    lower_out = select_bytes(mask_centre, b_low, lower_out);
+
+    return QuadRow100GroupOutput{upper_out, lower_out};
+}
+
+// Load and store one group at `centre + lane`.  The eight 32-bit loads happen
+// before any store, so the two output bytes may also be read inputs.
+__attribute__((always_inline)) inline void filter_quad_row_100_group_at(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 a1 = load_word(centre + kQuadRow100Stride + 0x004u + lane);
+    const u32 b1 = load_word(centre + kQuadRow100Stride + 0x008u + lane);
+    const u32 a3 = load_word(centre + kQuadRow100Stride * 3u + 0x004u + lane);
+    const u32 b3 = load_word(centre + kQuadRow100Stride * 3u + 0x008u + lane);
+    const u32 a0 = load_word(centre + 0x004u + lane);
+    const u32 b0 = load_word(centre + 0x008u + lane);
+    const u32 a2 = load_word(centre + kQuadRow100Stride * 2u + 0x004u + lane);
+    const u32 b2 = load_word(centre + kQuadRow100Stride * 2u + 0x008u + lane);
+
+    // Gather one byte per row into four lane vectors (lane i is row i):
+    //   a_low  = byte 2 of every +0x04 word
+    //   a_high = byte 3 of every +0x04 word (the value replaced by `upper`)
+    //   b_low  = byte 0 of every +0x08 word (the value replaced by `lower`)
+    //   b_high = byte 1 of every +0x08 word
+    const u32 a_low =
+        ((a0 >> 16) & 0xFFu) | (((a1 >> 16) & 0xFFu) << 8) |
+        (((a2 >> 16) & 0xFFu) << 16) | (((a3 >> 16) & 0xFFu) << 24);
+    const u32 a_high =
+        ((a0 >> 24) & 0xFFu) | (((a1 >> 24) & 0xFFu) << 8) |
+        (((a2 >> 24) & 0xFFu) << 16) | (((a3 >> 24) & 0xFFu) << 24);
+    const u32 b_low =
+        (b0 & 0xFFu) | ((b1 & 0xFFu) << 8) |
+        ((b2 & 0xFFu) << 16) | ((b3 & 0xFFu) << 24);
+    const u32 b_high =
+        ((b0 >> 8) & 0xFFu) | (((b1 >> 8) & 0xFFu) << 8) |
+        (((b2 >> 8) & 0xFFu) << 16) | (((b3 >> 8) & 0xFFu) << 24);
+
+    const QuadRow100GroupOutput output = filter_quad_row_100_group(
+        a_low, a_high, b_low, b_high, threshold_a, threshold_b);
+
+    store_byte(centre + 0x007u + lane, output.upper);
+    store_byte(centre + 0x008u + lane, output.lower);
+    store_byte(centre + kQuadRow100Stride + 0x007u + lane, output.upper >> 8);
+    store_byte(centre + kQuadRow100Stride + 0x008u + lane, output.lower >> 8);
+    store_byte(centre + kQuadRow100Stride * 2u + 0x007u + lane, output.upper >> 16);
+    store_byte(centre + kQuadRow100Stride * 2u + 0x008u + lane, output.lower >> 16);
+    store_byte(centre + kQuadRow100Stride * 3u + 0x007u + lane, output.upper >> 24);
+    store_byte(centre + kQuadRow100Stride * 3u + 0x008u + lane, output.lower >> 24);
+}
+
+} // namespace
 
 // DECOMP_FUNC(0x0016391c, 1848)
-extern "C" __attribute__((naked)) void func_0016391c() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        "subs r2, r2, #0x20\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        ".word 0xe51fc030\n"
-        ".word 0xe51fe030\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        "ble .L_00163f04\n"
-        ".L_0016395c:\n"
-        "pld [r0, #0x20]\n"
-        "ldr r2, [r0, #0x104]\n"
-        "ldr r6, [r0, #0x108]\n"
-        "ldr r4, [r0, #0x304]\n"
-        "ldr fp, [r0, #0x308]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x204]\n"
-        "ldr sl, [r0, #0x208]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x107]\n"
-        "strb fp, [r0, #0x108]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x307]\n"
-        "strb fp, [r0, #0x308]\n"
-        "pld [r0, #0x120]\n"
-        "ldr r2, [r0, #0x10c]\n"
-        "ldr r6, [r0, #0x110]\n"
-        "ldr r4, [r0, #0x30c]\n"
-        "ldr fp, [r0, #0x310]\n"
-        "ldr r1, [r0, #0xc]\n"
-        "ldr r5, [r0, #0x10]\n"
-        "ldr r3, [r0, #0x20c]\n"
-        "ldr sl, [r0, #0x210]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0xf]\n"
-        "strb fp, [r0, #0x10]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x10f]\n"
-        "strb fp, [r0, #0x110]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x20f]\n"
-        "strb fp, [r0, #0x210]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x30f]\n"
-        "strb fp, [r0, #0x310]\n"
-        "pld [r0, #0x220]\n"
-        "ldr r2, [r0, #0x114]\n"
-        "ldr r6, [r0, #0x118]\n"
-        "ldr r4, [r0, #0x314]\n"
-        "ldr fp, [r0, #0x318]\n"
-        "ldr r1, [r0, #0x14]\n"
-        "ldr r5, [r0, #0x18]\n"
-        "ldr r3, [r0, #0x214]\n"
-        "ldr sl, [r0, #0x218]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x17]\n"
-        "strb fp, [r0, #0x18]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x117]\n"
-        "strb fp, [r0, #0x118]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x217]\n"
-        "strb fp, [r0, #0x218]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x317]\n"
-        "strb fp, [r0, #0x318]\n"
-        "pld [r0, #0x340]\n"
-        "ldr r2, [r0, #0x11c]\n"
-        "ldr r6, [r0, #0x120]\n"
-        "ldr r4, [r0, #0x31c]\n"
-        "ldr fp, [r0, #0x320]\n"
-        "ldr r1, [r0, #0x1c]\n"
-        "ldr r5, [r0, #0x20]\n"
-        "ldr r3, [r0, #0x21c]\n"
-        "ldr sl, [r0, #0x220]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x1f]\n"
-        "strb fp, [r0, #0x20]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x11f]\n"
-        "strb fp, [r0, #0x120]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x21f]\n"
-        "strb fp, [r0, #0x220]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x31f]\n"
-        "strb fp, [r0, #0x320]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_0016395c\n"
-        "adds r1, r1, #0x18\n"
-        "strne r1, [sp]\n"
-        "beq .L_00163edc\n"
-        ".L_00163dbc:\n"
-        "ldr r2, [r0, #0x104]\n"
-        "ldr r6, [r0, #0x108]\n"
-        "ldr r4, [r0, #0x304]\n"
-        "ldr fp, [r0, #0x308]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x204]\n"
-        "ldr sl, [r0, #0x208]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x107]\n"
-        "strb fp, [r0, #0x108]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x307]\n"
-        "strb fp, [r0, #0x308]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00163dbc\n"
-        ".L_00163edc:\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x400\n"
-        "sub r0, r0, #0x18\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_0016395c\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-        ".L_00163f04:\n"
-        "add r2, r2, #0x18\n"
-        "str r2, [sp]\n"
-        "str r2, [sp, #4]\n"
-        ".L_00163f10:\n"
-        "ldr r2, [r0, #0x104]\n"
-        "ldr r6, [r0, #0x108]\n"
-        "ldr r4, [r0, #0x304]\n"
-        "ldr fp, [r0, #0x308]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x204]\n"
-        "ldr sl, [r0, #0x208]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x107]\n"
-        "strb fp, [r0, #0x108]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x307]\n"
-        "strb fp, [r0, #0x308]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00163f10\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x400\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_00163f10\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_0016391c(void* config_pointer) {
+    QuadRow100FilterConfig* const config =
+        static_cast<QuadRow100FilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kQuadRow100WidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->band_count;
+    u32 address = config->base;
+
+    if (static_cast<s32>(width_counter) <= 0) {
+        // Short path: only the eight-byte group loop runs, and the horizontal
+        // reset value becomes (width_counter + 0x18).
+        const u32 reset = width_counter + kQuadRow100TailBias;
+        u32 inner = reset;
+        for (;;) {
+            do {
+                filter_quad_row_100_group_at(address, 0, threshold_a,
+                                             threshold_b);
+                address += kQuadRow100GroupBytes;
+                inner -= kQuadRow100GroupBytes;
+            } while (static_cast<s32>(inner) > 0);
+
+            address += kQuadRow100BandBytes;
+            band_counter -= kQuadRow100BandStep;
+            if (band_counter == 0) {
+                return config_pointer;
+            }
+            address -= reset;
+            inner = reset;
+        }
+    }
+
+    u32 inner = width_counter;
+    for (;;) {
+        // Full 32-byte chunks: four groups per chunk.
+        for (;;) {
+            for (u32 lane = 0; lane < kQuadRow100ChunkBytes;
+                 lane += kQuadRow100GroupBytes) {
+                filter_quad_row_100_group_at(address, lane, threshold_a,
+                                             threshold_b);
+            }
+            address += kQuadRow100ChunkBytes;
+            inner -= kQuadRow100ChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            break;
+        }
+
+        // Remaining eight-byte groups.  A negative remainder plus 0x18 is the
+        // original's tail count; zero skips the loop entirely.
+        const u32 tail = inner + kQuadRow100TailBias;
+        if (tail != 0) {
+            inner = tail;
+            do {
+                filter_quad_row_100_group_at(address, 0, threshold_a,
+                                             threshold_b);
+                address += kQuadRow100GroupBytes;
+                inner -= kQuadRow100GroupBytes;
+            } while (static_cast<s32>(inner) > 0);
+        }
+
+        // Advance one four-row band and re-arm the horizontal counter.
+        address += kQuadRow100BandBytes;
+        address -= kQuadRow100TailBias;
+        band_counter -= kQuadRow100BandStep;
+        if (band_counter == 0) {
+            return config_pointer;
+        }
+        address -= width_counter;
+        inner = width_counter;
+    }
 }
+
+// ---------------------------------------------------------------------------
+// 0x00164054 -- byte-wise edge filter over four strided centre rows, 0x100-byte
+// row stride.  This is the same kernel as 0x001602DC; only the row stride
+// (0x100 instead of 0x400), the band step (0x800 instead of 0x2000) and the
+// first band address (base + 0x800) differ.
+//
+// The config object has the layout shared with the neighbouring edge filters:
+//   +0x00  never read by this routine
+//   +0x04  base address of the filtered buffer
+//   +0x08  horizontal byte count, consumed as (count - 0x10)
+//   +0x0C  vertical band count,    consumed as (count - 8), stepped by 8
+//   +0x10  threshold word A (prefix-OR expanded; last comparison, r8)
+//   +0x14  threshold word B (prefix-OR expanded; the four earlier compares, sb)
+// The return value is the config pointer itself: the prologue keeps it in the
+// `push {r0, lr}` slot and the epilogue reloads r0 from there before
+// `pop {r0, pc}`.  Only r0/lr are saved, so the original clobbers r4-r11 (an
+// ABI violation shared with 0x001602DC); the C++ candidate is a normal AAPCS
+// function and preserves them.
+//
+// Starting at base + 0x800 the routine filters 0x20 bytes per pass.  Every
+// 4-byte lane reads six rows at
+//   centre - 0x300, -0x200, -0x100, 0, +0x100, +0x200
+// and rewrites only the four middle rows (-0x200, -0x100, 0, +0x100), in that
+// store order.  The two packed constants are read PC-relative from the shared
+// literal pool at 0x00163914/0x00163918 (the tail of the preceding function):
+// 0x01010101 and 0x20202020.
+//
+// Loop control: the horizontal counter is (width - 0x10) and drops by 0x20 per
+// pass.  While it stays positive the pass repeats; when it lands exactly on
+// zero four trailing lanes (0x10 bytes) are filtered as well; when it goes
+// negative those lanes are skipped (the unconditional first pass has already
+// run).  Each sweep advances one 0x800-byte band until the vertical counter,
+// reduced by 8 per band, reaches zero (`subs`/`bne`), so a height that is not
+// congruent to 8 modulo 8 never terminates and is out of domain.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kCentreRow100Stride = 0x100u;     // distance between the six rows
+constexpr u32 kCentreRow100BandBytes = 0x800u;  // one vertical band
+
+// Filter the 4-byte lane at `centre + lane`: load the six rows in the original
+// order, then write back the four middle rows in the original order.
+__attribute__((always_inline)) inline void filter_centre_row_100_at(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 outer_above = load_word(centre - 3u * kCentreRow100Stride + lane);
+    const u32 inner_above = load_word(centre - 2u * kCentreRow100Stride + lane);
+    const u32 centre_low = load_word(centre - kCentreRow100Stride + lane);
+    const u32 centre_high = load_word(centre + lane);
+    const u32 inner_below = load_word(centre + kCentreRow100Stride + lane);
+    const u32 outer_below = load_word(centre + 2u * kCentreRow100Stride + lane);
+
+    // The per-lane arithmetic is the shared 0x001602DC kernel; it does not
+    // depend on the row stride.
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(centre - 2u * kCentreRow100Stride + lane, output.inner_above);
+    store_word(centre - kCentreRow100Stride + lane, output.centre_low);
+    store_word(centre + lane, output.centre_high);
+    store_word(centre + kCentreRow100Stride + lane, output.inner_below);
+}
+
+} // namespace
 
 // DECOMP_FUNC(0x00164054, 2996)
-extern "C" __attribute__((naked)) void func_00164054() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        ".word 0xe51f4760\n"
-        ".word 0xe51f5760\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x800\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_0016409c:\n"
-        "ldr r6, [r0, #-0x300]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0, #-0x100]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x2e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x200]\n"
-        "str r5, [r0, #-0x100]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x100]\n"
-        "ldr r6, [r0, #-0x2fc]\n"
-        "ldr r1, [r0, #-0x1fc]\n"
-        "ldr r2, [r0, #-0xfc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x104]\n"
-        "ldr r7, [r0, #0x204]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x1e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1fc]\n"
-        "str r5, [r0, #-0xfc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x104]\n"
-        "ldr r6, [r0, #-0x2f8]\n"
-        "ldr r1, [r0, #-0x1f8]\n"
-        "ldr r2, [r0, #-0xf8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x108]\n"
-        "ldr r7, [r0, #0x208]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0xe0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1f8]\n"
-        "str r5, [r0, #-0xf8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x108]\n"
-        "ldr r6, [r0, #-0x2f4]\n"
-        "ldr r1, [r0, #-0x1f4]\n"
-        "ldr r2, [r0, #-0xf4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x10c]\n"
-        "ldr r7, [r0, #0x20c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x20]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1f4]\n"
-        "str r5, [r0, #-0xf4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x10c]\n"
-        "ldr r6, [r0, #-0x2f0]\n"
-        "ldr r1, [r0, #-0x1f0]\n"
-        "ldr r2, [r0, #-0xf0]\n"
-        "ldr r3, [r0, #0x10]\n"
-        "ldr r4, [r0, #0x110]\n"
-        "ldr r7, [r0, #0x210]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x120]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1f0]\n"
-        "str r5, [r0, #-0xf0]\n"
-        "str ip, [r0, #0x10]\n"
-        "str r7, [r0, #0x110]\n"
-        "ldr r6, [r0, #-0x2ec]\n"
-        "ldr r1, [r0, #-0x1ec]\n"
-        "ldr r2, [r0, #-0xec]\n"
-        "ldr r3, [r0, #0x14]\n"
-        "ldr r4, [r0, #0x114]\n"
-        "ldr r7, [r0, #0x214]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x220]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1ec]\n"
-        "str r5, [r0, #-0xec]\n"
-        "str ip, [r0, #0x14]\n"
-        "str r7, [r0, #0x114]\n"
-        "ldr r6, [r0, #-0x2e8]\n"
-        "ldr r1, [r0, #-0x1e8]\n"
-        "ldr r2, [r0, #-0xe8]\n"
-        "ldr r3, [r0, #0x18]\n"
-        "ldr r4, [r0, #0x118]\n"
-        "ldr r7, [r0, #0x218]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1e8]\n"
-        "str r5, [r0, #-0xe8]\n"
-        "str ip, [r0, #0x18]\n"
-        "str r7, [r0, #0x118]\n"
-        "ldr r6, [r0, #-0x2e4]\n"
-        "ldr r1, [r0, #-0x1e4]\n"
-        "ldr r2, [r0, #-0xe4]\n"
-        "ldr r3, [r0, #0x1c]\n"
-        "ldr r4, [r0, #0x11c]\n"
-        "ldr r7, [r0, #0x21c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1e4]\n"
-        "str r5, [r0, #-0xe4]\n"
-        "str ip, [r0, #0x1c]\n"
-        "str r7, [r0, #0x11c]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_0016409c\n"
-        "blt .L_00164be0\n"
-        "ldr r6, [r0, #-0x300]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0, #-0x100]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x200]\n"
-        "str r5, [r0, #-0x100]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x100]\n"
-        "ldr r6, [r0, #-0x2fc]\n"
-        "ldr r1, [r0, #-0x1fc]\n"
-        "ldr r2, [r0, #-0xfc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x104]\n"
-        "ldr r7, [r0, #0x204]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1fc]\n"
-        "str r5, [r0, #-0xfc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x104]\n"
-        "ldr r6, [r0, #-0x2f8]\n"
-        "ldr r1, [r0, #-0x1f8]\n"
-        "ldr r2, [r0, #-0xf8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x108]\n"
-        "ldr r7, [r0, #0x208]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1f8]\n"
-        "str r5, [r0, #-0xf8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x108]\n"
-        "ldr r6, [r0, #-0x2f4]\n"
-        "ldr r1, [r0, #-0x1f4]\n"
-        "ldr r2, [r0, #-0xf4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x10c]\n"
-        "ldr r7, [r0, #0x20c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x1f4]\n"
-        "str r5, [r0, #-0xf4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x10c]\n"
-        "add r0, r0, #0x10\n"
-        ".L_00164be0:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x800\n"
-        "sub r0, r0, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_0016409c\n"
-        "add sp, sp, #0x14\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_00164054(void* config_pointer) {
+    EdgeFilterConfig* const config =
+        static_cast<EdgeFilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kFourRowWidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->height_bytes - kFourRowHeightBias;
+    u32 address = config->base + kCentreRow100BandBytes;
+    u32 inner = width_counter;
+
+    for (;;) {
+        for (;;) {
+            // 0x0016409C..0x00164810: eight 4-byte lanes per 0x20-byte chunk.
+            // The original issues `pld` hints here (non-semantic).
+            for (u32 lane = 0; lane < kFourRowChunkBytes;
+                 lane += kFourRowLaneBytes) {
+                filter_centre_row_100_at(address, lane, threshold_a,
+                                         threshold_b);
+            }
+            address += kFourRowChunkBytes;
+            inner -= kFourRowChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            if (static_cast<s32>(inner) == 0) {
+                // 0x0016482C..0x00164BDC: counter landed exactly on zero, so
+                // the four trailing lanes are filtered as well.
+                for (u32 lane = 0; lane < kFourRowTailBytes;
+                     lane += kFourRowLaneBytes) {
+                    filter_centre_row_100_at(address, lane, threshold_a,
+                                             threshold_b);
+                }
+                address += kFourRowTailBytes;
+            }
+            break;
+        }
+
+        // 0x00164BE0..0x00164BFC: advance one band and re-arm or leave.
+        address += kCentreRow100BandBytes;
+        address -= kFourRowTailBytes;
+        band_counter -= kFourRowHeightStep;
+        if (band_counter != 0) {
+            address -= width_counter;
+            inner = width_counter;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
 }
+
+// ---------------------------------------------------------------------------
+// 0x00165AC8 -- byte-wise edge filter over eight strided rows of 32-bit words.
+//
+// Same 3668-byte shape and the same four-centre-row kernel as 0x00161D50, with
+// the row spacing reduced from 0x400 to 0x100 and a vertical band from 0x2000
+// to 0x800 bytes.  Config object (r0), six words:
+//   +0x00  u32 source       absolute address of the read buffer
+//   +0x04  u32 destination  absolute address of the written buffer
+//   +0x08  u32 width_bytes  horizontal byte count, consumed as `width - 0x10`
+//   +0x0C  u32 height_rows  vertical row count, consumed from row 8 in steps of 8
+//   +0x10  u32 threshold_a  prefix-OR expanded; guards |low - high|
+//   +0x14  u32 threshold_b  prefix-OR expanded; guards the four outer gaps
+// The original saves only {r0, lr}, restores r0 and therefore returns the config
+// pointer unchanged.
+//
+// The function first copies four rows verbatim at the top of the buffer and four
+// at the bottom (`height - 4`), each row rounded up to whole 0x20-byte chunks.
+// It then walks the rows from row 8 upwards in bands of eight rows, each band
+// 0x800 bytes apart.  For every 4-byte lane it loads the eight rows
+// `source{-4,-3,-2,-1,0,+1,+2,+3} * 0x100`, copies the four outer rows to the
+// destination unchanged, and runs the shared four-centre-row kernel on the
+// middle six rows.
+//
+// Horizontal walk: eight lanes (0x20 bytes) per chunk; the counter starts at
+// `width - 0x10` and drops by 0x20 with a signed `> 0` repeat.  Exactly zero
+// filters four trailing lanes (0x10 bytes); negative skips them after the
+// unconditional first chunk.  The vertical counter (`height - 8`) drops by 8
+// per band and repeats while non-zero (`subs`/`bne`), so a height whose
+// `height - 8` is not a positive multiple of 8 never terminates (out of domain).
+//
+// The packed arithmetic (uhadd8/uqsub8/uqadd8/uadd8/usub8/sel) lives in the
+// shared helpers above; the selects use unsigned `usub8` GE, as in 0x00161D50.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kEightRow100ChunkBytes = 0x20u;   // eight 4-byte lanes per chunk
+constexpr u32 kEightRow100TailBytes = 0x10u;    // four trailing lanes on exact zero
+constexpr u32 kEightRow100LaneBytes = 4u;
+constexpr u32 kEightRow100WidthBias = 0x10u;    // horizontal counter bias
+constexpr u32 kEightRow100HeightBias = 8u;      // vertical counter bias
+constexpr u32 kEightRow100HeightStep = 8u;      // vertical counter step
+constexpr u32 kEightRow100CopyRows = 4u;        // rows seeded verbatim at each end
+constexpr u32 kEightRow100RowStride = 0x100u;   // distance between rows
+constexpr u32 kEightRow100BandBytes = 0x800u;   // eight rows per band
+
+// 0x00165AD8 copy burst: the original ldrd/strd block loads all eight words of
+// the 0x20-byte chunk before storing any of them.
+__attribute__((always_inline)) inline void copy_eight_row_100_chunk(
+    u32 source, u32 destination) {
+    const u32 word0 = load_word(source + 0x00);
+    const u32 word1 = load_word(source + 0x04);
+    const u32 word2 = load_word(source + 0x08);
+    const u32 word3 = load_word(source + 0x0C);
+    const u32 word4 = load_word(source + 0x10);
+    const u32 word5 = load_word(source + 0x14);
+    const u32 word6 = load_word(source + 0x18);
+    const u32 word7 = load_word(source + 0x1C);
+    store_word(destination + 0x00, word0);
+    store_word(destination + 0x04, word1);
+    store_word(destination + 0x08, word2);
+    store_word(destination + 0x0C, word3);
+    store_word(destination + 0x10, word4);
+    store_word(destination + 0x14, word5);
+    store_word(destination + 0x18, word6);
+    store_word(destination + 0x1C, word7);
+}
+
+// 0x00165AD8../0x00165B98: copy four rows `width_bytes` long, rounded up to
+// whole 0x20-byte chunks (always at least one).  The signed remainder rewinds
+// to the exact row end, then the next row starts one 0x100-byte stride further.
+__attribute__((always_inline)) inline void copy_four_rows_0x100(
+    u32 source, u32 destination, u32 width_bytes) {
+    for (u32 row = 0; row < kEightRow100CopyRows; ++row) {
+        u32 remaining = width_bytes;
+        do {
+            copy_eight_row_100_chunk(source, destination);
+            source += kEightRow100ChunkBytes;
+            destination += kEightRow100ChunkBytes;
+            remaining -= kEightRow100ChunkBytes;
+        } while (static_cast<s32>(remaining) > 0);
+        source += remaining;
+        destination += remaining;
+        source += kEightRow100RowStride - width_bytes;
+        destination += kEightRow100RowStride - width_bytes;
+    }
+}
+
+// 0x00165BEC../0x001668E4 lane: load the eight strided rows, copy the four
+// outer rows, then rewrite the four middle rows with the shared kernel.
+__attribute__((always_inline)) inline void filter_eight_rows_100_at(
+    u32 source, u32 destination, u32 lane, u32 threshold_a,
+    u32 threshold_b) {
+    // Original order: the four lower rows are loaded and the two outermost are
+    // copied before the upper half is read.
+    const u32 outer_below_far =
+        load_word(source + 3u * kEightRow100RowStride + lane);
+    const u32 outer_below =
+        load_word(source + 2u * kEightRow100RowStride + lane);
+    const u32 inner_below =
+        load_word(source + kEightRow100RowStride + lane);
+    const u32 centre_high = load_word(source + lane);
+    store_word(destination + 3u * kEightRow100RowStride + lane,
+               outer_below_far);
+    store_word(destination + 2u * kEightRow100RowStride + lane, outer_below);
+
+    const u32 outer_above_far =
+        load_word(source - 4u * kEightRow100RowStride + lane);
+    const u32 outer_above =
+        load_word(source - 3u * kEightRow100RowStride + lane);
+    const u32 inner_above =
+        load_word(source - 2u * kEightRow100RowStride + lane);
+    const u32 centre_low =
+        load_word(source - kEightRow100RowStride + lane);
+    store_word(destination - 4u * kEightRow100RowStride + lane,
+               outer_above_far);
+    store_word(destination - 3u * kEightRow100RowStride + lane, outer_above);
+
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(destination - 2u * kEightRow100RowStride + lane,
+               output.inner_above);
+    store_word(destination - kEightRow100RowStride + lane, output.centre_low);
+    store_word(destination + lane, output.centre_high);
+    store_word(destination + kEightRow100RowStride + lane, output.inner_below);
+}
+
+}  // namespace
 
 // DECOMP_FUNC(0x00165ac8, 3668)
-extern "C" __attribute__((naked)) void func_00165ac8() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "ldr r3, [r0, #8]\n"
-        "mov ip, #4\n"
-        ".L_00165adc:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_00165adc\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x100\n"
-        "add r2, r2, #0x100\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_00165adc\n"
-        "ldr r4, [r0, #0xc]\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "sub r4, r4, #4\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, r4, lsl #8\n"
-        "add r2, r2, r4, lsl #8\n"
-        "mov ip, #4\n"
-        ".L_00165b4c:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_00165b4c\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x100\n"
-        "add r2, r2, #0x100\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_00165b4c\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "str r8, [sp, #-4]!\n"
-        "ldr r8, [r0, #4]\n"
-        "ldr r0, [r0]\n"
-        ".word 0xe51f4108\n"
-        ".word 0xe51f5108\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x800\n"
-        "add r8, r8, #0x800\n"
-        "str r2, [sp, #-4]!\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_00165bec:\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x300]\n"
-        "str r7, [r8, #0x200]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x300]\n"
-        "str r6, [r8, #-0x200]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x3c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x200]\n"
-        "str r5, [r8, #-0x100]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x100]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x304]\n"
-        "str r7, [r8, #0x204]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2fc]\n"
-        "str r6, [r8, #-0x1fc]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x2c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1fc]\n"
-        "str r5, [r8, #-0xfc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x104]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x308]\n"
-        "str r7, [r8, #0x208]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2f8]\n"
-        "str r6, [r8, #-0x1f8]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x1c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1f8]\n"
-        "str r5, [r8, #-0xf8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x108]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x30c]\n"
-        "str r7, [r8, #0x20c]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2f4]\n"
-        "str r6, [r8, #-0x1f4]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0xc0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1f4]\n"
-        "str r5, [r8, #-0xf4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x10c]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x310]\n"
-        "str r7, [r8, #0x210]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2f0]\n"
-        "str r6, [r8, #-0x1f0]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x40]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1f0]\n"
-        "str r5, [r8, #-0xf0]\n"
-        "str ip, [r8, #0x10]\n"
-        "str r7, [r8, #0x110]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x314]\n"
-        "str r7, [r8, #0x214]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2ec]\n"
-        "str r6, [r8, #-0x1ec]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x140]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1ec]\n"
-        "str r5, [r8, #-0xec]\n"
-        "str ip, [r8, #0x14]\n"
-        "str r7, [r8, #0x114]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x318]\n"
-        "str r7, [r8, #0x218]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2e8]\n"
-        "str r6, [r8, #-0x1e8]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x240]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1e8]\n"
-        "str r5, [r8, #-0xe8]\n"
-        "str ip, [r8, #0x18]\n"
-        "str r7, [r8, #0x118]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x31c]\n"
-        "str r7, [r8, #0x21c]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2e4]\n"
-        "str r6, [r8, #-0x1e4]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x340]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1e4]\n"
-        "str r5, [r8, #-0xe4]\n"
-        "str ip, [r8, #0x1c]\n"
-        "str r7, [r8, #0x11c]\n"
-        "ldr r1, [sp]\n"
-        "add r8, r8, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00165bec\n"
-        "blt .L_001668e8\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x300]\n"
-        "str r7, [r8, #0x200]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x300]\n"
-        "str r6, [r8, #-0x200]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x200]\n"
-        "str r5, [r8, #-0x100]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x100]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x304]\n"
-        "str r7, [r8, #0x204]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2fc]\n"
-        "str r6, [r8, #-0x1fc]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1fc]\n"
-        "str r5, [r8, #-0xfc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x104]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x308]\n"
-        "str r7, [r8, #0x208]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2f8]\n"
-        "str r6, [r8, #-0x1f8]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1f8]\n"
-        "str r5, [r8, #-0xf8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x108]\n"
-        "ldr fp, [r0, #0x300]\n"
-        "ldr r7, [r0, #0x200]\n"
-        "ldr r4, [r0, #0x100]\n"
-        "ldr r3, [r0], #-0x100\n"
-        "str fp, [r8, #0x30c]\n"
-        "str r7, [r8, #0x20c]\n"
-        "sub r8, r8, #0x100\n"
-        "ldr sl, [r0, #-0x300]\n"
-        "ldr r6, [r0, #-0x200]\n"
-        "ldr r1, [r0, #-0x100]\n"
-        "ldr r2, [r0], #0x104\n"
-        "str sl, [r8, #-0x2f4]\n"
-        "str r6, [r8, #-0x1f4]\n"
-        "add r8, r8, #0x100\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x1f4]\n"
-        "str r5, [r8, #-0xf4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x10c]\n"
-        "add r8, r8, #0x10\n"
-        ".L_001668e8:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x800\n"
-        "add r8, r8, #0x800\n"
-        "sub r0, r0, #0x10\n"
-        "sub r8, r8, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "subne r8, r8, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_00165bec\n"
-        "add sp, sp, #0x18\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_00165ac8(void* config_pointer) {
+    EightRowFilterConfig* const config =
+        static_cast<EightRowFilterConfig*>(config_pointer);
+
+    const u32 width_bytes = config->width_bytes;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    const u32 height_rows = config->height_rows;
+
+    // 0x00165ACC..0x00165B98: seed the first and last four rows verbatim.
+    copy_four_rows_0x100(config->source, config->destination, width_bytes);
+    const u32 tail_row = height_rows - kEightRow100CopyRows;
+    copy_four_rows_0x100(config->source + tail_row * kEightRow100RowStride,
+                         config->destination +
+                             tail_row * kEightRow100RowStride,
+                         width_bytes);
+
+    // 0x00165B9C..0x00166918: filter rows 8 .. height_rows-1 in bands.
+    u32 source = config->source + kEightRow100BandBytes;
+    u32 destination = config->destination + kEightRow100BandBytes;
+    const u32 band_width = width_bytes - kEightRow100WidthBias;
+    u32 band_counter = height_rows - kEightRow100HeightBias;
+
+    for (;;) {
+        s32 remaining = static_cast<s32>(band_width);
+        for (;;) {
+            for (u32 lane = 0; lane < kEightRow100ChunkBytes;
+                 lane += kEightRow100LaneBytes) {
+                filter_eight_rows_100_at(source, destination, lane,
+                                         threshold_a, threshold_b);
+            }
+            source += kEightRow100ChunkBytes;
+            destination += kEightRow100ChunkBytes;
+            remaining -= kEightRow100ChunkBytes;
+            if (remaining > 0) {
+                continue;
+            }
+            if (remaining == 0) {
+                // Counter landed exactly on zero: four trailing lanes.
+                for (u32 lane = 0; lane < kEightRow100TailBytes;
+                     lane += kEightRow100LaneBytes) {
+                    filter_eight_rows_100_at(source, destination, lane,
+                                             threshold_a, threshold_b);
+                }
+                source += kEightRow100TailBytes;
+                destination += kEightRow100TailBytes;
+            }
+            break;
+        }
+
+        // 0x001668E8..0x00166918: advance one band and re-arm or leave.
+        source += kEightRow100BandBytes - kEightRow100TailBytes;
+        destination += kEightRow100BandBytes - kEightRow100TailBytes;
+        band_counter -= kEightRow100HeightStep;
+        if (band_counter != 0) {
+            source -= band_width;
+            destination -= band_width;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
 }
+
+// ---------------------------------------------------------------------------
+// 0x00167694 -- four-plane 8-byte-group edge-preserving horizontal filter.
+//
+// State layout (every field read is 32-bit):
+//   +0x04  u8*  plane data base
+//   +0x08  u32  column byte count
+//   +0x0C  u32  row count (consumed four rows at a time)
+//   +0x10  u32  threshold A (low byte broadcast to all four lanes)
+//   +0x14  u32  threshold B (low byte broadcast to all four lanes)
+//
+// Each group loads one word pair at +4/+8 from each of four planes spaced
+// 0x200 bytes apart, transposes the even/odd bytes of those words into four
+// four-byte lane vectors, blends them (uhadd8/uqadd8/uqsub8) and then keeps
+// either the blended value or the packed source vector per byte lane
+// depending on the signed size of the lane difference against the broadcast
+// thresholds.  Two filtered bytes are written back at +7/+8 of every plane.
+// ---------------------------------------------------------------------------
+namespace {
+
+// 32-bit word load with explicit byte accesses (the original uses `ldr`).
+inline u32 LoadWord(const u8* address) {
+    return static_cast<u32>(address[0]) |
+           (static_cast<u32>(address[1]) << 8) |
+           (static_cast<u32>(address[2]) << 16) |
+           (static_cast<u32>(address[3]) << 24);
+}
+
+// `uxtb16 Rd, Rm`: keep bytes 0 and 2, clear the other two.
+inline u32 Uxtb16(u32 value) {
+    return value & 0x00FF00FFu;
+}
+
+// Rotate the whole word right by one byte (`Rm, ror #8`).
+inline u32 Ror8(u32 value) {
+    return (value >> 8) | (value << 24);
+}
+
+// `pkhbt Rd, Rn, Rm, lsl #16`: bottom half of Rn, bottom half of Rm on top.
+inline u32 Pkhbt(u32 bottom, u32 top) {
+    return (bottom & 0x0000FFFFu) | (top << 16);
+}
+
+// `pkhtb Rd, Rn, Rm, asr #16`: top half of Rn, top half of Rm moved down.
+inline u32 Pkhtb(u32 top, u32 shifted) {
+    return (top & 0xFFFF0000u) | (shifted >> 16);
+}
+
+// `uhadd8`: per-byte (a + b) >> 1, no carry between lanes.
+inline u32 Uhadd8(u32 a, u32 b) {
+    u32 result = 0;
+    for (u32 shift = 0; shift < 32; shift += 8) {
+        const u32 sum = ((a >> shift) & 0xFFu) + ((b >> shift) & 0xFFu);
+        result |= (sum >> 1) << shift;
+    }
+    return result;
+}
+
+// `uqsub8`: per-byte max(a - b, 0).
+inline u32 Uqsub8(u32 a, u32 b) {
+    u32 result = 0;
+    for (u32 shift = 0; shift < 32; shift += 8) {
+        const u32 av = (a >> shift) & 0xFFu;
+        const u32 bv = (b >> shift) & 0xFFu;
+        result |= (av > bv ? av - bv : 0u) << shift;
+    }
+    return result;
+}
+
+// `uqadd8`: per-byte min(a + b, 255).
+inline u32 Uqadd8(u32 a, u32 b) {
+    u32 result = 0;
+    for (u32 shift = 0; shift < 32; shift += 8) {
+        const u32 av = (a >> shift) & 0xFFu;
+        const u32 bv = (b >> shift) & 0xFFu;
+        const u32 sum = av + bv;
+        result |= (sum > 0xFFu ? 0xFFu : sum) << shift;
+    }
+    return result;
+}
+
+// `uadd8`: per-byte (a + b) & 0xFF.
+inline u32 Uadd8(u32 a, u32 b) {
+    u32 result = 0;
+    for (u32 shift = 0; shift < 32; shift += 8) {
+        const u32 sum = ((a >> shift) & 0xFFu) + ((b >> shift) & 0xFFu);
+        result |= (sum & 0xFFu) << shift;
+    }
+    return result;
+}
+
+// GE flags written by `ssub8 Rd, Rn, Rm`: one 0xFF byte per lane whose signed
+// byte difference (signed Rn >= signed Rm) is non-negative.  Only the flags
+// are observable; the saturating difference itself is dead in the original.
+inline u32 Ssub8GeMask(u32 a, u32 b) {
+    u32 mask = 0;
+    for (u32 shift = 0; shift < 32; shift += 8) {
+        const s32 av = static_cast<s8>((a >> shift) & 0xFFu);
+        const s32 bv = static_cast<s8>((b >> shift) & 0xFFu);
+        if (av >= bv) {
+            mask |= 0xFFu << shift;
+        }
+    }
+    return mask;
+}
+
+// `sel Rd, Rn, Rm`: Rn where GE is set, Rm where it is clear.
+inline u32 Sel(u32 mask, u32 when_ge, u32 when_lt) {
+    return (when_ge & mask) | (when_lt & ~mask);
+}
+
+// `orr rX,rX,rX,lsl #8` followed by `lsl #16`: broadcast the low byte.
+inline u32 ReplicateByte(u32 value) {
+    const u32 spread = value | (value << 8);
+    return spread | (spread << 16);
+}
+
+// One 8-byte group of the four-plane filter, expanded inline four times at
+// 0x001676D8..0x00167B10 and once per tail iteration at 0x00167B34.
+__attribute__((always_inline)) inline void FilterGroup(u8* base, u32 threshold_b, u32 threshold_a) {
+    constexpr u32 kRound = 0x01010101u;  // literal pool word at 0x0016768C
+    constexpr u32 kHalf = 0x20202020u;   // literal pool word at 0x00167690
+
+    u32 r2 = LoadWord(base + 0x204);  // plane 1, first word
+    u32 r6 = LoadWord(base + 0x208);  // plane 1, second word
+    u32 r4 = LoadWord(base + 0x604);  // plane 3, first word
+    u32 fp = LoadWord(base + 0x608);  // plane 3, second word
+    u32 r1 = LoadWord(base + 0x004);  // plane 0, first word
+    u32 r5 = LoadWord(base + 0x008);  // plane 0, second word
+    u32 r3 = LoadWord(base + 0x404);  // plane 2, first word
+    u32 r7 = LoadWord(base + 0x408);  // plane 2, second word
+
+    // 0x001676F8..0x00167704: interleave the two words of each plane pair.
+    r4 = Pkhtb(r4, r2);
+    r3 = Pkhtb(r3, r1);
+    r6 = Pkhbt(r6, fp);
+    r5 = Pkhbt(r5, r7);
+
+    // 0x00167708..0x00167734: byte transpose into four four-byte lanes.
+    // Afterwards r2 (A), r3 (B), r1 (C) and r4 (D) each hold one byte of two
+    // neighbouring source pixels per lane.
+    r2 = Uxtb16(r4);
+    r1 = Uxtb16(r3);
+    r1 |= r2 << 8;
+    r4 = Uxtb16(Ror8(r4));
+    r3 = Uxtb16(Ror8(r3));
+    r2 = r3 | (r4 << 8);
+    r4 = Uxtb16(r6);
+    r3 = Uxtb16(r5);
+    r3 |= r4 << 8;
+    r6 = Uxtb16(Ror8(r6));
+    r5 = Uxtb16(Ror8(r5));
+    r4 = r5 | (r6 << 8);
+
+    // 0x00167738..0x0016775C: rounded average of the two source vectors and
+    // the two unsigned distances used by the blend below.
+    r6 = Uhadd8(~r4, r1);
+    r5 = Uhadd8(r2, r3);
+    r6 = Uhadd8(r6, kRound);
+    fp = Uqsub8(r1, r2);
+    r6 = Uhadd8(r6, kRound);
+    r1 = Uqsub8(r2, r1);
+    r7 = Uqsub8(r6, kHalf);
+    r6 = Uqsub8(kHalf, r6);
+    u32 sl = Uqadd8(r5, r7);
+    const u32 blend1 = Uadd8(r1, fp);
+    sl = Uqsub8(sl, r6);
+    fp = Uqsub8(r5, r7);
+    r5 = Uqsub8(r3, r4);
+    fp = Uqadd8(fp, r6);
+    r4 = Uqsub8(r4, r3);
+
+    // 0x00167778..0x00167780: where the absolute lane distance between C and
+    // A reaches threshold B, keep the packed source vector (A for `sl`, B for
+    // `fp`) instead of the blended value.
+    u32 mask = Ssub8GeMask(blend1, threshold_b);
+    sl = Sel(mask, r2, sl);
+    fp = Sel(mask, r3, fp);
+
+    // 0x00167784..0x00167798: same test for the distance between D and B.
+    const u32 blend2 = Uadd8(r4, r5);
+    r5 = Uqsub8(r2, r3);
+    r6 = Uqsub8(r3, r2);
+    mask = Ssub8GeMask(blend2, threshold_b);
+    sl = Sel(mask, r2, sl);
+    fp = Sel(mask, r3, fp);
+
+    // 0x0016779C..0x001677A8: final test of the distance between A and B with
+    // threshold A.
+    const u32 blend3 = Uadd8(r5, r6);
+    mask = Ssub8GeMask(blend3, threshold_a);
+    sl = Sel(mask, r2, sl);
+    fp = Sel(mask, r3, fp);
+
+    // 0x001677AC..0x001677E0: one byte per plane from each result word.
+    for (u32 plane = 0; plane < 4; ++plane) {
+        base[plane * 0x200 + 7] = static_cast<u8>(sl >> (8 * plane));
+        base[plane * 0x200 + 8] = static_cast<u8>(fp >> (8 * plane));
+    }
+}
+
+// The original hands its argument back in r0 (`pop {r0, pc}`) and does not
+// preserve r4-r11 (it uses them as scratch without saving them).
+__attribute__((always_inline)) inline u8* RowFilter(u8* state) {
+    u32 cols = LoadWord(state + 8);
+    u32 rows = LoadWord(state + 0xc);
+    const u32 threshold_a = ReplicateByte(LoadWord(state + 0x10));
+    const u32 threshold_b = ReplicateByte(LoadWord(state + 0x14));
+    u8* base = reinterpret_cast<u8*>(static_cast<size_t>(LoadWord(state + 4)));
+
+    // 0x001676AC..0x001676D0.
+    u32 counter = cols - 0x20;
+    const u32 saved_counter = counter;  // slot [sp+4], never updated
+    if (static_cast<s32>(counter) <= 0) {
+        // 0x00167C7C: narrow widths restart from columns - 8 bytes and step
+        // one 8-byte group at a time without the 0x20-byte chunk loop.
+        u32 tail = cols - 8;
+        const u32 saved_tail = tail;
+        for (;;) {
+            do {
+                FilterGroup(base, threshold_b, threshold_a);
+                base += 8;
+                tail -= 8;
+            } while (static_cast<s32>(tail) > 0);
+            base += 0x800;  // 0x00167DAC
+            rows -= 4;
+            if (rows == 0) {
+                return state;
+            }
+            base -= saved_tail;  // 0x00167DB4
+            tail = saved_tail;
+        }
+    }
+
+    for (;;) {
+        // 0x001676D4..0x00167B24: four groups per 0x20-byte chunk.  The loop
+        // body runs at least once (the entry test above only rejects widths
+        // that take the narrow path).
+        do {
+            FilterGroup(base + 0x00, threshold_b, threshold_a);
+            FilterGroup(base + 0x08, threshold_b, threshold_a);
+            FilterGroup(base + 0x10, threshold_b, threshold_a);
+            FilterGroup(base + 0x18, threshold_b, threshold_a);
+            base += 0x20;
+            counter -= 0x20;
+        } while (static_cast<s32>(counter) > 0);
+
+        // 0x00167B28..0x00167B30: remaining 8-byte groups, skipped when the
+        // leftover cancels exactly.
+        counter += 0x18;
+        if (counter != 0) {
+            do {
+                FilterGroup(base, threshold_b, threshold_a);
+                base += 8;
+                counter -= 8;
+            } while (static_cast<s32>(counter) > 0);
+        }
+
+        // 0x00167C54..0x00167C70: advance to the next four-row block.
+        base += 0x7E8;  // 0x800 - 0x18
+        rows -= 4;
+        if (rows == 0) {
+            return state;
+        }
+        base -= saved_counter;
+        counter = saved_counter;
+    }
+}
+
+}  // namespace
 
 // DECOMP_FUNC(0x00167694, 1848)
-extern "C" __attribute__((naked)) void func_00167694() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        "subs r2, r2, #0x20\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        ".word 0xe51fc030\n"
-        ".word 0xe51fe030\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        "ble .L_00167c7c\n"
-        ".L_001676d4:\n"
-        "pld [r0, #0x20]\n"
-        "ldr r2, [r0, #0x204]\n"
-        "ldr r6, [r0, #0x208]\n"
-        "ldr r4, [r0, #0x604]\n"
-        "ldr fp, [r0, #0x608]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x404]\n"
-        "ldr sl, [r0, #0x408]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x607]\n"
-        "strb fp, [r0, #0x608]\n"
-        "pld [r0, #0x220]\n"
-        "ldr r2, [r0, #0x20c]\n"
-        "ldr r6, [r0, #0x210]\n"
-        "ldr r4, [r0, #0x60c]\n"
-        "ldr fp, [r0, #0x610]\n"
-        "ldr r1, [r0, #0xc]\n"
-        "ldr r5, [r0, #0x10]\n"
-        "ldr r3, [r0, #0x40c]\n"
-        "ldr sl, [r0, #0x410]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0xf]\n"
-        "strb fp, [r0, #0x10]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x20f]\n"
-        "strb fp, [r0, #0x210]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x40f]\n"
-        "strb fp, [r0, #0x410]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x60f]\n"
-        "strb fp, [r0, #0x610]\n"
-        "pld [r0, #0x420]\n"
-        "ldr r2, [r0, #0x214]\n"
-        "ldr r6, [r0, #0x218]\n"
-        "ldr r4, [r0, #0x614]\n"
-        "ldr fp, [r0, #0x618]\n"
-        "ldr r1, [r0, #0x14]\n"
-        "ldr r5, [r0, #0x18]\n"
-        "ldr r3, [r0, #0x414]\n"
-        "ldr sl, [r0, #0x418]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x17]\n"
-        "strb fp, [r0, #0x18]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x217]\n"
-        "strb fp, [r0, #0x218]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x417]\n"
-        "strb fp, [r0, #0x418]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x617]\n"
-        "strb fp, [r0, #0x618]\n"
-        "pld [r0, #0x640]\n"
-        "ldr r2, [r0, #0x21c]\n"
-        "ldr r6, [r0, #0x220]\n"
-        "ldr r4, [r0, #0x61c]\n"
-        "ldr fp, [r0, #0x620]\n"
-        "ldr r1, [r0, #0x1c]\n"
-        "ldr r5, [r0, #0x20]\n"
-        "ldr r3, [r0, #0x41c]\n"
-        "ldr sl, [r0, #0x420]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #0x1f]\n"
-        "strb fp, [r0, #0x20]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x21f]\n"
-        "strb fp, [r0, #0x220]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x41f]\n"
-        "strb fp, [r0, #0x420]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x61f]\n"
-        "strb fp, [r0, #0x620]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_001676d4\n"
-        "adds r1, r1, #0x18\n"
-        "strne r1, [sp]\n"
-        "beq .L_00167c54\n"
-        ".L_00167b34:\n"
-        "ldr r2, [r0, #0x204]\n"
-        "ldr r6, [r0, #0x208]\n"
-        "ldr r4, [r0, #0x604]\n"
-        "ldr fp, [r0, #0x608]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x404]\n"
-        "ldr sl, [r0, #0x408]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x607]\n"
-        "strb fp, [r0, #0x608]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00167b34\n"
-        ".L_00167c54:\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x800\n"
-        "sub r0, r0, #0x18\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_001676d4\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-        ".L_00167c7c:\n"
-        "add r2, r2, #0x18\n"
-        "str r2, [sp]\n"
-        "str r2, [sp, #4]\n"
-        ".L_00167c88:\n"
-        "ldr r2, [r0, #0x204]\n"
-        "ldr r6, [r0, #0x208]\n"
-        "ldr r4, [r0, #0x604]\n"
-        "ldr fp, [r0, #0x608]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r5, [r0, #8]\n"
-        "ldr r3, [r0, #0x404]\n"
-        "ldr sl, [r0, #0x408]\n"
-        "pkhtb r4, r4, r2, asr #0x10\n"
-        "pkhtb r3, r3, r1, asr #0x10\n"
-        "pkhbt r6, r6, fp, lsl #0x10\n"
-        "pkhbt r5, r5, sl, lsl #0x10\n"
-        "uxtb16 r2, r4\n"
-        "uxtb16 r1, r3\n"
-        "orr r1, r1, r2, lsl #8\n"
-        "uxtb16 r4, r4, ror #8\n"
-        "uxtb16 r3, r3, ror #8\n"
-        "orr r2, r3, r4, lsl #8\n"
-        "uxtb16 r4, r6\n"
-        "uxtb16 r3, r5\n"
-        "orr r3, r3, r4, lsl #8\n"
-        "uxtb16 r6, r6, ror #8\n"
-        "uxtb16 r5, r5, ror #8\n"
-        "orr r4, r5, r6, lsl #8\n"
-        "mvn r6, r4\n"
-        "uhadd8 r6, r6, r1\n"
-        "uhadd8 r5, r2, r3\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 fp, r1, r2\n"
-        "uhadd8 r6, r6, ip\n"
-        "uqsub8 r1, r2, r1\n"
-        "uqsub8 r7, r6, lr\n"
-        "uqsub8 r6, lr, r6\n"
-        "uqadd8 sl, r5, r7\n"
-        "uadd8 r1, r1, fp\n"
-        "uqsub8 sl, sl, r6\n"
-        "uqsub8 fp, r5, r7\n"
-        "uqsub8 r5, r3, r4\n"
-        "uqadd8 fp, fp, r6\n"
-        "uqsub8 r4, r4, r3\n"
-        "ssub8 r1, r1, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r4, r4, r5\n"
-        "uqsub8 r5, r2, r3\n"
-        "uqsub8 r6, r3, r2\n"
-        "ssub8 r4, r4, sb\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "uadd8 r5, r5, r6\n"
-        "ssub8 r5, r5, r8\n"
-        "sel sl, r2, sl\n"
-        "sel fp, r3, fp\n"
-        "strb sl, [r0, #7]\n"
-        "strb fp, [r0, #8]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x207]\n"
-        "strb fp, [r0, #0x208]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x407]\n"
-        "strb fp, [r0, #0x408]\n"
-        "lsr sl, sl, #8\n"
-        "lsr fp, fp, #8\n"
-        "strb sl, [r0, #0x607]\n"
-        "strb fp, [r0, #0x608]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #8\n"
-        "subs r1, r1, #8\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00167c88\n"
-        "ldrd r2, r3, [sp, #4]\n"
-        "add r0, r0, #0x800\n"
-        "subs r3, r3, #4\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #8]\n"
-        "bne .L_00167c88\n"
-        "add sp, sp, #0xc\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" u8* func_00167694(void* state) {
+    return RowFilter(static_cast<u8*>(state));
 }
+
+// ---------------------------------------------------------------------------
+// 0x00167DCC: the same four-centre-row edge kernel as 0x001602DC, laid out for
+// a 0x200-byte row pitch and a 0x1000-byte band pitch instead of 0x400/0x2000.
+// The original starts at base + 0x1000 and filters `width_bytes` bytes of each
+// band, reading six rows at centre{-0x600,-0x400,-0x200,0,+0x200,+0x400} and
+// rewriting only the four middle rows in the fixed order -0x400, -0x200, 0,
+// +0x200.  The per-lane packed arithmetic is shared with 0x001602DC and lives
+// in filter_four_centre_rows above.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kEdge200ChunkBytes = 0x20u;   // eight 4-byte lanes per chunk
+constexpr u32 kEdge200TailBytes = 0x10u;    // four trailing lanes on exact zero
+constexpr u32 kEdge200LaneBytes = 4u;
+constexpr u32 kEdge200WidthBias = 0x10u;    // horizontal counter bias
+constexpr u32 kEdge200HeightBias = 8u;      // vertical counter bias
+constexpr u32 kEdge200HeightStep = 8u;      // vertical counter step
+constexpr u32 kEdge200RowStride = 0x200u;   // distance between filtered rows
+constexpr u32 kEdge200BandBytes = 0x1000u;  // distance between bands
+
+// Filter the 4-byte lane at `centre + lane`: load the six rows in the original
+// order, then write back the four middle rows.
+__attribute__((always_inline)) inline void FilterEdgeRows200(
+    u32 centre, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 outer_above = load_word(centre - 3u * kEdge200RowStride + lane);
+    const u32 inner_above = load_word(centre - 2u * kEdge200RowStride + lane);
+    const u32 centre_low = load_word(centre - kEdge200RowStride + lane);
+    const u32 centre_high = load_word(centre + lane);
+    const u32 inner_below = load_word(centre + kEdge200RowStride + lane);
+    const u32 outer_below = load_word(centre + 2u * kEdge200RowStride + lane);
+
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(centre - 2u * kEdge200RowStride + lane, output.inner_above);
+    store_word(centre - kEdge200RowStride + lane, output.centre_low);
+    store_word(centre + lane, output.centre_high);
+    store_word(centre + kEdge200RowStride + lane, output.inner_below);
+}
+
+}  // namespace
 
 // DECOMP_FUNC(0x00167dcc, 2996)
-extern "C" __attribute__((naked)) void func_00167dcc() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "ldr r0, [r0, #4]\n"
-        ".word 0xe51f4760\n"
-        ".word 0xe51f5760\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x1000\n"
-        "str r2, [sp, #-4]!\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_00167e14:\n"
-        "ldr r6, [r0, #-0x600]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0, #-0x200]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x5e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x400]\n"
-        "str r5, [r0, #-0x200]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x200]\n"
-        "ldr r6, [r0, #-0x5fc]\n"
-        "ldr r1, [r0, #-0x3fc]\n"
-        "ldr r2, [r0, #-0x1fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x204]\n"
-        "ldr r7, [r0, #0x404]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x3e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3fc]\n"
-        "str r5, [r0, #-0x1fc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x204]\n"
-        "ldr r6, [r0, #-0x5f8]\n"
-        "ldr r1, [r0, #-0x3f8]\n"
-        "ldr r2, [r0, #-0x1f8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x208]\n"
-        "ldr r7, [r0, #0x408]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x1e0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3f8]\n"
-        "str r5, [r0, #-0x1f8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x208]\n"
-        "ldr r6, [r0, #-0x5f4]\n"
-        "ldr r1, [r0, #-0x3f4]\n"
-        "ldr r2, [r0, #-0x1f4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x20c]\n"
-        "ldr r7, [r0, #0x40c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x20]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3f4]\n"
-        "str r5, [r0, #-0x1f4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x20c]\n"
-        "ldr r6, [r0, #-0x5f0]\n"
-        "ldr r1, [r0, #-0x3f0]\n"
-        "ldr r2, [r0, #-0x1f0]\n"
-        "ldr r3, [r0, #0x10]\n"
-        "ldr r4, [r0, #0x210]\n"
-        "ldr r7, [r0, #0x410]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x220]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3f0]\n"
-        "str r5, [r0, #-0x1f0]\n"
-        "str ip, [r0, #0x10]\n"
-        "str r7, [r0, #0x210]\n"
-        "ldr r6, [r0, #-0x5ec]\n"
-        "ldr r1, [r0, #-0x3ec]\n"
-        "ldr r2, [r0, #-0x1ec]\n"
-        "ldr r3, [r0, #0x14]\n"
-        "ldr r4, [r0, #0x214]\n"
-        "ldr r7, [r0, #0x414]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x420]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3ec]\n"
-        "str r5, [r0, #-0x1ec]\n"
-        "str ip, [r0, #0x14]\n"
-        "str r7, [r0, #0x214]\n"
-        "ldr r6, [r0, #-0x5e8]\n"
-        "ldr r1, [r0, #-0x3e8]\n"
-        "ldr r2, [r0, #-0x1e8]\n"
-        "ldr r3, [r0, #0x18]\n"
-        "ldr r4, [r0, #0x218]\n"
-        "ldr r7, [r0, #0x418]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3e8]\n"
-        "str r5, [r0, #-0x1e8]\n"
-        "str ip, [r0, #0x18]\n"
-        "str r7, [r0, #0x218]\n"
-        "ldr r6, [r0, #-0x5e4]\n"
-        "ldr r1, [r0, #-0x3e4]\n"
-        "ldr r2, [r0, #-0x1e4]\n"
-        "ldr r3, [r0, #0x1c]\n"
-        "ldr r4, [r0, #0x21c]\n"
-        "ldr r7, [r0, #0x41c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3e4]\n"
-        "str r5, [r0, #-0x1e4]\n"
-        "str ip, [r0, #0x1c]\n"
-        "str r7, [r0, #0x21c]\n"
-        "ldr r1, [sp]\n"
-        "add r0, r0, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00167e14\n"
-        "blt .L_00168958\n"
-        "ldr r6, [r0, #-0x600]\n"
-        "ldr r1, [r0, #-0x400]\n"
-        "ldr r2, [r0, #-0x200]\n"
-        "ldr r3, [r0]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x400]\n"
-        "str r5, [r0, #-0x200]\n"
-        "str ip, [r0]\n"
-        "str r7, [r0, #0x200]\n"
-        "ldr r6, [r0, #-0x5fc]\n"
-        "ldr r1, [r0, #-0x3fc]\n"
-        "ldr r2, [r0, #-0x1fc]\n"
-        "ldr r3, [r0, #4]\n"
-        "ldr r4, [r0, #0x204]\n"
-        "ldr r7, [r0, #0x404]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3fc]\n"
-        "str r5, [r0, #-0x1fc]\n"
-        "str ip, [r0, #4]\n"
-        "str r7, [r0, #0x204]\n"
-        "ldr r6, [r0, #-0x5f8]\n"
-        "ldr r1, [r0, #-0x3f8]\n"
-        "ldr r2, [r0, #-0x1f8]\n"
-        "ldr r3, [r0, #8]\n"
-        "ldr r4, [r0, #0x208]\n"
-        "ldr r7, [r0, #0x408]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3f8]\n"
-        "str r5, [r0, #-0x1f8]\n"
-        "str ip, [r0, #8]\n"
-        "str r7, [r0, #0x208]\n"
-        "ldr r6, [r0, #-0x5f4]\n"
-        "ldr r1, [r0, #-0x3f4]\n"
-        "ldr r2, [r0, #-0x1f4]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr r4, [r0, #0x20c]\n"
-        "ldr r7, [r0, #0x40c]\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, r8\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r0, #-0x3f4]\n"
-        "str r5, [r0, #-0x1f4]\n"
-        "str ip, [r0, #0xc]\n"
-        "str r7, [r0, #0x20c]\n"
-        "add r0, r0, #0x10\n"
-        ".L_00168958:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x1000\n"
-        "sub r0, r0, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_00167e14\n"
-        "add sp, sp, #0x14\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_00167dcc(void* config_pointer) {
+    EdgeFilterConfig* const config =
+        static_cast<EdgeFilterConfig*>(config_pointer);
+
+    const u32 width_counter = config->width_bytes - kEdge200WidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->height_bytes - kEdge200HeightBias;
+    u32 address = config->base + kEdge200BandBytes;
+    u32 inner = width_counter;
+
+    for (;;) {
+        for (;;) {
+            // 0x00167E14..0x0016859C: eight 4-byte lanes per 0x20-byte chunk.
+            // The original issues `pld` hints here (non-semantic).
+            for (u32 lane = 0; lane < kEdge200ChunkBytes;
+                 lane += kEdge200LaneBytes) {
+                FilterEdgeRows200(address, lane, threshold_a, threshold_b);
+            }
+            address += kEdge200ChunkBytes;
+            inner -= kEdge200ChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            if (static_cast<s32>(inner) == 0) {
+                // 0x001685A4..0x00168954: counter landed exactly on zero, so
+                // the four trailing lanes are filtered as well.
+                for (u32 lane = 0; lane < kEdge200TailBytes;
+                     lane += kEdge200LaneBytes) {
+                    FilterEdgeRows200(address, lane, threshold_a, threshold_b);
+                }
+                address += kEdge200TailBytes;
+            }
+            break;
+        }
+
+        // 0x00168958..0x00168978: advance one band and re-arm or leave.
+        address += kEdge200BandBytes;
+        address -= kEdge200TailBytes;
+        band_counter -= kEdge200HeightStep;
+        if (band_counter != 0) {
+            address -= width_counter;
+            inner = width_counter;
+            continue;
+        }
+        break;
+    }
+
+    return config_pointer;
 }
 
+// ---------------------------------------------------------------------------
+// 0x00169840: the 8-row band deblocker.  It first copies the top and bottom
+// four rows of the frame (0x200-byte row pitch) verbatim, then walks a
+// 0x1000-byte band grid.  Each 4-byte lane loads eight source rows (-4..+3)
+// relative to the band base, copies rows -4, -3, +2 and +3 unchanged and
+// rewrites rows -2..+1 with the same four-centre-row kernel as
+// 0x001602DC / 0x00167DCC (shared `filter_four_centre_rows`, unsigned
+// `usub8` selects, thresholds expanded by a prefix OR).
+//
+// The horizontal counter starts at width_bytes - 0x10.  One full 0x20-byte
+// chunk is always processed; the chunk loop repeats while the signed counter
+// stays positive, filters the four trailing lanes (0x10 bytes) when it lands
+// exactly on zero, and skips them when it goes negative.  The vertical counter
+// starts at height_bytes - 8, steps by 8 per 0x1000-byte band and stops at
+// zero.  The two constants 0x01010101 / 0x20202020 live in the preceding
+// routine's literal pool at 0x00169838 / 0x0016983C and are reproduced
+// directly here.
+//
+// ABI: the original saves only {r0, lr}, clobbers r4-r11 (the same ABI
+// violation as the sibling filters) and returns its argument in r0.  The C++
+// candidate is a normal AAPCS function and preserves the callee-saved set.
+// ---------------------------------------------------------------------------
+namespace {
+
+constexpr u32 kCopyFilterRowStride = 0x200u;   // bytes between rows
+constexpr u32 kCopyFilterBandBytes = 0x1000u;  // bytes between 8-row bands
+constexpr u32 kCopyFilterChunkBytes = 0x20u;   // eight 4-byte lanes
+constexpr u32 kCopyFilterTailBytes = 0x10u;    // four trailing lanes
+constexpr u32 kCopyFilterLaneBytes = 4u;
+constexpr u32 kCopyFilterWidthBias = 0x10u;    // horizontal counter bias
+constexpr u32 kCopyFilterHeightBias = 8u;      // vertical counter bias
+constexpr u32 kCopyFilterHeightStep = 8u;      // vertical counter step
+constexpr u32 kCopyFilterCopiedRows = 4u;      // copied top/bottom rows
+
+// Six-word input record: two buffer addresses, geometry and two thresholds.
+struct CopyFilterConfig {
+    u32 src;           // +0x00: source buffer address
+    u32 dst;           // +0x04: destination buffer address
+    u32 width_bytes;   // +0x08: bytes per row / horizontal extent
+    u32 height_bytes;  // +0x0C: row count
+    u32 threshold_a;   // +0x10: prefix-OR expanded
+    u32 threshold_b;   // +0x14: prefix-OR expanded
+};
+
+static_assert(sizeof(CopyFilterConfig) == 0x18, "copy filter config layout");
+
+// 0x00169854..0x0016987C and 0x001698C4..0x00169910: copy one row in
+// 0x20-byte chunks.  All eight words of a chunk are loaded before any store
+// (the original uses four ldrd / four strd pairs); a non-positive size still
+// copies one chunk, matching the do/while shape.  The caller advances by
+// kCopyFilterRowStride, which is exactly what the original's pointer fix-up
+// collapses to for every size.
+inline void copy_row_chunks(u32 src, u32 dst, u32 size) {
+    u32 remaining = size;
+    do {
+        const u32 w0 = load_word(src + 0x00);
+        const u32 w1 = load_word(src + 0x04);
+        const u32 w2 = load_word(src + 0x08);
+        const u32 w3 = load_word(src + 0x0C);
+        const u32 w4 = load_word(src + 0x10);
+        const u32 w5 = load_word(src + 0x14);
+        const u32 w6 = load_word(src + 0x18);
+        const u32 w7 = load_word(src + 0x1C);
+        store_word(dst + 0x18, w6);
+        store_word(dst + 0x1C, w7);
+        store_word(dst + 0x10, w4);
+        store_word(dst + 0x14, w5);
+        store_word(dst + 0x08, w2);
+        store_word(dst + 0x0C, w3);
+        store_word(dst + 0x00, w0);
+        store_word(dst + 0x04, w1);
+        src += kCopyFilterChunkBytes;
+        dst += kCopyFilterChunkBytes;
+        remaining -= kCopyFilterChunkBytes;
+    } while (static_cast<s32>(remaining) > 0);
+}
+
+// One 4-byte lane of the 8-row band kernel.  Loads happen in the original
+// order (the outer-below side first; the two outer copies are stored before
+// the outer-above side is read), then rows -2..+1 are filtered.
+__attribute__((always_inline)) inline void filter_band_lane(
+    u32 src, u32 dst, u32 lane, u32 threshold_a, u32 threshold_b) {
+    const u32 outer_below2 = load_word(src + 0x600 + lane);  // row +3, copied
+    const u32 outer_below = load_word(src + 0x400 + lane);   // row +2, copied
+    const u32 inner_below = load_word(src + 0x200 + lane);   // row +1, filtered
+    const u32 centre_high = load_word(src + lane);           // row  0, filtered
+    store_word(dst + 0x600 + lane, outer_below2);
+    store_word(dst + 0x400 + lane, outer_below);
+    const u32 outer_above2 = load_word(src - 0x800 + lane);  // row -4, copied
+    const u32 outer_above = load_word(src - 0x600 + lane);   // row -3, copied
+    const u32 inner_above = load_word(src - 0x400 + lane);   // row -2, filtered
+    const u32 centre_low = load_word(src - 0x200 + lane);    // row -1, filtered
+    store_word(dst - 0x800 + lane, outer_above2);
+    store_word(dst - 0x600 + lane, outer_above);
+
+    const FourRowOutputs output = filter_four_centre_rows(
+        outer_above, inner_above, centre_low, centre_high, inner_below,
+        outer_below, threshold_a, threshold_b);
+
+    store_word(dst - 0x400 + lane, output.inner_above);
+    store_word(dst - 0x200 + lane, output.centre_low);
+    store_word(dst + lane, output.centre_high);
+    store_word(dst + 0x200 + lane, output.inner_below);
+}
+
+}  // namespace
+
 // DECOMP_FUNC(0x00169840, 3668)
-extern "C" __attribute__((naked)) void func_00169840() {
-    asm volatile(
-        "push {r0, lr}\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "ldr r3, [r0, #8]\n"
-        "mov ip, #4\n"
-        ".L_00169854:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_00169854\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x200\n"
-        "add r2, r2, #0x200\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_00169854\n"
-        "ldr r4, [r0, #0xc]\n"
-        "ldr r1, [r0]\n"
-        "ldr r2, [r0, #4]\n"
-        "sub r4, r4, #4\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, r4, lsl #9\n"
-        "add r2, r2, r4, lsl #9\n"
-        "mov ip, #4\n"
-        ".L_001698c4:\n"
-        "pld [r1, #0x20]\n"
-        "ldrd sl, fp, [r1, #0x18]\n"
-        "ldrd r8, sb, [r1, #0x10]\n"
-        "ldrd r6, r7, [r1, #8]\n"
-        "ldrd r4, r5, [r1], #0x20\n"
-        "strd sl, fp, [r2, #0x18]\n"
-        "strd r8, sb, [r2, #0x10]\n"
-        "strd r6, r7, [r2, #8]\n"
-        "strd r4, r5, [r2], #0x20\n"
-        "subs r3, r3, #0x20\n"
-        "bgt .L_001698c4\n"
-        "add r1, r1, r3\n"
-        "add r2, r2, r3\n"
-        "ldr r3, [r0, #8]\n"
-        "add r1, r1, #0x200\n"
-        "add r2, r2, #0x200\n"
-        "sub r1, r1, r3\n"
-        "sub r2, r2, r3\n"
-        "subs ip, ip, #1\n"
-        "bne .L_001698c4\n"
-        "ldr r8, [r0, #0x10]\n"
-        "ldr r2, [r0, #8]\n"
-        "ldr r3, [r0, #0xc]\n"
-        "ldr sb, [r0, #0x14]\n"
-        "orr r8, r8, r8, lsl #8\n"
-        "orr r8, r8, r8, lsl #16\n"
-        "str r8, [sp, #-4]!\n"
-        "ldr r8, [r0, #4]\n"
-        "ldr r0, [r0]\n"
-        ".word 0xe51f4108\n"
-        ".word 0xe51f5108\n"
-        "sub r3, r3, #8\n"
-        "sub r2, r2, #0x10\n"
-        "strd r2, r3, [sp, #-8]!\n"
-        "strd r4, r5, [sp, #-8]!\n"
-        "add r0, r0, #0x1000\n"
-        "add r8, r8, #0x1000\n"
-        "str r2, [sp, #-4]!\n"
-        "orr sb, sb, sb, lsl #8\n"
-        "orr sb, sb, sb, lsl #16\n"
-        ".L_00169964:\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x600]\n"
-        "str r7, [r8, #0x400]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x600]\n"
-        "str r6, [r8, #-0x400]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x7c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x400]\n"
-        "str r5, [r8, #-0x200]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x200]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x604]\n"
-        "str r7, [r8, #0x404]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5fc]\n"
-        "str r6, [r8, #-0x3fc]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x5c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3fc]\n"
-        "str r5, [r8, #-0x1fc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x204]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x608]\n"
-        "str r7, [r8, #0x408]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5f8]\n"
-        "str r6, [r8, #-0x3f8]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x3c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3f8]\n"
-        "str r5, [r8, #-0x1f8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x208]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x60c]\n"
-        "str r7, [r8, #0x40c]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5f4]\n"
-        "str r6, [r8, #-0x3f4]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #-0x1c0]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3f4]\n"
-        "str r5, [r8, #-0x1f4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x20c]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x610]\n"
-        "str r7, [r8, #0x410]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5f0]\n"
-        "str r6, [r8, #-0x3f0]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x40]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3f0]\n"
-        "str r5, [r8, #-0x1f0]\n"
-        "str ip, [r8, #0x10]\n"
-        "str r7, [r8, #0x210]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x614]\n"
-        "str r7, [r8, #0x414]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5ec]\n"
-        "str r6, [r8, #-0x3ec]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x240]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3ec]\n"
-        "str r5, [r8, #-0x1ec]\n"
-        "str ip, [r8, #0x14]\n"
-        "str r7, [r8, #0x214]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x618]\n"
-        "str r7, [r8, #0x418]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5e8]\n"
-        "str r6, [r8, #-0x3e8]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x440]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3e8]\n"
-        "str r5, [r8, #-0x1e8]\n"
-        "str ip, [r8, #0x18]\n"
-        "str r7, [r8, #0x218]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x61c]\n"
-        "str r7, [r8, #0x41c]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5e4]\n"
-        "str r6, [r8, #-0x3e4]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "pld [r0, #0x640]\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3e4]\n"
-        "str r5, [r8, #-0x1e4]\n"
-        "str ip, [r8, #0x1c]\n"
-        "str r7, [r8, #0x21c]\n"
-        "ldr r1, [sp]\n"
-        "add r8, r8, #0x20\n"
-        "subs r1, r1, #0x20\n"
-        "strgt r1, [sp]\n"
-        "bgt .L_00169964\n"
-        "blt .L_0016a660\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x600]\n"
-        "str r7, [r8, #0x400]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x600]\n"
-        "str r6, [r8, #-0x400]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x400]\n"
-        "str r5, [r8, #-0x200]\n"
-        "str ip, [r8]\n"
-        "str r7, [r8, #0x200]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x604]\n"
-        "str r7, [r8, #0x404]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5fc]\n"
-        "str r6, [r8, #-0x3fc]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3fc]\n"
-        "str r5, [r8, #-0x1fc]\n"
-        "str ip, [r8, #4]\n"
-        "str r7, [r8, #0x204]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x608]\n"
-        "str r7, [r8, #0x408]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5f8]\n"
-        "str r6, [r8, #-0x3f8]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3f8]\n"
-        "str r5, [r8, #-0x1f8]\n"
-        "str ip, [r8, #8]\n"
-        "str r7, [r8, #0x208]\n"
-        "ldr fp, [r0, #0x600]\n"
-        "ldr r7, [r0, #0x400]\n"
-        "ldr r4, [r0, #0x200]\n"
-        "ldr r3, [r0], #-0x200\n"
-        "str fp, [r8, #0x60c]\n"
-        "str r7, [r8, #0x40c]\n"
-        "sub r8, r8, #0x200\n"
-        "ldr sl, [r0, #-0x600]\n"
-        "ldr r6, [r0, #-0x400]\n"
-        "ldr r1, [r0, #-0x200]\n"
-        "ldr r2, [r0], #0x204\n"
-        "str sl, [r8, #-0x5f4]\n"
-        "str r6, [r8, #-0x3f4]\n"
-        "add r8, r8, #0x200\n"
-        "uhadd8 ip, r2, r3\n"
-        "uqsub8 sl, r6, r2\n"
-        "uqsub8 fp, r2, r6\n"
-        "uhadd8 r6, ip, r6\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r6, r1, r6\n"
-        "uqsub8 r5, r7, r3\n"
-        "uqsub8 fp, r3, r7\n"
-        "ldr lr, [sp, #4]\n"
-        "mvn sl, r4\n"
-        "uhadd8 sl, sl, r1\n"
-        "uhadd8 r7, ip, r7\n"
-        "uhadd8 sl, sl, lr\n"
-        "uadd8 r5, r5, fp\n"
-        "uhadd8 sl, sl, lr\n"
-        "ldr lr, [sp, #8]\n"
-        "usub8 r5, r5, sb\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, sl, lr\n"
-        "uqsub8 sl, lr, sl\n"
-        "uqadd8 r5, ip, fp\n"
-        "uqsub8 ip, ip, fp\n"
-        "uqsub8 r5, r5, sl\n"
-        "uqadd8 ip, ip, sl\n"
-        "uqsub8 sl, r1, r2\n"
-        "uqsub8 fp, r2, r1\n"
-        "uqsub8 lr, r3, r4\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "uqsub8 fp, r4, r3\n"
-        "uqsub8 sl, r2, r3\n"
-        "uadd8 lr, lr, fp\n"
-        "usub8 lr, lr, sb\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "ldr lr, [sp, #0x14]\n"
-        "uqsub8 fp, r3, r2\n"
-        "uadd8 sl, sl, fp\n"
-        "usub8 sl, sl, lr\n"
-        "sel r5, r2, r5\n"
-        "sel ip, r3, ip\n"
-        "sel r6, r1, r6\n"
-        "sel r7, r4, r7\n"
-        "str r6, [r8, #-0x3f4]\n"
-        "str r5, [r8, #-0x1f4]\n"
-        "str ip, [r8, #0xc]\n"
-        "str r7, [r8, #0x20c]\n"
-        "add r8, r8, #0x10\n"
-        ".L_0016a660:\n"
-        "ldrd r2, r3, [sp, #0xc]\n"
-        "add r0, r0, #0x1000\n"
-        "add r8, r8, #0x1000\n"
-        "sub r0, r0, #0x10\n"
-        "sub r8, r8, #0x10\n"
-        "subs r3, r3, #8\n"
-        "subne r0, r0, r2\n"
-        "subne r8, r8, r2\n"
-        "strne r2, [sp]\n"
-        "strne r3, [sp, #0x10]\n"
-        "bne .L_00169964\n"
-        "add sp, sp, #0x18\n"
-        "pop {r0, pc}\n"
-    );
+extern "C" void* func_00169840(void* state_pointer) {
+    CopyFilterConfig* const config =
+        static_cast<CopyFilterConfig*>(state_pointer);
+
+    const u32 src_base = config->src;
+    const u32 dst_base = config->dst;
+    const u32 width_bytes = config->width_bytes;
+
+    // 0x00169854..0x001698A0: copy the first four rows.
+    u32 src = src_base;
+    u32 dst = dst_base;
+    for (u32 row = 0; row < kCopyFilterCopiedRows; ++row) {
+        copy_row_chunks(src, dst, width_bytes);
+        src += kCopyFilterRowStride;
+        dst += kCopyFilterRowStride;
+    }
+
+    // 0x001698A4..0x00169910: copy the last four rows.
+    const u32 last_rows_offset =
+        (config->height_bytes - kCopyFilterCopiedRows) << 9;  // * 0x200
+    src = src_base + last_rows_offset;
+    dst = dst_base + last_rows_offset;
+    for (u32 row = 0; row < kCopyFilterCopiedRows; ++row) {
+        copy_row_chunks(src, dst, width_bytes);
+        src += kCopyFilterRowStride;
+        dst += kCopyFilterRowStride;
+    }
+
+    // 0x00169914..0x0016A688: filter the 8-row bands from base + 0x1000.
+    const u32 width_counter = width_bytes - kCopyFilterWidthBias;
+    const u32 threshold_a = prefix_or_bytes(config->threshold_a);
+    const u32 threshold_b = prefix_or_bytes(config->threshold_b);
+    u32 band_counter = config->height_bytes - kCopyFilterHeightBias;
+    src = src_base + kCopyFilterBandBytes;
+    dst = dst_base + kCopyFilterBandBytes;
+    u32 inner = width_counter;
+
+    for (;;) {
+        for (;;) {
+            for (u32 lane = 0; lane < kCopyFilterChunkBytes;
+                 lane += kCopyFilterLaneBytes) {
+                filter_band_lane(src, dst, lane, threshold_a, threshold_b);
+            }
+            src += kCopyFilterChunkBytes;
+            dst += kCopyFilterChunkBytes;
+            inner -= kCopyFilterChunkBytes;
+            if (static_cast<s32>(inner) > 0) {
+                continue;
+            }
+            if (inner == 0u) {
+                // 0x0016A21C..0x0016A65C: exactly zero, four trailing lanes.
+                for (u32 lane = 0; lane < kCopyFilterTailBytes;
+                     lane += kCopyFilterLaneBytes) {
+                    filter_band_lane(src, dst, lane, threshold_a, threshold_b);
+                }
+                src += kCopyFilterTailBytes;
+                dst += kCopyFilterTailBytes;
+            }
+            break;
+        }
+
+        // 0x0016A660..0x0016A688: advance one band and re-arm or leave.
+        src += kCopyFilterBandBytes;
+        dst += kCopyFilterBandBytes;
+        src -= kCopyFilterTailBytes;
+        dst -= kCopyFilterTailBytes;
+        band_counter -= kCopyFilterHeightStep;
+        if (band_counter != 0u) {
+            src -= width_counter;
+            dst -= width_counter;
+            inner = width_counter;
+            continue;
+        }
+        break;
+    }
+
+    return state_pointer;
 }
 
 // DECOMP_FUNC(0x0017f624, 376)

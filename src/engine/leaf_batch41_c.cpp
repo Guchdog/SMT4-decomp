@@ -8547,1091 +8547,5215 @@ extern "C" u32 script_vm_func_00296a18(u8* ctx, u32 state) {
 }
 
 // DECOMP_FUNC(0x002a043c, 448)
-// 107 ARM instructions through unconditional pop; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void camp_func_002a043c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe59f01a4, 0xe92d47f0, 0xe5905000, 0xeb0002d7\n"
-        ".word 0xe280901c, 0xe59f1194, 0xe2850d17, 0xeb0091b4\n"
-        ".word 0xe2850c0f, 0xe2800022, 0xe3a01070, 0xe1a0a000\n"
-        ".word 0xeb008db5, 0xe2850c0f, 0xe59f1174, 0xe2800092\n"
-        ".word 0xeb008db1, 0xe3a07000, 0xe1a08007, 0xe1a04007\n"
-        ".word 0xe5950000, 0xe1a01004, 0xebfffa2a, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a000022, 0xe1a00004, 0xeb0063ad\n"
-        ".word 0xe1a06000, 0xe1d000b0, 0xebfffa13, 0xe3500000\n"
-        ".word 0xe320f000, 0x1a000004, 0xe1d600b0, 0xebfff9e7\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000015, 0xe1d900f8\n"
-        ".word 0xe3500000, 0x15d61002, 0x11500001, 0x1a000004\n"
-        ".word 0xe1d600b0, 0xe0851087, 0xe2811c05, 0xe2877001\n"
-        ".word 0xe1c10cb0, 0xe5d62002, 0xe1a01008, 0xe1a0000a\n"
-        ".word 0xebfff2db, 0xe3500000, 0xe320f000, 0x1a000004\n"
-        ".word 0xe5d60002, 0xe0851088, 0xe2811c0f, 0xe2888001\n"
-        ".word 0xe1c102b2, 0xe2840001, 0xe6ff4070, 0xe3540e4b\n"
-        ".word 0x9affffd2, 0xe59f30ac, 0xe3a02002, 0xe1a01007\n"
-        ".word 0xe2850d17, 0xfb005e6c, 0xe59fa09c, 0xe3a06000\n"
-        ".word 0xe1a04006, 0xe1a00004, 0xebfff9aa, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a000012, 0xe5d01003, 0xe3110020\n"
-        ".word 0x0a00000f, 0xe1d911d5, 0xe3510000, 0xba000003\n"
-        ".word 0xe79a1101, 0xe5d00002, 0xe1510000, 0x1a000008\n"
-        ".word 0xe6bf0074, 0xebfc03cf, 0xe3500000, 0xe320f000\n"
-        ".word 0x0a000003, 0xe0850086, 0xe2800c0f, 0xe2866001\n"
-        ".word 0xe1c049b2, 0xe2840001, 0xe6ff4070, 0xe3540f7d\n"
-        ".word 0x9affffe3, 0xe2850a01, 0xe5806384, 0xe2850a01\n"
-        ".word 0xe2800fdf, 0xe8800180, 0xe8bd87f0, 0x0043dd68\n"
-        ".word 0x00000962, 0x000003ea, 0x001f643c, 0x0040333c\n"
-    );
+//
+// Recovered contract (ARM 0x002A043C..0x002A05E4; the last 20 bytes are the
+// literal pool 0x0043DD68, 0x00000962, 0x000003EA, 0x001F643C, 0x0040333C):
+//
+//   * `work = *(u8**)0x0043DD68` (the camp manager block); `config` is the
+//     byte block returned by 0x002A0FAC.  No argument is read; the routine
+//     returns void (r0 on return is incidental).
+//   * 0x002A0448..0x002A047C: three AsdMem_Zero(ptr, size) calls, in order:
+//     work+0x5C0/0x962, work+0xF22/0x70, work+0xF92/0x3EA.  (AsdMem_Zero is
+//     2-argument; r2 at the first call is caller leftover and unused.)
+//   * 0x002A0480..0x002A053C: 0x4B1 candidate slots (u16 index, 0..0x4B0
+//     inclusive, unsigned bound).  Per slot `i`:
+//       - skip when 0x0029ED44(*work, (u16)i) is zero (its first argument is
+//         loaded from work+0 and ignored by the callee);
+//       - `entry = 0x002B9364(i)` is dereferenced unconditionally;
+//       - `id = *(u16*)entry`; skip when 0x0029ED08(id)==0 AND
+//         0x0029EC6C(id)==0 (both zero);
+//       - when the signed-16 word config+0x24 is zero or equals entry[2],
+//         append `id` (u16) at work+0x5C0 + 2*count_a and bump count_a;
+//       - when 0x0029D080(work+0xF22, (s32)count_b, entry[2])==0, append the
+//         zero-extended byte entry[2] (u16) at work+0xF22+2*count_b and bump
+//         count_b.
+//   * 0x002A0540..0x002A0550: 0x002B7F08(work+0x5C0, (s32)count_a, 2,
+//     0x001F643C) sorts the candidate array (Thumb qsort-shaped entry).
+//   * 0x002A0554..0x002A05CC: 0x1F5 skill slots (u16 index, 0..0x1F4
+//     inclusive, unsigned bound).  Per slot `i`:
+//       - `info = 0x0029EC14(i)`; skip when null or when
+//         (info[3] & 0x20)==0;
+//       - re-read the signed byte config+0x31 each iteration; when it is
+//         non-negative, skip unless `((u32*)0x0040333C)[selector]` equals
+//         info[2] (word table entry versus zero-extended byte);
+//       - skip when 0x001A14E4((s32)i)==0;
+//       - otherwise append (u16)i at work+0xF92+2*count_c, bump count_c.
+//   * 0x002A05D0..0x002A05E0: store counts after the loops, in this order:
+//     u32 at work+0x1384 = count_c, u32 at work+0x137C = count_a, u32 at
+//     work+0x1380 = count_b.  All three loop bounds include their limit.
+//
+// Unresolved helpers (declared below, not reconstructed here): 0x002A0FAC,
+// 0x0029ED44, 0x002B9364, 0x0029ED08, 0x0029EC6C, 0x0029D080, 0x002B7F08,
+// 0x0029EC14, 0x001A14E4.  No indirect calls.
+
+namespace func_2a043c {
+
+// Literal pool of the original body.
+constexpr u32 kManagerSlot = 0x0043DD68;       // 0x0043DD68: camp manager ptr
+constexpr u32 kEntryCount = 0x962;             // first AsdMem_Zero size
+constexpr u32 kUniqueSlotBytes = 0x70;         // second AsdMem_Zero size
+constexpr u32 kSkillSlotBytes = 0x3EA;         // third AsdMem_Zero size
+constexpr u32 kComparator = 0x001F643C;        // qsort comparator entry
+constexpr u32 kSelectorTable = 0x0040333C;     // u32 table, signed-byte index
+
+// Manager-block layout touched by this routine.
+constexpr u32 kCandidateArray = 0x5C0;         // u16[0x4B1]
+constexpr u32 kUniqueByteArray = 0xF22;        // u16[0x38]
+constexpr u32 kSkillArray = 0xF92;             // u16[0x1F5]
+constexpr u32 kCandidateCount = 0x137C;        // u32
+constexpr u32 kUniqueByteCount = 0x1380;       // u32
+constexpr u32 kSkillCount = 0x1384;            // u32
+
+// Configuration-block fields read by this routine (block + offset).
+constexpr u32 kConfigSelectedCategory = 0x24;  // signed 16-bit
+constexpr u32 kConfigSortSelector = 0x31;      // signed 8-bit
+
+// Entry layout reported by the ARM bodies of the callees.
+constexpr u32 kEntryId = 0x00;                 // u16
+constexpr u32 kEntryCategory = 0x02;           // u8
+constexpr u32 kInfoFlags = 0x03;               // u8
+constexpr u8 kInfoAccepted = 0x20;
+
+constexpr u32 kCandidateLimit = 0x4B0;         // `cmp r4,#0x4b0` inclusive
+constexpr u32 kSkillLimit = 0x1F4;             // `cmp r4,#0x1f4` inclusive
+constexpr s32 kSortElementSize = 2;            // `mov r2,#2`
+
+}  // namespace func_2a043c
+
+// Direct callees of 0x002A043C.  engine_func_002c4b30 (AsdMem_Zero) is already
+// declared above in this translation unit.
+extern "C" u8* camp_func_002a0fac();
+extern "C" u32 camp_func_0029ed44(void* context, u16 id);
+extern "C" u8* camp_func_002b9364(u32 id);
+extern "C" u32 camp_func_0029ed08(u32 id);
+extern "C" u32 ui_func_0029ec6c(u32 entity_id);
+extern "C" u32 camp_func_0029d080(const u16* values, s32 count, u16 value);
+extern "C" void camp_func_002b7f08(void* base, s32 count, s32 element_size,
+                                   void* compare);
+extern "C" const u8* func_0029ec14(u32 skill_id);
+extern "C" u32 camp_func_001a14e4(s32 index);
+
+extern "C" void camp_func_002a043c() {
+    using namespace func_2a043c;
+
+    u8* const work = *reinterpret_cast<u8**>(kManagerSlot);
+    u8* const config = camp_func_002a0fac();
+
+    // 0x002A0448..0x002A047C: clear the three slot arrays.
+    engine_func_002c4b30(work + kCandidateArray, kEntryCount);
+    engine_func_002c4b30(work + kUniqueByteArray, kUniqueSlotBytes);
+    engine_func_002c4b30(work + kSkillArray, kSkillSlotBytes);
+
+    u16* const candidates =
+        reinterpret_cast<u16*>(work + kCandidateArray);
+    u16* const unique_bytes =
+        reinterpret_cast<u16*>(work + kUniqueByteArray);
+    u16* const skills = reinterpret_cast<u16*>(work + kSkillArray);
+
+    // 0x002A0480..0x002A053C: collect candidate ids and their unique bytes.
+    u32 candidate_count = 0;
+    u32 unique_byte_count = 0;
+    for (u32 i = 0; i <= kCandidateLimit; ++i) {
+        if (camp_func_0029ed44(*reinterpret_cast<void**>(work),
+                               static_cast<u16>(i)) == 0) {
+            continue;
+        }
+
+        const u8* const entry = camp_func_002b9364(i);
+        const u16 entry_id = *reinterpret_cast<const u16*>(entry + kEntryId);
+        if (camp_func_0029ed08(entry_id) == 0 &&
+            ui_func_0029ec6c(entry_id) == 0) {
+            continue;
+        }
+
+        // Re-read the signed category filter on every iteration, as the
+        // original does at 0x002A04D8.
+        const s16 selected_category =
+            *reinterpret_cast<const s16*>(config + kConfigSelectedCategory);
+        const u8 category = entry[kEntryCategory];
+        // Signed 16-bit word compared for equality against a zero-extended
+        // byte; both operand widths are preserved.
+        if (selected_category == 0 || selected_category == category) {
+            candidates[candidate_count] = entry_id;
+            ++candidate_count;
+        }
+        if (camp_func_0029d080(unique_bytes,
+                               static_cast<s32>(unique_byte_count),
+                               category) == 0) {
+            unique_bytes[unique_byte_count] = category;
+            ++unique_byte_count;
+        }
+    }
+
+    // 0x002A0540..0x002A0550: sort the candidate ids in place.
+    camp_func_002b7f08(
+        candidates, static_cast<s32>(candidate_count), kSortElementSize,
+        reinterpret_cast<void*>(static_cast<uintptr_t>(kComparator)));
+
+    // 0x002A0554..0x002A05CC: collect accepted skill ids.
+    u32 skill_count = 0;
+    for (u32 i = 0; i <= kSkillLimit; ++i) {
+        const u8* const info = func_0029ec14(i);
+        if (info == nullptr || (info[kInfoFlags] & kInfoAccepted) == 0) {
+            continue;
+        }
+
+        // Re-read the signed selector on every iteration, as the original does.
+        const s8 selector =
+            *reinterpret_cast<const s8*>(config + kConfigSortSelector);
+        if (selector >= 0) {
+            const u32* const table =
+                reinterpret_cast<const u32*>(kSelectorTable);
+            if (table[selector] != info[kEntryCategory]) {
+                continue;
+            }
+        }
+
+        if (camp_func_001a14e4(static_cast<s32>(i)) == 0) {
+            continue;
+        }
+        skills[skill_count] = static_cast<u16>(i);
+        ++skill_count;
+    }
+
+    // 0x002A05D0..0x002A05E0: publish the three collected counts.
+    *reinterpret_cast<u32*>(work + kSkillCount) = skill_count;
+    *reinterpret_cast<u32*>(work + kCandidateCount) = candidate_count;
+    *reinterpret_cast<u32*>(work + kUniqueByteCount) = unique_byte_count;
 }
+
+// ---------------------------------------------------------------------------
+// 0x002A37DC -- AsdPart_SetColor(part, color)
+//
+// Stores the packed 0xAARRGGBB color at part+0x64, stages its four normalized
+// channels (A, R, G, B) in the shared 0x004EA81C render block, then walks the
+// child list at part+0x8C through the +0xAC next links.  For every child it
+// multiplies the child's normalized color by the parent's staged tint and hands
+// the re-quantized packed color to the per-type hook at 0x00464110 entry +0x30.
+// There are no direct calls: every call is the indirect table slot below.
+//
+// Recovered contract (ARM 0x002A37DC..0x002A398B, literal pool at
+// 0x002A398C..0x002A399B: 1/255, 0x004EA81C, 255.0f, 0x00464110):
+//   * r0 = part, r1 = packed color (u32, no signed interpretation).  r2/r3 are
+//     scratch at entry and are not read.  `str r1,[r0,#0x64]` at 0x002A37FC is
+//     the only head-field write; the children themselves are not modified.
+//   * 0x002A37E0..0x002A383C: the lane order is byte 0 (bits 31..24) first,
+//     then bits 23..16, bits 15..8, bits 7..0; each byte is zero-extended,
+//     `vcvt.f32.u32`'d, multiplied by the float literal 0x3B808081
+//     (=1.0f/255.0f) and stored as {A,R,G,B} at 0x004EA81C+0x100.  Probes with
+//     single-lane parents (0xFF000000/0x00FF0000/0x0000FF00/0x000000FF) and a
+//     0x01020304 child reproduce lanes {1,2,3,4}.
+//   * 0x002A3840: the child list head is read once.  A null head returns
+//     immediately (`vpop`/`pop` at 0x002A3984).
+//   * 0x002A3854..0x002A38C4: per child, the same normalization of the child
+//     color at +0x64 lands at +0x100 and the parent tint is re-stored at
+//     +0x110 (it is not mutated, so it is the same four floats every pass).
+//   * 0x002A38C8..0x002A3904: the four products +0x100[i] * +0x110[i] are
+//     written back to +0x100.
+//   * 0x002A3908..0x002A3954: each product is multiplied by 255.0f
+//     (0x437F0000) and converted with `vcvt.u32.f32` (round toward zero), then
+//     re-packed as (lane0<<24)|(lane1<<16)|(lane2<<8)|lane3 with every byte
+//     masked to 0xFF; a white parent therefore round-trips 0x01020304.
+//   * 0x002A3958..0x002A3974: the type index is the zero-extended u16 at
+//     instance+4; the entry is at 0x00464110 + index*0x44 and the slot at
+//     +0x30.  A null slot is skipped; otherwise the slot is called as
+//     hook(instance->context, packed) with r0 = u32 at instance+8 and
+//     r1 = the packed color.  The return value is ignored.
+//   * 0x002A3978..0x002A3980: `next` at child+0xAC is reloaded after the hook,
+//     so a hook may safely rewrite the link.  A child's own +0x8C list is
+//     never traversed.
+//   * Return type is void.  On the empty-list path r0 still holds `part`,
+//     which is residual register state rather than a contract value.
+//
+// The f32 sequence (byte -> f32 -> *1/255 -> *parent -> *255 -> truncate) is
+// kept operation-for-operation so the truncation boundaries agree with the
+// original VFP code.  The hook signature is inferred from the only slot this
+// routine uses; the concrete targets are runtime data in the 0x00464110 table.
+// ---------------------------------------------------------------------------
+
+namespace asd_part_color_002a37dc {
+
+struct Vec4 {
+    f32 value[4];
+};
+
+/** Effect-part instance hung off a node at +0x90. */
+struct PartInstance {
+    u8  pad_00[0x04];
+    u16 type;                   // +0x04: `ldrh r2,[r0,#4]`
+    u8  pad_06[0x02];
+    void* context;              // +0x08: hook r0 argument
+};
+static_assert(offsetof(PartInstance, type) == 0x04);
+static_assert(offsetof(PartInstance, context) == 0x08);
+
+/** One effect-part node (the manager itself or a child in the +0x8C list). */
+struct PartNode {
+    u8  pad_00[0x64];
+    u32 color;                  // +0x64: `str r1,[r0,#0x64]` / `ldr r3,[r4,#0x64]`
+    u8  pad_68[0x24];           // +0x68..+0x8C
+    PartNode* children;         // +0x8C: `ldr r4,[r0,#0x8c]`
+    PartInstance* instance;     // +0x90: `ldr r0,[r4,#0x90]`
+    u8  pad_94[0x18];           // +0x94..+0xAC
+    PartNode* next;             // +0xAC: `ldr r4,[r4,#0xac]`
+};
+static_assert(offsetof(PartNode, color) == 0x64);
+static_assert(offsetof(PartNode, children) == 0x8C);
+static_assert(offsetof(PartNode, instance) == 0x90);
+static_assert(offsetof(PartNode, next) == 0xAC);
+
+/** One 0x44-byte entry of the effect-type table at 0x00464110. */
+struct TypeEntry {
+    u8 pad_00[0x30];
+    void (*set_color)(void* context, u32 color);   // +0x30
+    u8 pad_34[0x10];                               // +0x34..+0x44
+};
+static_assert(offsetof(TypeEntry, set_color) == 0x30);
+static_assert(sizeof(TypeEntry) == 0x44);
+
+/** Vector/color slots of the 0x004EA81C scratch block. */
+struct RenderState {
+    u8   pad_000[0x100];
+    Vec4 vector;                // +0x100: current normalized color
+    Vec4 color;                 // +0x110: staged parent tint
+};
+static_assert(offsetof(RenderState, vector) == 0x100);
+static_assert(offsetof(RenderState, color) == 0x110);
+
+constexpr f32 kColorInv255  = 1.0f / 255.0f;  // 0x3B808081 literal
+constexpr f32 kColorScale255 = 255.0f;        // 0x437F0000 literal
+constexpr u32 kColorByteMask = 0xFFu;
+constexpr u32 kTypeTableBase = 0x00464110u;   // literal 0x00464110
+constexpr u32 kTypeStride = 0x44;             // index*17 then lsl #2
+constexpr u32 kRenderStateBase = 0x004EA81Cu; // literal 0x004ea81c
+
+inline RenderState& render_state() {
+    return *reinterpret_cast<RenderState*>(kRenderStateBase);
+}
+
+inline TypeEntry* type_entry(u32 index) {
+    return reinterpret_cast<TypeEntry*>(kTypeTableBase + index * kTypeStride);
+}
+
+// 0x002A37E0..0x002A383C / 0x002A3864..0x002A38B0: {A,R,G,B} in 0..1,
+// lane i holding byte i counted from the most significant byte.
+inline Vec4 normalize_color(u32 color) {
+    Vec4 out;
+    out.value[0] = static_cast<f32>(color >> 24) * kColorInv255;            // A
+    out.value[1] = static_cast<f32>((color >> 16) & kColorByteMask) *
+                   kColorInv255;                                           // R
+    out.value[2] = static_cast<f32>((color >> 8) & kColorByteMask) *
+                   kColorInv255;                                           // G
+    out.value[3] = static_cast<f32>(color & kColorByteMask) *
+                   kColorInv255;                                           // B
+    return out;
+}
+
+// 0x002A3908..0x002A3954: scale by 255, truncate, pack as 0xAARRGGBB.
+inline u32 pack_color(const Vec4& color) {
+    const u32 a = static_cast<u32>(color.value[0] * kColorScale255);
+    const u32 r = static_cast<u32>(color.value[1] * kColorScale255);
+    const u32 g = static_cast<u32>(color.value[2] * kColorScale255);
+    const u32 b = static_cast<u32>(color.value[3] * kColorScale255);
+    return ((a & kColorByteMask) << 24) | ((r & kColorByteMask) << 16) |
+           ((g & kColorByteMask) << 8) | (b & kColorByteMask);
+}
+
+}  // namespace asd_part_color_002a37dc
 
 // DECOMP_FUNC(0x002a37dc, 448)
-// 108 ARM instructions through unconditional pop; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_002a37dc() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d41f0, 0xe1a02401, 0xe1a04801, 0xe1a03c21\n"
-        ".word 0xed2d8b06, 0xe1a0cc22, 0xe1a02c24, 0xee013a90\n"
-        ".word 0xe5801064, 0xe20110ff, 0xee002a10, 0xee001a90\n"
-        ".word 0xee01ca10, 0xeeb82a61, 0xed9faa5c, 0xe59f6170\n"
-        ".word 0xeef81a40, 0xeeb80a60, 0xeeb81a41, 0xe2861c01\n"
-        ".word 0xee228a0a, 0xee219a8a, 0xee609a0a, 0xee618a0a\n"
-        ".word 0xec818a04, 0xe590408c, 0xe3540000, 0x159f5148\n"
-        ".word 0x1ddfaa50, 0x0a00004b, 0xe5943064, 0xe286cc01\n"
-        ".word 0xe1a0100c, 0xe2867e11, 0xe1a08403, 0xe1a02007\n"
-        ".word 0xe1a08c28, 0xee008a10, 0xe1a08803, 0xe2860c01\n"
-        ".word 0xe1a08c28, 0xee008a90, 0xe1a08c23, 0xeef81a40\n"
-        ".word 0xee008a10, 0xe20330ff, 0xeeb82a60, 0xeeb81a40\n"
-        ".word 0xee210a8a, 0xee013a90, 0xeef81a61, 0xee610a0a\n"
-        ".word 0xee221a0a, 0xee611a8a, 0xedcc0a00, 0xed8c0a01\n"
-        ".word 0xe28cc008, 0xec8c1a02, 0xec878a04, 0xed910a00\n"
-        ".word 0xedd20a00, 0xee200a20, 0xed810a00, 0xed910a01\n"
-        ".word 0xedd20a01, 0xee200a20, 0xed810a01, 0xed910a02\n"
-        ".word 0xedd20a02, 0xee200a20, 0xed810a02, 0xed920a03\n"
-        ".word 0xedd10a03, 0xee200a80, 0xed810a03, 0xec900a04\n"
-        ".word 0xee200a2a, 0xee211a2a, 0xee600aaa, 0xee611aaa\n"
-        ".word 0xeebc0ac0, 0xeefc0ae0, 0xee100a10, 0xeebc0ac1\n"
-        ".word 0xee101a90, 0xe1a00c00, 0xe20110ff, 0xe1800801\n"
-        ".word 0xee102a10, 0xeebc0ae1, 0xe20220ff, 0xe1800402\n"
-        ".word 0xee103a10, 0xe20310ff, 0xe1811000, 0xe5940090\n"
-        ".word 0xe1d020b4, 0xe0822202, 0xe0852102, 0xe5922030\n"
-        ".word 0xe3520000, 0x15900008, 0x112fff32, 0xe59440ac\n"
-        ".word 0xe3540000, 0x1affffb3, 0xecbd8b06, 0xe8bd81f0\n"
-        ".word 0x3b808081, 0x004ea81c, 0x437f0000, 0x00464110\n"
-    );
+extern "C" void engine_func_002a37dc(void* part_raw, u32 color) {
+    using namespace asd_part_color_002a37dc;
+
+    PartNode* const self = static_cast<PartNode*>(part_raw);
+
+    // 0x002A37FC: the packed color is published before anything else.
+    self->color = color;
+
+    // 0x002A37E0..0x002A383C: normalized parent tint in the render block.
+    const Vec4 parent = normalize_color(color);
+    RenderState& state = render_state();
+    state.vector = parent;
+
+    // 0x002A3840/0x002A3984: the head is loaded once; a null head returns.
+    for (PartNode* node = self->children; node != nullptr; node = node->next) {
+        const u32 child_color = node->color;
+
+        // 0x002A3854..0x002A38C4: stage the child color and the parent tint.
+        state.vector = normalize_color(child_color);
+        state.color = parent;
+
+        // 0x002A38C8..0x002A3904: per-component product stays at +0x100.
+        for (u32 i = 0; i < 4; ++i) {
+            state.vector.value[i] *= state.color.value[i];
+        }
+
+        // 0x002A3908..0x002A3954: truncating re-quantization to 0xAABBGGRR.
+        const u32 packed = pack_color(state.vector);
+
+        // 0x002A3958..0x002A3974: per-type color hook; null slots are skipped.
+        PartInstance* const instance = node->instance;
+        const TypeEntry* const type = type_entry(instance->type);
+        if (type->set_color != nullptr) {
+            type->set_color(instance->context, packed);
+        }
+    }
 }
 
-// DECOMP_FUNC(0x002adc74, 448)
-// 107 ARM instructions through unconditional pop; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_002adc74() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4fff, 0xe24dd074, 0xe3a04000, 0xe1a06002\n"
-        ".word 0xe1a07003, 0xe1a0b001, 0xe28d10a8, 0xe8910700\n"
-        ".word 0xebfa617a, 0xe1b05000, 0x0a000030, 0xe3a01e13\n"
-        ".word 0xeb005ba1, 0xe1a00005, 0xebfa61ae, 0xe1b05000\n"
-        ".word 0x0a00002a, 0xe58d4040, 0xe58d6028, 0xe58d7024\n"
-        ".word 0xe59b0008, 0xe3ccc0ff, 0xe28de068, 0xe20000ff\n"
-        ".word 0xe89b000a, 0xe180000c, 0xe88e0041, 0xe28d0060\n"
-        ".word 0xe28de04c, 0xe880000a, 0xe1a02004, 0xe59b100c\n"
-        ".word 0xe58d4048, 0xe59f6120, 0xe88e0006, 0xe3a03002\n"
-        ".word 0xe58d2054, 0xe58d2058, 0xe5966010, 0xe3a07001\n"
-        ".word 0xe28de010, 0xe58d300c, 0xe58d3000, 0xe28d1048\n"
-        ".word 0xe3a0b014, 0xe58d7018, 0xe88e0802, 0xe28de004\n"
-        ".word 0xe3a0c010, 0xe88e1001, 0xe28de01c, 0xe59f30dc\n"
-        ".word 0xe28d1040, 0xe28d0020, 0xe88e0044, 0xeb002006\n"
-        ".word 0xe1a06000, 0xe1b00fa0, 0x0a000002, 0xea00001d\n"
-        ".word 0xe59f60bc, 0xea000024, 0xe59f00b8, 0xe59d6040\n"
-        ".word 0xeb001fe4, 0xe3500000, 0xe320f000, 0x0a000012\n"
-        ".word 0xe59f10a4, 0xe8800042, 0xe1a06000, 0xe88d0700\n"
-        ".word 0xe1a01000, 0xe59d2028, 0xe59d3024, 0xe1a00005\n"
-        ".word 0xebfa603c, 0xe1a07000, 0xe1b00fa0, 0x03a06000\n"
-        ".word 0x0a000008, 0xe5960000, 0xe590102c, 0xe1a00006\n"
-        ".word 0xe12fff31, 0xe1a06007, 0xea000002, 0xe59d0040\n"
-        ".word 0xef000023, 0xe59f6048, 0xe2060102, 0xe3500000\n"
-        ".word 0xa1a04005, 0xa3a06000, 0xaa000003, 0xe5950000\n"
-        ".word 0xe5901030, 0xe1a00005, 0xe12fff31, 0xe1b01fa6\n"
-        ".word 0xe1a00006, 0x1a000002, 0xe59d0074, 0xe5804000\n"
-        ".word 0xe3a00000, 0xe28dd084, 0xe8bd8ff0, 0x0044e650\n"
-        ".word 0x2345678a, 0xd8604659, 0x004d4358, 0x00420998\n"
-    );
+// ---------------------------------------------------------------------------
+// 0x002ADC74 -- synchronous service request plus callback-wrapper construction
+//
+// The routine obtains a 0x130-byte record from the shared engine context, sends
+// a two-buffer IPC-style request through func_002b5d70, wraps the returned reply
+// handle in a pooled callback object (vtable 0x00420998) and hands the record,
+// the wrapper and five trailing parameters to ui_func_00145e9c.  Every failure
+// releases what was built so far and leaves `*out` untouched; only full success
+// publishes the record through `*out` and returns 0.
+//
+// Recovered contract (ARM 0x002ADC74..0x002ADE33, 107 instructions; the final
+// five words are the literal pool 0x0044E650, 0x2345678A, 0xD8604659,
+// 0x004D4358, 0x00420998):
+//   * r0 = u32* out; r1 = descriptor pointer; r2 = arg3, r3 = arg4; the stack
+//     carries arg5, arg6 and arg7 at [sp], [sp+4], [sp+8]
+//     (0x002ADC8C..0x002ADC90).
+//   * 0x002ADC94..0x002ADC9C: engine_func_00146284() reads no argument register
+//     (it overwrites r0-r3 before using them) and returns the shared context;
+//     null returns 0xD8604659 with `*out` untouched.
+//   * 0x002ADCA0..0x002ADCB4: engine_func_002c4b30(shared, 0x130) zeroes the
+//     record, then func_0014636c(shared) initialises it and returns its own
+//     argument.  The pinned callee therefore never returns null, but the branch
+//     is kept because the original tests r0.
+//   * 0x002ADCC4..0x002ADD4C: the request buffers are staged in the frame.
+//     0x10 bytes at sp+0x60 = {descriptor[0], descriptor[1], selector, arg3};
+//     0x14 bytes at sp+0x48 = {0, descriptor[3], 0, 0, 0}.  selector is
+//     `(descriptor[2] & 0xFF) | 0xFFFFFF00`: `bic ip,ip,#0xff` clears the low
+//     byte of r12, which still holds the 0xFFFFFFFF last written by
+//     func_0014636c (`mvn ip,#0` at 0x001463EC), so the fill is a fixed
+//     constant in this build and is materialised directly here.  0x0044E650 is
+//     the absolute base of the shared block; its +0x10 word is the handle whose
+//     address is passed as func_002b5d70's first argument.
+//   * 0x002ADD50: func_002b5d70(&handle, &reply, 0, 0x2345678A, 2, &command,
+//     0x10, 2, &request, 0x14, 1, 0).  Only the sign of the returned value is
+//     tested; non-negative values continue, negative values release the record
+//     through vtable+0x30 and are returned unchanged.
+//   * 0x002ADD6C..0x002ADD8C: engine_func_002b5d0c(0x004D4358) returns a pooled
+//     wrapper or null.  On success its first two words are overwritten with the
+//     0x00420998 vtable and the reply handle.  On null the raw `svc #0x23`
+//     executes with the reply in r0 before the record is released, and the same
+//     error status is returned.
+//   * 0x002ADD90..0x002ADDA4: ui_func_00145e9c(record, wrapper, arg3, arg4,
+//     arg5, arg6, arg7): four register arguments and three stack words.  A
+//     negative status releases the wrapper through vtable+0x2C, then the record
+//     through vtable+0x30, and returns the status unchanged.
+//   * 0x002ADE00..0x002ADE10: a non-negative status stores the record at `*out`
+//     and returns 0.
+//
+// Indirect calls: the two vtable slots above.  Their concrete targets are
+// runtime data (0x00420998 is the wrapper vtable) and were not reconstructed.
+// ---------------------------------------------------------------------------
+
+namespace engine_adc74 {
+
+constexpr u32 kSharedBlockPointer = 0x0044E650;  // literal 0x0044E650
+constexpr u32 kSharedHandleOffset = 0x10;        // `ldr r6,[r6,#0x10]`
+constexpr u32 kCallbackPool = 0x004D4358;        // literal 0x004D4358
+constexpr u32 kCallbackVtable = 0x00420998;      // literal 0x00420998
+constexpr u32 kRequestMagic = 0x2345678A;        // literal 0x2345678A
+constexpr u32 kErrorStatus = 0xD8604659;         // literal 0xD8604659
+constexpr u32 kSelectorFill = 0xFFFFFF00;        // `bic ip,ip,#0xff`, ip=-1
+constexpr u32 kRecordSize = 0x130;               // `mov r1,#0x130`
+constexpr u32 kCommandBytes = 0x10;              // sp+0x60 buffer size
+constexpr u32 kRequestBytes = 0x14;              // sp+0x48 buffer size
+constexpr u32 kBufferCountA = 2;                 // `mov r3,#2` -> [sp]
+constexpr u32 kBufferCountB = 2;                 // `str r3,[sp,#0xc]`
+constexpr u32 kBufferCountC = 1;                 // `mov r7,#1` -> [sp,#0x18]
+constexpr u32 kCallbackReleaseSlot = 0x2C / 4;   // vtable+0x2C
+constexpr u32 kRecordReleaseSlot = 0x30 / 4;     // vtable+0x30
+
+// 0x10-byte staging block at sp+0x60 (size passed to func_002b5d70).
+struct ServiceCommand {
+    u32 field_0;
+    u32 field_4;
+    u32 selector;
+    u32 arg3;
+};
+
+// 0x14-byte staging block at sp+0x48 (size passed to func_002b5d70).
+struct ServiceRequest {
+    u32 zero_0;
+    u32 field_c;
+    u32 zero_1;
+    u32 zero_2;
+    u32 zero_3;
+};
+
+// Wrapper returned by engine_func_002b5d0c; both words are overwritten here.
+struct CallbackWrapper {
+    const void* vtable;
+    u32 handle;
+};
+
+}  // namespace engine_adc74
+
+// Direct callees.  engine_func_002c4b30 (AsdMem_Zero) is declared above.
+extern "C" void* engine_func_00146284();
+extern "C" void* func_0014636c(void* record);
+extern "C" s32 func_002b5d70(const u32* handle_slot, u32* reply, u32 zero_low,
+                             u32 magic, u32 count_a, const void* command,
+                             u32 command_size, u32 count_b, const void* request,
+                             u32 request_size, u32 count_c, u32 zero_high);
+extern "C" void* engine_func_002b5d0c(void* pool);
+extern "C" s32 ui_func_00145e9c(void* record, void* callback, u32 arg2,
+                                u32 arg3, u32 arg4, u32 arg5, u32 arg6);
+// 0x002ADDD4 is a raw `svc #0x23` in the original with the reply handle in r0.
+// The kernel service itself is outside this module; the call stays explicit so
+// the argument and its place in the sequence are preserved.
+extern "C" void engine_svc_002addd4(u32 reply);
+
+namespace {
+
+using VirtualFn = void (*)(void*);
+
+// `ldr r0,[object]; ldr r1,[r0,#slot]; mov r0,object; blx r1`.
+void CallVirtualSlot(void* object, u32 slot) {
+    VirtualFn* const vtable = *reinterpret_cast<VirtualFn**>(object);
+    vtable[slot](object);
 }
+
+}  // namespace
+
+extern "C" u32 engine_func_002adc74(u32* out, const u32* descriptor, u32 arg3,
+                                    u32 arg4, u32 arg5, u32 arg6, u32 arg7) {
+    using namespace engine_adc74;
+
+    // 0x002ADC94..0x002ADC9C: shared-context getter, then the null gate.
+    void* const shared = engine_func_00146284();
+    if (shared == nullptr) {
+        return kErrorStatus;
+    }
+
+    // 0x002ADCA0..0x002ADCB4: zero the record, then construct it.
+    engine_func_002c4b30(shared, kRecordSize);
+    void* const record = func_0014636c(shared);
+    if (record == nullptr) {
+        return kErrorStatus;
+    }
+
+    // 0x002ADCC4..0x002ADD0C: stage both request buffers.
+    ServiceCommand command;
+    command.field_0 = descriptor[0];
+    command.field_4 = descriptor[1];
+    command.selector = (descriptor[2] & 0xFFu) | kSelectorFill;
+    command.arg3 = arg3;
+
+    ServiceRequest request;
+    request.zero_0 = 0;
+    request.field_c = descriptor[3];
+    request.zero_1 = 0;
+    request.zero_2 = 0;
+    request.zero_3 = 0;
+
+    u32 handle =
+        *reinterpret_cast<const u32*>(kSharedBlockPointer + kSharedHandleOffset);
+
+    // 0x002ADD10..0x002ADD50: send the request; the reply lands in `reply`.
+    u32 reply = 0;
+    const s32 request_status = func_002b5d70(
+        &handle, &reply, 0, kRequestMagic, kBufferCountA, &command,
+        kCommandBytes, kBufferCountB, &request, kRequestBytes, kBufferCountC, 0);
+    if (request_status < 0) {
+        // 0x002ADD60 -> 0x002ADDDC..0x002ADDFC: release the record only.
+        CallVirtualSlot(record, kRecordReleaseSlot);
+        return static_cast<u32>(request_status);
+    }
+
+    // 0x002ADD6C..0x002ADD80: allocate the pooled callback wrapper.
+    CallbackWrapper* const wrapper = static_cast<CallbackWrapper*>(
+        engine_func_002b5d0c(reinterpret_cast<void*>(kCallbackPool)));
+    if (wrapper == nullptr) {
+        // 0x002ADDD0..0x002ADDD8: raw svc with the reply, then release the record.
+        engine_svc_002addd4(reply);
+        CallVirtualSlot(record, kRecordReleaseSlot);
+        return kErrorStatus;
+    }
+
+    // 0x002ADD84..0x002ADD8C: publish the vtable and the reply handle.
+    wrapper->vtable = reinterpret_cast<const void*>(kCallbackVtable);
+    wrapper->handle = reply;
+
+    // 0x002ADD90..0x002ADDA4: hand the record and wrapper to the init routine.
+    const s32 init_status =
+        ui_func_00145e9c(record, wrapper, arg3, arg4, arg5, arg6, arg7);
+    if (init_status < 0) {
+        // 0x002ADDB8..0x002ADDCC: release the wrapper, then the record.
+        CallVirtualSlot(wrapper, kCallbackReleaseSlot);
+        CallVirtualSlot(record, kRecordReleaseSlot);
+        return static_cast<u32>(init_status);
+    }
+
+    // 0x002ADDE4..0x002ADE14: full success publishes the record through `*out`.
+    *out = static_cast<u32>(reinterpret_cast<std::uintptr_t>(record));
+    return 0;
+}
+
+// ---------------------------------------------------------------------------
+// 0x0033D164 -- camp menu panel geometry initialiser
+//
+// Reads the layout records for group 0x14 through the indexed resolver
+// camp_func_002bf6d0 and converts each record's signed 16-bit pair
+// (offsets +8/+0xA = s16[4]/s16[5]) to floats in the panel block:
+//   * four item icon points (nodes 0x59..0x5C and 0x5D..0x60),
+//   * one point from node 0x61,
+//   * three tab points (nodes 0x64, 0x63, 0x62),
+//   * four item positions (nodes 0x65..0x68),
+//   * two label Y values (node 0x6A -> +0x38C, node 0x69 -> +0x388).
+// It then extrapolates one X value from the last two tab points, clears the
+// first 0x2F4 bytes of the panel through engine_func_002c4b30, and installs the
+// idle state (counts 0/-1/-1, scale 4.0f, state 4, remaining floats 0.0f).
+//
+// Recovered contract (ARM 0x0033D164..0x0033D31B, 110 instructions + literal
+// pool 0x00000000/0x40800000):
+//   * r0 = panel pointer; r1-r3 unread; returns r0 = 4 in every path.
+//   * All 18 resolver calls pass group 0x14 and the node indices listed above,
+//     in that exact order; the returned s16[4]/s16[5] pairs are sign-extended
+//     and converted with vcvt.f32.s32.
+//   * 0x0033D2E0..0x0033D2E4: engine_func_002c4b30(panel, 0x2F4) -- the
+//     zero-fill happens after every float store, so bytes 0x000..0x2F3 are
+//     cleared and bytes 0x2F4.. are written afterwards.
+//   * 0x0033D2EC..0x0033D314 write -1 to +0x2F8/+0x2FC, 0 to +0x2F4, 0.0f to
+//     +0x398/+0x39C/+0x3A0, 4.0f to +0x394 and 4 to +0x390; the trailing 0.0f
+//     and 4.0f literals live at 0x0033D31C/0x0033D320.
+//
+// Unresolved: the meaning of the layout table entries and of the panel fields
+// is not established beyond the accesses above; no null check is made for the
+// resolver result (a null result faults on the first s16 load).
+// ---------------------------------------------------------------------------
+namespace camp_layout_0033d164 {
+
+constexpr u32 kLayoutGroup = 0x14;  // r0 of every camp_func_002bf6d0 call
+constexpr u32 kPanelSize   = 0x2F4; // engine_func_002c4b30 clear length
+
+struct Vec2 {
+    f32 x;
+    f32 y;
+};
+
+// One icon: two layout nodes contribute the two inner point pairs.
+struct ItemIcon {
+    Vec2 first;   // node i+0x59 -> +0x328/+0x32C
+    Vec2 second;  // node i+0x5D -> +0x330/+0x334
+};
+
+/** Camp menu panel block written by this routine (offsets from the ARM data). */
+struct Panel {
+    u8  pad_000[0x2F4];
+    s32 item_count;             // +0x2F4
+    s32 column_count_a;         // +0x2F8
+    s32 column_count_b;         // +0x2FC
+    Vec2 title_point;           // +0x300: node 0x61
+    Vec2 tab_point[3];          // +0x308: nodes 0x64, 0x63, 0x62
+    Vec2 tab_end;               // +0x320: extrapolated x, copied y
+    ItemIcon icon[4];           // +0x328: nodes i+0x59 and i+0x5D
+    Vec2 item_position[4];      // +0x368: nodes 0x65..0x68
+    Vec2 label_origin;          // +0x388: y of node 0x69 (+0x388), node 0x6A (+0x38C)
+    s32 state;                  // +0x390
+    f32 scale;                  // +0x394
+    f32 fade;                   // +0x398
+    f32 progress;               // +0x39C
+    f32 offset;                 // +0x3A0
+};
+static_assert(offsetof(Panel, item_count) == 0x2F4);
+static_assert(offsetof(Panel, column_count_a) == 0x2F8);
+static_assert(offsetof(Panel, column_count_b) == 0x2FC);
+static_assert(offsetof(Panel, title_point) == 0x300);
+static_assert(offsetof(Panel, tab_point) == 0x308);
+static_assert(offsetof(Panel, tab_end) == 0x320);
+static_assert(offsetof(Panel, icon) == 0x328);
+static_assert(offsetof(Panel, item_position) == 0x368);
+static_assert(offsetof(Panel, label_origin) == 0x388);
+static_assert(offsetof(Panel, state) == 0x390);
+static_assert(offsetof(Panel, scale) == 0x394);
+static_assert(offsetof(Panel, fade) == 0x398);
+static_assert(offsetof(Panel, progress) == 0x39C);
+static_assert(offsetof(Panel, offset) == 0x3A0);
+static_assert(sizeof(Panel) == 0x3A4);
+
+constexpr u32 kIdleState = 4;    // 0x0033D30C `mov r0, #4`
+constexpr f32 kIdleScale = 4.0f; // 0x40800000 literal at 0x0033D320
+
+extern "C" u8* camp_func_002bf6d0(u32 group, u32 node_index);
+
+// 0x0033D17C/0x0033D194: the resolver result is consumed as an s16 array whose
+// elements 4 and 5 (byte offsets +8/+0xA) are the point pair.
+inline const s16* layout_node(u32 node_index) {
+    return reinterpret_cast<const s16*>(
+        camp_func_002bf6d0(kLayoutGroup, node_index));
+}
+
+}  // namespace camp_layout_0033d164
+
+extern "C" void engine_func_002c4b30(void* ptr, u32 size);
 
 // DECOMP_FUNC(0x0033d164, 448)
-// 110 ARM instructions through unconditional pop; 8 trailing data bytes.
-extern "C" __attribute__((naked)) void camp_func_0033d164() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xe1a05000, 0xe3a04000, 0xe2841059\n"
-        ".word 0xe3a00014, 0xebfe0954, 0xe1d010f8, 0xe0856204\n"
-        ".word 0xee001a10, 0xe284105d, 0xeeb80ac0, 0xed860aca\n"
-        ".word 0xe1d000fa, 0xee000a10, 0xe3a00014, 0xeeb80ac0\n"
-        ".word 0xed860acb, 0xebfe0948, 0xe1d010f8, 0xe2844001\n"
-        ".word 0xe3540004, 0xee001a10, 0xeeb80ac0, 0xed860acc\n"
-        ".word 0xe1d000fa, 0xee000a10, 0xeeb80ac0, 0xed860acd\n"
-        ".word 0xbaffffe5, 0xe3a01061, 0xe3a00014, 0xebfe093a\n"
-        ".word 0xe1d010f8, 0xe3a04000, 0xee001a10, 0xeeb80ac0\n"
-        ".word 0xed850ac0, 0xe1d000fa, 0xee000a10, 0xeeb80ac0\n"
-        ".word 0xed850ac1, 0xe2641064, 0xe3a00014, 0xebfe092e\n"
-        ".word 0xe1d010f8, 0xee001a10, 0xe0851184, 0xe2844001\n"
-        ".word 0xe3540003, 0xeeb80ac0, 0xed810ac2, 0xe1d000fa\n"
-        ".word 0xee000a10, 0xeeb80ac0, 0xed810ac3, 0xbafffff0\n"
-        ".word 0xedd50ac4, 0xed950ac6, 0xe595031c, 0xe3a04000\n"
-        ".word 0xee700a60, 0xe5850324, 0xee300a80, 0xed850ac8\n"
-        ".word 0xe2841065, 0xe3a00014, 0xebfe0917, 0xe1d020f8\n"
-        ".word 0xe0851184, 0xe2844001, 0xee002a10, 0xe3540004\n"
-        ".word 0xeeb80ac0, 0xed810ada, 0xe1d000fa, 0xee000a10\n"
-        ".word 0xeeb80ac0, 0xed810adb, 0xbafffff0, 0xe3a0106a\n"
-        ".word 0xe3a00014, 0xebfe0908, 0xe1d000fa, 0xe3a01069\n"
-        ".word 0xee000a10, 0xe3a00014, 0xeeb80ac0, 0xed850ae3\n"
-        ".word 0xebfe0901, 0xe1d000fa, 0xe3a01fbd, 0xee000a10\n"
-        ".word 0xe1a00005, 0xeeb80ac0, 0xed850ae2, 0xebfe1e12\n"
-        ".word 0xe3e00000, 0xe3a01000, 0xe58502f8, 0xed9f0a09\n"
-        ".word 0xe58512f4, 0xe58502fc, 0xed850ae6, 0xed850ae7\n"
-        ".word 0xed850ae8, 0xed9f0a04, 0xe3a00004, 0xed850ae5\n"
-        ".word 0xe5850390, 0xe8bd8070, 0x00000000, 0x40800000\n"
-    );
+extern "C" u32 camp_func_0033d164(void* panel_raw) {
+    using namespace camp_layout_0033d164;
+
+    Panel* const self = static_cast<Panel*>(panel_raw);
+
+    // 0x0033D170..0x0033D1D4: four icons, each from two adjacent layout nodes.
+    for (u32 i = 0; i < 4; ++i) {
+        const s16* const first = layout_node(i + 0x59u);
+        self->icon[i].first.x = static_cast<f32>(first[4]);
+        self->icon[i].first.y = static_cast<f32>(first[5]);
+
+        const s16* const second = layout_node(i + 0x5Du);
+        self->icon[i].second.x = static_cast<f32>(second[4]);
+        self->icon[i].second.y = static_cast<f32>(second[5]);
+    }
+
+    // 0x0033D1D8..0x0033D204: single title point from node 0x61.
+    const s16* const title = layout_node(0x61u);
+    self->title_point.x = static_cast<f32>(title[4]);
+    self->title_point.y = static_cast<f32>(title[5]);
+
+    // 0x0033D208..0x0033D240: three tab points from nodes 0x64, 0x63, 0x62.
+    for (u32 i = 0; i < 3; ++i) {
+        const s16* const tab = layout_node(0x64u - i);
+        self->tab_point[i].x = static_cast<f32>(tab[4]);
+        self->tab_point[i].y = static_cast<f32>(tab[5]);
+    }
+
+    // 0x0033D244..0x0033D260: copy the last tab Y and extrapolate its X one
+    // tab spacing further: (last_x - middle_x) + last_x.
+    const f32 middle_x = self->tab_point[1].x;
+    const f32 last_x = self->tab_point[2].x;
+    self->tab_end.y = self->tab_point[2].y;
+    self->tab_end.x = (last_x - middle_x) + last_x;
+
+    // 0x0033D264..0x0033D29C: four item positions from nodes 0x65..0x68.
+    for (u32 i = 0; i < 4; ++i) {
+        const s16* const position = layout_node(i + 0x65u);
+        self->item_position[i].x = static_cast<f32>(position[4]);
+        self->item_position[i].y = static_cast<f32>(position[5]);
+    }
+
+    // 0x0033D2A0..0x0033D2C0: node 0x6A supplies only its Y to +0x38C.
+    const s16* const label_b = layout_node(0x6Au);
+    self->label_origin.y = static_cast<f32>(label_b[5]);
+
+    // 0x0033D2C4..0x0033D2E0: node 0x69 supplies only its Y to +0x388.
+    const s16* const label_a = layout_node(0x69u);
+    self->label_origin.x = static_cast<f32>(label_a[5]);
+
+    // 0x0033D2E0..0x0033D2E4: clear bytes 0x000..0x2F3 (the geometry above is
+    // outside this range and survives).
+    engine_func_002c4b30(self, kPanelSize);
+
+    // 0x0033D2E4..0x0033D318: install the idle state.
+    self->column_count_a = -1;   // +0x2F8
+    self->item_count = 0;        // +0x2F4
+    self->column_count_b = -1;   // +0x2FC
+    self->fade = 0.0f;           // +0x398
+    self->progress = 0.0f;       // +0x39C
+    self->offset = 0.0f;         // +0x3A0
+    self->scale = kIdleScale;    // +0x394
+    self->state = kIdleState;    // +0x390
+    return static_cast<u32>(kIdleState);
 }
 
 // DECOMP_FUNC(0x00290874, 452)
-// 112 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_00290874() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe59f01b8, 0xe92d4070, 0xe5904000, 0xe5900000\n"
-        ".word 0xe2845c05, 0xe5d415c4, 0xe59005d0, 0xe3510000\n"
-        ".word 0x0a00000f, 0xe3500001, 0x03a0006c, 0x0b00a0b4\n"
-        ".word 0xe59405d0, 0xe3500002, 0x1a00005f, 0xe59405c8\n"
-        ".word 0xe3500000, 0x03a0006d, 0x0b00a0ad, 0xe59405c8\n"
-        ".word 0xe3500001, 0x1a000058, 0xe8bd4070, 0xe3a0006e\n"
-        ".word 0xea00a0a7, 0xe3500001, 0x03a0006f, 0x0b00a0a4\n"
-        ".word 0xe59405d0, 0xe3500002, 0x1a000007, 0xe59405c8\n"
-        ".word 0xe3500000, 0x03a00070, 0x0b00a09d, 0xe59405c8\n"
-        ".word 0xe3500001, 0x03a00071, 0x0b00a099, 0xe59405d0\n"
-        ".word 0xe3500003, 0x1a00000b, 0xe59405c8, 0xe3500000\n"
-        ".word 0x03a00072, 0x0b00a092, 0xe59405c8, 0xe3500001\n"
-        ".word 0x03a00073, 0x0b00a08e, 0xe59405c8, 0xe3500002\n"
-        ".word 0x03a00074, 0x0b00a08a, 0xe5d500f1, 0xe3500000\n"
-        ".word 0x0a000009, 0xe3a03001, 0xe3a02032, 0xe1a01003\n"
-        ".word 0xe3a00005, 0xeb009f89, 0xe3a03001, 0xe3a02000\n"
-        ".word 0xe3a01012, 0xe3a00002, 0xeb009f84, 0xe2840e66\n"
-        ".word 0xeb003a35, 0xe1a06000, 0xe2840e66, 0xeb003a2c\n"
-        ".word 0xe0800006, 0xe0840080, 0xe2800c07, 0xe1d048ba\n"
-        ".word 0xebffff3a, 0xe1500004, 0xe320f000, 0x1a000007\n"
-        ".word 0xe3a03001, 0xe3a02033, 0xe1a01003, 0xe3a00005\n"
-        ".word 0xeb009f72, 0xe320f000, 0xe320f000, 0xea000007\n"
-        ".word 0xe5d500f1, 0xe3500000, 0x1a000004, 0xe3a03001\n"
-        ".word 0xe3a02031, 0xe1a01003, 0xe3a00005, 0xeb009f67\n"
-        ".word 0xe320f000, 0xebfffeb4, 0xe3500000, 0xe3a03001\n"
-        ".word 0x0a000004, 0xe8bd4070, 0xe3a02033, 0xe3a01004\n"
-        ".word 0xe3a00002, 0xea009f5d, 0xe8bd4070, 0xe3a02000\n"
-        ".word 0xe3a01012, 0xe3a00002, 0xea009f58, 0xe8bd8070\n"
-        ".word 0x0043dd50\n"
-    );
+//
+// Recovered contract (ARM 0x00290874..0x00290A34; the final word at 0x00290A34
+// is the literal-pool pointer 0x0043DD50):
+//
+//   * `mgr = *(u8**)0x0043DD50` (the camp manager block); `page = mgr + 0x500`.
+//     No argument is read.  The ordinary exits at 0x00290A30 return the last
+//     reloaded index/column word in r0; the two tail branches forward the
+//     callee's r0.
+//   * 0x00290888..0x002908D4 (`mode = mgr[0x5C4] != 0`):
+//       - index == 1 -> 0x002B8B78(0x6C); reload index;
+//         index != 2 -> return index (0x00290A30).
+//       - reload column (`mgr+0x5C8`); column == 0 -> 0x002B8B78(0x6D);
+//         reload column; column != 1 -> return column (0x00290A30);
+//         otherwise tail-branch to 0x002B8B78(0x6E).
+//   * 0x002908D8..0x0029094C (`mode == 0`):
+//       - index == 1 -> 0x002B8B78(0x6F); reload index;
+//       - reload index == 2 -> reload column; 0 -> 0x002B8B78(0x70);
+//         reload column; 1 -> 0x002B8B78(0x71);
+//       - reload index == 3 -> reload column; 0 -> 0x002B8B78(0x72);
+//         reload column; 1 -> 0x002B8B78(0x73);
+//         reload column; 2 -> 0x002B8B78(0x74).
+//   * 0x0029094C..0x00290980: `page[0xF1]` (mgr+0x5F1) != 0 ->
+//       0x002B8794(5, 1, 0x32, 1) then 0x002B8794(2, 0x12, 0, 1).
+//   * 0x00290980..0x002909DC: `slot = mgr + 0x660`;
+//       span = 0x0029F260(slot) + 0x0029F248(slot) (in that call order);
+//       expected = *(u16*)(mgr + 0x78A + (u32)span*2);
+//       actual = 0x00290694().  Equal -> 0x002B8794(5, 1, 0x33, 1); else when
+//       `page[0xF1] == 0` -> 0x002B8794(5, 1, 0x31, 1).  The mismatch branch
+//       re-reads the page flag after the 0x00290694 call.
+//   * 0x002909F4..0x00290A2C: 0x002904D0() != 0 -> tail-branch to
+//       0x002B8794(2, 4, 0x33, 1); otherwise -> 0x002B8794(2, 0x12, 0, 1).
+//   * 0x00290A30: `pop {r4, r5, r6, pc}` for the two early returns above.
+//   There are no indirect calls and no stack arguments in this body.
+//
+// Unresolved dependencies (stubbed from their observed contracts in the
+// differential test): 0x002B8B78, 0x002B8794, 0x0029F248, 0x0029F260,
+// 0x00290694 and 0x002904D0.
+namespace script_vm_290874 {
+
+// 0x0043DD50 holds the camp manager block pointer (literal at 0x00290A34).
+constexpr u32 kManagerPointerAddress = 0x0043DD50u;
+
+// Field offsets read by the ARM body.
+constexpr u32 kPageBaseOffset = 0x500;      // r5 = mgr + 0x500
+constexpr u32 kModeOffset = 0x5C4;          // ldrb: mode flag
+constexpr u32 kColumnOffset = 0x5C8;        // ldr: column word
+constexpr u32 kIndexOffset = 0x5D0;         // ldr: index word
+constexpr u32 kPageFlagOffset = 0xF1;       // ldrb [r5, #0xF1] -> mgr+0x5F1
+constexpr u32 kSlotOffset = 0x660;          // argument to both getters
+constexpr u32 kSelectionBaseOffset = 0x700; // mgr + 0x700 + (span << 1)
+constexpr u32 kSelectionWordOffset = 0x8A;  // ... + 0x8A (ldrh)
+
+// 0x002B8B78 request values selected by mode/index/column.
+constexpr u32 kRequestModeIndex1 = 0x6C;
+constexpr u32 kRequestMode2Column0 = 0x6D;
+constexpr u32 kRequestMode2Column1Tail = 0x6E;
+constexpr u32 kRequestNoModeIndex1 = 0x6F;
+constexpr u32 kRequestNoMode2Column0 = 0x70;
+constexpr u32 kRequestNoMode2Column1 = 0x71;
+constexpr u32 kRequestNoMode3Column0 = 0x72;
+constexpr u32 kRequestNoMode3Column1 = 0x73;
+constexpr u32 kRequestNoMode3Column2 = 0x74;
+
+// 0x002B8794 (slot, priority, value, mode) command values.
+constexpr u32 kSlotStatus = 5;
+constexpr u32 kSlotFinal = 2;
+constexpr u32 kPriorityAdvance = 1;
+constexpr u32 kPriorityFinal = 4;
+constexpr u32 kPriorityStatus = 0x12;
+constexpr u32 kValueAdvance = 0x32;   // page flag set
+constexpr u32 kValueMatch = 0x33;     // selection match / final state
+constexpr u32 kValueMismatch = 0x31;  // selection mismatch, page flag clear
+constexpr u32 kCommandMode = 1;
+
+}  // namespace script_vm_290874
+
+// Direct calls made by 0x00290874.
+// 0x002B8B78: transition/sound request; r0 is forwarded on the 0x6E tail path.
+extern "C" u32 script_vm_func_002b8b78(u32 request);
+// 0x002B8794: camp message-row command; r0 is forwarded on the terminal paths.
+extern "C" u32 camp_func_002b8794(u32 slot, u32 priority, u32 value, u32 mode);
+// 0x0029F260 / 0x0029F248: signed slot-field getters; the results are summed.
+extern "C" s32 camp_func_0029f260(void* slot);
+extern "C" s32 camp_func_0029f248(void* slot);
+// 0x00290694: current selection-table halfword.
+extern "C" u16 script_vm_func_00290694(void);
+// 0x002904D0: selection-state predicate (returns 0 or 1).
+extern "C" u32 script_vm_func_002904d0(void);
+
+extern "C" u32 script_vm_func_00290874(void) {
+    using namespace script_vm_290874;
+
+    u8* const manager = *reinterpret_cast<u8**>(kManagerPointerAddress);
+    u8* const page = manager + kPageBaseOffset;
+
+    // 0x00290888..0x002908D4: mode flag selects the request sequence.
+    const u32 mode =
+        *reinterpret_cast<const volatile u8*>(manager + kModeOffset);
+    if (mode != 0) {
+        u32 index = *reinterpret_cast<const volatile u32*>(
+            manager + kIndexOffset);
+        if (index == 1) {
+            script_vm_func_002b8b78(kRequestModeIndex1);
+        }
+        index = *reinterpret_cast<const volatile u32*>(manager + kIndexOffset);
+        if (index != 2) {
+            return index;  // 0x00290A30: pop {r4, r5, r6, pc}
+        }
+        u32 column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 0) {
+            script_vm_func_002b8b78(kRequestMode2Column0);
+        }
+        column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column != 1) {
+            return column;  // 0x00290A30: pop {r4, r5, r6, pc}
+        }
+        // 0x002908CC..0x002908D4: frame restore then tail branch.
+        return script_vm_func_002b8b78(kRequestMode2Column1Tail);
+    }
+
+    // 0x002908D8..0x0029094C: no-mode branch.
+    u32 index = *reinterpret_cast<const volatile u32*>(manager + kIndexOffset);
+    if (index == 1) {
+        script_vm_func_002b8b78(kRequestNoModeIndex1);
+    }
+    index = *reinterpret_cast<const volatile u32*>(manager + kIndexOffset);
+    if (index == 2) {
+        u32 column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 0) {
+            script_vm_func_002b8b78(kRequestNoMode2Column0);
+        }
+        column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 1) {
+            script_vm_func_002b8b78(kRequestNoMode2Column1);
+        }
+    }
+    index = *reinterpret_cast<const volatile u32*>(manager + kIndexOffset);
+    if (index == 3) {
+        u32 column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 0) {
+            script_vm_func_002b8b78(kRequestNoMode3Column0);
+        }
+        column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 1) {
+            script_vm_func_002b8b78(kRequestNoMode3Column1);
+        }
+        column = *reinterpret_cast<const volatile u32*>(
+            manager + kColumnOffset);
+        if (column == 2) {
+            script_vm_func_002b8b78(kRequestNoMode3Column2);
+        }
+    }
+
+    // 0x0029094C..0x00290980: page flag set publishes two command rows.
+    if (*reinterpret_cast<const volatile u8*>(page + kPageFlagOffset) != 0) {
+        camp_func_002b8794(
+            kSlotStatus, kPriorityAdvance, kValueAdvance, kCommandMode);
+        camp_func_002b8794(kSlotFinal, kPriorityStatus, 0, kCommandMode);
+    }
+
+    // 0x00290980..0x002909A8: the two getter calls happen in this order and
+    // their signed results are added with 32-bit wrap.
+    const s32 first = camp_func_0029f260(manager + kSlotOffset);
+    const s32 second = camp_func_0029f248(manager + kSlotOffset);
+    const u32 span = static_cast<u32>(first) + static_cast<u32>(second);
+    // The ARM performs all of these adds with 32-bit wrap
+    // (`add r0, r4, r0, lsl #1` then `add r0, r0, #0x700`, `ldrh [r0, #0x8A]`).
+    const u32 selection_offset =
+        kSelectionBaseOffset + (span << 1) + kSelectionWordOffset;
+    const u16 expected = *reinterpret_cast<const volatile u16*>(
+        manager + selection_offset);
+
+    // 0x002909A4..0x002909F4: compare against the current table halfword.
+    if (script_vm_func_00290694() == expected) {
+        camp_func_002b8794(
+            kSlotStatus, kPriorityAdvance, kValueMatch, kCommandMode);
+    } else if (*reinterpret_cast<const volatile u8*>(
+                   page + kPageFlagOffset) == 0) {
+        camp_func_002b8794(
+            kSlotStatus, kPriorityAdvance, kValueMismatch, kCommandMode);
+    }
+
+    // 0x002909F4..0x00290A2C: selection-state predicate selects the final row.
+    if (script_vm_func_002904d0() != 0) {
+        return camp_func_002b8794(
+            kSlotFinal, kPriorityFinal, kValueMatch, kCommandMode);
+    }
+    return camp_func_002b8794(kSlotFinal, kPriorityStatus, 0, kCommandMode);
 }
+
+// Direct callees of 0x0038BA94.  Tbb_* are ordinary C++-linkage functions
+// declared in ui/tbb_table.h; forward declarations keep this translation unit
+// self-contained.  engine_func_002c4b30 (AsdMem_Zero) is already declared above.
+namespace smt4::ui {
+struct Tbl1Header;
+struct TbcrHeader;
+const Tbl1Header* Tbb_GetSubTable(const TbcrHeader* container, u32 table_index);
+const void* Tbb_GetPayloadData(const Tbl1Header* table);
+u32 Tbb_GetRowCount(const Tbl1Header* table);
+} // namespace smt4::ui
+
+// 0x0038A364 renders one entry; the last two arguments are architected stack
+// words (buffer size 0x80 and the entry pointer repeated).
+extern "C" void engine_func_0038a364(
+    void* manager, const char* text, void* entry, u32 arg3, u32 size,
+    void* entry_again);
 
 // DECOMP_FUNC(0x0038ba94, 452)
-// 110 ARM instructions through unconditional pop; 12 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_0038ba94() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d40f0, 0xe1a05000, 0xe5900048, 0xe24dd08c\n"
-        ".word 0xe3500000, 0x1595104c, 0x13510000, 0x0a000063\n"
-        ".word 0xe5d51045, 0xe3a06000, 0xe3510000, 0x0a000003\n"
-        ".word 0xe3a01000, 0xebfc8209, 0xebfcd4f2, 0xe1a06000\n"
-        ".word 0xe5d50045, 0xe3500000, 0x15950048, 0x13500000\n"
-        ".word 0x0a000056, 0xe3a01000, 0xebfc8200, 0xe320f000\n"
-        ".word 0xe320f000, 0xebfcd4d3, 0xe2507000, 0xe3a04000\n"
-        ".word 0x9a00004e, 0xe0860304, 0xe1d000d0, 0xe3500030\n"
-        ".word 0x379ff100, 0xea000046, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bc38, 0x0038bc38, 0x0038bc38\n"
-        ".word 0x0038bc38, 0x0038bbdc, 0x0038bc38, 0x0038bc38\n"
-        ".word 0x0038bc38, 0x0038bc38, 0x0038bc38, 0x0038bc38\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bc38, 0x0038bbdc\n"
-        ".word 0x0038bc38, 0x0038bbdc, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bbdc, 0x0038bc38\n"
-        ".word 0x0038bc38, 0x0038bc38, 0x0038bc38, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0x0038bbdc, 0x0038bbdc\n"
-        ".word 0x0038bbdc, 0x0038bbdc, 0xe3a01080, 0xe28d0008\n"
-        ".word 0xebfce3d1, 0xe0860304, 0xe2803001, 0xe2852024\n"
-        ".word 0xe28f1050, 0xe28d0008, 0xfafccafe, 0xe595104c\n"
-        ".word 0xe3a00080, 0xe3a03001, 0xe0812204, 0xe88d0005\n"
-        ".word 0xe59f0038, 0xe28d1008, 0xe5900000, 0xebfff9cf\n"
-        ".word 0xe595104c, 0xe3a0200c, 0xe0822204, 0xe3a00001\n"
-        ".word 0xe7c10002, 0xe2844001, 0xe1540007, 0x3affffb0\n"
-        ".word 0xe28dd08c, 0xe8bd80f0, 0x252f7325, 0x00000073\n"
-        ".word 0x00433130\n"
-    );
+// Rebuilds the "listed" flags of one sub-table from its row category bytes.
+//
+//   self+0x24: char[]  directory prefix used by the "%s/%s" name format
+//   self+0x45: u8      mode byte; both the payload lookup and the whole body
+//                      are gated on it being non-zero
+//   self+0x48: TbcrHeader* container; sub-table 0 supplies the names
+//   self+0x4c: entry array; 16-byte entries, this function writes the listed
+//              byte at +0xC and passes each entry pointer to the renderer
+//
+// For every row of sub-table 0 (row stride 0x40) the signed first byte is a
+// category.  Only categories below 0x30 whose jump-table slot is 0x0038BBDC
+// are formatted and rendered; all other categories, including negative
+// (signed) bytes, skip the row.
+extern "C" void script_vm_func_0038ba94(void* self) {
+    constexpr u32 kPrefixOffset = 0x24;
+    constexpr u32 kModeOffset = 0x45;
+    constexpr u32 kContainerOffset = 0x48;
+    constexpr u32 kEntryArrayOffset = 0x4c;
+    constexpr u32 kRecordStride = 0x40;
+    constexpr u32 kEntryStride = 0x10;
+    constexpr u32 kEntryListedOffset = 0x0c;
+    constexpr u32 kTextBufferSize = 0x80;
+    constexpr u32 kCategoryLimit = 0x30;
+
+    // Jump-table slots at 0x0038BB1C that target the 0x0038BBDC handler.
+    constexpr u8 kListedCategory[kCategoryLimit] = {
+        1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 1, 0, 0, 0, 0,
+        0, 0, 1, 1, 0, 1, 0, 1, 1, 1, 1, 1, 1, 0, 0, 0,
+        0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,
+    };
+
+    u8* const object = static_cast<u8*>(self);
+    const auto* container =
+        *reinterpret_cast<const smt4::ui::TbcrHeader* const*>(
+            object + kContainerOffset);
+    if (container == nullptr) {
+        return;
+    }
+    if (*reinterpret_cast<u8* const*>(object + kEntryArrayOffset) == nullptr) {
+        return;
+    }
+
+    const u8* payload = nullptr;
+    if (object[kModeOffset] != 0) {
+        payload = static_cast<const u8*>(smt4::ui::Tbb_GetPayloadData(
+            smt4::ui::Tbb_GetSubTable(container, 0)));
+    }
+
+    if (object[kModeOffset] == 0) {
+        return;
+    }
+    container = *reinterpret_cast<const smt4::ui::TbcrHeader* const*>(
+        object + kContainerOffset);
+    if (container == nullptr) {
+        return;
+    }
+
+    const u32 row_count = smt4::ui::Tbb_GetRowCount(
+        smt4::ui::Tbb_GetSubTable(container, 0));
+    if (row_count == 0) {
+        return;
+    }
+
+    for (u32 index = 0; index < row_count; ++index) {
+        const u32 record_offset = index * kRecordStride;
+        const s8 category = static_cast<s8>(payload[record_offset]);
+        const u8 key = static_cast<u8>(category);
+        if (key >= kCategoryLimit || kListedCategory[key] == 0) {
+            continue;
+        }
+
+        u8 text[kTextBufferSize];
+        engine_func_002c4b30(text, kTextBufferSize);
+        ui_func_002be7fc(
+            reinterpret_cast<char*>(text), "%s/%s",
+            reinterpret_cast<const char*>(object + kPrefixOffset),
+            reinterpret_cast<const char*>(payload + record_offset + 1));
+
+        u8* const entry =
+            *reinterpret_cast<u8* const*>(object + kEntryArrayOffset) +
+            index * kEntryStride;
+        engine_func_0038a364(
+            *reinterpret_cast<void* const*>(0x00433130u),
+            reinterpret_cast<const char*>(text), entry, 1, kTextBufferSize,
+            entry);
+
+        // The original reloads the array pointer before writing the flag.
+        u8* const stored =
+            *reinterpret_cast<u8* const*>(object + kEntryArrayOffset) +
+            index * kEntryStride;
+        stored[kEntryListedOffset] = 1;
+    }
 }
 
+// Direct calls issued by 0x0022D994.  `ui_func_002bf710`, `ui_func_002bef7c`
+// and `shop_func_002bef70` are already declared at file scope above; their
+// contracts are repeated here so this block is self-contained.
+extern "C" const u8* camp_func_002bf6c8(u8* ui_obj, u32 id);
+extern "C" u32 ui_func_002bf710(f32 value);
+extern "C" void ui_func_00230f18(u8* ui_obj, u32 id, s32 x, s32 y, u32 a4);
+extern "C" void camp_func_00231d60(u8* ui_obj, u32 id, s32 x, s32 y, u32 a4,
+                                   u32 a5);
+extern "C" s32 ui_func_002bef7c(const void* record);
+extern "C" s32 shop_func_002bef70(const void* record);
+// 0x002313EC is defined later in this translation unit.
+extern "C" void func_002313ec(s32 x, s32 y, s32 w, s32 h);
+
 // DECOMP_FUNC(0x0022d994, 456)
-// 106 ARM instructions through unconditional pop; 32 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_0022d994() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1a04000, 0xe2811b01, 0xe24dd00c\n"
-        ".word 0xe1a05002, 0xe1a08003, 0xe281102f, 0xe28000c8\n"
-        ".word 0xeb024743, 0xe1d060f8, 0xe1d070fa, 0xe2841f85\n"
-        ".word 0xe1a00001, 0xed900a08, 0xeb02474f, 0xe59f1164\n"
-        ".word 0xe1a03007, 0xe1a02006, 0xe28400c8, 0xe58d5000\n"
-        ".word 0xeb000d4b, 0xe59f1150, 0xe1a03007, 0xe1a02006\n"
-        ".word 0xe28400c8, 0xe58d5000, 0xeb000d45, 0xe59f113c\n"
-        ".word 0xe1a03007, 0xe1a02006, 0xe28400c8, 0xe58d5000\n"
-        ".word 0xeb000d3f, 0xed9f0a4a, 0xeb02473b, 0xe3a09001\n"
-        ".word 0xe59f1120, 0xe1a03007, 0xe1a02006, 0xe28400c8\n"
-        ".word 0xe88d0220, 0xeb0010c8, 0xe3580000, 0xe59f8108\n"
-        ".word 0xe1a03007, 0xe1a02006, 0x0a000004, 0xe18812c8\n"
-        ".word 0xe28400c8, 0xe88d0220, 0xeb0010bf, 0xea000003\n"
-        ".word 0xe1a01008, 0xe28400c8, 0xe88d0220, 0xeb0010ba\n"
-        ".word 0xe1a01008, 0xe28400c8, 0xeb024711, 0xe590100c\n"
-        ".word 0xe1d0c0f8, 0xe1d080fa, 0xe1d120f0, 0xe1d130f2\n"
-        ".word 0xe08c0006, 0xe0881007, 0xeb000e52, 0xe59fb0ac\n"
-        ".word 0xe28400c8, 0xe1a0100b, 0xeb024705, 0xe1a08000\n"
-        ".word 0xe284ae2a, 0xe1a0000a, 0xeb02452e, 0xe1d810b4\n"
-        ".word 0xe0800006, 0xe3c11902, 0xe0406001, 0xe1a0000a\n"
-        ".word 0xeb024525, 0xe0803007, 0xe1a02006, 0xe1a0100b\n"
-        ".word 0xe28400c8, 0xe88d0220, 0xeb00109b, 0xe59f0060\n"
-        ".word 0xe5901000, 0xe3a00000, 0xe2814a01, 0xe2844fc3\n"
-        ".word 0xe5941000, 0xe0842101, 0xe5921008, 0xe5820008\n"
-        ".word 0xe5d42018, 0xe3520000, 0x03510000, 0x0a000003\n"
-        ".word 0xe594101c, 0xe12fff31, 0xe3a00000, 0xe5c40018\n"
-        ".word 0xe28dd00c, 0xe8bd8ff0, 0x00000426, 0x00000427\n"
-        ".word 0x00000428, 0x3f800000, 0x00000429, 0x0000042a\n"
-        ".word 0x0000042c, 0x0044ea00\n"
-    );
+//
+// Draws the fixed frame block of a battle-screen region, recovering its
+// contract from ARM 0x0022D994..0x0022DB3C:
+//   * `self = r0`, `id_base = r1`, `a4 = r2`, `flag = r3`; the frame at
+//     0x22D994 saves r4-r8/sb/sl/fp/lr and reserves 0xC bytes for the two
+//     stack arguments of the draw calls.  It returns 0 in r0.
+//   * 0x22D99C..0x22D9BC: `layout = 0x2BF6C8(self + 0xC8, id_base + 0x42F)`;
+//     base_x/base_y are the signed 16-bit words at layout + 8 / + 0xA.
+//   * 0x22D9C0..0x22D9E4: load the f32 at self + 0x234 through an unneeded
+//     `self + 0x214` address computation and pass it to 0x2BF710, then draw
+//     frame ids 0x426/0x427/0x428 with 0x230F18 (stack word = a4).
+//   * 0x22DA18..0x22DA38: reset the scale to the 1.0f literal and draw 0x429
+//     with 0x231D60 (stack words = a4, 1).
+//   * 0x22DA3C..0x22DA70: draw 0x42A when flag == 0, otherwise `0x42A | 0x21`
+//     = 0x42B; `orr r1,r8,r8,asr #5` is the original encoding of that
+//     selection.
+//   * 0x22DA74..0x22DA9C: re-resolve id 0x42A and clip with 0x2313EC using
+//     that record's own +8/+0xA offsets plus base_x/base_y and the signed
+//     16-bit pair at `*(layout + 0xC)`.
+//   * 0x22DAA0..0x22DAEC: resolve id 0x42C, compute
+//     `x = 0x2BEF7C(self + 0x2A0) + base_x - (*(u16*)(layout + 4) & 0x7FFF)`
+//     and `y = 0x2BEF70(self + 0x2A0) + base_y`, then draw 0x42C.  The width
+//     word is loaded after the 0x2BEF7C call, as in the original.
+//   * 0x22DAF0..0x22DB30: clear the pending slot of the overlay stack at
+//     `*(u32*)0x0044EA00 + 0x130C` (`slot[8 + depth*4]`), and call the
+//     slot's flush function at +0x1C when the dirty byte at +0x18 is set or
+//     the cleared slot was non-null.  The callback takes no arguments here and
+//     r0 is zeroed again afterwards.
+//   * 0x22DB34..0x22DB38: release the frame and return 0.
+// The literal pool supplies 0x426..0x42C, 1.0f and the 0x0044EA00 global.
+extern "C" u32 ui_func_0022d994(u8* self, u32 id_base, u32 a4, u32 flag) {
+    const u8* const base = camp_func_002bf6c8(self + 0xC8u, id_base + 0x42Fu);
+    const s32 base_x = *reinterpret_cast<const s16*>(base + 8u);
+    const s32 base_y = *reinterpret_cast<const s16*>(base + 0xAu);
+
+    ui_func_002bf710(*reinterpret_cast<const f32*>(self + 0x234u));
+    ui_func_00230f18(self + 0xC8u, 0x426u, base_x, base_y, a4);
+    ui_func_00230f18(self + 0xC8u, 0x427u, base_x, base_y, a4);
+    ui_func_00230f18(self + 0xC8u, 0x428u, base_x, base_y, a4);
+    ui_func_002bf710(1.0f);
+
+    camp_func_00231d60(self + 0xC8u, 0x429u, base_x, base_y, a4, 1u);
+    camp_func_00231d60(self + 0xC8u, (flag != 0u) ? 0x42Bu : 0x42Au, base_x,
+                       base_y, a4, 1u);
+
+    const u8* const clip = camp_func_002bf6c8(self + 0xC8u, 0x42Au);
+    const s16* const clip_size =
+        *reinterpret_cast<const s16* const*>(clip + 0x0Cu);
+    reinterpret_cast<void (*)(s32, s32, s32, s32)>(&func_002313ec)(
+        *reinterpret_cast<const s16*>(clip + 8u) + base_x,
+        *reinterpret_cast<const s16*>(clip + 0xAu) + base_y, clip_size[0],
+        clip_size[1]);
+
+    const u8* const label = camp_func_002bf6c8(self + 0xC8u, 0x42Cu);
+    const s32 cursor = ui_func_002bef7c(self + 0x2A0u);
+    const u32 width = *reinterpret_cast<const u16*>(label + 4u) & 0x7FFFu;
+    const s32 x = cursor + base_x - static_cast<s32>(width);
+    const s32 y = shop_func_002bef70(self + 0x2A0u) + base_y;
+    camp_func_00231d60(self + 0xC8u, 0x42Cu, x, y, a4, 1u);
+
+    u8* const slot = *reinterpret_cast<u8* const*>(0x0044EA00u) + 0x130Cu;
+    const u32 depth = *reinterpret_cast<const u32*>(slot);
+    void* const callback =
+        *reinterpret_cast<void* const*>(slot + 8u + depth * 4u);
+    *reinterpret_cast<void**>(slot + 8u + depth * 4u) = nullptr;
+    if (slot[0x18u] != 0u || callback != nullptr) {
+        reinterpret_cast<void (*)()>(
+            *reinterpret_cast<void* const*>(slot + 0x1Cu))();
+        slot[0x18u] = 0u;
+    }
+    return 0u;
 }
 
 // DECOMP_FUNC(0x002313ec, 456)
 // 111 ARM instructions through unconditional pop; 12 trailing data bytes.
-extern "C" __attribute__((naked)) void func_002313ec() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d47f0, 0xe1a04002, 0xe0802004, 0xe3520000\n"
-        ".word 0xed9f0a69, 0xb3a00000, 0xe1a05003, 0xb1a04000\n"
-        ".word 0xba000007, 0xe3500000, 0xb0844000, 0xb3a00000\n"
-        ".word 0xba000003, 0xe3500d05, 0xc3a00000, 0xc1a04000\n"
-        ".word 0xca000007, 0xe0802004, 0xe3520d05, 0xda000004\n"
-        ".word 0xee000a90, 0xeef80ae0, 0xee700a60, 0xeefd0ae0\n"
-        ".word 0xee104a90, 0xe0812005, 0xe3520000, 0xeddf0a53\n"
-        ".word 0xb3a05000, 0xba000002, 0xe3510000, 0xb0835001\n"
-        ".word 0xaa000001, 0xe3a01000, 0xea000003, 0xe35100f0\n"
-        ".word 0xc3a01000, 0xc1a05001, 0xca000007, 0xe0812005\n"
-        ".word 0xe35200f0, 0xda000004, 0xee011a10, 0xeeb81ac1\n"
-        ".word 0xee301ac1, 0xeebd1ac1, 0xee115a10, 0xe0800004\n"
-        ".word 0xee010a10, 0xe0811005, 0xee011a90, 0xe59fa0f0\n"
-        ".word 0xe3a00003, 0xe3a07000, 0xeeb81ac1, 0xe59a1000\n"
-        ".word 0xeef81ae1, 0xe2816a01, 0xe2866fc3, 0xe5961000\n"
-        ".word 0xee300a41, 0xe0862101, 0xee301ae1, 0xe5921008\n"
-        ".word 0xe5820008, 0xe5d62018, 0xe3520000, 0x03510003\n"
-        ".word 0xeefd0ac0, 0xeebd0ac1, 0xee109a90, 0xee108a10\n"
-        ".word 0x0a000002, 0xe596101c, 0xe12fff31, 0xe5c67018\n"
-        ".word 0xe59a6000, 0xe1a01008, 0xe1a00009, 0xe1800801\n"
-        ".word 0xe2866a01, 0xe2866fcb, 0xe5961000, 0xe0862101\n"
-        ".word 0xe5921008, 0xe5820008, 0xe5d62018, 0xe3520000\n"
-        ".word 0x01510000, 0x0a000002, 0xe596101c, 0xe12fff31\n"
-        ".word 0xe5c67018, 0xe59a6000, 0xe1a01005, 0xe1a00004\n"
-        ".word 0xe1800801, 0xe2864a01, 0xe2844fd3, 0xe5941000\n"
-        ".word 0xe0842101, 0xe5921008, 0xe5820008, 0xe5d42018\n"
-        ".word 0xe3520000, 0x01510000, 0x0a000002, 0xe594101c\n"
-        ".word 0xe12fff31, 0xe5c47018, 0xe8bd87f0, 0x43a00000\n"
-        ".word 0x43700000, 0x0044ea00\n"
-    );
+//
+// Clips a screen-space rectangle to the 320x240 logical screen and publishes
+// the result through three pending slots of the overlay stack object whose
+// base pointer lives at 0x0044EA00.  Recovered contract from ARM
+// 0x002313EC..0x002315A8:
+//   * Arguments are `x = r0`, `y = r1`, `w = r2`, `h = r3`, all 32-bit signed.
+//     The frame saves r4-r8/sb/sl/lr and returns with r0 holding the last
+//     packed value (the caller ignores it).
+//   * Horizontal clamp: if `x + w < 0` both become 0; else if `x < 0` then
+//     `w += x` and `x = 0`; else if `x > 320` both become 0.  Afterwards, when
+//     `x + w > 320`, `w = (s32)(320.0f - (f32)x)`.  The `x > 320` path skips
+//     that last check, but there x = w = 0 so it cannot trigger.
+//   * Vertical clamp is the same shape against 240 (`y > 240` -> both 0).
+//   * Each slot lives at `overlay + 0x130C / 0x132C / 0x134C`: a u32 depth
+//     index at +0, a pending-value array from +8 (`+8 + depth*4`), a dirty
+//     byte at +0x18 and a flush callback at +0x1C.  The original reloads the
+//     0x0044EA00 base pointer before every slot, so a flush callback can
+//     redirect the global between writes.
+//   * Slot 1 stores the constant 3.  Slot 2 stores
+//     `(u32)right | ((u32)bottom << 16)` where
+//     `right = (s32)(320.0f - (f32)(x + w))` and
+//     `bottom = (s32)(240.0f - (f32)(y + h))`, computed once before any
+//     callback.  Slot 3 stores `(u32)w | ((u32)h << 16)`.
+//   * For each slot the flush callback is invoked when the dirty byte is
+//     non-zero OR the replaced pending value differs from the new one; the
+//     callback is called through `*(void**)(slot + 0x1C)` with no null check
+//     and the dirty byte is cleared afterwards.  r0 at each `blx` holds the
+//     value just stored, so the callback is modeled with that value as its
+//     only parameter; the actual targets cannot be resolved statically.
+// The literal pool supplies 320.0f, 240.0f and 0x0044EA00.
+typedef void (*OverlayFlushFn)(u32 value);
+
+extern "C" void func_002313ec(s32 x, s32 y, s32 w, s32 h) {
+    constexpr u32 kOverlayGlobal = 0x0044EA00u;
+    constexpr u32 kSlot1Offset = 0x130Cu;
+    constexpr u32 kSlot2Offset = 0x132Cu;
+    constexpr u32 kSlot3Offset = 0x134Cu;
+    constexpr u32 kSlotValueOffset = 0x08u;
+    constexpr u32 kSlotDirtyOffset = 0x18u;
+    constexpr u32 kSlotFlushOffset = 0x1Cu;
+
+    // The adds wrap like the original ARM `add`; converting through u32 keeps
+    // the comparison and the later float conversion free of signed overflow UB.
+    if (static_cast<s32>(static_cast<u32>(x) + static_cast<u32>(w)) < 0) {
+        x = 0;
+        w = 0;
+    } else if (x < 0) {
+        w = static_cast<s32>(static_cast<u32>(w) + static_cast<u32>(x));
+        x = 0;
+    } else if (x > 0x140) {
+        x = 0;
+        w = 0;
+    }
+    if (static_cast<s32>(static_cast<u32>(x) + static_cast<u32>(w)) > 0x140) {
+        w = static_cast<s32>(320.0f - static_cast<f32>(x));
+    }
+
+    if (static_cast<s32>(static_cast<u32>(y) + static_cast<u32>(h)) < 0) {
+        y = 0;
+        h = 0;
+    } else if (y < 0) {
+        h = static_cast<s32>(static_cast<u32>(h) + static_cast<u32>(y));
+        y = 0;
+    } else if (y > 0xF0) {
+        y = 0;
+        h = 0;
+    }
+    if (static_cast<s32>(static_cast<u32>(y) + static_cast<u32>(h)) > 0xF0) {
+        h = static_cast<s32>(240.0f - static_cast<f32>(y));
+    }
+
+    const s32 right =
+        static_cast<s32>(320.0f - static_cast<f32>(static_cast<s32>(
+                                      static_cast<u32>(x) + static_cast<u32>(w))));
+    const s32 bottom =
+        static_cast<s32>(240.0f - static_cast<f32>(static_cast<s32>(
+                                      static_cast<u32>(y) + static_cast<u32>(h))));
+
+    u8* base = *reinterpret_cast<u8* const*>(kOverlayGlobal);
+    u32* pending =
+        reinterpret_cast<u32*>(base + kSlot1Offset + kSlotValueOffset +
+                               *reinterpret_cast<const u32*>(base + kSlot1Offset) *
+                                   4u);
+    const u32 previous1 = *pending;
+    *pending = 3u;
+    if (base[kSlot1Offset + kSlotDirtyOffset] != 0u || previous1 != 3u) {
+        reinterpret_cast<OverlayFlushFn>(
+            *reinterpret_cast<void* const*>(base + kSlot1Offset +
+                                            kSlotFlushOffset))(3u);
+        base[kSlot1Offset + kSlotDirtyOffset] = 0u;
+    }
+
+    // The original reloads the overlay base pointer before each slot.
+    base = *reinterpret_cast<u8* const*>(kOverlayGlobal);
+    pending =
+        reinterpret_cast<u32*>(base + kSlot2Offset + kSlotValueOffset +
+                               *reinterpret_cast<const u32*>(base + kSlot2Offset) *
+                                   4u);
+    const u32 value2 =
+        static_cast<u32>(right) | (static_cast<u32>(bottom) << 16);
+    const u32 previous2 = *pending;
+    *pending = value2;
+    if (base[kSlot2Offset + kSlotDirtyOffset] != 0u || previous2 != value2) {
+        reinterpret_cast<OverlayFlushFn>(
+            *reinterpret_cast<void* const*>(base + kSlot2Offset +
+                                            kSlotFlushOffset))(value2);
+        base[kSlot2Offset + kSlotDirtyOffset] = 0u;
+    }
+
+    base = *reinterpret_cast<u8* const*>(kOverlayGlobal);
+    pending =
+        reinterpret_cast<u32*>(base + kSlot3Offset + kSlotValueOffset +
+                               *reinterpret_cast<const u32*>(base + kSlot3Offset) *
+                                   4u);
+    const u32 value3 = static_cast<u32>(w) | (static_cast<u32>(h) << 16);
+    const u32 previous3 = *pending;
+    *pending = value3;
+    if (base[kSlot3Offset + kSlotDirtyOffset] != 0u || previous3 != value3) {
+        reinterpret_cast<OverlayFlushFn>(
+            *reinterpret_cast<void* const*>(base + kSlot3Offset +
+                                            kSlotFlushOffset))(value3);
+        base[kSlot3Offset + kSlotDirtyOffset] = 0u;
+    }
 }
 
 // DECOMP_FUNC(0x0023adc4, 456)
-// 109 ARM instructions through unconditional bx; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_0023adc4() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d0030, 0xe5d0201c, 0xe5903004, 0xe59fc1a8\n"
-        ".word 0xe3520000, 0xeddf3a66, 0xe5932010, 0xed9c2a00\n"
-        ".word 0xeddf1a64, 0xe1d241f4, 0xe1d251f6, 0xe1d232f2\n"
-        ".word 0xee004a90, 0xee015a10, 0xe1d2c2b6, 0xeef80ae0\n"
-        ".word 0xeeb81ac1, 0xee700a82, 0xee303ac1, 0x0a000013\n"
-        ".word 0xe5904008, 0xee003a90, 0xe1d051fa, 0xe594400c\n"
-        ".word 0xee015a10, 0xeeb84ae0, 0xedd40a06, 0xedd42a05\n"
-        ".word 0xee103a90, 0xeef84ac1, 0xeeb81ae0, 0xe04c3003\n"
-        ".word 0xee023a10, 0xeef80ae2, 0xeeb82ac2, 0xee222a23\n"
-        ".word 0xee342a82, 0xee342a02, 0xee322a01, 0xea00000d\n"
-        ".word 0xee00ca90, 0xe1d242b4, 0xed904a04, 0xedd02a05\n"
-        ".word 0xe083300c, 0xee023a10, 0xeeb81a60, 0xee004a90\n"
-        ".word 0xeeb04ac4, 0xeef02ae2, 0xeeb82ac2, 0xeef80a60\n"
-        ".word 0xee021aa1, 0xee440a21, 0xe3a03000, 0xeef40ac1\n"
-        ".word 0xeef1fa10, 0xda000003, 0xee700ac1, 0xee600aa3\n"
-        ".word 0xeefd0ae0, 0xee103a90, 0xee332a42, 0xeddf0a2f\n"
-        ".word 0xee013a10, 0xeeb81ac1, 0xee321a41, 0xee301a81\n"
-        ".word 0xed811a01, 0xe5d0301c, 0xe3530000, 0x05d0301d\n"
-        ".word 0x03530000, 0x1a000002, 0xed902a05, 0xee021a21\n"
-        ".word 0xed811a01, 0xee211a00, 0xe59f3084, 0xedd31a00\n"
-        ".word 0xee311a21, 0xecc10a02, 0xe5d0301c, 0xe1d2c2b4\n"
-        ".word 0xe3530000, 0xe1d232f0, 0xe1d221f2, 0xe08330ac\n"
-        ".word 0xe0422003, 0xee012a10, 0xeef81ac1, 0xeeb01a60\n"
-        ".word 0xee311a61, 0xed811a00, 0x0a000005, 0xe1d001f8\n"
-        ".word 0xee010a90, 0xeef81ae1, 0xee311a21, 0xed811a00\n"
-        ".word 0xea000002, 0xedd01a04, 0xee311a21, 0xed811a00\n"
-        ".word 0xee210a00, 0xedc10a02, 0xed810a00, 0xe8bd0030\n"
-        ".word 0xe12fff1e, 0x3f000000, 0x40000000, 0x003ff7c4\n"
-        ".word 0x00000000, 0x00433d98\n"
-    );
+//
+// Computes one scaled screen position from a layout source.  Recovered from
+// ARM 0x0023ADC4..0x0023AF74 (109 instructions; the five literal words at
+// 0x0023AF78..0x0023AF8B are 0.5f, 2.0f, 0x003FF7C4, 0.0f and 0x00433D98).
+//
+//   * ABI: r0 = source, r1 = three-float output, s0 = scale.  Only r4/r5 are
+//     saved and restored; SP is untouched.  There is no usable return value:
+//     on the `flag1c != 0` tail r0 becomes the s16 at source+0x18, otherwise it
+//     still holds the source pointer.  The final `vmul s0, s2, s0` leaves
+//     `x * scale` in s0, but none of the three direct callers (0x0023C670,
+//     0x0034CA2C, 0x003DB258) reads r0 or s0 afterwards, so the routine is
+//     modeled as returning void.
+//   * 0x0023ADC8..0x0023AE0C: the rect record is
+//     `*(Rect**)(*(u8**)(source + 4) + 0x10)`; the shared vertical span is
+//     `(float)(s16)rect+0x14 + 143.0f - (float)(s16)rect+0x16`, where the
+//     143.0f word lives in read-only data at 0x003FF7C4.
+//   * `flag1c` selects one of two size computations:
+//       - non-zero: the frame record is
+//         `*(Frame**)(*(u8**)(source + 8) + 0x0C)` and supplies two s32 words
+//         at +0x14/+0x18 (loaded with `vldr` and converted with
+//         `vcvt.f32.s32`, i.e. plain signed integers).  The comparison pair is
+//         `(float)frame+0x14 / (float)frame+0x18`.  The extent starts at
+//         `0.5f * (s32)((u32)rect+0x26 - (u32)frame+0x18)` (a wrapping 32-bit
+//         subtraction) and then accumulates source+0x1A, rect+0x22 and
+//         frame+0x18 in that order, all as floats.
+//       - zero: the comparison pair is
+//         `rect+0x24 + 2.0f * |source+0x10|` and
+//         `rect+0x26 + 2.0f * |source+0x14|` (halfwords zero-extended,
+//         `vcvt.f32.u32`), and the extent is
+//         `(float)(s32)((u32)rect+0x22 + (u32)rect+0x26)`.
+//   * 0x0023AE9C..0x0023AEB8: when the first value is greater than the second,
+//     `ratio = (s32)((first - second) * 0.5f)` through `vcvt.s32.f32`
+//     (truncation toward zero, saturation, NaN -> 0); otherwise ratio = 0.
+//   * 0x0023AEBC..0x0023AEF4: `y = 0.0f + ((span - extent) - (float)ratio)`.
+//     The `+ 0.0f` is preserved because it canonicalizes a -0.0 result.  When
+//     `flag1c == 0 && flag1d == 0`, `y += source+0x14 * 2.0f`.
+//   * 0x0023AEF8..0x0023AF08: `out->y = y * scale + *(f32*)0x00433D98`, the
+//     writable float word at the head of the enemy-draw global
+//     (`g_EnemyDrawGlobal`, include/battle/battle_extras.h).  `out->x` is
+//     staged to +0.0f by the same `vstmia`.
+//   * 0x0023AF0C..0x0023AF60: the horizontal span is
+//     `(s32)rect+0x12 - (s32)((s32)rect+0x20 + ((u32)rect+0x24 >> 1))`
+//     (wrapping), the base is `0.0f - (float)span`, and `flag1c != 0` adds
+//     `(float)(s16)source+0x18` while `flag1c == 0` adds the float at
+//     source+0x10.
+//   * 0x0023AF64..0x0023AF74: `out->z = +0.0f` and `out->x = x * scale`.
+// The stage-then-overwrite stores to out->x are not reproduced; only the final
+// contents of the three output floats are part of the contract.  Output and
+// input are assumed not to alias each other.
+namespace func_23adc4 {
+
+constexpr f32 kHalf = 0.5f;          // literal 0x3F000000 at 0x0023AF78
+constexpr f32 kTwo = 2.0f;           // literal 0x40000000 at 0x0023AF7C
+constexpr f32 kZero = 0.0f;          // literal 0x00000000 at 0x0023AF84
+constexpr f32 kVerticalBias = 143.0f;  // read-only word at 0x003FF7C4
+
+// Head float of g_EnemyDrawGlobal (0x00433D98); callers of EnemyDraw funcs
+// write it at runtime, so it is re-read on every call.
+constexpr u32 kEnemyDrawGlobal = 0x00433D98u;
+
+// r0: layout source.  Only the listed offsets are accessed.
+struct Source {
+    u8 pad_00[0x04];
+    const u8* node04;  // +0x04 -> +0x10 holds the rect record
+    const u8* node08;  // +0x08 -> +0x0C holds the frame record
+    u8 pad_0C[0x04];
+    f32 offset10;      // +0x10
+    f32 offset14;      // +0x14
+    s16 offset18;      // +0x18
+    s16 offset1a;      // +0x1A
+    u8 flag1c;         // +0x1C
+    u8 flag1d;         // +0x1D
+};
+
+// Screen record reached through Source::node04 (`ldr r2, [r3, #0x10]`).
+struct Rect {
+    u8 pad_00[0x12];
+    s16 field12;  // +0x12, `ldrsh r2, [r2, #0x12]`
+    s16 field14;  // +0x14, `ldrsh r4, [r2, #0x14]`
+    s16 field16;  // +0x16, `ldrsh r5, [r2, #0x16]`
+    u8 pad_18[0x08];
+    s16 field20;  // +0x20, `ldrsh r3, [r2, #0x20]`
+    s16 field22;  // +0x22, `ldrsh r3, [r2, #0x22]`
+    u16 field24;  // +0x24, `ldrh r4/ip, [r2, #0x24]`
+    u16 field26;  // +0x26, `ldrh ip, [r2, #0x26]`
+};
+
+// Size record reached through Source::node08 (`ldr r4, [r4, #0xC]`).  The
+// words are signed integers, not floats: the original loads them with `vldr`
+// and immediately applies `vcvt.f32.s32`.
+struct Frame {
+    u8 pad_00[0x14];
+    s32 field14;  // +0x14, `vldr s5, [r4, #0x14]`
+    s32 field18;  // +0x18, `vldr s1, [r4, #0x18]`
+};
+
+// r1: three floats written by `vstmia r1, {s1, s2}` plus the tail stores.
+struct Position {
+    f32 x;  // +0x00
+    f32 y;  // +0x04
+    f32 z;  // +0x08
+};
+
+static_assert(offsetof(Source, node04) == 0x04);
+static_assert(offsetof(Source, node08) == 0x08);
+static_assert(offsetof(Source, offset10) == 0x10);
+static_assert(offsetof(Source, offset14) == 0x14);
+static_assert(offsetof(Source, offset18) == 0x18);
+static_assert(offsetof(Source, offset1a) == 0x1A);
+static_assert(offsetof(Source, flag1c) == 0x1C);
+static_assert(offsetof(Source, flag1d) == 0x1D);
+static_assert(offsetof(Rect, field12) == 0x12);
+static_assert(offsetof(Rect, field14) == 0x14);
+static_assert(offsetof(Rect, field16) == 0x16);
+static_assert(offsetof(Rect, field20) == 0x20);
+static_assert(offsetof(Rect, field22) == 0x22);
+static_assert(offsetof(Rect, field24) == 0x24);
+static_assert(offsetof(Rect, field26) == 0x26);
+static_assert(offsetof(Frame, field14) == 0x14);
+static_assert(offsetof(Frame, field18) == 0x18);
+static_assert(offsetof(Position, x) == 0x00);
+static_assert(offsetof(Position, y) == 0x04);
+static_assert(offsetof(Position, z) == 0x08);
+
+// `vcvt.s32.f32` (encoding 0xEEFD0AE0): round toward zero, NaN -> 0, and
+// out-of-range values saturate to the signed 32-bit limits.
+inline s32 TruncateToS32(f32 value) {
+    if (value != value) {
+        return 0;
+    }
+    if (value >= 2147483648.0f) {
+        return 0x7FFFFFFF;
+    }
+    if (value <= -2147483648.0f) {
+        return static_cast<s32>(0x80000000u);
+    }
+    return static_cast<s32>(value);
+}
+
+}  // namespace func_23adc4
+
+extern "C" void engine_func_0023adc4(func_23adc4::Source* source,
+                                    func_23adc4::Position* out, f32 scale) {
+    using namespace func_23adc4;
+
+    const Rect* const rect =
+        *reinterpret_cast<const Rect* const*>(source->node04 + 0x10u);
+
+    // 0x0023ADE8..0x0023AE0C: shared vertical span.
+    const f32 span = (static_cast<f32>(rect->field14) + kVerticalBias) -
+                     static_cast<f32>(rect->field16);
+
+    f32 first;
+    f32 second;
+    f32 extent;
+    if (source->flag1c != 0u) {
+        // 0x0023AE14..0x0023AE60.
+        const Frame* const frame =
+            *reinterpret_cast<const Frame* const*>(source->node08 + 0x0Cu);
+        second = static_cast<f32>(frame->field18);
+        first = static_cast<f32>(frame->field14);
+
+        const s32 wrapped = static_cast<s32>(
+            static_cast<u32>(rect->field26) -
+            static_cast<u32>(frame->field18));
+        f32 sum = static_cast<f32>(wrapped) * kHalf;
+        sum = sum + static_cast<f32>(source->offset1a);
+        sum = sum + static_cast<f32>(rect->field22);
+        sum = sum + second;
+        extent = sum;
+    } else {
+        // 0x0023AE64..0x0023AE98.
+        first = static_cast<f32>(static_cast<u32>(rect->field24)) +
+                __builtin_fabsf(source->offset10) * kTwo;
+        second = static_cast<f32>(static_cast<u32>(rect->field26)) +
+                 __builtin_fabsf(source->offset14) * kTwo;
+
+        const s32 joined = static_cast<s32>(
+            static_cast<u32>(rect->field22) +
+            static_cast<u32>(rect->field26));
+        extent = static_cast<f32>(joined);
+    }
+
+    // 0x0023AE9C..0x0023AEB8: the source rounds the difference toward zero.
+    s32 ratio = 0;
+    if (first > second) {
+        ratio = TruncateToS32((first - second) * kHalf);
+    }
+
+    // 0x0023AEBC..0x0023AEF4.  The `+ 0.0f` is the original's `vadd.f32`
+    // against the zero literal; it turns a -0.0 result into +0.0.
+    f32 y = kZero + ((span - extent) - static_cast<f32>(ratio));
+    if (source->flag1c == 0u && source->flag1d == 0u) {
+        y = y + source->offset14 * kTwo;
+    }
+
+    // 0x0023AEF8..0x0023AF08.
+    y = y * scale;
+    y = y + *reinterpret_cast<const f32*>(kEnemyDrawGlobal);
+
+    out->y = y;
+    out->x = kZero;
+
+    // 0x0023AF0C..0x0023AF60: horizontal span, base and per-branch offset.
+    const s32 horizontal = static_cast<s32>(
+        static_cast<u32>(rect->field12) -
+        (static_cast<u32>(rect->field20) +
+         (static_cast<u32>(rect->field24) >> 1)));
+    f32 x = kZero - static_cast<f32>(horizontal);
+    if (source->flag1c != 0u) {
+        x = x + static_cast<f32>(source->offset18);
+    } else {
+        x = x + source->offset10;
+    }
+
+    // 0x0023AF64..0x0023AF74.
+    x = x * scale;
+    out->z = kZero;
+    out->x = x;
 }
 
 // DECOMP_FUNC(0x003cf20c, 456)
-// 113 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_003cf20c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff7, 0xe24dd008, 0xe1a06000, 0xe5900000\n"
-        ".word 0xe2800901, 0xe2800e4a, 0xe5900000, 0xe3100004\n"
-        ".word 0x1a000065, 0xe3a0a001, 0xe3a07004, 0xe3a04000\n"
-        ".word 0xe1a0900a, 0xe3a00010, 0xebfbdd80, 0xe1a0b000\n"
-        ".word 0xe3a08000, 0xe5960000, 0xe0841204, 0xe0811304\n"
-        ".word 0xe2800d7f, 0xe5900000, 0xe0805181, 0xe5950000\n"
-        ".word 0xe3100001, 0x0a000009, 0xe3100040, 0x1a000007\n"
-        ".word 0xe59f014c, 0xe19000b5, 0xe3100b01, 0x03100004\n"
-        ".word 0x1a000002, 0xe3100c02, 0x13a09000, 0x0a000006\n"
-        ".word 0xe2844001, 0xe1570004, 0xcaffffe9, 0xe35a0000\n"
-        ".word 0x03590000, 0x1a000040, 0xea000013, 0xe1d500f8\n"
-        ".word 0xe3e03000, 0xe3a02002, 0xe3a0100f, 0xebf9dbf4\n"
-        ".word 0xe58d0000, 0xe1d500f8, 0xe3a0100f, 0xebf96df3\n"
-        ".word 0xe1a01000, 0xe59d0000, 0xe1800001, 0xe3100817\n"
-        ".word 0x1affffea, 0xe1d500f8, 0xe2881001, 0xe3a0a000\n"
-        ".word 0xe78b0108, 0xe6af8071, 0xeaffffe4, 0xe3580000\n"
-        ".word 0x0a000029, 0xe3a00063, 0xebf9be48, 0xe350000f\n"
-        ".word 0xe320f000, 0xba000005, 0xe5960000, 0xe2800b11\n"
-        ".word 0xe28000a8, 0xe5900000, 0xe3100401, 0x0a00001e\n"
-        ".word 0xe2480001, 0xe6ff0070, 0xebf9be3c, 0xe5961000\n"
-        ".word 0xe79b2100, 0xe3a00001, 0xe2811b07, 0xe2811fa6\n"
-        ".word 0xe0823102, 0xe5911000, 0xe0832302, 0xe58d0000\n"
-        ".word 0xe0814102, 0xe59d0010, 0xe59d100c, 0xe3a03c02\n"
-        ".word 0xe1a02004, 0xebf9df02, 0xe1d416f2, 0xe5960000\n"
-        ".word 0xebface00, 0xe1a01000, 0xe2800c01, 0xe3a02000\n"
-        ".word 0xe1c02cb8, 0xe1d02cba, 0xe3822010, 0xe1c02cba\n"
-        ".word 0xe3a02001, 0xe3a0001c, 0xebf96cec, 0xe28dd014\n"
-        ".word 0xe1a0000b, 0xe8bd4ff0, 0xeafa06fa, 0xe28dd014\n"
-        ".word 0xe8bd8ff0, 0x000001c6\n"
-    );
+//
+// Party-member selection gate.  The context word at +0x44A0 is a master
+// disable: when bit 2 is set the routine returns that word unchanged.  It
+// otherwise scans the first four 0x288-byte actor records reached through
+// context+0x1FC0 and collects the signed roster value at record+0x08 for every
+// record whose flags pass a three-stage filter.  A record with bit 0x200 set in
+// its +0x1C6 stage word both blocks the action and is not collected, so the
+// action only runs when at least one record was collected *and* at least one
+// saw that bit.  A 0x63-valued draw that is below 15, or master bit 24 at
+// +0x44A8, then re-arms the action: one collected value is drawn with a second
+// (count-1)-bounded draw, resolved to a 0x114-byte flag-table record, and used
+// to clear the u16 at row+0x1C8 and set bit 0x10 of the u16 at row+0x1CA on the
+// row returned by 0x00282B94.  The scratch list (0x10 bytes from 0x002C684C)
+// is always released through the 0x00250FB4 wrapper, whose result is forwarded
+// as this routine's return value.
+//
+// Recovered contract (ARM 0x003CF20C..0x003CF3D3):
+//   * `context` (r0) is a pointer to a pointer; every context read re-loads
+//     `*context`.  r1 and r2 are forwarded to 0x00246F90 as its first two
+//     arguments in swapped order (r0 = this routine's r2, r1 = its r1).
+//   * The scan bound is the literal 4 (`cmp r7,r4 / bgt`, signed).
+//   * `tst r0,#0x400 / tsteq r0,#4 / bne` skips when either bit is set; the
+//     `tst r0,#0x200` test then clears the "blocker" flag and always advances.
+//   * 0x002462A0(value, 0xF, 2, -1) and 0x0022AAAC(value, 0xF) are called
+//     unconditionally for a candidate; the value is re-read after the calls
+//     and collected only when `(a | b) & 0x170000` is zero.
+//   * The first draw is checked `>= 15` (signed); when it is below 15 the
+//     +0x44A8 word is not read at all.
+//   * The second draw receives `(u16)(count-1)`; the returned index is applied
+//     to the scratch list with no bound check (`ldr r2,[fp,r0,lsl #2]`).
+//   * The +0x1E98 flag-table record is at `table + (u32)value * 0x114`; its
+//     signed +0x62 halfword is the 0x00282B94 key.
+//   * The final 0x0022A76C call receives (0x1C, row, 1).
+//   * Return: the master word on the early exit, otherwise the forwarded
+//     result of the 0x00250FB4 tail call.
+//
+// The unconditional `add sp,#0x14` before both epilogues restores the 56-byte
+// frame (12-register push + 8-byte scratch area); the trailing pool word at
+// 0x003CF3D0 is the 0x1C6 halfword offset used by the `ldrh r0,[r0,r5]` read.
+extern "C" void* AsdMemory_func_002c684c(u32 size);
+extern "C" u32 ui_func_002462a0(s32 value, s32 arg1, s32 arg2, s32 arg3);
+extern "C" u32 ui_func_0022aaac(s32 value, s32 arg1);
+extern "C" s32 script_vm_func_0023ec3c(s32 max_inclusive);
+extern "C" void battle_func_00246f90(s32 arg0, void* arg1, void* record,
+                                     u32 mask, u32 mode);
+extern "C" u8* ui_func_00282b94(void* base, s32 id);
+extern "C" u32 battle_func_0022a76c(u32 arg0, u32 arg1, u32 arg2);
+extern "C" u32 ui_func_00250fb4(void* pointer);
+
+namespace engine_roster_pick_003cf20c {
+
+constexpr u32 kMasterFlagsOffset = 0x44A0;   // 0x003CF218..0x003CF228
+constexpr u32 kMasterDisableBit = 0x4;       // `tst r0,#4`
+constexpr u32 kActorTableOffset = 0x1FC0;    // 0x003CF25C..0x003CF260
+constexpr u32 kActorStride = 0x288;          // i*81 << 3
+constexpr s32 kActorCount = 4;               // `cmp r7,r4` with r7 = 4
+constexpr u32 kActorFlagBit0 = 0x1;          // `tst r0,#1`
+constexpr u32 kActorFlagBit6 = 0x40;         // `tst r0,#0x40`
+constexpr u32 kStageOffset = 0x1C6;          // pool word 0x000001C6
+constexpr u32 kStageSkipBits = 0x400 | 0x4;  // `tst 0x400 / tsteq 4`
+constexpr u32 kStageBlockBit = 0x200;        // `tst r0,#0x200`
+constexpr u32 kRosterValueOffset = 0x8;      // `ldrsh r0,[r5,#8]`
+constexpr u32 kRejectMask = 0x170000;        // `tst r0,#0x170000`
+constexpr u32 kScratchSize = 0x10;           // `mov r0,#0x10`
+constexpr s32 kScratchStride = 4;            // s32 entries in the scratch list
+constexpr s32 kFirstDrawLimit = 0x63;        // `mov r0,#0x63`
+constexpr s32 kFirstDrawThreshold = 0xF;     // `cmp r0,#0xf`
+constexpr u32 kMasterFlags2Offset = 0x44A8;  // 0x003CF328..0x003CF32C
+constexpr u32 kMasterFlags2Bit = 0x1000000;  // `tst r0,#0x1000000`
+constexpr u32 kFlagTableOffset = 0x1E98;     // 0x003CF354..0x003CF358
+constexpr u32 kFlagStride = 0x114;           // 0x114 = 5 + 64, << 2
+constexpr u32 kUnitIdOffset = 0x62;          // `ldrsh r1,[r4,#0x62]`
+constexpr u32 kRowClearOffset = 0x1C8;       // `strh r2,[r0,#0xc8]` (+0x100)
+constexpr u32 kRowFlagOffset = 0x1CA;        // `ldrh r2,[r0,#0xca]` (+0x100)
+constexpr u16 kRowFlag = 0x10;               // `orr r2,r2,#0x10`
+constexpr u32 kActionId = 0x1C;              // `mov r0,#0x1c`
+constexpr u32 kActionMode = 1;               // `mov r2,#1`
+
+}  // namespace engine_roster_pick_003cf20c
+
+extern "C" u32 engine_func_003cf20c(void** context, void* owner, s32 key) {
+    using namespace engine_roster_pick_003cf20c;
+
+    // 0x003CF218..0x003CF22C: master gate, returns the word unchanged.
+    const u32 master =
+        *reinterpret_cast<const u32*>(static_cast<u8*>(*context) +
+                                      kMasterFlagsOffset);
+    if ((master & kMasterDisableBit) != 0u) {
+        return master;
+    }
+
+    // 0x003CF240..0x003CF248: four s32 scratch slots.
+    u8* const entries =
+        static_cast<u8*>(AsdMemory_func_002c684c(kScratchSize));
+
+    s32 count = 0;          // r8, updated with `sxtb`
+    bool collected = false; // sl, cleared on the first collected record
+    bool blocked = false;   // sb, cleared by a record with the block bit set
+
+    // 0x003CF250..0x003CF2A4: scan the first four actor records.
+    for (s32 i = 0; i < kActorCount; ++i) {
+        const u8* const base = static_cast<const u8*>(*context);
+        const u8* const actors = *reinterpret_cast<const u8* const*>(
+            base + kActorTableOffset);
+        const u8* const record =
+            actors + static_cast<u32>(i) * kActorStride;
+
+        const u32 flags = *reinterpret_cast<const u32*>(record);
+        if ((flags & kActorFlagBit0) == 0u) {
+            continue;
+        }
+        if ((flags & kActorFlagBit6) != 0u) {
+            continue;
+        }
+
+        const u32 stage =
+            *reinterpret_cast<const u16*>(record + kStageOffset);
+        if ((stage & kStageSkipBits) != 0u) {
+            continue;
+        }
+        if ((stage & kStageBlockBit) != 0u) {
+            blocked = true;
+            continue;
+        }
+
+        // 0x003CF2B8..0x003CF2EC: two unconditional validity probes.
+        const s32 value =
+            *reinterpret_cast<const s16*>(record + kRosterValueOffset);
+        const u32 probe_a = ui_func_002462a0(value, 0xF, 2, -1);
+        const u32 probe_b = ui_func_0022aaac(value, 0xF);
+        if (((probe_a | probe_b) & kRejectMask) != 0u) {
+            continue;
+        }
+
+        // 0x003CF2F0..0x003CF304: collect (the s16 is re-read), then advance.
+        *reinterpret_cast<s32*>(
+            entries + static_cast<u32>(count) * kScratchStride) =
+            *reinterpret_cast<const s16*>(record + kRosterValueOffset);
+        ++count;
+        collected = true;
+    }
+
+    // 0x003CF2A8..0x003CF30C: both conditions are required.
+    if (!collected || !blocked) {
+        return ui_func_00250fb4(entries);
+    }
+    if (count == 0) {
+        return ui_func_00250fb4(entries);
+    }
+
+    // 0x003CF310..0x003CF338: first draw, then the second master gate.
+    if (script_vm_func_0023ec3c(kFirstDrawLimit) >= kFirstDrawThreshold) {
+        const u32 master2 =
+            *reinterpret_cast<const u32*>(static_cast<u8*>(*context) +
+                                          kMasterFlags2Offset);
+        if ((master2 & kMasterFlags2Bit) == 0u) {
+            return ui_func_00250fb4(entries);
+        }
+    }
+
+    // 0x003CF33C..0x003CF38C: choose a collected value and resolve records.
+    const u32 index = static_cast<u16>(count - 1);
+    const s32 draw = script_vm_func_0023ec3c(static_cast<s32>(index));
+    const s32 value =
+        *reinterpret_cast<const s32*>(entries + static_cast<u32>(draw) *
+                                                   kScratchStride);
+
+    const u8* const base = static_cast<const u8*>(*context);
+    u8* const flag_table =
+        *reinterpret_cast<u8* const*>(base + kFlagTableOffset);
+    u8* const flag_record =
+        flag_table + static_cast<u32>(value) * kFlagStride;
+
+    battle_func_00246f90(key, owner, flag_record, 0x200, kActionMode);
+
+    const s32 unit_id =
+        *reinterpret_cast<const s16*>(flag_record + kUnitIdOffset);
+    u8* const row = ui_func_00282b94(*context, unit_id);
+
+    // 0x003CF390..0x003CF3A8: clear +0x1C8, set bit 4 of +0x1CA.
+    *reinterpret_cast<u16*>(row + kRowClearOffset) = 0;
+    *reinterpret_cast<u16*>(row + kRowFlagOffset) = static_cast<u16>(
+        *reinterpret_cast<const u16*>(row + kRowFlagOffset) | kRowFlag);
+
+    // 0x003CF3AC..0x003CF3B4: (0x1C, row, 1).
+    battle_func_0022a76c(kActionId,
+                         static_cast<u32>(reinterpret_cast<uintptr_t>(row)),
+                         kActionMode);
+
+    // 0x003CF3B8..0x003CF3C4: return fp, unwind, tail-call the free wrapper.
+    return ui_func_00250fb4(entries);
 }
 
 // DECOMP_FUNC(0x00256ffc, 460)
-// 114 ARM instructions through unconditional bx; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_00256ffc() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d0070, 0xe5902010, 0xe590c000, 0xe592300c\n"
-        ".word 0xe5934010, 0xe3140201, 0x1a000068, 0xe5924008\n"
-        ".word 0xe3540000, 0xc2440001, 0xca000014, 0xe5924004\n"
-        ".word 0xe2844001, 0xe5824004, 0xe593500c, 0xe1550004\n"
-        ".word 0x8a000008, 0xe5935010, 0xe3a04000, 0xe3150010\n"
-        ".word 0x05824004, 0x0a000003, 0xe1c041b4, 0xe593000c\n"
-        ".word 0xe2400001, 0xe5820004, 0xe5920004, 0xe5924010\n"
-        ".word 0xe3a05012, 0xe0800080, 0xe0850180, 0xe19400f0\n"
-        ".word 0xe5820008, 0xe5924004, 0xe5930010, 0xe5922010\n"
-        ".word 0xe0845084, 0xe3100001, 0xe0820185, 0x03e02000\n"
-        ".word 0x0a000003, 0xe59c2000, 0xe5935004, 0xe0822005\n"
-        ".word 0xe7922104, 0xe581202c, 0xe59c2014, 0xe1d0c1f0\n"
-        ".word 0xe5933010, 0xe792210c, 0xe3130002, 0x13a03002\n"
-        ".word 0xe2824014, 0xec940a02, 0x11c132b8, 0xeeb80ac0\n"
-        ".word 0xeef80ae0, 0x1a000003, 0xe3130004, 0x13a03003\n"
-        ".word 0x03a03001, 0xe1c132b8, 0xe5903014, 0xed9f3a31\n"
-        ".word 0xe5813010, 0xe1d060f8, 0xe1d040f0, 0xe1d050f2\n"
-        ".word 0xe1d030f4, 0xe1a06246, 0xee016a10, 0xee015a90\n"
-        ".word 0xe1d0c0f6, 0xee023a10, 0xee02ca90, 0xeef83ac1\n"
-        ".word 0xee014a10, 0xeef81ae1, 0xeeb82ac2, 0xeef82ae2\n"
-        ".word 0xeeb81ac1, 0xee834a80, 0xee611a83, 0xed814a06\n"
-        ".word 0xe1d030fa, 0xee211a03, 0xe1a03243, 0xee033a10\n"
-        ".word 0xee712ae2, 0xeeb83ac3, 0xeec33a20, 0xee313a42\n"
-        ".word 0xedc13a07, 0xe1d030fc, 0xe1a03243, 0xee023a10\n"
-        ".word 0xe2813030, 0xeeb82ac2, 0xeec23a00, 0xedc13a08\n"
-        ".word 0xe1d000fe, 0xe1a00240, 0xee020a10, 0xeeb82ac2\n"
-        ".word 0xeec23a20, 0xedc13a09, 0xed813a00, 0xedc12a01\n"
-        ".word 0xec830a02, 0xe2813008, 0xec831a02, 0xe5812014\n"
-        ".word 0xe8bd0070, 0xe12fff1e, 0x3f000000\n"
-    );
+//
+// Expands one 24-byte record of the frame list hanging off `self+0x10` into an
+// 0x38-byte output block: a top-left corner (x, y), half extents, a record word,
+// the texture object, four texture-space coordinates, a 1/2/3 style tag, a
+// table value, and the texture's two integer scales converted to float.
+//
+// Recovered contract (ARM 0x00256FFC..0x002571C7):
+//   * `self = r0`, `out = r1`.  r2, r3, r12 and s0-s8 are scratch; only r4-r6
+//     are saved and the stack is balanced again before `pop {r4,r5,r6}` /
+//     `bx lr`.  The trailing pool word at 0x002571C4 is 0x3F000000 (0.5f).
+//   * `state = *(u8**)self+0x10`, `root = *(u8**)self`, `control =
+//     *(u8**)state+0x0C`; the loads happen in exactly that order.
+//   * 0x00257010: when `control+0x10` has bit 28 set the routine returns without
+//     touching `out`.
+//   * 0x00257018: `hold = *(s32*)state+0x08`.  When `hold > 0` (signed) it is
+//     decremented and stored back, and the frame index is not touched.
+//   * 0x00257028: otherwise `next = (u32)(*(s32*)state+0x04) + 1` is stored;
+//     when `count = *(u32*)control+0x0C` is not greater than `next` (unsigned
+//     `bhi`) the index wraps: with `control+0x10 & 0x10` the u16 at `self+0x14`
+//     is cleared and the index becomes `count - 1`, otherwise the index becomes
+//     0.  The hold value is then reloaded as the s16 at
+//     `*(u8**)state+0x10 + 24*index + 0x12`.
+//   * 0x00257080: the same index selects the record `records + 24*index`.
+//   * 0x00257090: bit 0 of `control+0x10` selects the value: when set it is the
+//     s32 at `*(u32*)root + *(u32*)control+0x04 + 4*index` (`ldr r2,[ip]`
+//     dereferences the root word before the raw `add`), otherwise -1.  It is
+//     stored at `out+0x2C`.
+//   * 0x002570B4: `texture = (*(u8**)root+0x14)[(s16)record+0x10]` (the halfword
+//     is sign-extended and scaled by 4).
+//   * 0x002570C4: style is 2 when bit 1 of `control+0x10` is set; otherwise 3
+//     when bit 2 is set, else 1.  It is stored as u16 at `out+0x28`.
+//   * 0x002570D0: `scale_u = (f32)*(s32*)texture+0x14` and
+//     `scale_v = (f32)*(s32*)texture+0x18` (integer loads then
+//     `vcvt.f32.s32`); they are stored at `out+0x30`/`out+0x34` and used as the
+//     divisors below (a zero scale yields a signed infinity, as in the VFP
+//     divides).
+//   * 0x002570F4: `out+0x10 = *(u32*)record+0x14`, `out+0x14 = texture`.
+//   * 0x00257100: eight signed halfwords of the record.  Fields +0x08/+0x0A/
+//     +0x0C/+0x0E are arithmetically shifted right by 4 and become
+//     `out+0x18/+0x1C/+0x20/+0x24` after division by scale_u/scale_v
+//     (u by scale_u, v by scale_v).  Fields +0x00/+0x02 become the half extents
+//     `(f32)field * 0.5f` at `out+0x08`/`out+0x0C`; the corner is that half
+//     extent minus fields +0x04/+0x06, stored at `out+0x00`/`out+0x04`.
+//
+// No calls of any kind.  The only memory written outside `out` is the u16 at
+// `self+0x14` on the wrap path.
+namespace ui_256ffc {
+
+constexpr u32 kRootPointer = 0x00;         // 0x00257004 `ldr ip,[r0]`
+constexpr u32 kStatePointer = 0x10;        // 0x00257000 `ldr r2,[r0,#0x10]`
+constexpr u32 kLoopField = 0x14;           // 0x00257054 `strh r4,[r0,#0x14]`
+
+constexpr u32 kStateIndex = 0x04;          // 0x00257028/0x00257064/0x00257080
+constexpr u32 kStateHold = 0x08;           // 0x00257018..0x00257020/0x0025707C
+constexpr u32 kStateControl = 0x0C;        // 0x00257008 `ldr r3,[r2,#0xc]`
+constexpr u32 kStateRecords = 0x10;        // 0x00257068/0x00257088
+
+constexpr u32 kControlValueOffset = 0x04;  // 0x002570A4 `ldr r5,[r3,#4]`
+constexpr u32 kControlCount = 0x0C;        // 0x00257034 `ldr r5,[r3,#0xc]`
+constexpr u32 kControlFlags = 0x10;        // 0x0025700C/0x00257040/0x00257084
+
+constexpr u32 kFlagSuppress = 0x10000000;  // 0x00257010 `tst r4,#0x10000000`
+constexpr u32 kFlagValueTable = 0x01;      // 0x00257090 `tst r0,#1`
+constexpr u32 kFlagStyle2 = 0x02;          // 0x002570C4 `tst r3,#2`
+constexpr u32 kFlagStyle3 = 0x04;          // 0x002570E4 `tst r3,#4`
+constexpr u32 kFlagWrapClear = 0x10;       // 0x00257048 `tst r5,#0x10`
+
+constexpr u32 kRecordStride = 24;          // `add r5,r4,r4,lsl #1` then `lsl #3`
+constexpr u32 kRecordHold = 0x12;          // 0x0025706C `mov r5,#0x12`
+constexpr u32 kRecordTextureIndex = 0x10;  // 0x002570B8 `ldrsh ip,[r0,#0x10]`
+constexpr u32 kRecordMeta = 0x14;          // 0x002570F4 `ldr r3,[r0,#0x14]`
+
+constexpr u32 kRootTextureTable = 0x14;    // 0x002570B4 `ldr r2,[ip,#0x14]`
+constexpr u32 kTextureScaleU = 0x14;       // 0x002570CC `add r4,r2,#0x14`
+constexpr u32 kTextureScaleV = 0x18;
+
+constexpr f32 kHalf = 0.5f;                // pool word at 0x002571C4
+
+}  // namespace ui_256ffc
+
+extern "C" void ui_func_00256ffc(void* self, void* output) {
+    using namespace ui_256ffc;
+
+    u8* const object = static_cast<u8*>(self);
+    u8* const out = static_cast<u8*>(output);
+
+    // 0x00257000..0x0025700C: pointer load order is preserved.
+    u8* const state =
+        *reinterpret_cast<u8* const*>(object + kStatePointer);
+    u8* const root =
+        *reinterpret_cast<u8* const*>(object + kRootPointer);
+    u8* const control =
+        *reinterpret_cast<u8* const*>(state + kStateControl);
+
+    // 0x00257010..0x00257014: bit 28 suppresses the entire update.
+    if ((*reinterpret_cast<const u32*>(control + kControlFlags) &
+         kFlagSuppress) != 0u) {
+        return;
+    }
+
+    // 0x00257018..0x0025707C: hold counter or advance the frame index.
+    const s32 hold = *reinterpret_cast<const s32*>(state + kStateHold);
+    if (hold > 0) {
+        *reinterpret_cast<s32*>(state + kStateHold) = hold - 1;
+    } else {
+        const u32 next = static_cast<u32>(
+            *reinterpret_cast<const s32*>(state + kStateIndex)) + 1u;
+        *reinterpret_cast<u32*>(state + kStateIndex) = next;
+
+        // 0x00257034..0x0025703C: `bhi` skips the wrap when count > next.
+        const u32 count =
+            *reinterpret_cast<const u32*>(control + kControlCount);
+        if (count <= next) {
+            if ((*reinterpret_cast<const u32*>(control + kControlFlags) &
+                 kFlagWrapClear) != 0u) {
+                *reinterpret_cast<u16*>(object + kLoopField) = 0;
+                *reinterpret_cast<u32*>(state + kStateIndex) = count - 1u;
+            } else {
+                *reinterpret_cast<u32*>(state + kStateIndex) = 0;
+            }
+        }
+
+        // 0x00257064..0x0025707C: reload index, s16 hold value from the record.
+        const u32 held_index =
+            *reinterpret_cast<const u32*>(state + kStateIndex);
+        const u8* const records =
+            *reinterpret_cast<u8* const*>(state + kStateRecords);
+        *reinterpret_cast<s32*>(state + kStateHold) =
+            *reinterpret_cast<const s16*>(records +
+                                          held_index * kRecordStride +
+                                          kRecordHold);
+    }
+
+    // 0x00257080..0x00257098: current index, flags and 24-byte record.
+    const u32 index = *reinterpret_cast<const u32*>(state + kStateIndex);
+    const u32 flags = *reinterpret_cast<const u32*>(control + kControlFlags);
+    const u8* const records =
+        *reinterpret_cast<u8* const*>(state + kStateRecords);
+    const u8* const record = records + index * kRecordStride;
+
+    // 0x00257090..0x002570B0: table value when flag bit 0 is set, else -1.
+    s32 value = -1;
+    if ((flags & kFlagValueTable) != 0u) {
+        const u8* const table = *reinterpret_cast<u8* const*>(root);
+        const u8* const entries =
+            table + *reinterpret_cast<const u32*>(control + kControlValueOffset);
+        value = *reinterpret_cast<const s32*>(entries + index * 4u);
+    }
+    *reinterpret_cast<s32*>(out + 0x2C) = value;
+
+    // 0x002570B4..0x002570C0: texture table indexed by a signed halfword.
+    const u8* const textures =
+        *reinterpret_cast<u8* const*>(root + kRootTextureTable);
+    const s32 texture_index =
+        *reinterpret_cast<const s16*>(record + kRecordTextureIndex);
+    const u8* const texture = *reinterpret_cast<u8* const*>(
+        textures + static_cast<u32>(texture_index) * 4u);
+
+    // 0x002570C4..0x002570F0: style halfword; the flags are re-read here.
+    const u32 style_flags =
+        *reinterpret_cast<const u32*>(control + kControlFlags);
+    u16 style = 1;
+    if ((style_flags & kFlagStyle2) != 0u) {
+        style = 2;
+    } else if ((style_flags & kFlagStyle3) != 0u) {
+        style = 3;
+    }
+    *reinterpret_cast<u16*>(out + 0x28) = style;
+
+    // 0x002570D0..0x002570DC: signed integer texture scales.
+    const f32 scale_u = static_cast<f32>(
+        *reinterpret_cast<const s32*>(texture + kTextureScaleU));
+    const f32 scale_v = static_cast<f32>(
+        *reinterpret_cast<const s32*>(texture + kTextureScaleV));
+
+    // 0x002570F4..0x00257100: record word and texture pointer.
+    *reinterpret_cast<u32*>(out + 0x10) =
+        *reinterpret_cast<const u32*>(record + kRecordMeta);
+    *reinterpret_cast<u32*>(out + 0x14) = static_cast<u32>(
+        reinterpret_cast<uintptr_t>(texture));
+
+    // 0x00257100..0x00257140: eight signed record halfwords.
+    const s32 origin_x = *reinterpret_cast<const s16*>(record + 0x00);
+    const s32 origin_y = *reinterpret_cast<const s16*>(record + 0x02);
+    const s32 pivot_x = *reinterpret_cast<const s16*>(record + 0x04);
+    const s32 pivot_y = *reinterpret_cast<const s16*>(record + 0x06);
+    const s32 edge_u0 = *reinterpret_cast<const s16*>(record + 0x08) >> 4;
+    const s32 edge_v0 = *reinterpret_cast<const s16*>(record + 0x0A) >> 4;
+    const s32 edge_u1 = *reinterpret_cast<const s16*>(record + 0x0C) >> 4;
+    const s32 edge_v1 = *reinterpret_cast<const s16*>(record + 0x0E) >> 4;
+
+    const f32 half_x = static_cast<f32>(origin_x) * kHalf;
+    const f32 half_y = static_cast<f32>(origin_y) * kHalf;
+
+    // 0x00257140..0x002571B8: final output block (0x38 bytes).
+    *reinterpret_cast<f32*>(out + 0x00) = half_x - static_cast<f32>(pivot_x);
+    *reinterpret_cast<f32*>(out + 0x04) = half_y - static_cast<f32>(pivot_y);
+    *reinterpret_cast<f32*>(out + 0x08) = half_x;
+    *reinterpret_cast<f32*>(out + 0x0C) = half_y;
+    *reinterpret_cast<f32*>(out + 0x18) = static_cast<f32>(edge_u0) / scale_u;
+    *reinterpret_cast<f32*>(out + 0x1C) = static_cast<f32>(edge_v0) / scale_v;
+    *reinterpret_cast<f32*>(out + 0x20) = static_cast<f32>(edge_u1) / scale_u;
+    *reinterpret_cast<f32*>(out + 0x24) = static_cast<f32>(edge_v1) / scale_v;
+    *reinterpret_cast<f32*>(out + 0x30) = scale_u;
+    *reinterpret_cast<f32*>(out + 0x34) = scale_v;
 }
 
 // DECOMP_FUNC(0x001f6528, 464)
-// 107 ARM instructions through unconditional pop; 36 trailing data bytes.
-extern "C" __attribute__((naked)) void func_001f6528() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d47f0, 0xe1a07000, 0xed2d8b02, 0xe5905024\n"
-        ".word 0xe28540c0, 0xe59580b8, 0xe2986000, 0x1597601c\n"
-        ".word 0x13560000, 0x1a00000c, 0xe2840010, 0xed9f0a5e\n"
-        ".word 0xeddf0a5e, 0xed840a06, 0xed9f1a5d, 0xed840a07\n"
-        ".word 0xeddf1a5c, 0xed9f2a5c, 0xecc00a02, 0xe2840020\n"
-        ".word 0xecc01a02, 0xe5950028, 0xe5840004, 0xe1580006\n"
-        ".word 0xb3a00000, 0xb5c40003, 0xba00004d, 0xe1a03008\n"
-        ".word 0xe1a02006, 0xe2851024, 0xe1a00005, 0xeb01ccd2\n"
-        ".word 0xe1a09000, 0xe5970010, 0xeb018417, 0xe59f712c\n"
-        ".word 0xe2871c01, 0xe2870e11, 0xec910a04, 0xec800a04\n"
-        ".word 0xe1a00009, 0xeb018410, 0xed970a40, 0xedd70a44\n"
-        ".word 0xe2870c01, 0xee200a20, 0xed870a40, 0xed970a41\n"
-        ".word 0xedd70a45, 0xee200a20, 0xed870a41, 0xed970a42\n"
-        ".word 0xedd70a46, 0xee200a20, 0xed870a42, 0xedd70a47\n"
-        ".word 0xed970a43, 0xee200a20, 0xed870a43, 0xed9f0a34\n"
-        ".word 0xecd00a04, 0xee600a80, 0xee211a00, 0xee611a80\n"
-        ".word 0xee222a00, 0xeefc0ae0, 0xeebc0ac1, 0xee100a90\n"
-        ".word 0xeefc0ae1, 0xee101a10, 0xeebc0ac2, 0xe1a00c00\n"
-        ".word 0xe20130ff, 0xe1800803, 0xee102a90, 0xee101a10\n"
-        ".word 0xe20220ff, 0xe20110ff, 0xe1800402, 0xe1800001\n"
-        ".word 0xe6bf1f30, 0xe6bf3f30, 0xe1a02821, 0xe1a01423\n"
-        ".word 0xe6bf3f30, 0xe6bf0f30, 0xe1a03c23, 0xe5c43000\n"
-        ".word 0xe5c42001, 0xe5c41002, 0xe5c40003, 0xe1a02008\n"
-        ".word 0xe1a01006, 0xe2850034, 0xeb01cc30, 0xed9f8a11\n"
-        ".word 0xeddf0a11, 0xe1a02008, 0xe1a01006, 0xee400a08\n"
-        ".word 0xe2850060, 0xedc40a03, 0xeb01cc28, 0xee200a08\n"
-        ".word 0xed840a02, 0xecbd8b02, 0xe8bd87f0, 0x00000000\n"
-        ".word 0x43480000, 0x42f00000, 0x43c80000, 0x43700000\n"
-        ".word 0x004ea81c, 0x437f0000, 0x3c23d70a, 0x3f800000\n"
-    );
+//
+// Recovered contract (ARM 0x001F6528..0x001F66D4; the last 36 bytes are the
+// literal pool):
+//   * `owner` (r0) supplies `state = owner->state_24`; the display record is
+//     `state + 0xC0`.  `count = state->count_b8` and the frame value is
+//     `owner->frame_1c`, but the frame is only read when `count != 0`; a zero
+//     count keeps it at zero and takes the default-initialisation branch.
+//   * That branch runs when `count == 0 || owner->frame_1c == 0`.  It writes
+//     the four defaults 200.0f, 120.0f, 400.0f, 240.0f to display +0x10,
+//     +0x14, +0x20 and +0x24, clears the floats at +0x18/+0x1C, and copies
+//     `state->value_28` to display +4.
+//   * A signed `count < frame` test then zeroes display byte +3 and returns.
+//   * Normal path: 0x002698F4(state, state+0x24, frame, count) returns a packed
+//     colour.  0x00257614 converts `owner->color_10` into four normalized
+//     floats at 0x004EA91C; those are copied to 0x004EA92C, the sample colour
+//     is converted into 0x004EA91C by a second 0x00257614 call, and the two
+//     vectors are multiplied in place.  Each product is scaled by 255.0f,
+//     truncated to u32, and the low bytes are written in reverse order to
+//     display +0..+3 (display[0] = component3, display[3] = component0).
+//   * Finally 0x00269768 samples `state+0x34` and `state+0x60`: the first
+//     result is scaled by 0.01f, biased by 1.0f and stored at display +0xC;
+//     the second result is scaled by 0.01f and stored at display +8.  All
+//     calls are direct; there are no indirect calls, stack arguments, loops,
+//     or callee-saved results.  The original only additionally saves d8
+//     because it keeps the 0.01f constant in s16.
+
+extern "C" u32 func_002698f4(void* source, void* palette, s32 frame,
+                             s32 count);
+extern "C" void func_00257614(u32 color);
+extern "C" f32 func_00269768(void* curve, s32 frame, s32 count);
+
+namespace func_1f6528 {
+
+// Literal pool at 0x001F66D4..0x001F66F4.
+constexpr u32 kColorBlockAddress = 0x004EA81C;  // 0x001F66E8 -> 0x001F65B4
+constexpr u32 kColorCurrentOffset = 0x100;      // -> 0x004EA91C
+constexpr u32 kColorPreviousOffset = 0x110;     // -> 0x004EA92C
+
+constexpr f32 kInitValue10 = 200.0f;   // 0x43480000
+constexpr f32 kInitValue14 = 120.0f;   // 0x42F00000
+constexpr f32 kInitValue20 = 400.0f;   // 0x43C80000
+constexpr f32 kInitValue24 = 240.0f;   // 0x43700000
+constexpr f32 kColorScale = 255.0f;    // 0x437F0000
+constexpr f32 kCurveStep = 0.01f;      // 0x3C23D70A
+constexpr f32 kCurveBias = 1.0f;       // 0x3F800000
+
+struct __attribute__((packed, may_alias)) Display {
+    u8 color_00[4];  // +0x00: packed bytes [component3, 2, 1, 0]
+    u32 value_04;    // +0x04: copied from state->value_28 on init
+    f32 value_08;    // +0x08: second 0x00269768 sample * 0.01f
+    f32 value_0c;    // +0x0C: first 0x00269768 sample * 0.01f + 1.0f
+    f32 value_10;    // +0x10: default 200.0f
+    f32 value_14;    // +0x14: default 120.0f
+    f32 value_18;    // +0x18: cleared on init
+    f32 value_1c;    // +0x1C: cleared on init
+    f32 value_20;    // +0x20: default 400.0f
+    f32 value_24;    // +0x24: default 240.0f
+};
+
+struct __attribute__((packed, may_alias)) State {
+    u8 pad_00[0x24];
+    u8 palette_24[0x04];  // +0x24: first word handed to 0x002698F4
+    u32 value_28;         // +0x28: copied to display +4 on init
+    u8 pad_2c[0x08];
+    u8 curve_34[0x2C];    // +0x34: first 0x00269768 sampling record
+    u8 curve_60[0x58];    // +0x60: second 0x00269768 sampling record
+    s32 count_b8;         // +0xB8: signed record count
+    u8 pad_bc[0x04];
+    Display display_c0;   // +0xC0
+};
+
+struct __attribute__((packed, may_alias)) Owner {
+    u8 pad_00[0x10];
+    u32 color_10;     // +0x10: packed colour converted by 0x00257614
+    u8 pad_14[0x08];
+    s32 frame_1c;     // +0x1C: read only when count != 0
+    u8 pad_20[0x04];
+    State* state_24;  // +0x24
+};
+
+}  // namespace func_1f6528
+
+extern "C" void func_001f6528(func_1f6528::Owner* owner) {
+    using namespace func_1f6528;
+
+    State* const state = owner->state_24;
+    Display* const display = &state->display_c0;
+
+    // 0x001F653C..0x001F654C: `adds`/`ldrne`/`cmpne`/`bne`.  The frame word is
+    // only loaded when count is non-zero.
+    const s32 count = state->count_b8;
+    s32 frame = 0;
+    bool initialize = true;
+    if (count != 0) {
+        frame = owner->frame_1c;
+        initialize = frame == 0;
+    }
+
+    // 0x001F6550..0x001F6580: default block, only on the initialise path.
+    if (initialize) {
+        display->value_18 = 0.0f;
+        display->value_1c = 0.0f;
+        display->value_10 = kInitValue10;
+        display->value_14 = kInitValue14;
+        display->value_20 = kInitValue20;
+        display->value_24 = kInitValue24;
+        display->value_04 = state->value_28;
+    }
+
+    // 0x001F6584..0x001F6590: signed `count < frame`, `blt` early exit.
+    if (count < frame) {
+        display->color_00[3] = 0;
+        return;
+    }
+
+    // 0x001F6594..0x001F65A8: packed sample colour.
+    const u32 sampled = func_002698f4(state, state->palette_24, frame, count);
+
+    // 0x001F65AC..0x001F65E0: owner colour -> shared block; save it.
+    func_00257614(owner->color_10);
+
+    f32* const current = reinterpret_cast<f32*>(
+        kColorBlockAddress + kColorCurrentOffset);
+    f32* const previous = reinterpret_cast<f32*>(
+        kColorBlockAddress + kColorPreviousOffset);
+    previous[0] = current[0];
+    previous[1] = current[1];
+    previous[2] = current[2];
+    previous[3] = current[3];
+
+    // 0x001F65C8..0x001F6610: sample colour -> block, then componentwise
+    // multiply by the saved owner colour vector.
+    func_00257614(sampled);
+
+    current[0] = current[0] * previous[0];
+    current[1] = current[1] * previous[1];
+    current[2] = current[2] * previous[2];
+    current[3] = current[3] * previous[3];
+
+    // 0x001F6614..0x001F6690: scale by 255, truncate to u32, write bytes in
+    // reverse component order.
+    const u32 scaled0 = static_cast<u32>(current[0] * kColorScale);
+    const u32 scaled1 = static_cast<u32>(current[1] * kColorScale);
+    const u32 scaled2 = static_cast<u32>(current[2] * kColorScale);
+    const u32 scaled3 = static_cast<u32>(current[3] * kColorScale);
+
+    display->color_00[0] = static_cast<u8>(scaled3);  // 0x001F6684
+    display->color_00[1] = static_cast<u8>(scaled2);  // 0x001F6688
+    display->color_00[2] = static_cast<u8>(scaled1);  // 0x001F668C
+    display->color_00[3] = static_cast<u8>(scaled0);  // 0x001F6690
+
+    // 0x001F6694..0x001F66C8: two curve samples scaled by 0.01f.  The first
+    // result (with the 1.0f bias) is stored before the second call, as in the
+    // original.
+    display->value_0c =
+        func_00269768(state->curve_34, frame, count) * kCurveStep + kCurveBias;
+    display->value_08 =
+        func_00269768(state->curve_60, frame, count) * kCurveStep;
 }
 
+extern "C" u64 ui_func_002c615c(u32 numerator, u32 denominator);
+// The shared prototype for 0x002BE7FC in this translation unit is `void`, but
+// the Thumb formatter returns its byte count in r0 (the loop below advances by
+// that count).  Bind the same external symbol through an r0-valued alias.
+extern "C" int ui_format_length_002be7fc(char* dst, const char* format, ...)
+    __asm__("ui_func_002be7fc");
+
+namespace {
+
+// Literal table at 0x00290C10: the full-width Shift-JIS digits "0".."9",
+// each a two-byte glyph followed by a NUL and one alignment-zero byte.
+constexpr char kUiDigits_00290a68[10][4] = {
+    "\x82\x4F", "\x82\x50", "\x82\x51", "\x82\x52", "\x82\x53",
+    "\x82\x54", "\x82\x55", "\x82\x56", "\x82\x57", "\x82\x58",
+};
+
+} // namespace
+
 // DECOMP_FUNC(0x00290a68, 464)
-// 104 ARM instructions through unconditional pop; 48 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_00290a68() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d47f0, 0xe1b08001, 0x159f4190, 0x159fa190\n"
-        ".word 0xe1a09000, 0xe1a07001, 0xe3a05000, 0x0a00001a\n"
-        ".word 0xe1540007, 0xca000057, 0xe1a01004, 0xe1a00008\n"
-        ".word 0xeb00d5af, 0xe1b06000, 0xe320f000, 0x0a000015\n"
-        ".word 0xe3560001, 0x0a000019, 0xe3560002, 0x0a00001d\n"
-        ".word 0xe3560003, 0x0a000021, 0xe3560004, 0x0a000025\n"
-        ".word 0xe3560005, 0x0a000029, 0xe3560006, 0x0a00002d\n"
-        ".word 0xe3560007, 0x0a000031, 0xe3560008, 0x0a000035\n"
-        ".word 0xe3560009, 0x0a000039, 0xea00003c, 0xe8bd47f0\n"
-        ".word 0xe28f1e11, 0xea00b73c, 0xe0890005, 0xe28f1f41\n"
-        ".word 0xfa00b73b, 0xe0855000, 0xe320f000, 0xea000033\n"
-        ".word 0xe0890005, 0xe28f10f0, 0xfa00b735, 0xe0855000\n"
-        ".word 0xe320f000, 0xea00002d, 0xe0890005, 0xe28f10dc\n"
-        ".word 0xfa00b72f, 0xe0855000, 0xe320f000, 0xea000027\n"
-        ".word 0xe0890005, 0xe28f10c8, 0xfa00b729, 0xe0855000\n"
-        ".word 0xe320f000, 0xea000021, 0xe0890005, 0xe28f10b4\n"
-        ".word 0xfa00b723, 0xe0855000, 0xe320f000, 0xea00001b\n"
-        ".word 0xe0890005, 0xe28f10a0, 0xfa00b71d, 0xe0855000\n"
-        ".word 0xe320f000, 0xea000015, 0xe0890005, 0xe28f108c\n"
-        ".word 0xfa00b717, 0xe0855000, 0xe320f000, 0xea00000f\n"
-        ".word 0xe0890005, 0xe28f1078, 0xfa00b711, 0xe0855000\n"
-        ".word 0xe320f000, 0xea000009, 0xe0890005, 0xe28f1064\n"
-        ".word 0xfa00b70b, 0xe0855000, 0xe320f000, 0xea000003\n"
-        ".word 0xe0890005, 0xe28f1050, 0xfa00b705, 0xe0855000\n"
-        ".word 0xe0000694, 0xe0488000, 0xe0c1049a, 0xe1a00141\n"
-        ".word 0xe0404fc1, 0xe3540000, 0xcaffffa0, 0xe8bd87f0\n"
-        ".word 0x05f5e100, 0x66666667, 0x00004f82, 0x00005082\n"
-        ".word 0x00005182, 0x00005282, 0x00005382, 0x00005482\n"
-        ".word 0x00005582, 0x00005682, 0x00005782, 0x00005882\n"
-    );
+// 104 ARM instructions through the unconditional pop; the 48 trailing data
+// bytes hold the decimal place constant (100000000), the signed-division
+// magic (0x66666667), and the ten full-width digit literals above.
+//
+// Appends the decimal rendering of `value` to `dst` without leading zeroes
+// and returns the number of bytes appended.  A zero value is handled by a
+// tail call through the 0x002BE7F4 ARM->Thumb veneer into the formatter at
+// 0x002BE7FC, so the formatter's result becomes this function's result.  For
+// every non-zero value the final loop iteration overwrites r0 with zero and
+// that dead residue is the returned word.
+extern "C" int ui_func_00290a68(char* dst, s32 value) {
+    if (value == 0) {
+        return ui_format_length_002be7fc(dst, kUiDigits_00290a68[0]);
+    }
+
+    u32 written = 0;
+    u32 remaining = static_cast<u32>(value);
+    // The place value is compared against the *original* argument, not the
+    // remaining value; a negative argument therefore skips every digit.
+    for (s32 place = 100000000; place > 0; place /= 10) {
+        if (place <= value) {
+            const u32 digit = static_cast<u32>(ui_func_002c615c(
+                remaining, static_cast<u32>(place)));
+            // Only 0..9 have a glyph; a larger first quotient is dropped but
+            // still subtracted from the remaining value.
+            if (digit < 10) {
+                written += static_cast<u32>(ui_format_length_002be7fc(
+                    dst + written, kUiDigits_00290a68[digit]));
+            }
+            remaining -= static_cast<u32>(place) * digit;
+        }
+    }
+    return 0;
 }
 
 // DECOMP_FUNC(0x002c2210, 468)
-// 109 ARM instructions through unconditional pop; 32 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_002c2210() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xe1a06001, 0xe59f11a4, 0xe1a04000\n"
-        ".word 0xed2d8b02, 0xeb000a41, 0xe3a00000, 0xe5c40001\n"
-        ".word 0xe59f0198, 0xed9f8a63, 0xeddf8a63, 0xe5900000\n"
-        ".word 0xe3100001, 0x1a000012, 0xe59f0180, 0xfafff7a0\n"
-        ".word 0xe3500000, 0x0a00000e, 0xe59f0174, 0xe2801010\n"
-        ".word 0xedc08a00, 0xed808a01, 0xed808a02, 0xed808a03\n"
-        ".word 0xec818a02, 0xe2801024, 0xed808a06, 0xed808a07\n"
-        ".word 0xed808a08, 0xec818a02, 0xed808a0b, 0xe59f013c\n"
-        ".word 0xe1a00000, 0xe59f1138, 0xe2840038, 0xebfff784\n"
-        ".word 0xe59f5130, 0xe5950000, 0xe3100001, 0x1a000017\n"
-        ".word 0xe2850000, 0xfafff786, 0xe3500000, 0xe320f000\n"
-        ".word 0x0a000012, 0xe59f0110, 0xe2801010, 0xedc08a00\n"
-        ".word 0xed808a01, 0xed808a02, 0xed808a03, 0xec818a02\n"
-        ".word 0xe2801024, 0xed808a06, 0xed808a07, 0xed808a08\n"
-        ".word 0xec818a02, 0xed808a0b, 0xed808a0c, 0xed808a0d\n"
-        ".word 0xe2800038, 0xec808a02, 0xe2850000, 0xe1a00000\n"
-        ".word 0xe59f10c4, 0xe28400a8, 0xebfff738, 0xe5950000\n"
-        ".word 0xe3100001, 0x1a000017, 0xe59f00a8, 0xfafff768\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000012, 0xe59f0098\n"
-        ".word 0xe2801010, 0xedc08a00, 0xed808a01, 0xed808a02\n"
-        ".word 0xed808a03, 0xec818a02, 0xe2801024, 0xed808a06\n"
-        ".word 0xed808a07, 0xed808a08, 0xec818a02, 0xed808a0b\n"
-        ".word 0xed808a0c, 0xed808a0d, 0xe2800038, 0xec808a02\n"
-        ".word 0xe59f0050, 0xe1a00000, 0xe59f104c, 0xe28400e8\n"
-        ".word 0xebfff71a, 0xed9f8a11, 0xe2845b01, 0xe3560000\n"
-        ".word 0xed858a26, 0xe5c46000, 0x0a000003, 0xe2840e4a\n"
-        ".word 0xebf96ac7, 0xed858a41, 0xedc58a40, 0xecbd8b02\n"
-        ".word 0xe8bd8070, 0x00000508, 0x00000000, 0x3f800000\n"
-        ".word 0x00476634, 0x004efd6c, 0x00476638, 0x004efd9c\n"
-        ".word 0x40a00000\n"
-    );
+//
+// AsdCamera projection/view initializer.  ARM 0x002C2210..0x002C23C3 (109
+// instructions through `pop {r4, r5, r6, pc}`) followed by the 32-byte literal
+// pool 0x002C23C4..0x002C23E3.
+//
+// Recovered contract:
+//   * Arguments: r0 (`self`) is the 0x508-byte projection block, r1 (`mode`) is
+//     stored as one byte at +0x00 and also selects the final tail block.
+//   * 0x002C2224 zero-fills exactly 0x508 bytes through 0x002C4B30, then
+//     redundantly clears byte +0x01.
+//   * 0x002C2230..0x002C2290: one-shot identity fill of the shared 3x4 image
+//     at 0x004EFD6C, gated by the low bit of 0x00476634 plus the Thumb
+//     test-and-set helper 0x002C00D4.  The image is twelve floats; the helper
+//     only reports success when it observed a zero word and stored 1.
+//   * 0x002C2298: 0x002C00B4 copies those twelve floats (0x30 bytes) from
+//     0x004EFD6C into `self + 0x38`.
+//   * 0x002C22A4..0x002C2318: one-shot identity fill of the shared 4x4 image at
+//     0x004EFD9C, gated by 0x00476638, followed by 0x002C0000 copying sixteen
+//     floats (0x40 bytes) into `self + 0xA8`.
+//   * 0x002C231C..0x002C2390: the original repeats the same 0x00476638 gate and
+//     the same 0x004EFD9C identity stores, then unconditionally copies sixteen
+//     floats into `self + 0xE8`.  The duplication is reproduced as observed;
+//     both references resolve to the same guard and image addresses.
+//   * 0x002C2394..0x002C23A4: store 5.0f at `self + 0x498` and the low byte of
+//     `mode` at +0x00 unconditionally.
+//   * Only when the full 32-bit `mode` is non-zero: 0x0011CED4 is called with
+//     `self + 0x4A0`, then 5.0f is stored at `self + 0x504` and 1.0f at
+//     `self + 0x500`.
+//   * No indirect calls.  The function returns void; the final r0 is whatever
+//     0x0011CED4 leaves behind and is not part of the contract.
+//
+// Direct callees (addresses from config/functions.csv):
+//   0x002C4B30  engine_func_002c4b30  zero fill
+//   0x002C00D4  engine_func_002c00d4  Thumb one-shot test-and-set flag
+//   0x002C00B4  battle_func_002c00b4  twelve-float (0x30-byte) image copy
+//   0x002C0000  battle_func_002c0000  sixteen-float (0x40-byte) image copy
+//   0x0011CED4  engine_func_0011ced4  trailing block initializer
+namespace engine_2c2210 {
+
+constexpr u32 kZeroFillSize = 0x508;              // literal 0x00000508
+
+// Shared one-shot images and their guard words (literal pool).
+constexpr u32 kEnemyDrawFlagsAddress = 0x00476634;
+constexpr u32 kEnemyDrawMatrixAddress = 0x004EFD6C;
+constexpr u32 kFilterXPolyFlagsAddress = 0x00476638;
+constexpr u32 kFilterXPolyMatrixAddress = 0x004EFD9C;
+
+// Fields of the projection block.
+constexpr u32 kModeOffset = 0x00;                 // `strb r6,[r4]`
+constexpr u32 kClearedByteOffset = 0x01;          // `strb r0,[r4,#1]`
+constexpr u32 kEnemyMatrixOffset = 0x38;          // 0x30-byte copy target
+constexpr u32 kProjectionMatrixOffset = 0xA8;     // first 0x40-byte copy
+constexpr u32 kViewMatrixOffset = 0xE8;           // second 0x40-byte copy
+constexpr u32 kFarPlaneFieldOffset = 0x498;       // self + 0x400 + 0x98
+constexpr u32 kModeEndObjectOffset = 0x4A0;       // 0x0011CED4 argument
+constexpr u32 kModeEndScaleOffset = 0x500;        // self + 0x400 + 0x100
+constexpr u32 kModeEndDistanceOffset = 0x504;     // self + 0x400 + 0x104
+
+// Literal-pool values.
+constexpr f32 kZero = 0.0f;                       // 0x00000000
+constexpr f32 kOne = 1.0f;                        // 0x3F800000
+constexpr f32 kDistance = 5.0f;                   // 0x40A00000
+
+using FloatWord = volatile f32;
+
+inline FloatWord* image_at(u32 address) {
+    return reinterpret_cast<FloatWord*>(static_cast<std::uintptr_t>(address));
 }
+
+// 0x004EFD6C: twelve-float 3x4 identity image in original store order.
+inline void write_enemy_image() {
+    FloatWord* const image = image_at(kEnemyDrawMatrixAddress);
+    image[0] = kOne;   // +0x00
+    image[1] = kZero;  // +0x04
+    image[2] = kZero;  // +0x08
+    image[3] = kZero;  // +0x0C
+    image[4] = kZero;  // +0x10
+    image[5] = kOne;   // +0x14
+    image[6] = kZero;  // +0x18
+    image[7] = kZero;  // +0x1C
+    image[8] = kZero;  // +0x20
+    image[9] = kZero;  // +0x24
+    image[10] = kOne;  // +0x28
+    image[11] = kZero; // +0x2C
+}
+
+// 0x004EFD9C: sixteen-float 4x4 identity image in original store order.
+inline void write_filter_image() {
+    FloatWord* const image = image_at(kFilterXPolyMatrixAddress);
+    image[0] = kOne;   // +0x00
+    image[1] = kZero;  // +0x04
+    image[2] = kZero;  // +0x08
+    image[3] = kZero;  // +0x0C
+    image[4] = kZero;  // +0x10
+    image[5] = kOne;   // +0x14
+    image[6] = kZero;  // +0x18
+    image[7] = kZero;  // +0x1C
+    image[8] = kZero;  // +0x20
+    image[9] = kZero;  // +0x24
+    image[10] = kOne;  // +0x28
+    image[11] = kZero; // +0x2C
+    image[12] = kZero; // +0x30
+    image[13] = kZero; // +0x34
+    image[14] = kZero; // +0x38
+    image[15] = kOne;  // +0x3C
+}
+
+}  // namespace engine_2c2210
+
+// Direct callees.
+extern "C" void engine_func_002c4b30(void* destination, u32 size);
+extern "C" u32 engine_func_002c00d4(volatile u32* word);
+extern "C" void battle_func_002c00b4(void* destination, const void* source);
+extern "C" void battle_func_002c0000(void* destination, const void* source);
+extern "C" void engine_func_0011ced4(void* object);
+
+extern "C" void engine_func_002c2210(void* self, u32 mode) {
+    using namespace engine_2c2210;
+
+    u8* const block = static_cast<u8*>(self);
+
+    // 0x002C2224..0x002C222C: full zero fill, then the redundant byte clear.
+    engine_func_002c4b30(block, kZeroFillSize);
+    block[kClearedByteOffset] = 0;
+
+    // 0x002C2230..0x002C2290: one-shot 3x4 identity image.
+    volatile u32* const enemy_flags = reinterpret_cast<volatile u32*>(
+        static_cast<std::uintptr_t>(kEnemyDrawFlagsAddress));
+    if ((*enemy_flags & 1u) == 0u && engine_func_002c00d4(enemy_flags) != 0u) {
+        write_enemy_image();
+    }
+
+    // 0x002C2298..0x002C22A0: twelve-float copy into self + 0x38.
+    battle_func_002c00b4(block + kEnemyMatrixOffset,
+                         reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(
+                                 kEnemyDrawMatrixAddress)));
+
+    // 0x002C22A4..0x002C2318: first one-shot 4x4 identity image.
+    volatile u32* const filter_flags = reinterpret_cast<volatile u32*>(
+        static_cast<std::uintptr_t>(kFilterXPolyFlagsAddress));
+    if ((*filter_flags & 1u) == 0u &&
+        engine_func_002c00d4(filter_flags) != 0u) {
+        write_filter_image();
+    }
+
+    // 0x002C2310..0x002C2318: sixteen-float copy into self + 0xA8.
+    battle_func_002c0000(block + kProjectionMatrixOffset,
+                         reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(
+                                 kFilterXPolyMatrixAddress)));
+
+    // 0x002C231C..0x002C2384: the original repeats the same guard and the same
+    // identity stores.  Kept verbatim so the observable helper call sequence
+    // matches even when a stub reports success without updating the guard.
+    if ((*filter_flags & 1u) == 0u &&
+        engine_func_002c00d4(filter_flags) != 0u) {
+        write_filter_image();
+    }
+
+    // 0x002C2388..0x002C2390: sixteen-float copy into self + 0xE8 (always).
+    battle_func_002c0000(block + kViewMatrixOffset,
+                         reinterpret_cast<const void*>(
+                             static_cast<std::uintptr_t>(
+                                 kFilterXPolyMatrixAddress)));
+
+    // 0x002C2394..0x002C23A4: distance field and the low byte of the mode.
+    *reinterpret_cast<volatile f32*>(block + kFarPlaneFieldOffset) = kDistance;
+    block[kModeOffset] = static_cast<u8>(mode);
+    if (mode == 0u) {
+        return;
+    }
+
+    // 0x002C23AC..0x002C23B8: trailing block plus the 1.0f / 5.0f pair.
+    engine_func_0011ced4(block + kModeEndObjectOffset);
+    *reinterpret_cast<volatile f32*>(block + kModeEndDistanceOffset) = kDistance;
+    *reinterpret_cast<volatile f32*>(block + kModeEndScaleOffset) = kOne;
+}
+
+// Recovered contract for the S4 audio-device teardown.
+//
+// ARM 0x0034EBC8..0x0034ED8F = 114 instructions through the unconditional
+// `pop {r4,r5,r6,r7,pc}`; the twelve bytes at 0x0034ED90 are the literal pool
+// 0x0044D0F8 (device block), 0x004C40F8 (memory lock), 0x0044D128 (audio
+// thread handle/state).  No argument is read; r8-r11 are untouched.
+//
+//   * 0x0044D0F8 is the S4 audio-device block modelled by include/nn/mobiclip.h:
+//     +0x00 byte gate (written 0), +0x04 device object, +0x08 slot array,
+//     +0x0C heap buffer, +0x10 heap object, +0x14 slot count.  Each slot is
+//     0x70 bytes (`rsb r1,r4,r4,lsl #3` then `lsl #4`); only +0x00 and +0x04
+//     are proven.  0x0044D128 is the 8-byte sync/thread block (handle + state
+//     byte) and 0x004C40F8 is the shared AsdMemLock.
+//   * [device+0x04] == 0 returns immediately with r0 = 0.
+//   * Otherwise: lock, release slot+0x00 of every slot through
+//     0x0015A3F4(slot, 1), reloading the count after each iteration, then
+//     unlock and clear the byte gate at [device+0x00].
+//   * Wait on the audio-thread handle with 0x002C42FC(&out, &handle, 1, 0,
+//     -1, -1); a negative Result calls 0x002C5468(Result).  Then
+//     [thread+0x04] = 1 and 0x002C41E8(thread) (guarded one-shot wait, a
+//     no-op because the byte was just set).  The handle is reloaded; when
+//     non-zero it is closed with `svc #0x23` and the word zeroed.
+//   * Release the heap object with 0x002C4160, reload it, and when the reload
+//     is non-null call 0x002C4160 again plus the free-if-non-null wrapper
+//     0x002B2520; zero the field.  Free [device+0x0C] through 0x002C4360 and
+//     zero it.
+//   * Second slot pass: for every index with (s32)index >= 0 and
+//     index < count, lock; release slot+0x00 through 0x002BD620 and zero it;
+//     release slot+0x04 through vtable slot +0x04 of the device (device and
+//     vtable reloaded per iteration) and zero it; unlock.  The count is
+//     reloaded at the latch, so an observer can move the bound.
+//   * Write 0xFFFFFFFF to [0x004C40F8+0x08], release the slot array through
+//     the same vtable slot, clear [device+0x04], then run 0x0010FE58 ->
+//     0x0010FB6C -> (tail) 0x0010FB9C.  The three stages receive the previous
+//     stage's r0 and the routine returns 0x0010FB9C's r0.
+namespace s4_audio_teardown {
+
+constexpr u32 kDeviceAddress = 0x0044D0F8;   // S4AudioDevice block
+constexpr u32 kThreadAddress = 0x0044D128;   // thread handle + state byte
+constexpr u32 kLockAddress = 0x004C40F8;     // AsdMemLock
+
+constexpr u32 kGateOffset = 0x00;            // u8  cleared on teardown
+constexpr u32 kDeviceOffset = 0x04;          // void* lifetime gate/device
+constexpr u32 kSlotBaseOffset = 0x08;        // Slot* array
+constexpr u32 kHeapBufferOffset = 0x0C;      // void* freed with 0x002C4360
+constexpr u32 kHeapOffset = 0x10;            // void* released twice + freed
+constexpr u32 kSlotCountOffset = 0x14;       // u32 reloaded per iteration
+constexpr u32 kLockCountOffset = 0x08;       // u32 written 0xFFFFFFFF
+constexpr u32 kThreadHandleOffset = 0x00;    // u32 kernel handle
+constexpr u32 kThreadStateOffset = 0x04;     // u8  set to 1
+
+constexpr u32 kSlotStride = 0x70;            // 7 * 16 bytes
+constexpr u32 kSlotFirstOffset = 0x00;       // released twice
+constexpr u32 kSlotSecondOffset = 0x04;      // released through the vtable
+
+constexpr u32 kSlotReleaseMode = 1;          // r1 of 0x0015A3F4
+constexpr u32 kWaitCount = 1;                // r2 of 0x002C42FC
+constexpr u32 kWaitAll = 0;                  // r3 of 0x002C42FC
+constexpr u32 kNoTimeout = 0xFFFFFFFF;       // r4/r5 of 0x002C42FC
+constexpr u32 kVtableReleaseIndex = 1;       // vtable slot +0x04
+
+// Slot layout proven by this function only.
+struct Slot {
+    void* first;                             // +0x00
+    void* second;                            // +0x04
+    u8 pad_08[kSlotStride - 0x08];
+};
+static_assert(sizeof(Slot) == kSlotStride, "slot stride");
+static_assert(offsetof(Slot, first) == kSlotFirstOffset, "slot+0x00");
+static_assert(offsetof(Slot, second) == kSlotSecondOffset, "slot+0x04");
+
+struct DeviceBlock {
+    u8 gate;                                 // +0x00, only the byte is cleared
+    u8 pad_01[0x03];
+    void* device;                            // +0x04
+    Slot* slots;                             // +0x08
+    void* heap_buffer;                       // +0x0C
+    void* heap;                              // +0x10
+    u32 slot_count;                          // +0x14
+};
+static_assert(offsetof(DeviceBlock, device) == kDeviceOffset, "device+0x04");
+static_assert(offsetof(DeviceBlock, slots) == kSlotBaseOffset, "device+0x08");
+static_assert(offsetof(DeviceBlock, heap_buffer) == kHeapBufferOffset,
+              "device+0x0C");
+static_assert(offsetof(DeviceBlock, heap) == kHeapOffset, "device+0x10");
+static_assert(offsetof(DeviceBlock, slot_count) == kSlotCountOffset,
+              "device+0x14");
+
+struct ThreadBlock {
+    u32 handle;                              // +0x00
+    u8 state;                                // +0x04
+    u8 pad_05[0x03];
+};
+static_assert(offsetof(ThreadBlock, state) == kThreadStateOffset,
+              "thread+0x04");
+
+// The two device vtable calls (per slot and for the whole array) pass the
+// device object and the object being released; the return value of the final
+// call is forwarded to the first shutdown stage.
+using DeviceNotify = u32 (*)(void* device, void* object);
+
+// 0x0034EC84: the original forks `svc #0x23` directly (svcCloseHandle).
+inline void svc_close_handle(u32 handle) {
+    register u32 r0 __asm__("r0") = handle;
+    __asm__ volatile("svc #0x23" : "+r"(r0) : : "r1", "r2", "r3", "memory");
+}
+
+}  // namespace s4_audio_teardown
+
+namespace s4_audio_teardown_calls {
+
+// 0x002C3AA8 / 0x002C3A24: AsdMemLock acquire/release (asd_symbols.h).
+extern "C" void S4AudioTd_LockAcquire(void* lock) __asm__("engine_func_002c3aa8");
+extern "C" void S4AudioTd_LockRelease(void* lock) __asm__("engine_func_002c3a24");
+
+// 0x0015A3F4: per-slot audio release, called with mode 1.
+extern "C" void S4AudioTd_SlotRelease(void* slot, u32 mode)
+    __asm__("func_0015a3f4");
+
+// 0x002C42FC: process-wide-key trampoline (`svc #0x25`).  It writes the
+// kernel's r1 to its first argument and returns the signed Result.  The
+// function-local handle copy is the one-element handle array at r1.
+extern "C" s32 S4AudioTd_WaitThread(u32* out, u32* handles,
+                                            u32 count, u32 wait_all,
+                                            u32 timeout_lo, u32 timeout_hi)
+    __asm__("engine_func_002c42fc");
+
+// 0x002C5468: fatal-result path for a negative Result.
+extern "C" void S4AudioTd_AbortOnFailure(s32 result)
+    __asm__("engine_func_002c5468");
+
+// 0x002C41E8: flag-guarded one-shot wait (byte +0x04 of the sync block).
+extern "C" void S4AudioTd_WaitOnce(void* sync) __asm__("engine_func_002c41e8");
+
+// 0x002C4160: shared-object release used by the sibling teardowns.
+extern "C" void S4AudioTd_ObjectRelease(void* object)
+    __asm__("script_vm_func_002c4160");
+
+// 0x002B2520: free the object when non-null (tail call to 0x002C4360).
+extern "C" void S4AudioTd_FreeIfNotNull(void* object)
+    __asm__("engine_func_002b2520");
+
+// 0x002C4360: heap free.
+extern "C" void S4AudioTd_Free(void* object) __asm__("engine_func_002c4360");
+
+// 0x002BD620: releases one audio object stored in the slot.
+extern "C" void S4AudioTd_AudioObjectRelease(void* object) __asm__("func_002bd620");
+
+// 0x0010FE58 / 0x0010FB6C / 0x0010FB9C: the three shutdown stages.  Each
+// receives the previous stage's r0 (the real routines overwrite r0 without
+// reading it) and the last one supplies the result of this function.
+extern "C" u32 S4Audio_ShutdownStageA(u32 register_0)
+    __asm__("func_0010fe58");
+extern "C" u32 S4Audio_ShutdownStageB(u32 register_0)
+    __asm__("func_0010fb6c");
+extern "C" u32 S4Audio_ShutdownStageC(u32 register_0)
+    __asm__("func_0010fb9c");
+
+}  // namespace s4_audio_teardown_calls
 
 // DECOMP_FUNC(0x0034ebc8, 468)
-// 114 ARM instructions through unconditional pop; 12 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_0034ebc8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d40f0, 0xe24dd014, 0xe59f61b8, 0xe5960004\n"
-        ".word 0xe3500000, 0x0a000069, 0xe59f01ac, 0xebfdd3af\n"
-        ".word 0xe5960014, 0xe3a04000, 0xe3500000, 0x9a000009\n"
-        ".word 0xe5960008, 0xe0641184, 0xe7900201, 0xe3500000\n"
-        ".word 0x13a01001, 0x1bf82df8, 0xe5960014, 0xe2844001\n"
-        ".word 0xe1540000, 0x3afffff5, 0xe59f016c, 0xebfdd37e\n"
-        ".word 0xe3a07000, 0xe5c67000, 0xe59f5160, 0xe3e00000\n"
-        ".word 0xe1a01000, 0xe1a03007, 0xe5952000, 0xe88d0007\n"
-        ".word 0xe3a02001, 0xe28d1008, 0xe28d000c, 0xebfdd5a8\n"
-        ".word 0xe1b01fa0, 0xe320f000, 0x1bfdda00, 0xe3a00001\n"
-        ".word 0xe5c50004, 0xe59f0124, 0xebfdd55c, 0xe5950000\n"
-        ".word 0xe59f4118, 0xe3500000, 0x0a000001, 0xef000023\n"
-        ".word 0xe5847000, 0xe5960010, 0xebfdd532, 0xe5964010\n"
-        ".word 0xe3540000, 0x0a000004, 0xe1a00004, 0xebfdd52d\n"
-        ".word 0xe1a00004, 0xe320f000, 0xebfd8e1a, 0xe5867010\n"
-        ".word 0xe596000c, 0xebfdd5a7, 0xe586700c, 0xe5960014\n"
-        ".word 0xe3a04000, 0xe3500000, 0x8a000002, 0xea00001b\n"
-        ".word 0xe3540000, 0xba000016, 0xe1540000, 0x2a000013\n"
-        ".word 0xe59f00a4, 0xebfdd36d, 0xe5961008, 0xe0640184\n"
-        ".word 0xe0815200, 0xe5950000, 0xe3500000, 0x0a000001\n"
-        ".word 0xebfdba44, 0xe5857000, 0xe5951004, 0xe3510000\n"
-        ".word 0x0a000004, 0xe5960004, 0xe5902000, 0xe5922004\n"
-        ".word 0xe12fff32, 0xe5857004, 0xe59f005c, 0xebfdd33a\n"
-        ".word 0xe5960014, 0xe2844001, 0xe1540000, 0x3affffe3\n"
-        ".word 0xe59f1044, 0xe3e00000, 0xe5810008, 0xe5960004\n"
-        ".word 0xe5901000, 0xe5912004, 0xe5961008, 0xe12fff32\n"
-        ".word 0xe5867004, 0xebf70439, 0xe320f000, 0xe320f000\n"
-        ".word 0xebf7037b, 0xe28dd014, 0xe8bd40f0, 0xeaf70384\n"
-        ".word 0xe28dd014, 0xe8bd80f0, 0x0044d0f8, 0x004c40f8\n"
-        ".word 0x0044d128\n"
-    );
+extern "C" u32 engine_func_0034ebc8() {
+    using namespace s4_audio_teardown;
+    using namespace s4_audio_teardown_calls;
+
+    DeviceBlock* const device_block =
+        reinterpret_cast<DeviceBlock*>(kDeviceAddress);
+    ThreadBlock* const thread = reinterpret_cast<ThreadBlock*>(kThreadAddress);
+    u8* const lock = reinterpret_cast<u8*>(kLockAddress);
+
+    // 0x0034EBD4: the device pointer gates the whole teardown.
+    if (device_block->device == nullptr) {
+        return 0;
+    }
+
+    // 0x0034EBE0..0x0034EC1C: first slot pass, under the memory lock.
+    S4AudioTd_LockAcquire(lock);
+    u32 index = 0;
+    u32 count = device_block->slot_count;
+    if (count != 0) {
+        do {
+            Slot* const slot = &device_block->slots[index];
+            if (slot->first != nullptr) {
+                S4AudioTd_SlotRelease(slot->first, kSlotReleaseMode);
+            }
+            count = device_block->slot_count;
+            ++index;
+        } while (index < count);
+    }
+    S4AudioTd_LockRelease(lock);
+
+    // 0x0034EC2C: clear the device gate byte.
+    device_block->gate = 0;
+
+    // 0x0034EC34..0x0034EC70: wait for the audio thread once.
+    u32 handles[1] = {thread->handle};
+    u32 status_out;
+    const s32 status = S4AudioTd_WaitThread(
+        &status_out, handles, kWaitCount, kWaitAll, kNoTimeout, kNoTimeout);
+    if (status < 0) {
+        S4AudioTd_AbortOnFailure(status);
+    }
+    thread->state = 1;
+    S4AudioTd_WaitOnce(thread);
+
+    // 0x0034EC74..0x0034EC88: close the thread handle when still present.
+    const u32 thread_handle = thread->handle;
+    if (thread_handle != 0) {
+        svc_close_handle(thread_handle);
+        thread->handle = 0;
+    }
+
+    // 0x0034EC8C..0x0034ECC0: heap object release pair, then heap buffer free.
+    S4AudioTd_ObjectRelease(device_block->heap);
+    void* const heap = device_block->heap;
+    if (heap != nullptr) {
+        S4AudioTd_ObjectRelease(heap);
+        S4AudioTd_FreeIfNotNull(heap);
+    }
+    device_block->heap = nullptr;
+
+    S4AudioTd_Free(device_block->heap_buffer);
+    device_block->heap_buffer = nullptr;
+
+    // 0x0034ECC4..0x0034ED44: second slot pass.  The signed-index test at
+    // 0x0034ECD8 and the unsigned bound test at 0x0034ECE0 are both preserved;
+    // the count is reloaded at the latch (0x0034ED38).
+    index = 0;
+    count = device_block->slot_count;
+    if (count != 0) {
+        do {
+            if (static_cast<s32>(index) >= 0 && index < count) {
+                S4AudioTd_LockAcquire(lock);
+                Slot* const slot = &device_block->slots[index];
+                if (slot->first != nullptr) {
+                    S4AudioTd_AudioObjectRelease(slot->first);
+                    slot->first = nullptr;
+                }
+                if (slot->second != nullptr) {
+                    void* const current_device = device_block->device;
+                    void** const vtable =
+                        *reinterpret_cast<void***>(current_device);
+                    const DeviceNotify notify = reinterpret_cast<DeviceNotify>(
+                        vtable[kVtableReleaseIndex]);
+                    notify(current_device, slot->second);
+                    slot->second = nullptr;
+                }
+                S4AudioTd_LockRelease(lock);
+            }
+            count = device_block->slot_count;
+            ++index;
+        } while (index < count);
+    }
+
+    // 0x0034ED48..0x0034ED64: lock state marker, then release the whole array.
+    *reinterpret_cast<u32*>(lock + kLockCountOffset) = 0xFFFFFFFFu;
+    void* const live_device = device_block->device;
+    void** const live_vtable = *reinterpret_cast<void***>(live_device);
+    const DeviceNotify release =
+        reinterpret_cast<DeviceNotify>(live_vtable[kVtableReleaseIndex]);
+    const u32 notify_result = release(live_device, device_block->slots);
+    device_block->device = nullptr;
+
+    // 0x0034ED6C..0x0034ED84: r0 is chained through the shutdown stages.
+    const u32 stage_a = S4Audio_ShutdownStageA(notify_result);
+    const u32 stage_b = S4Audio_ShutdownStageB(stage_a);
+    return S4Audio_ShutdownStageC(stage_b);
 }
 
+// Direct calls made by ui_func_002eb39c (addresses follow config/functions.csv).
+// 0x002B087C - battle record lookup for a u16 id. The returned record's byte
+//              +2 and u16 fields +0x24..+0x32 are consumed below.
+extern "C" const u8* battle_func_002b087c(u16 id);
+// 0x002BD25C - text lookup for a u16 id; returns a C string.
+extern "C" const char* script_vm_func_002bd25c(u16 id);
+// 0x002BD020 - record/table lookup for (u16 id, flag); returns a C string.
+extern "C" const char* script_vm_func_002bd020(u16 id, s32 flag);
+// 0x002BE7FC - Thumb variadic formatter reached with blx; writes into the
+//              destination. Declared at file scope above; reused here.
+// 0x0029EC6C - entity-id predicate returning 0/1 in the low byte.
+//              Declared at file scope above; reused here.
+// 0x0027DD78 - work-context selector (index 0) returning a transform object.
+extern "C" void* ui_func_0027dd78(u32 index);
+// 0x0026330C - projects a three-word source vector through a transform object
+//              into an output buffer (out[0..1] floats, out[2] word).
+extern "C" void ui_func_0026330c(float* output, u32 index, void* context,
+                                 const float* input);
+
+namespace func_2eb39c {
+// Global cell 0x00439C60 holds the target-select work object; its first word
+// points at the reticle record populated here.
+constexpr u32 kWorkPointerAddress = 0x00439C60u;
+constexpr u32 kReticleOffset = 0x00u;
+// The literal 0x43520000 (also the bit pattern of 210.0f) is compared against
+// the projected vector's first word as a signed 32-bit integer.
+constexpr s32 kProjectedThresholdBits = 0x43520000;
+// The eight unit fields at +0x24..+0x32 are scaled by 1024 (logical >>10).
+constexpr u32 kUnitFieldScaleShift = 10;
+constexpr u32 kUnitFieldFirst = 0x24u;
+constexpr u32 kUnitFieldCount = 8u;
+
+inline u32 bits_of(const f32 value) {
+    u32 bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+}  // namespace func_2eb39c
+
 // DECOMP_FUNC(0x002eb39c, 472)
-// 115 ARM instructions through unconditional pop; 12 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_002eb39c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4fff, 0xe24dd00c, 0xe1a06000, 0xe28d0040\n"
-        ".word 0xe1a0b002, 0xe8900780, 0xe59f01ac, 0xe5904000\n"
-        ".word 0xe59d0010, 0xebff152d, 0xe1a05000, 0xe59d0010\n"
-        ".word 0xebff47a2, 0xe5941000, 0xe1a02000, 0xe2813004\n"
-        ".word 0xe28f1f62, 0xe1a00003, 0xfaff4d04, 0xe59d0010\n"
-        ".word 0xe3a01000, 0xebff470a, 0xe5941000, 0xe1a02000\n"
-        ".word 0xe281302c, 0xe28f1f59, 0xe1a00003, 0xfaff4cfb\n"
-        ".word 0xe59d0010, 0xebfece15, 0xe5942000, 0xe59d1018\n"
-        ".word 0xe5c20024, 0xe5942000, 0xe5d50002, 0xe5820028\n"
-        ".word 0xe1d502b4, 0xe5942000, 0xe1a00520, 0xe5c2004c\n"
-        ".word 0xe1d502b6, 0xe5942000, 0xe1a00520, 0xe5c2004d\n"
-        ".word 0xe1d502b8, 0xe5942000, 0xe1a00520, 0xe5c2004e\n"
-        ".word 0xe1d502ba, 0xe5942000, 0xe1a00520, 0xe5c2004f\n"
-        ".word 0xe1d502bc, 0xe5942000, 0xe1a00520, 0xe5c20050\n"
-        ".word 0xe1d502be, 0xe5942000, 0xe1a00520, 0xe5c20051\n"
-        ".word 0xe1d503b0, 0xe5942000, 0xe1a00520, 0xe5c20052\n"
-        ".word 0xe1d503b2, 0xe5942000, 0xe1a00520, 0xe5c20053\n"
-        ".word 0xe5940000, 0xe5c0b054, 0xe5940000, 0xe5c01055\n"
-        ".word 0xe5940000, 0xe5c07056, 0xe5940000, 0xe5c08057\n"
-        ".word 0xe5940000, 0xe5c09058, 0xe5940000, 0xe5c0a059\n"
-        ".word 0xe5944000, 0xe5960000, 0xe584005c, 0xe5960004\n"
-        ".word 0xe5840060, 0xe5960008, 0xe5840064, 0xe3a00000\n"
-        ".word 0xebfe4a1d, 0xe1a02000, 0xe284305c, 0xe3a01000\n"
-        ".word 0xe1a0000d, 0xebfddf7d, 0xe1cd00d0, 0xe59f2050\n"
-        ".word 0xe1c406f8, 0xe1500002, 0xda000005, 0xee000a10\n"
-        ".word 0xedd40a1e, 0xe3a00000, 0xe5c400e4, 0xee300a60\n"
-        ".word 0xea000006, 0xed940a1c, 0xedd40a36, 0xe3a01001\n"
-        ".word 0xe5c410e4, 0xee700a20, 0xee000a10, 0xee300ac0\n"
-        ".word 0xed840a3d, 0xe28dd01c, 0xe8bd8ff0, 0x00439c60\n"
-        ".word 0x00007325, 0x43520000\n"
-    );
+//
+// Fills the target reticle record (work->reticle_data via 0x00439C60) for one
+// unit id. Two text buffers are formatted with "%s" from the id's description
+// lookups, a state byte and a word come from the battle record, eight scaled
+// u16 record fields and six caller bytes are copied, the caller's 3-word
+// position is stored at +0x5C, and 0x0026330C projects it into +0x68/+0x6C.
+// The projected first word selects between two depth values written to +0xF4;
+// the branch also records its direction in the byte at +0xE4.
+//
+// Signature: r0 = position, r1 = unit id, r2..r3 = first two bytes, and the
+// four remaining bytes arrive on the stack. The original leaves r0 undefined
+// (the function has no return contract).
+extern "C" void ui_func_002eb39c(const u32* position, u16 unit_id, u8 b0,
+                                 u8 b1, u8 b2, u8 b3, u8 b4, u8 b5) {
+    using namespace func_2eb39c;
+
+    u8* const work = *reinterpret_cast<u8**>(kWorkPointerAddress);
+    u8* const record = *reinterpret_cast<u8**>(work + kReticleOffset);
+
+    // The original looks up the record once, before the two formatters run,
+    // and keeps using that pointer afterwards.
+    const u8* const unit = battle_func_002b087c(unit_id);
+
+    ui_func_002be7fc(reinterpret_cast<char*>(record + 0x04), "%s",
+                     script_vm_func_002bd25c(unit_id));
+    ui_func_002be7fc(reinterpret_cast<char*>(record + 0x2C), "%s",
+                     script_vm_func_002bd020(unit_id, 0));
+
+    record[0x24] = static_cast<u8>(ui_func_0029ec6c(unit_id));
+    *reinterpret_cast<u32*>(record + 0x28) = unit[2];
+
+    for (u32 i = 0; i < kUnitFieldCount; ++i) {
+        const u16 field = *reinterpret_cast<const u16*>(
+            unit + kUnitFieldFirst + i * 2u);
+        record[0x4C + i] =
+            static_cast<u8>(field >> kUnitFieldScaleShift);
+    }
+
+    record[0x54] = b0;
+    record[0x55] = b1;
+    record[0x56] = b2;
+    record[0x57] = b3;
+    record[0x58] = b4;
+    record[0x59] = b5;
+
+    // The caller's position is copied first; the projector reads it back from
+    // the record itself rather than from `position`.
+    *reinterpret_cast<u32*>(record + 0x5C) = position[0];
+    *reinterpret_cast<u32*>(record + 0x60) = position[1];
+    *reinterpret_cast<u32*>(record + 0x64) = position[2];
+
+    f32 projected[3];
+    ui_func_0026330c(projected, 0, ui_func_0027dd78(0),
+                     reinterpret_cast<const f32*>(record + 0x5C));
+    *reinterpret_cast<f32*>(record + 0x68) = projected[0];
+    *reinterpret_cast<f32*>(record + 0x6C) = projected[1];
+
+    const f32 value = projected[0];
+    if (static_cast<s32>(bits_of(value)) > kProjectedThresholdBits) {
+        record[0xE4] = 0;
+        *reinterpret_cast<f32*>(record + 0xF4) =
+            value - *reinterpret_cast<const f32*>(record + 0x78);
+    } else {
+        record[0xE4] = 1;
+        *reinterpret_cast<f32*>(record + 0xF4) =
+            (*reinterpret_cast<const f32*>(record + 0x70) +
+             *reinterpret_cast<const f32*>(record + 0xD8)) -
+            value;
+    }
 }
 
 // DECOMP_FUNC(0x002fb5c8, 472)
-// 113 ARM instructions through unconditional pop; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_002fb5c8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe24dd024, 0xe1a0a000, 0xe59f61b0\n"
-        ".word 0xe5d60001, 0xe3500000, 0x0a000067, 0xe2860080\n"
-        ".word 0xe5900000, 0xe3500000, 0x0a000063, 0xe59f4194\n"
-        ".word 0xe1b0500a, 0xe3a0b000, 0x0a000008, 0xe5950000\n"
-        ".word 0xe5901008, 0xe1a0000a, 0xe12fff31, 0xe1500004\n"
-        ".word 0x0a000003, 0xe5900000, 0xe3500000, 0x1afffffa\n"
-        ".word 0xe1a0500b, 0xe3a04000, 0xe5950168, 0xe5951164\n"
-        ".word 0xe28f8f55, 0xe0400001, 0xe1540140, 0xaa00004d\n"
-        ".word 0xe5950164, 0xe1a07008, 0xe28d9004, 0xe7906104\n"
-        ".word 0xe5960008, 0xe5b01014, 0xe3510000, 0x10800001\n"
-        ".word 0x01a0000b, 0xe3500000, 0x13570000, 0xe58d0004\n"
-        ".word 0x0a00000d, 0xe1a00008, 0xebff1f02, 0xe1a02000\n"
-        ".word 0xe1a01007, 0xe1a00009, 0xebff1ed4, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a000004, 0xe5b0100c, 0xe3510000\n"
-        ".word 0x01a0000b, 0x10800001, 0xea000000, 0xe3a00000\n"
-        ".word 0xe3500000, 0x0a000029, 0xe5901000, 0xe3110202\n"
-        ".word 0x03a00000, 0xe5900010, 0xe3500000, 0xda00001b\n"
-        ".word 0xe3500002, 0x1a000007, 0xe59f00a4, 0xe3a01001\n"
-        ".word 0xe5d02001, 0xe3520000, 0x0a000002, 0xed900a19\n"
-        ".word 0xe1a00006, 0xebfe9f68, 0xe59f7094, 0xe1b0600a\n"
-        ".word 0x0a000008, 0xe5960000, 0xe5901008, 0xe1a0000a\n"
-        ".word 0xe12fff31, 0xe1500007, 0x0a000003, 0xe5900000\n"
-        ".word 0xe3500000, 0x1afffffa, 0xe1a0600b, 0xe3a00001\n"
-        ".word 0xe5cd0000, 0xe59d0000, 0xe586021c, 0xea000007\n"
-        ".word 0xe59f003c, 0xe3a01001, 0xe5d02001, 0xe3520000\n"
-        ".word 0x0a000002, 0xed900a18, 0xe1a00006, 0xebfe9f4e\n"
-        ".word 0xe5950168, 0xe5951164, 0xe2844001, 0xe0400001\n"
-        ".word 0xe1540140, 0xbaffffb1, 0xe3a00001, 0xe28dd024\n"
-        ".word 0xe8bd8ff0, 0x00464af0, 0x00472180, 0x64616873\n"
-        ".word 0x0000776f, 0x00472288\n"
-    );
+//
+// Recovered contract (ARM 0x002FB5C8..0x002FB787 = 113 instructions through
+// `pop {r4,r5,r6,r7,r8,sb,sl,fp,pc}`; the five words at 0x002FB78C..0x002FB79F
+// are the literal pool 0x00464AF0, 0x00472180, "shadow", 0x00472288):
+//
+//   s32 engine_func_002fb5c8(void* resource);
+//
+//   * r0 (`resource`, held in sl) is the object whose +0x164/+0x168 pointer
+//     vector is walked.  It is also the receiver of the three vtable type
+//     queries.  No stack arguments; the routine returns 1 on completion, 0 from
+//     either global gate.  All callee-saved registers are preserved.
+//   * Two entry gates read the process-wide manager at 0x00464AF0: byte +1 must
+//     be non-zero and the pointer at +0x80 must be non-zero, otherwise the
+//     routine returns the zero it loaded.
+//   * The resource is matched through the engine's type-chain idiom
+//     (`ldr r0,[obj]; ldr r1,[r0,#8]; blx r1`, then first-word links) against
+//     0x00472180.  A successful match keeps `resource` (r5); a null resource or
+//     a chain ending in null leaves r5 = 0, and the vector fields are then read
+//     through address 0x164/0x168 exactly as the original does.
+//   * The loop bound is recomputed from memory on every iteration:
+//     `count = (s32)(*(u32*)(model+0x168) - *(u32*)(model+0x164)) >> 2`
+//     (arithmetic shift) and the index/count comparison is signed (`blt`).
+//     Index 0 is compared before the first element, and a null/zero begin
+//     pointer is not guarded.  Each element is `*(u32**)(model+0x164)`[index].
+//   * Per element: `descriptor = *(u32*)(element+0x08)`; the relative pointer
+//     at `descriptor+0x14` resolves to a name-table node (or 0).  The routine
+//     calls 0x002C3290("shadow") for the key length and 0x002C31E8(&slot,
+//     "shadow", length) with a stack slot holding that node.  The returned node
+//     is followed through the relative pointer at +0x0C to a value object, or 0
+//     when either link is zero/absent.
+//   * Value object: the tag word at +0 is tested with 0x20000000.  When the bit
+//     is clear the base becomes 0 and the kind is read from address 0x10 (a
+//     latent low read, not an empty-property fallback).  The kind is signed:
+//       - `<= 0`: with manager byte +1 set, 0x002A34A4(element, 1, *(f32*)
+//         (0x00464AF0+0x60)); then the next element.
+//       - `== 2`: with manager byte +1 set, 0x002A34A4(element, 1, *(f32*)
+//         (0x00464AF0+0x64)); then falls into the status store.
+//       - any other positive kind: no setter.
+//   * Status store (reached by `==2` and by positive kinds other than 2): the
+//     resource is matched again, this time against 0x00472288, and the word at
+//     matched+0x21C is set to 1 (the original builds the word from a byte
+//     local; with a zeroed stack it is 0x00000001).  A failed second match
+//     writes through address 0x21C, like the original.
+//   * Manager byte +1 is re-read before each setter call, so a callee that
+//     clears it suppresses later setter calls but not the status store.
+//   * Direct calls: 0x002C3290 (string length), 0x002C31E8 (name-tree find),
+//     0x002A34A4 (mode-1 render initialisation).  The vtable query and the
+//     type-chain links are the only indirect calls/targets.
+namespace engine_2fb5c8 {
+
+// Process-wide AsdModel manager (0x00464AF0).
+constexpr u32 kManagerAddress = 0x00464AF0;
+constexpr u32 kManagerEnableByte01 = 0x01;   // u8 gate re-read at each setter
+constexpr u32 kManagerListPointer80 = 0x80;  // u32 gate, value never used
+constexpr u32 kManagerValue60 = 0x60;        // f32, `<= 0` setter weight
+constexpr u32 kManagerValue64 = 0x64;        // f32, `== 2` setter weight
+
+// Type-info identities compared against the vtable chain.
+constexpr u32 kModelTypeInfo = 0x00472180;
+constexpr u32 kStatusTypeInfo = 0x00472288;
+
+// Resource/model pointer vector.
+constexpr u32 kModelVectorBegin164 = 0x164;
+constexpr u32 kModelVectorEnd168 = 0x168;
+constexpr u32 kVectorShift = 2;  // 32-bit pointer stride
+
+// Per-element descriptor and relative pointers.
+constexpr u32 kElementDescriptor08 = 0x08;
+constexpr u32 kDescriptorTableField14 = 0x14;
+constexpr u32 kFoundValueField0C = 0x0C;
+
+// Value object.
+constexpr u32 kValueTagMask = 0x20000000;
+constexpr u32 kValueKind10 = 0x10;
+
+// Status word written to the 0x00472288 match.
+constexpr u32 kStatusOffset21C = 0x21C;
+constexpr u32 kStatusValue = 1;
+
+// 0x002A34A4 selector used by both callers in this revision.
+constexpr s32 kSetterMode = 1;
+
+constexpr char kShadowName[] = "shadow";
+
+// Absolute-address loads/stores are deliberately opaque: the original reads
+// address 0x10/0x21C and follows chain links through zero without a guard, and
+// treating those values as ordinary pointers would let the optimiser assume
+// they are valid.
+__attribute__((always_inline)) inline u8 load_u8(u32 address) {
+    return *reinterpret_cast<const volatile u8*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline f32 load_f32(u32 address) {
+    return *reinterpret_cast<const volatile f32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+// `ldr r0,[obj]; ldr r1,[r0,#8]; blx r1` then the first-word chain walk:
+// `ldr r0,[r0]; cmp r0,#0; bne link`.  Returns the object address on a match
+// and 0 when the resource is null or the chain reaches null.
+u32 match_object(u32 object, u32 type_info) {
+    if (object == 0) {
+        return 0;
+    }
+    using TypeInfoQuery = void* (*)(void*);
+    const u32 vtable = load_u32(object);
+    const u32 query = load_u32(vtable + 8);
+    u32 current = reinterpret_cast<u32>(
+        reinterpret_cast<TypeInfoQuery>(static_cast<uintptr_t>(query))(
+            reinterpret_cast<void*>(static_cast<uintptr_t>(object))));
+    while (current != type_info) {
+        current = load_u32(current);
+        if (current == 0) {
+            return 0;
+        }
+    }
+    return object;
+}
+
+// `sub r0, end, begin; cmp index, r0, asr #2` with a signed `blt`/`bge`.
+inline s32 signed_count(u32 begin, u32 end) {
+    return static_cast<s32>(end - begin) >> kVectorShift;
+}
+
+}  // namespace engine_2fb5c8
+
+// Direct call declarations.  Addresses follow config/functions.csv.
+namespace engine_2fb5c8_calls {
+
+// 0x002C3290: ARM string length; r0 = text, returns the count before the NUL.
+extern "C" u32 engine_func_002c3290(const char* text);
+
+// 0x002C31E8: name-tree lookup; r0 = pointer to the tree-root slot, r1 = key,
+// r2 = key length, returns the matching node or null.
+extern "C" void* engine_func_002c31e8(void** tree_ref, const char* key,
+                                      u32 key_len);
+
+// 0x002A34A4: mode-1 render initialisation; r0 = element, r1 = mode,
+// s0 = weight.  The return value is not observed here.
+extern "C" void engine_func_002a34a4(void* element, s32 mode, f32 weight);
+
+}  // namespace engine_2fb5c8_calls
+
+extern "C" s32 engine_func_002fb5c8(void* resource_pointer) {
+    using namespace engine_2fb5c8;
+    using namespace engine_2fb5c8_calls;
+
+    const u32 resource = reinterpret_cast<u32>(resource_pointer);
+
+    // 0x002FB5D8..0x002FB5F0: manager enable byte and list pointer gates.
+    if (load_u8(kManagerAddress + kManagerEnableByte01) == 0) {
+        return 0;
+    }
+    if (load_u32(kManagerAddress + kManagerListPointer80) == 0) {
+        return 0;
+    }
+
+    // 0x002FB5F4..0x002FB630: first type match against 0x00472180.
+    const u32 model = match_object(resource, kModelTypeInfo);
+
+    // 0x002FB630..0x002FB644: initial signed bound check.  `index` and the
+    // count are signed; the vectors are re-read on every pass.
+    s32 index = 0;
+    for (;;) {
+        const u32 begin = load_u32(model + kModelVectorBegin164);
+        const u32 end = load_u32(model + kModelVectorEnd168);
+        const s32 count = signed_count(begin, end);
+        if (!(index < count)) {
+            break;
+        }
+
+        // 0x002FB648..0x002FB654: current element pointer.
+        const u32 element =
+            load_u32(begin + static_cast<u32>(index) * sizeof(u32));
+
+        // 0x002FB658..0x002FB678: descriptor relative name table.
+        const u32 descriptor = load_u32(element + kElementDescriptor08);
+        const u32 table_field = descriptor + kDescriptorTableField14;
+        const u32 table_rel = load_u32(table_field);
+        const u32 table = table_rel != 0 ? table_field + table_rel : 0u;
+
+        // The slot word is written before the null/name test; the key literal
+        // is always non-null, so only the table pointer gates the lookup.
+        u8* slot = reinterpret_cast<u8*>(static_cast<uintptr_t>(table));
+        u32 value_object = 0;
+        if (table != 0) {
+            // 0x002FB67C..0x002FB690: key length then tree lookup.
+            const u32 length = engine_func_002c3290(kShadowName);
+            void* const found = engine_func_002c31e8(
+                reinterpret_cast<void**>(&slot), kShadowName, length);
+            if (found != nullptr) {
+                // 0x002FB6A0..0x002FB6B0: relative value at found+0x0C.
+                const u32 found_address = reinterpret_cast<u32>(found);
+                const u32 value_field = found_address + kFoundValueField0C;
+                const u32 value_rel = load_u32(value_field);
+                value_object =
+                    value_rel != 0 ? value_field + value_rel : 0u;
+            }
+        }
+
+        // 0x002FB6B8..0x002FB744: value classification and status store.
+        if (value_object != 0) {
+            const u32 tag = load_u32(value_object);
+            const u32 base = (tag & kValueTagMask) != 0 ? value_object : 0u;
+            const s32 kind = static_cast<s32>(load_u32(base + kValueKind10));
+
+            if (kind <= 0) {
+                // 0x002FB748..0x002FB764: `<= 0` weight path.  This path skips
+                // the status store.
+                if (load_u8(kManagerAddress + kManagerEnableByte01) != 0) {
+                    engine_func_002a34a4(
+                        reinterpret_cast<void*>(static_cast<uintptr_t>(element)),
+                        kSetterMode, load_f32(kManagerAddress + kManagerValue60));
+                }
+                ++index;
+                continue;
+            }
+
+            if (kind == 2) {
+                // 0x002FB6E0..0x002FB6FC: `== 2` weight path.
+                if (load_u8(kManagerAddress + kManagerEnableByte01) != 0) {
+                    engine_func_002a34a4(
+                        reinterpret_cast<void*>(static_cast<uintptr_t>(element)),
+                        kSetterMode, load_f32(kManagerAddress + kManagerValue64));
+                }
+            }
+
+            // 0x002FB700..0x002FB744: second type match and status word.
+            const u32 status_object = match_object(resource, kStatusTypeInfo);
+            store_u32(status_object + kStatusOffset21C, kStatusValue);
+        }
+
+        // 0x002FB768..0x002FB77C: increment and signed re-test.
+        ++index;
+    }
+
+    // 0x002FB780: completion value.
+    return 1;
 }
 
 // DECOMP_FUNC(0x0036f49c, 472)
-// 115 ARM instructions through unconditional pop; 12 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_0036f49c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe24dd00c, 0xe1b07000, 0x0a000003\n"
-        ".word 0xe5971000, 0xe3a02292, 0xe1d21001, 0x0a000000\n"
-        ".word 0xe3a07000, 0xe597102c, 0xe3510000, 0x1a000064\n"
-        ".word 0xe587002c, 0xe5978030, 0xe3a04000, 0xe1a09000\n"
-        ".word 0xe3a0b038, 0xe1a0a004, 0xe20400ff, 0xe08b0100\n"
-        ".word 0xe0800007, 0xe5901000, 0xe3510000, 0x10815000\n"
-        ".word 0x01a0500a, 0xe1a00008, 0xe5951018, 0xe3510000\n"
-        ".word 0x1585a01c, 0x1a00004f, 0xe3500000, 0x059f0148\n"
-        ".word 0xe5956008, 0xe1a00820, 0xe3560000, 0xe1a00800\n"
-        ".word 0x1a000005, 0xe5951004, 0xe5952000, 0xe0020291\n"
-        ".word 0xe5951014, 0xe0010192, 0xe1a061a1, 0xe59f1118\n"
-        ".word 0xe1500001, 0xe0402001, 0x0a000008, 0xaa000003\n"
-        ".word 0xe28004ff, 0xe2500801, 0x1a00003a, 0xea000021\n"
-        ".word 0xe3520801, 0x13520802, 0x0a000009, 0xea000035\n"
-        ".word 0xe5b5000c, 0xe1a01006, 0xe3500000, 0x10800005\n"
-        ".word 0x01a0000a, 0xebfd4c16, 0xe320f000, 0xe320f000\n"
-        ".word 0xea00002c, 0xe59fc0c8, 0xe2000803, 0xe58d0000\n"
-        ".word 0xe59f10b8, 0xe59cc000, 0xe1a03006, 0xe1a02009\n"
-        ".word 0xe12fff3c, 0xe58d0004, 0xe595100c, 0xe285000c\n"
-        ".word 0xe3510000, 0x10900001, 0x0a000002, 0xe59d1004\n"
-        ".word 0xe1a02006, 0xebfcdcf2, 0xe59d0004, 0xe5850018\n"
-        ".word 0xe59d0000, 0xea000016, 0xe59fc074, 0xe59f106c\n"
-        ".word 0xe1a03006, 0xe1a02009, 0xe59cc000, 0xe3a00801\n"
-        ".word 0xe12fff3c, 0xe58d0000, 0xe595100c, 0xe285000c\n"
-        ".word 0xe3510000, 0x0a000007, 0xe0911000, 0x159d0000\n"
-        ".word 0x0a000004, 0xe1a02006, 0xebfcf5bf, 0xe59d0000\n"
-        ".word 0xe1a01006, 0xebfd4bea, 0xe59d0000, 0xe5850018\n"
-        ".word 0xe3a00801, 0xe585001c, 0xe2844001, 0xe3540006\n"
-        ".word 0xbaffffa0, 0xe28dd00c, 0xe8bd8ff0, 0x02010000\n"
-        ".word 0x00000101, 0x0044e330\n"
-    );
+//
+// Recovered contract (ARM 0x0036F49C..0x0036F664 = 115 instructions through
+// the unconditional `pop {r4,r5,r6,r7,r8,sb,sl,fp,pc}`; the three words at
+// 0x0036F668..0x0036F673 are the literal pool 0x02010000, 0x00000101,
+// 0x0044E330):
+//
+//   u32 engine_func_0036f49c(void* object);
+//
+//   * r0 (`object`, kept in sb) is the container whose first word must carry
+//     the 0x20000009 tag bits.  Null objects and objects that fail the tag test
+//     are rewritten to address 0 (r7 = 0) and the rest of the routine then reads
+//     the "container" fields through low addresses 0x2C/0x30/0x38..., exactly
+//     like the original.  r1..r3 are not read; no stack arguments.
+//   * The word at container+0x2C is the initialisation guard.  When it is
+//     nonzero the routine returns immediately, leaving r0 untouched.  Otherwise
+//     the original object pointer is stored there (even on the address-0 path).
+//   * container+0x30 is read once into r8 and cached for the whole loop.  It is
+//     the texture format word; zero selects 0x02010000.  The value is truncated
+//     to its top 16 bits (`lsr #16` then `lsl #16`) before dispatch.
+//   * container+0x38 holds a table of six 32-bit relative offsets (slot
+//     address + offset; zero means "null entry").  Index is masked with 0xFF,
+//     the bound is six and the loop counter is a signed `< 6` (`blt`).
+//   * Entry fields: +0x00 and +0x04 multiply into the derived byte size,
+//     +0x08 is the explicit byte size (used when nonzero), +0x0C is a relative
+//     pointer to the source bytes, +0x14 scales the derived size (`>> 3`),
+//     +0x18 is the "already materialised" buffer and +0x1C its kind.  When
+//     +0x18 is nonzero the routine only clears +0x1C and moves on.
+//   * Format dispatch on the truncated word:
+//       - == 0x02010000: `ldr r0,[entry,#0xC]!` (pre-index writeback), resolve
+//         the relative buffer (zero -> 0) and call 0x002C25F0(buffer, size).
+//       - <  0x02010000 (signed): only 0x01010000 can reach the body: allocate
+//         0x10000 bytes through the 0x0044E330 callback, copy the relative
+//         source bytes with 0x002ACD38 when both the offset and the resolved
+//         address are nonzero, call 0x002C25F0(buffer, size), store the buffer
+//         at +0x18 and 0x10000 at +0x1C.  Other values continue the loop with
+//         r0 holding the `format - 0x01010000` subtraction result.
+//       - >= 0x02010000 (signed): when `format - 0x02010000` is 0x10000 or
+//         0x20000 (truncated formats 0x02020000/0x02030000) allocate
+//         `format & 0x30000` bytes through the callback, enqueue (source,
+//         buffer, size) with 0x002A69B0 when the relative source offset is
+//         nonzero and the resolved address does not wrap to zero, store the
+//         buffer at +0x18 and `format & 0x30000` at +0x1C.  All other values
+//         continue with r0 = truncated format.
+//   * The callback at 0x0044E330 is called as
+//     callback(size, 0x101, object, byte_size); its result is the new buffer.
+//     The slot is the same word block_133568.cpp names g_TextureAllocCallback,
+//     but this call site's exact allocator contract is not recovered here.
+//   * No direct caller exists in code.bin, so the leftover r0 is not consumed.
+//     The reconstruction returns it to keep the differential register
+//     comparison exact: it is the dead ABI register, not a semantic result.
+namespace engine_0036f49c {
+
+constexpr u32 kObjectTypeMask = 0x20000009;
+constexpr u32 kInitGuard2C = 0x2C;
+constexpr u32 kFormatWord30 = 0x30;
+constexpr u32 kSlotTable38 = 0x38;
+constexpr u32 kSlotCount = 6;
+
+constexpr u32 kEntryWord00 = 0x00;   // u32, derived-size factor
+constexpr u32 kEntryWord04 = 0x04;   // u32, derived-size factor
+constexpr u32 kEntrySize08 = 0x08;   // u32, explicit byte size
+constexpr u32 kEntryData0C = 0x0C;   // relative u32 source pointer
+constexpr u32 kEntryScale14 = 0x14;  // u32, derived-size factor
+constexpr u32 kEntryBuffer18 = 0x18; // u32, materialised buffer
+constexpr u32 kEntryKind1C = 0x1C;   // u32, buffer kind word
+
+constexpr u32 kFormatDefault02010000 = 0x02010000u;
+constexpr u32 kFormatRaster01010000 = 0x01010000u;
+constexpr u32 kFormatPacked02020000 = 0x02020000u;
+constexpr u32 kFormatPacked02030000 = 0x02030000u;
+constexpr u32 kDerivedSizeShift = 3;
+constexpr u32 kKindMask = 0x00030000;
+constexpr u32 kAllocatorSlot44E330 = 0x0044E330u;
+constexpr u32 kAllocatorAlignment = 0x00000101u;
+
+// Absolute-address accesses are opaque and volatile: the original deliberately
+// reads through address 0 when the object/tag gate fails, and a helper may
+// observe the stores in order.
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+}  // namespace engine_0036f49c
+
+// Direct call declarations.  Addresses follow config/functions.csv.
+namespace engine_0036f49c_calls {
+
+// 0x002C25F0: two-argument 0x00147830 veneer that issues SVC 0x32 with
+// (address, size); the kernel service itself is not recovered here.
+extern "C" s32 engine_func_002c25f0(void* address, u32 size);
+
+// 0x002A69B0: appends the three words (r0, r1, r2) to a queue record; this call
+// site passes (resolved source, allocated buffer, byte size).
+extern "C" void engine_func_002a69b0(u32 source, u32 buffer, u32 size);
+
+// 0x002ACD38: byte copy from r1 to r0 for r2 bytes (small-size ladder plus a
+// word loop); the return value is not observed here.
+extern "C" void ui_func_002acd38(void* destination, const void* source,
+                                 u32 size);
+
+}  // namespace engine_0036f49c_calls
+
+extern "C" u32 engine_func_0036f49c(void* object_pointer) {
+    using namespace engine_0036f49c;
+    using namespace engine_0036f49c_calls;
+
+    const u32 object = reinterpret_cast<u32>(object_pointer);
+    // Tracks the architected r0 so the dead register also matches.  Every path
+    // below mirrors the instruction that last wrote r0 before the loop exit.
+    u32 r0 = object;
+
+    // 0x0036F4A4..0x0036F4BC: object-tag gate.  A failed test forces the
+    // container address to zero; the original then reads 0x2C/0x30/0x38...
+    u32 container = object;
+    if (object == 0 ||
+        (load_u32(object) & kObjectTypeMask) != kObjectTypeMask) {
+        container = 0;
+    }
+
+    // 0x0036F4C0..0x0036F4CC: initialisation guard, then claim the container.
+    if (load_u32(container + kInitGuard2C) != 0) {
+        return r0;
+    }
+    store_u32(container + kInitGuard2C, object);
+
+    // 0x0036F4D0: format word cached once for the whole loop.
+    const u32 format_word = load_u32(container + kFormatWord30);
+
+    // 0x0036F4E0..0x0036F65C: six relative texture-entry slots.
+    for (u32 index = 0; index < kSlotCount; ++index) {
+        const u32 slot =
+            container + kSlotTable38 + (index & 0xFFu) * sizeof(u32);
+        const u32 relative = load_u32(slot);
+        const u32 entry = relative != 0 ? slot + relative : 0u;
+
+        // 0x0036F500..0x0036F510: already materialised; r0 holds r8 here.
+        if (load_u32(entry + kEntryBuffer18) != 0) {
+            store_u32(entry + kEntryKind1C, 0);
+            r0 = format_word;
+            continue;
+        }
+
+        // 0x0036F514..0x0036F528: truncate the format word to its top half.
+        u32 format =
+            format_word != 0 ? format_word : kFormatDefault02010000;
+        format = (format >> 16) << 16;
+
+        // 0x0036F51C..0x0036F544: explicit byte size or derived size.
+        u32 size = load_u32(entry + kEntrySize08);
+        if (size == 0) {
+            const u32 product = load_u32(entry + kEntryWord00) *
+                                load_u32(entry + kEntryWord04);
+            size = (product * load_u32(entry + kEntryScale14)) >>
+                   kDerivedSizeShift;
+        }
+
+        // 0x0036F548..0x0036F578: signed format dispatch.
+        if (format == kFormatDefault02010000) {
+            // 0x0036F57C..0x0036F59C: pre-indexed relative buffer.
+            const u32 field = entry + kEntryData0C;
+            const u32 offset = load_u32(field);
+            const u32 buffer = offset != 0 ? field + offset : 0u;
+            r0 = static_cast<u32>(engine_func_002c25f0(
+                reinterpret_cast<void*>(static_cast<uintptr_t>(buffer)), size));
+        } else if (static_cast<s32>(format) <
+                   static_cast<s32>(kFormatDefault02010000)) {
+            // 0x0036F55C..0x0036F568: only 0x01010000 survives the truncation.
+            const u32 difference = format - kFormatRaster01010000;
+            if (difference == 0) {
+                // 0x0036F5F4..0x0036F650: allocate, copy, sync, publish.
+                using Allocator = u32 (*)(u32, u32, u32, u32);
+                const u32 callback = load_u32(kAllocatorSlot44E330);
+                const u32 buffer =
+                    reinterpret_cast<Allocator>(
+                        static_cast<uintptr_t>(callback))(
+                        0x10000u, kAllocatorAlignment, object, size);
+
+                const u32 field = entry + kEntryData0C;
+                const u32 offset = load_u32(field);
+                if (offset != 0) {
+                    const u32 source = offset + field;
+                    if (source != 0) {
+                        ui_func_002acd38(
+                            reinterpret_cast<void*>(
+                                static_cast<uintptr_t>(buffer)),
+                            reinterpret_cast<const void*>(
+                                static_cast<uintptr_t>(source)),
+                            size);
+                        (void)engine_func_002c25f0(
+                            reinterpret_cast<void*>(
+                                static_cast<uintptr_t>(buffer)),
+                            size);
+                    }
+                }
+                store_u32(entry + kEntryBuffer18, buffer);
+                store_u32(entry + kEntryKind1C, 0x10000u);
+                r0 = 0x10000u;
+            } else {
+                r0 = difference;
+            }
+        } else {
+            // 0x0036F56C..0x0036F578: 0x02020000/0x02030000.
+            const u32 difference = format - kFormatDefault02010000;
+            if (difference == 0x10000u || difference == 0x20000u) {
+                // 0x0036F5A0..0x0036F5F0: allocate, enqueue, publish.
+                const u32 kind = format & kKindMask;
+                using Allocator = u32 (*)(u32, u32, u32, u32);
+                const u32 callback = load_u32(kAllocatorSlot44E330);
+                const u32 buffer =
+                    reinterpret_cast<Allocator>(
+                        static_cast<uintptr_t>(callback))(
+                        kind, kAllocatorAlignment, object, size);
+
+                const u32 field = entry + kEntryData0C;
+                const u32 offset = load_u32(field);
+                if (offset != 0) {
+                    const u32 source = offset + field;
+                    if (source != 0) {
+                        engine_func_002a69b0(source, buffer, size);
+                    }
+                }
+                store_u32(entry + kEntryBuffer18, buffer);
+                store_u32(entry + kEntryKind1C, kind);
+                r0 = kind;
+            } else {
+                r0 = format;
+            }
+        }
+    }
+
+    return r0;
 }
 
 // DECOMP_FUNC(0x003f5ad4, 472)
-// 117 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_003f5ad4() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1a05000, 0xe24dd00c, 0xe1a06001\n"
-        ".word 0xe5904018, 0xe3a00000, 0xe5850008, 0xe1a01004\n"
-        ".word 0xe1a00002, 0xebfb4444, 0xe1a0b000, 0xe2400026\n"
-        ".word 0xe3a02001, 0xe3a01002, 0xebfda9d7, 0xe1b08000\n"
-        ".word 0x0a000060, 0xe3540001, 0x85950010, 0xe59fa180\n"
-        ".word 0x81580000, 0x9a00000c, 0xe595000c, 0xe3500000\n"
-        ".word 0x159a1004, 0x112fff31, 0xe3a00000, 0xe5850010\n"
-        ".word 0xe59a1000, 0xe1a00088, 0xe12fff31, 0xe3500000\n"
-        ".word 0xe585000c, 0x15858010, 0x0a00004f, 0xe2480020\n"
-        ".word 0xe3540001, 0xe0000490, 0x01a07088, 0xe1a09080\n"
-        ".word 0xe5950004, 0x11a07009, 0xe1500007, 0x2a00000c\n"
-        ".word 0xe5950000, 0xe3500000, 0x159a1004, 0x112fff31\n"
-        ".word 0xe3a00000, 0xe5850004, 0xe59a1000, 0xe1a00007\n"
-        ".word 0xe12fff31, 0xe3500000, 0xe5850000, 0x15857004\n"
-        ".word 0x0a000039, 0xe3540001, 0xe5859008, 0x0a000018\n"
-        ".word 0xe3540000, 0xe3a07000, 0x82489021, 0x8248a020\n"
-        ".word 0x9a000030, 0xe2861020, 0xe28d0004, 0xebfb1f81\n"
-        ".word 0xe58d8000, 0xe595100c, 0xe2860026, 0xe28d3004\n"
-        ".word 0xe1a02006, 0xebfda953, 0xe595000c, 0xe5951000\n"
-        ".word 0xe35a0000, 0xe2800020, 0xe0811087, 0xda00001d\n"
-        ".word 0xe3190001, 0xe2400002, 0xe0411084, 0x1a00000f\n"
-        ".word 0xea00000b, 0xe2861020, 0xe28d0004, 0xebfb1f6d\n"
-        ".word 0xe58d8000, 0xe5951000, 0xe2860026, 0xe28d3004\n"
-        ".word 0xe1a02006, 0xebfda93f, 0xe320f000, 0xe320f000\n"
-        ".word 0xea000010, 0xe1f020b2, 0xe0811084, 0xe1c120b0\n"
-        ".word 0xe1b020ca, 0x0a000007, 0xe1d030b2, 0xe081c084\n"
-        ".word 0xe0811104, 0xe1cc30b0, 0xe1f030b4, 0xe2522001\n"
-        ".word 0xe1c130b0, 0x1afffff7, 0xe2877001, 0xe1570004\n"
-        ".word 0xe086600b, 0x3affffce, 0xe3a00001, 0xe28dd00c\n"
-        ".word 0xe8bd8ff0, 0x0044e918\n"
-    );
+//
+// Recovered contract (ARM 0x003F5AD4..0x003F5CA4 = 117 instructions through
+// the unconditional `pop {r4,r5,r6,r7,r8,sb,sl,fp,pc}`; the word at
+// 0x003F5CA8 is the literal 0x0044E918, the address of a two-word function
+// pointer table):
+//
+//   u32 ui_func_003f5ad4(void* object, void* row_array, u32 total);
+//
+//   * r0 (`object`) is the owning structure, r1 (`row_array`) the base of the
+//     caller's row records, r2 (`total`) the byte total divided by the row
+//     count.  The entry takes no stack arguments.
+//   * object+0x18 is the row count and the divisor.  object+0x00 is the output
+//     buffer, +0x04 its byte capacity, +0x08 the byte count made valid by the
+//     decode, +0x0C the scratch buffer and +0x10 its halfword capacity.  +0x08
+//     is cleared first; every other field is re-read at the point of use, so a
+//     helper may change them between calls.
+//   * 0x002C6C10(total, row_count) is the unsigned divmod service.  Only the
+//     quotient (bytes per row) is consumed; the remainder in r1 is dead (the
+//     next instruction overwrites r1).  Divisor zero returns quotient
+//     0xFFFFFFFF.
+//   * 0x00360270(quotient - 0x26, 2, 1) computes the row width in halfwords.
+//     Width zero returns success before touching any buffer.
+//   * When row_count > 1 and the width exceeds +0x10, the old +0x0C buffer is
+//     released (only when nonzero), +0x10 is cleared, 2*width bytes are
+//     allocated and +0x0C/+0x10 are published on success.  A null allocation
+//     returns 0.
+//   * The output requirement is 2*width bytes for exactly one row, otherwise
+//     2*(width-0x20)*row_count bytes (32-bit wrap).  When +0x04 is below that,
+//     the old +0x00 buffer is released the same way and the replacement is
+//     published; a null allocation returns 0.  +0x08 always receives the
+//     transposed size 2*(width-0x20)*row_count.
+//   * row_count == 0 returns success after publishing +0x08.  Exactly one row
+//     decodes once straight into +0x00.  Otherwise each row is decoded into
+//     +0x0C through 0x0036014C and, when (s32)(width-0x20) > 0, the tail is
+//     transposed: halfword k of 0x0C+0x20 goes to +0x00 + 2*row + 2*row_count*k
+//     for k = 0 .. width-0x21.  The two buffer pointers are re-read after the
+//     decode call.
+//   * 0x002BD9EC copies the 6-byte per-row descriptor at row+0x20 onto the
+//     stack; 0x0036014C receives (row+0x26 nibble stream, output buffer, row
+//     record base, descriptor state, width) and writes the width halfwords and
+//     the descriptor back.  Its fifth argument is the only stack argument.
+//   * 0x0044E918[0] is the allocator `u32 (*)(u32 size)` and 0x0044E918[1] the
+//     release `void (*)(u32 address)`.  Each slot is read immediately before
+//     its call; the indirect targets themselves are not recovered here.
+namespace ui_003f5ad4 {
+
+constexpr u32 kOutput0 = 0x00;            // u32 output buffer base
+constexpr u32 kOutputCapacity4 = 0x04;    // u32 byte capacity of kOutput0
+constexpr u32 kOutputValid8 = 0x08;       // u32 bytes made valid by the decode
+constexpr u32 kScratch0C = 0x0C;          // u32 scratch buffer (2*width bytes)
+constexpr u32 kScratchCapacity10 = 0x10;  // u32 halfword capacity of kScratch0C
+constexpr u32 kRowCount18 = 0x18;         // u32 rows / divmod divisor
+
+constexpr u32 kRowDescriptor20 = 0x20;    // 6-byte per-row filter state
+constexpr u32 kRowData26 = 0x26;          // packed nibble stream
+
+constexpr u32 kWidthBias26 = 0x26u;       // width input is quotient - 0x26
+constexpr u32 kWidthMode = 2u;            // 0x00360270 mode 2
+constexpr u32 kUnusedRate = 1u;           // r2; mode 2 does not read it
+constexpr u32 kNarrowLimit20 = 0x20u;     // no transposition at/below this
+constexpr u32 kTransposeSource20 = 0x20u; // first transposed halfword source
+
+constexpr u32 kAllocatorTable = 0x0044E918u;
+
+// Absolute-address accesses stay opaque and volatile: helpers observe the
+// object fields and the two buffer regions, and the order of the stores is
+// part of the contract.
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+__attribute__((always_inline)) inline u16 load_u16(u32 address) {
+    return *reinterpret_cast<const volatile u16*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u16(u32 address, u16 value) {
+    *reinterpret_cast<volatile u16*>(static_cast<uintptr_t>(address)) = value;
+}
+
+// The two indirect slots are re-read from 0x0044E918 for every call.
+inline u32 allocate_block(u32 size) {
+    using AllocateFunction = u32 (*)(u32);
+    const u32 slot = load_u32(kAllocatorTable);
+    return reinterpret_cast<AllocateFunction>(
+        static_cast<uintptr_t>(slot))(size);
+}
+
+inline void release_block(u32 address) {
+    using ReleaseFunction = void (*)(u32);
+    const u32 slot = load_u32(kAllocatorTable + 4u);
+    reinterpret_cast<ReleaseFunction>(static_cast<uintptr_t>(slot))(address);
+}
+
+}  // namespace ui_003f5ad4
+
+// Direct call declarations.  Addresses follow config/functions.csv.
+namespace ui_003f5ad4_calls {
+
+// 0x002C6C10: unsigned divmod; returns the quotient in r0 and the remainder in
+// r1.  Only r0 is observed at this call site.
+extern "C" u32 ui_func_002c6c10(u32 dividend, u32 divisor);
+
+// 0x00360270: width helper; mode 2 doubles the input, splits the shifted value
+// into a 4-bit remainder and the upper bits, and returns
+// 14*(shifted>>4) + (remainder >= 2 ? remainder - 2 : 0).
+extern "C" u32 func_00360270(u32 value, u32 mode, u32 rate);
+
+// 0x002BD9EC: copies 6 bytes (u32 at +0, u16 at +4) and returns through lr.
+extern "C" void script_vm_func_002bd9ec(void* destination, const void* source);
+
+// 0x0036014C: nibble-stream filter.  It reads the three descriptor halfwords at
+// state+0/+2/+4, writes `count` halfwords to output, and rewrites the
+// descriptor.  The exact filter is outside this span, so only its ABI is
+// declared here.
+extern "C" void func_0036014c(void* destination, void* output,
+                              const void* row_record, void* state, u32 count);
+
+}  // namespace ui_003f5ad4_calls
+
+extern "C" u32 ui_func_003f5ad4(void* object_pointer, void* row_array,
+                                u32 total) {
+    using namespace ui_003f5ad4;
+    using namespace ui_003f5ad4_calls;
+
+    const u32 object = reinterpret_cast<u32>(object_pointer);
+    const u32 row_count = load_u32(object + kRowCount18);
+    store_u32(object + kOutputValid8, 0);
+
+    // 0x003F5AF0..0x003F5B00: unsigned divmod, quotient only.
+    const u32 row_stride = ui_func_002c6c10(total, row_count);
+
+    // 0x003F5B00..0x003F5B14: per-row width; zero exits successfully.
+    const u32 width =
+        func_00360270(row_stride - kWidthBias26, kWidthMode, kUnusedRate);
+    if (width == 0) {
+        return 1;
+    }
+
+    // 0x003F5B18..0x003F5B5C: grow the scratch buffer for multi-row decodes.
+    if (row_count > 1 && width > load_u32(object + kScratchCapacity10)) {
+        const u32 old_scratch = load_u32(object + kScratch0C);
+        if (old_scratch != 0) {
+            release_block(old_scratch);
+        }
+        store_u32(object + kScratchCapacity10, 0);
+        const u32 scratch = allocate_block(width << 1);
+        store_u32(object + kScratch0C, scratch);
+        if (scratch == 0) {
+            return 0;
+        }
+        store_u32(object + kScratchCapacity10, width);
+    }
+
+    // 0x003F5B60..0x003F5BB4: grow the transposed output buffer.
+    const u32 transposed_bytes = ((width - kNarrowLimit20) * row_count) << 1;
+    const u32 required = row_count == 1 ? (width << 1) : transposed_bytes;
+    if (load_u32(object + kOutputCapacity4) < required) {
+        const u32 old_output = load_u32(object + kOutput0);
+        if (old_output != 0) {
+            release_block(old_output);
+        }
+        store_u32(object + kOutputCapacity4, 0);
+        const u32 output = allocate_block(required);
+        store_u32(object + kOutput0, output);
+        if (output == 0) {
+            return 0;
+        }
+        store_u32(object + kOutputCapacity4, required);
+    }
+
+    store_u32(object + kOutputValid8, transposed_bytes);
+
+    // 0x003F5C28..0x003F5C54: one row decodes straight into the output buffer.
+    if (row_count == 1) {
+        const u32 row_record = reinterpret_cast<u32>(row_array);
+        u32 descriptor[2] = {0, 0};
+        script_vm_func_002bd9ec(
+            descriptor,
+            reinterpret_cast<const void*>(
+                static_cast<uintptr_t>(row_record + kRowDescriptor20)));
+        func_0036014c(
+            reinterpret_cast<void*>(
+                static_cast<uintptr_t>(row_record + kRowData26)),
+            reinterpret_cast<void*>(
+                static_cast<uintptr_t>(load_u32(object + kOutput0))),
+            reinterpret_cast<const void*>(
+                static_cast<uintptr_t>(row_record)),
+            descriptor, width);
+        return 1;
+    }
+
+    // 0x003F5BC4..0x003F5BD4: zero rows still succeed; only +0x08 was written.
+    if (row_count == 0) {
+        return 1;
+    }
+
+    // 0x003F5BD8..0x003F5C98: decode each row, then transpose the tail.
+    const s32 transposable = static_cast<s32>(width - kNarrowLimit20);
+    const u32 output_stride = row_count << 1;
+    u32 row_record = reinterpret_cast<u32>(row_array);
+    for (u32 row = 0; row < row_count; ++row) {
+        u32 descriptor[2] = {0, 0};
+        script_vm_func_002bd9ec(
+            descriptor,
+            reinterpret_cast<const void*>(
+                static_cast<uintptr_t>(row_record + kRowDescriptor20)));
+        func_0036014c(
+            reinterpret_cast<void*>(
+                static_cast<uintptr_t>(row_record + kRowData26)),
+            reinterpret_cast<void*>(
+                static_cast<uintptr_t>(load_u32(object + kScratch0C))),
+            reinterpret_cast<const void*>(
+                static_cast<uintptr_t>(row_record)),
+            descriptor, width);
+
+        if (transposable > 0) {
+            const u32 scratch = load_u32(object + kScratch0C);
+            const u32 output = load_u32(object + kOutput0);
+            const u32 halfwords = width - kNarrowLimit20;
+            u32 source = scratch + kTransposeSource20;
+            u32 destination = output + (row << 1);
+            for (u32 index = 0; index < halfwords; ++index) {
+                store_u16(destination, load_u16(source));
+                source += 2;
+                destination += output_stride;
+            }
+        }
+        row_record += row_stride;
+    }
+    return 1;
 }
 
 // DECOMP_FUNC(0x0037c808, 476)
-// 118 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_0037c808() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe1a06000, 0xe24dd024, 0xe1a04001\n"
-        ".word 0xe59f01c0, 0xe5900004, 0xe3500000, 0x0a00006b\n"
-        ".word 0xe5901000, 0xe28d2014, 0xe5913008, 0xe5961014\n"
-        ".word 0xe12fff33, 0xe3500000, 0x0a000064, 0xe5962010\n"
-        ".word 0xe3a01001, 0xe3a00b02, 0xe5842010, 0xe1d623b0\n"
-        ".word 0xe3a0b000, 0xe1c428b0, 0xe59d5014, 0xe5841040\n"
-        ".word 0xe584503c, 0xe5c41018, 0xe59d1018, 0xe3550000\n"
-        ".word 0xe584101c, 0xe5d61024, 0xe5c41020, 0xe5961028\n"
-        ".word 0xe5841024, 0xe596102c, 0xe5841028, 0xe59d101c\n"
-        ".word 0xe5840030, 0xe584102c, 0xe5840034, 0x0a00000f\n"
-        ".word 0xe2050001, 0xe3500001, 0xe3a01000, 0x03a01001\n"
-        ".word 0x0584b060, 0xe1500005, 0x2a000008, 0xe0842101\n"
-        ".word 0xe2811001, 0xe2800002, 0xe0843101, 0xe582b060\n"
-        ".word 0xe1500005, 0xe2811001, 0xe583b060, 0x3afffff6\n"
-        ".word 0xe594702c, 0xe5949024, 0xe1a01007, 0xe1a00009\n"
-        ".word 0xebfd28c4, 0xe1a08000, 0xe594a028, 0xe0000897\n"
-        ".word 0xe1a01007, 0xe0499000, 0xe24a0001, 0xebfd28bd\n"
-        ".word 0xe1a02000, 0xe5d40020, 0xe3a01040, 0xe3a03003\n"
-        ".word 0xe3500000, 0x10000297, 0x104a0000, 0x03a00b01\n"
-        ".word 0xe5840038, 0xe3a0007f, 0xe5c40044, 0xe5c41045\n"
-        ".word 0xe5c4b046, 0xe5c43047, 0xe3550000, 0xe3a00000\n"
-        ".word 0xe5c45048, 0x9a000005, 0xe1a01000, 0xe0843000\n"
-        ".word 0xe2800001, 0xe1550000, 0xe5c31049, 0x8afffff9\n"
-        ".word 0xe2860038, 0xe5869048, 0xe8800104, 0xe5962c24\n"
-        ".word 0xe3520000, 0x0a00000c, 0xe58db000, 0xe5961c28\n"
-        ".word 0xe1a0000d, 0xe12fff32, 0xe3500000, 0x0a00000b\n"
-        ".word 0xe59d0000, 0xe5860050, 0xe5960018, 0xe5900010\n"
-        ".word 0xe586005c, 0xe586b058, 0xea000002, 0xe596002c\n"
-        ".word 0xe586005c, 0xe586b058, 0xe3a00001, 0xe586b054\n"
-        ".word 0xe28dd024, 0xe8bd8ff0, 0x00473540\n"
-    );
+//
+// Recovered contract (ARM 0x0037C808..0x0037C9E0 = 118 instructions through
+// the unconditional `pop {r4,r5,r6,r7,r8,sb,sl,fp,pc}`; the word at
+// 0x0037C9E0 is the literal 0x00473540 consumed by the `ldr r0,[pc,#0x1C0]`
+// at 0x0037C818):
+//
+//   u32 ui_func_0037c808(void* object, void* target);
+//
+//   * r0 (`object`, kept in r6) is a large UI object; r1 (`target`, kept in
+//     r4) is the descriptor filled by this routine.  r2/r3 and the stack are
+//     not read.
+//   * The singleton word at 0x00473544 gates the whole routine: null returns
+//     0 immediately (r0 is that null word).
+//   * The host object's first word is a vtable; slot +8 is called as
+//     slot(host, object+0x14, &info).  Its non-zero result means `info[0..2]`
+//     were filled: `count = info[0]`, `word1 = info[1]`, `divisor = info[2]`.
+//     A zero result returns 0.
+//   * The target descriptor is then populated (fields listed below), `count`
+//     zero words are written at target+0x60, and `count` sequential byte
+//     indices (0,1,2,... truncated to 8 bits) are written at target+0x49.
+//     The same unsigned count is truncated into the byte at target+0x48.
+//   * 0x002C6C10 is the unsigned divide helper (`__aeabi_uidiv`): it returns
+//     the quotient in r0 and the remainder in r1, but this caller only reads
+//     r0 and recomputes the remainder as `source - divisor * quotient`.
+//       quotient  = div(object+0x28, divisor)
+//       remainder = object+0x28 - divisor * quotient
+//       inner_q   = div(object+0x2C - 1, divisor)
+//       span      = target[0x20] != 0 ? object+0x2C - divisor * inner_q
+//                                     : 0x400
+//     and the three results are written back to object+0x3C, object+0x48 and
+//     object+0x38 respectively.
+//   * The optional callback at object+0xC24 is called as
+//     callback(&selected, object+0xC28) with `selected` pre-cleared.  A zero
+//     result returns 0 after the target/object writes above; otherwise
+//     object+0x50 = selected and object+0x5C = [object+0x18]->0x10.
+//     Without a callback object+0x5C = object+0x2C.  Both paths clear
+//     object+0x58 and the success path clears object+0x54 and returns 1.
+//   * All arithmetic is 32-bit wrapping; the count loop and both divisions
+//     are unsigned.
+namespace ui_37c808 {
+
+// Absolute singleton slot: 0x00473540 + 4 holds the host object pointer.
+constexpr u32 kSingleton = 0x00473540;
+constexpr u32 kSingletonHost04 = 0x04;
+
+// Object (r6) fields read by this routine.
+constexpr u32 kObjectWord10 = 0x10;
+constexpr u32 kObjectByte24 = 0x24;
+constexpr u32 kObjectWord28 = 0x28;
+constexpr u32 kObjectWord2C = 0x2C;
+constexpr u32 kObjectHalf30 = 0x30;
+constexpr u32 kObjectInfoParam14 = 0x14;
+constexpr u32 kObjectLink18 = 0x18;
+constexpr u32 kObjectCallbackC24 = 0xC24;
+constexpr u32 kObjectCallbackParamC28 = 0xC28;
+
+// Object (r6) fields written by this routine.
+constexpr u32 kObjectOutInner38 = 0x38;
+constexpr u32 kObjectOutOuter3C = 0x3C;
+constexpr u32 kObjectOutRemainder48 = 0x48;
+constexpr u32 kObjectOutSelected50 = 0x50;
+constexpr u32 kObjectOutState54 = 0x54;
+constexpr u32 kObjectOutState58 = 0x58;
+constexpr u32 kObjectOutState5C = 0x5C;
+constexpr u32 kLinkWord10 = 0x10;
+
+// Target (r4) descriptor fields.
+constexpr u32 kTargetWord10 = 0x10;
+constexpr u32 kTargetByte18 = 0x18;
+constexpr u32 kTargetWord1C = 0x1C;
+constexpr u32 kTargetByte20 = 0x20;
+constexpr u32 kTargetWord24 = 0x24;
+constexpr u32 kTargetWord28 = 0x28;
+constexpr u32 kTargetWord2C = 0x2C;
+constexpr u32 kTargetWord30 = 0x30;
+constexpr u32 kTargetWord34 = 0x34;
+constexpr u32 kTargetWord38 = 0x38;
+constexpr u32 kTargetWord3C = 0x3C;
+constexpr u32 kTargetWord40 = 0x40;
+constexpr u32 kTargetByte44 = 0x44;
+constexpr u32 kTargetByte45 = 0x45;
+constexpr u32 kTargetByte46 = 0x46;
+constexpr u32 kTargetByte47 = 0x47;
+constexpr u32 kTargetByte48 = 0x48;
+constexpr u32 kTargetIndices49 = 0x49;
+constexpr u32 kTargetEntries60 = 0x60;
+constexpr u32 kTargetHalf80 = 0x80;
+
+constexpr u32 kDefaultSpan = 0x400;
+constexpr u32 kBufferWord = 0x800;
+constexpr u32 kOne = 1;
+
+__attribute__((always_inline)) inline u8 load_u8(u32 address) {
+    return *reinterpret_cast<const volatile u8*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline u16 load_u16(u32 address) {
+    return *reinterpret_cast<const volatile u16*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u8(u32 address, u8 value) {
+    *reinterpret_cast<volatile u8*>(static_cast<uintptr_t>(address)) = value;
+}
+
+__attribute__((always_inline)) inline void store_u16(u32 address, u16 value) {
+    *reinterpret_cast<volatile u16*>(static_cast<uintptr_t>(address)) = value;
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+}  // namespace ui_37c808
+
+// Direct call declaration.  Addresses follow config/functions.csv.
+namespace ui_37c808_calls {
+
+// 0x002C6C10: unsigned divide entry (__aeabi_uidiv).  Returns the quotient in
+// r0 and the remainder in r1; this caller observes only the quotient.
+extern "C" u32 ui_func_002c6c10(u32 numerator, u32 denominator);
+
+}  // namespace ui_37c808_calls
+
+extern "C" u32 ui_func_0037c808(void* object_pointer, void* target_pointer) {
+    using namespace ui_37c808;
+    using namespace ui_37c808_calls;
+
+    const u32 object = reinterpret_cast<u32>(object_pointer);
+    const u32 target = reinterpret_cast<u32>(target_pointer);
+
+    // 0x0037C818..0x0037C824: singleton host slot gate.
+    const u32 host = load_u32(kSingleton + kSingletonHost04);
+    if (host == 0) {
+        return 0;
+    }
+
+    // 0x0037C828..0x0037C840: vtable query into the 16-byte info block.
+    u32 info[4];
+    using InfoQuery = u32 (*)(u32, u32, u32*);
+    const u32 vtable = load_u32(host);
+    const u32 query = load_u32(vtable + 8);
+    if (reinterpret_cast<InfoQuery>(static_cast<uintptr_t>(query))(
+            host, load_u32(object + kObjectInfoParam14), info) == 0) {
+        return 0;
+    }
+
+    // 0x0037C844..0x0037C8A0: copy object fields into the target descriptor.
+    const u32 count = info[0];
+    store_u32(target + kTargetWord10, load_u32(object + kObjectWord10));
+    store_u16(target + kTargetHalf80, load_u16(object + kObjectHalf30));
+    store_u32(target + kTargetWord40, kOne);
+    store_u32(target + kTargetWord3C, count);
+    store_u8(target + kTargetByte18, static_cast<u8>(kOne));
+    store_u32(target + kTargetWord1C, info[1]);
+    store_u8(target + kTargetByte20, load_u8(object + kObjectByte24));
+    store_u32(target + kTargetWord24, load_u32(object + kObjectWord28));
+    store_u32(target + kTargetWord28, load_u32(object + kObjectWord2C));
+    store_u32(target + kTargetWord2C, info[2]);
+    store_u32(target + kTargetWord30, kBufferWord);
+    store_u32(target + kTargetWord34, kBufferWord);
+
+    // 0x0037C8A4..0x0037C8E4: clear `count` words at target+0x60.  The
+    // `bhs`/`blo` pair makes the bound unsigned; the count is not capped.
+    for (u32 index = 0; index < count; ++index) {
+        store_u32(target + kTargetEntries60 + index * sizeof(u32), 0);
+    }
+
+    // 0x0037C8E8..0x0037C938: unsigned divisions and span selection.
+    const u32 divisor = load_u32(target + kTargetWord2C);
+    const u32 source = load_u32(target + kTargetWord24);
+    const u32 inner = load_u32(target + kTargetWord28);
+
+    const u32 quotient = ui_func_002c6c10(source, divisor);
+    const u32 remainder = source - divisor * quotient;
+    const u32 inner_quotient = ui_func_002c6c10(inner - 1, divisor);
+
+    const u32 span = load_u8(target + kTargetByte20) != 0
+                         ? inner - divisor * inner_quotient
+                         : kDefaultSpan;
+
+    // 0x0037C938..0x0037C958: trailing descriptor words.
+    store_u32(target + kTargetWord38, span);
+    store_u8(target + kTargetByte44, 0x7F);
+    store_u8(target + kTargetByte45, 0x40);
+    store_u8(target + kTargetByte46, 0x00);
+    store_u8(target + kTargetByte47, 0x03);
+    store_u8(target + kTargetByte48, static_cast<u8>(count));
+
+    // 0x0037C950..0x0037C974: sequential byte indices at target+0x49, exactly
+    // `count` of them (`bhi` after the unsigned increment).  Values truncate to
+    // a byte, so a count above 256 repeats the low byte.
+    for (u32 index = 0; index < count; ++index) {
+        store_u8(target + kTargetIndices49 + index, static_cast<u8>(index));
+    }
+
+    // 0x0037C978..0x0037C980: object bookkeeping (`stm` = 0x38 then 0x3C).
+    store_u32(object + kObjectOutRemainder48, remainder);
+    store_u32(object + kObjectOutInner38, inner_quotient);
+    store_u32(object + kObjectOutOuter3C, quotient);
+
+    // 0x0037C984..0x0037C9D4: optional selection callback.
+    const u32 callback = load_u32(object + kObjectCallbackC24);
+    if (callback == 0) {
+        store_u32(object + kObjectOutState5C, load_u32(object + kObjectWord2C));
+        store_u32(object + kObjectOutState58, 0);
+    } else {
+        u32 selected = 0;
+        using Callback = u32 (*)(u32*, u32);
+        if (reinterpret_cast<Callback>(static_cast<uintptr_t>(callback))(
+                &selected,
+                load_u32(object + kObjectCallbackParamC28)) == 0) {
+            return 0;
+        }
+        store_u32(object + kObjectOutSelected50, selected);
+        store_u32(object + kObjectOutState5C,
+                  load_u32(load_u32(object + kObjectLink18) + kLinkWord10));
+        store_u32(object + kObjectOutState58, 0);
+    }
+
+    store_u32(object + kObjectOutState54, 0);
+    return 1;
 }
 
 // DECOMP_FUNC(0x003a0bb8, 476)
-// 109 ARM instructions through unconditional pop; 40 trailing data bytes.
-extern "C" __attribute__((naked)) void shop_func_003a0bb8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xe1a04000, 0xe5900008, 0xe3500000\n"
-        ".word 0x0a000002, 0xe3500001, 0x1a00004c, 0xea000007\n"
-        ".word 0xe3a00001, 0xebfa40e8, 0xe3a01000, 0xe2840fea\n"
-        ".word 0xebfa49f9, 0xe3a00001, 0xe5840008, 0xea000043\n"
-        ".word 0xe2845ff2, 0xe3a01000, 0xe1a00005, 0xebfc6185\n"
-        ".word 0xe1a00005, 0xe320f000, 0xebfc78d6, 0xe1a06000\n"
-        ".word 0xe1a00005, 0xebfc78d6, 0xe1a01000, 0xe1a02006\n"
-        ".word 0xe2840d0e, 0xebfa41e8, 0xe1a00005, 0xe320f000\n"
-        ".word 0xe1d008da, 0xe3500000, 0xe320f000, 0x0a00002f\n"
-        ".word 0xe5940860, 0xe3a05000, 0xe3500009, 0x379ff100\n"
-        ".word 0xea00002a, 0x003a0c80, 0x003a0c80, 0x003a0c80\n"
-        ".word 0x003a0c80, 0x003a0c80, 0x003a0c80, 0x003a0c80\n"
-        ".word 0x003a0ca4, 0x003a0cd8, 0xe320f000, 0xebfbf5c3\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a00001c, 0xe2841004\n"
-        ".word 0xe3a00005, 0xe8810021, 0xea000018, 0xe2842004\n"
-        ".word 0xe3a00006, 0xe8820021, 0xe28f10b4, 0xe5940160\n"
-        ".word 0xebfbc0d6, 0xe5942168, 0xe1a01000, 0xe1a00002\n"
-        ".word 0xebfbd945, 0xe320f000, 0xe320f000, 0xea000009\n"
-        ".word 0xe2842004, 0xe3a00007, 0xe8820021, 0xe28f1090\n"
-        ".word 0xe5940160, 0xebfbc0c9, 0xe5942168, 0xe1a01000\n"
-        ".word 0xe1a00002, 0xebfbd938, 0xe5940168, 0xebf7f4ac\n"
-        ".word 0xe2844b57, 0xe2844f52, 0xe5940000, 0xe3500000\n"
-        ".word 0x0a000012, 0xebfc3512, 0xe3500000, 0xe320f000\n"
-        ".word 0x0a00000e, 0xe5940000, 0xe5901008, 0xe591100c\n"
-        ".word 0xe3510000, 0xaa000009, 0xe3a01001, 0xebfbfe5f\n"
-        ".word 0xe5940000, 0xed9f0a0e, 0xeddf0a0e, 0xe3a01000\n"
-        ".word 0xe5900008, 0xeeb01a40, 0xe8bd4070, 0xeafbe551\n"
-        ".word 0xe8bd8070, 0x706f6873, 0x6574695f, 0x7975626d\n"
-        ".word 0x00000000, 0x706f6873, 0x6c65735f, 0x66666f6c\n"
-        ".word 0x00000000, 0x00000000, 0xc6fa0000\n"
-    );
+//
+// Recovered contract (ARM 0x003A0BB8..0x003A0D90 = 119 words; 109
+// instructions through the tail branch at 0x003A0D64, the inline strings
+// "shop_itembuy" / "shop_selloff" and two literal words in the trailing data):
+//
+//   u32 shop_func_003a0bb8(void* self);
+//
+//   * r0 (`self`) is the shop controller.  r1-r3 and the incoming stack are
+//     not read.  r4/r5/r6 are saved and restored; the return value is always
+//     whatever r0 holds on the selected exit path.
+//   * `*(u32*)(self + 0x8)` is a three-way phase word:
+//       - 0: publish byte 1 through 0x00230F84, reset the sub-object at
+//         self+0x3A8 through 0x002333D4(sub, 0), then store phase 1.
+//       - 1: initialise the transform at self+0x3C8 through 0x002B9220(sub, 0),
+//         read the signed Q12 pair (0x002BEF70 -> y, 0x002BEF7C -> x) and write
+//         them as floats at self+0x380 through 0x002313D4(self+0x380, x, y).
+//         The remaining work is skipped unless the signed byte at sub+0x8A is
+//         non-zero.
+//       - any other value: no phase work.
+//   * With phase 1 and sub+0x8A != 0, `mode = *(u32*)(self + 0x860)` selects:
+//       - mode 0..6 (unsigned, only when mode < 9): 0x0029E398() is polled;
+//         a non-zero result stores (5, 0) at self+0x4/+0x8.
+//       - mode 7: stores (6, 0) at self+0x4/+0x8, formats "shop_itembuy"
+//         through 0x00291018(*(u32*)(self+0x160), text), passes the result to
+//         0x002971E4(*(u32*)(self+0x168), result) and finally calls
+//         0x0019DFBC(*(u32*)(self+0x168)).
+//       - mode 8: the same sequence with (7, 0) and "shop_selloff".
+//       - mode >= 9: nothing.
+//   * Every path then reaches the common epilogue at 0x003A0D08:
+//       slot = *(u32*)(self + 0x15D48);
+//       if (slot == 0) return slot;
+//       if (0x002AE16C(slot) == 0) return 0;
+//       if ((s32)*(u32*)(*(u32*)(slot + 8) + 0xC) >= 0) return slot;
+//       0x002A06C8(slot, 1);
+//       return 0x0029A2B0(*(u32*)(slot + 8), 0, 0.0f, -32000.0f, 0.0f);
+//     The signed `bge` is reproduced; the float arguments follow the hard-float
+//     AAPCS (s0, s1, s2) and the last call is a tail branch.
+//
+// All accesses are unaligned-safe 32-bit, signed-byte, or string reads exactly
+// as in the original.  Arithmetic wraps in 32 bits.
+namespace shop_3a0bb8 {
+
+// Shop controller fields read by this routine.
+constexpr u32 kPhaseOffset = 0x8;
+constexpr u32 kPhaseSubObject3A8 = 0x3A8;
+constexpr u32 kTransformSubObject3C8 = 0x3C8;
+constexpr u32 kTransformOut380 = 0x380;
+constexpr u32 kTransformSignedByte8A = 0x8A;
+constexpr u32 kModeWord860 = 0x860;
+constexpr u32 kTextObject160 = 0x160;
+constexpr u32 kFormatObject168 = 0x168;
+
+// Fields written on the phase-1 mode paths.
+constexpr u32 kResultWord4 = 0x4;
+constexpr u32 kPhaseWord8 = 0x8;
+
+// Shop controller fields used by the common epilogue.
+constexpr u32 kSlotWord15D48 = 0x15D48;
+
+// Values observed in the original.
+constexpr u32 kPhaseRunning = 0;
+constexpr u32 kPhaseActive = 1;
+constexpr u32 kFullFrameMode = 7;
+constexpr u32 kSellOffMode = 8;
+constexpr u32 kModeLimit = 9;
+constexpr u32 kItemBuyResult4 = 5;
+constexpr u32 kItemBuyResult6 = 6;
+constexpr u32 kSellOffResult7 = 7;
+constexpr u32 kClearedPhase = 0;
+constexpr u32 kFlagged = 1;
+
+constexpr char kItemBuyText[] = "shop_itembuy";
+constexpr char kSellOffText[] = "shop_selloff";
+
+constexpr f32 kZeroFloat = 0.0f;
+constexpr f32 kDepthFloat = -32000.0f;
+
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline s8 load_s8(u32 address) {
+    return *reinterpret_cast<const volatile s8*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+}  // namespace shop_3a0bb8
+
+// Direct call declarations.  Addresses follow config/functions.csv.
+namespace shop_3a0bb8_calls {
+
+// 0x00230F84: stores the low byte of its argument in a singleton-owned byte.
+extern "C" void shop_func_00230f84(u32 value);
+
+// 0x002333D4: selector-driven reset of the object passed in r0.
+extern "C" void shop_func_002333d4(u32 object, u32 selector);
+
+// 0x002B9220: re-initialises the 3-C transform sub-object at self+0x3C8.
+extern "C" void shop_func_002b9220(u32 object, u32 argument);
+
+// 0x0029E398: mode-agnostic poll of the current shop state; returns non-zero
+// when the item-buy action is available.
+extern "C" u32 shop_func_0029e398(void);
+
+// 0x00291018: looks up/creates a text entry for the NUL-terminated string in
+// r1 on the object in r0; returns the entry handle used by 0x002971E4.
+extern "C" u32 shop_func_00291018(u32 object, const char* text);
+
+// 0x002971E4: applies a text-entry handle to the message object in r0.
+extern "C" u32 leaf41_002971e4(void* object, s32 index);
+
+// 0x0019DFBC: flushes/releases the message object in r0.
+extern "C" void shop_func_0019dfbc(u32 object);
+
+// 0x002AE16C: reports whether the slot has a live inner record; returns 0 or 1.
+extern "C" u32 shop_func_002ae16c(u32 slot);
+
+// 0x002A06C8: clears the `0x200000` flag word on the slot and updates its
+// inner object; the return value is not observed here.
+extern "C" void shop_func_002a06c8(u32 slot, u32 flag);
+
+// 0x0029A2B0: depth/plane flush for the slot's inner object.  The three float
+// arguments occupy s0-s2 under the hard-float AAPCS.
+extern "C" u32 shop_func_0029a2b0(u32 object, u32 flag, f32 x, f32 y,
+                                 f32 z);
+
+}  // namespace shop_3a0bb8_calls
+
+extern "C" u32 shop_func_003a0bb8(void* self_pointer) {
+    using namespace shop_3a0bb8;
+    using namespace shop_3a0bb8_calls;
+
+    const u32 self = reinterpret_cast<u32>(self_pointer);
+
+    // 0x003A0BC0..0x003A0BF4: phase dispatch.
+    const u32 phase = load_u32(self + kPhaseOffset);
+    if (phase == kPhaseRunning) {
+        shop_func_00230f84(kFlagged);
+        shop_func_002333d4(self + kPhaseSubObject3A8, 0);
+        store_u32(self + kPhaseOffset, kPhaseActive);
+    } else if (phase == kPhaseActive) {
+        const u32 transform = self + kTransformSubObject3C8;
+        shop_func_002b9220(transform, 0);
+
+        // 0x003A0C08..0x003A0C2C: Y first, then X; the writes are reordered
+        // into the (x, y) call signature.
+        const s32 y = shop_func_002bef70(
+            reinterpret_cast<const void*>(static_cast<uintptr_t>(transform)));
+        const s32 x = ui_func_002bef7c(
+            reinterpret_cast<const void*>(static_cast<uintptr_t>(transform)));
+        shop_func_002313d4(
+            reinterpret_cast<void*>(static_cast<uintptr_t>(self +
+                                                           kTransformOut380)),
+            x, y);
+
+        // 0x003A0C30..0x003A0C44: signed byte gate.
+        if (load_s8(transform + kTransformSignedByte8A) != 0) {
+            const u32 mode = load_u32(self + kModeWord860);
+
+            // 0x003A0C48..0x003A0C58: unsigned `mode < 9` jump table.
+            if (mode < kModeLimit) {
+                switch (mode) {
+                    case 0:
+                    case 1:
+                    case 2:
+                    case 3:
+                    case 4:
+                    case 5:
+                    case 6:
+                        // 0x003A0C80..0x003A0CA0: six modes share this path.
+                        if (shop_func_0029e398() != 0) {
+                            store_u32(self + kResultWord4, kItemBuyResult4);
+                            store_u32(self + kPhaseWord8, kClearedPhase);
+                        }
+                        break;
+
+                    case kFullFrameMode:
+                        // 0x003A0CA4..0x003A0CD4.
+                        store_u32(self + kResultWord4, kItemBuyResult6);
+                        store_u32(self + kPhaseWord8, kClearedPhase);
+                        {
+                            const u32 entry = shop_func_00291018(
+                                load_u32(self + kTextObject160), kItemBuyText);
+                            leaf41_002971e4(
+                                reinterpret_cast<void*>(
+                                    static_cast<uintptr_t>(
+                                        load_u32(self + kFormatObject168))),
+                                static_cast<s32>(entry));
+                            shop_func_0019dfbc(
+                                load_u32(self + kFormatObject168));
+                        }
+                        break;
+
+                    case kSellOffMode:
+                        // 0x003A0CD8..0x003A0D04.
+                        store_u32(self + kResultWord4, kSellOffResult7);
+                        store_u32(self + kPhaseWord8, kClearedPhase);
+                        {
+                            const u32 entry = shop_func_00291018(
+                                load_u32(self + kTextObject160), kSellOffText);
+                            leaf41_002971e4(
+                                reinterpret_cast<void*>(
+                                    static_cast<uintptr_t>(
+                                        load_u32(self + kFormatObject168))),
+                                static_cast<s32>(entry));
+                            shop_func_0019dfbc(
+                                load_u32(self + kFormatObject168));
+                        }
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+        }
+    }
+
+    // 0x003A0D08..0x003A0D68: common epilogue over the slot at self+0x15D48.
+    const u32 slot = load_u32(self + kSlotWord15D48);
+    if (slot == 0) {
+        return slot;
+    }
+    if (shop_func_002ae16c(slot) == 0) {
+        return 0;
+    }
+
+    const u32 inner = load_u32(slot + 8);
+    const s32 signed_state = static_cast<s32>(load_u32(inner + 0xC));
+    if (signed_state >= 0) {
+        return slot;
+    }
+
+    shop_func_002a06c8(slot, kFlagged);
+
+    // 0x003A0D48..0x003A0D64: reload the slot after the callback and tail-call
+    // the depth flush with (0, 0.0f, -32000.0f, 0.0f).
+    const u32 flush_object = load_u32(load_u32(self + kSlotWord15D48) + 8);
+    return shop_func_0029a2b0(flush_object, 0, kZeroFloat, kDepthFloat,
+                              kZeroFloat);
 }
 
 // DECOMP_FUNC(0x003b87a0, 476)
-// 117 ARM instructions through unconditional pop; 8 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_003b87a0() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xe1a04000, 0xe59f01c4, 0xe3a05000\n"
-        ".word 0xe1d017ba, 0xe3510000, 0x0a000004, 0xe2842028\n"
-        ".word 0xe3a0100d, 0xe8820022, 0xe1c057ba, 0xea00005c\n"
-        ".word 0xe1d017b8, 0xe3510000, 0x0a000004, 0xe2842028\n"
-        ".word 0xe3a0100c, 0xe8820022, 0xe1c057b8, 0xea000054\n"
-        ".word 0xe59f0180, 0xe5900000, 0xebfaf7c6, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a000003, 0xe2841028, 0xe3a0000e\n"
-        ".word 0xe8810021, 0xea00004a, 0xe5940020, 0xe3a06010\n"
-        ".word 0xe3100501, 0x0a000006, 0xe3a020ff, 0xe3a0101e\n"
-        ".word 0xe3a00000, 0xebfb8f89, 0xe584502c, 0xe5846028\n"
-        ".word 0xea00003f, 0xe3100010, 0x03100602, 0x1a000009\n"
-        ".word 0xe3100701, 0x03100502, 0x1a000006, 0xe3100301\n"
-        ".word 0x03100401, 0x1a000003, 0xe3100402, 0x03100302\n"
-        ".word 0x03100202, 0x0a000002, 0xe3100c01, 0x1a000015\n"
-        ".word 0xea000010, 0xe3100a02, 0x0a00002b, 0xe3100040\n"
-        ".word 0x0a000002, 0xe3c00040, 0xe5840020, 0xebfb7a21\n"
-        ".word 0xe2841028, 0xe3a00006, 0xe8810021, 0xe284009c\n"
-        ".word 0xebf9cc67, 0xe5840d60, 0xe5940020, 0xe3c00a02\n"
-        ".word 0xe5840020, 0xea00001e, 0xe3a020ff, 0xe3a0100a\n"
-        ".word 0xe3a00000, 0xebfb8f61, 0xe5940020, 0xe3100502\n"
-        ".word 0x03100401, 0x1a00000b, 0xe3100402, 0x03100302\n"
-        ".word 0x1a000008, 0xe3100601, 0x03100702, 0x1a000005\n"
-        ".word 0xe3100602, 0x03100701, 0x1a000002, 0xe3100301\n"
-        ".word 0x03100202, 0x0a000005, 0xe3100c01, 0x1a000003\n"
-        ".word 0xe3a020ff, 0xe3a0100a, 0xe3a00001, 0xebfb8f4b\n"
-        ".word 0xe584502c, 0xe5846028, 0xea000001, 0xe1a00004\n"
-        ".word 0xeb00000d, 0xe1a00004, 0xebf9cbef, 0xe2841058\n"
-        ".word 0xe1a00004, 0xebf9cc1d, 0xe5d40e58, 0xe3500000\n"
-        ".word 0x0a000002, 0xe5940e5c, 0xe8bd4070, 0xeafe24c0\n"
-        ".word 0xe8bd8070, 0x0049fa1c, 0x00433158\n"
-    );
+//
+// Script-VM "wait/update" step.  The object in r0 receives a result pair at
+// +0x28/+0x2C selected by, in order: two global u16 pending words, a probe of
+// the object stored at 0x00433158, and the flag word at self+0x20.  Every
+// early exit branches to the same epilogue, which runs two update helpers and
+// either returns 0 or tail-branches into 0x00341C74 with the object at
+// self+0xE5C.
+//
+// Details reproduced from the original:
+//   * 0x3B87A8 loads the u16 status base 0x0049FA1C and tests +0x7A before
+//     +0x78; the first non-zero word wins and is cleared with a u16 store.
+//   * 0x3B87F0 passes *(u32*)0x00433158 to 0x00276718; a non-zero result
+//     yields code 14.
+//   * The `tst`/`tsteq` chains at 0x3B8844 and 0x3B88D8 are the two disjoint
+//     flag sets below; only their OR-equivalent masks are observed.
+//   * The 0x00000100 bit suppresses the two 0x0029C660 calls (but not the
+//     other paths).  The 0x00002000 and 0x00000040 bits clear themselves.
+//   * The epilogue reads self+0xE58 as an unsigned byte and self+0xE5C as a
+//     u32 pointer; the final branch is a tail call after `pop {r4,r5,r6,lr}`.
+//
+// All field accesses keep their original width.  Byte/word arithmetic wraps.
+namespace script_vm_3b87a0 {
+
+// Global status page and the probe slot read by 0x00276718.
+constexpr u32 kStatusBase = 0x0049FA1Cu;
+constexpr u32 kStatusWord78 = kStatusBase + 0x78u;
+constexpr u32 kStatusWord7A = kStatusBase + 0x7Au;
+constexpr u32 kProbeSlot = 0x00433158u;
+
+// Fields of the script-VM state object.
+constexpr u32 kFlags20 = 0x20u;
+constexpr u32 kCode28 = 0x28u;
+constexpr u32 kCode2C = 0x2Cu;
+constexpr u32 kUpdateObject9C = 0x9Cu;
+constexpr u32 kUpdateResultD60 = 0xD60u;
+constexpr u32 kTrailingOut58 = 0x58u;
+constexpr u32 kTailFlagE58 = 0xE58u;
+constexpr u32 kTailObjectE5C = 0xE5Cu;
+
+// Raw flag bits observed in the two `tst` chains.
+constexpr u32 kBit00000010 = 0x00000010u;
+constexpr u32 kBit00000040 = 0x00000040u;
+constexpr u32 kBit00000100 = 0x00000100u;
+constexpr u32 kBit00002000 = 0x00002000u;
+constexpr u32 kBit00040000 = 0x00040000u;
+constexpr u32 kBit00080000 = 0x00080000u;
+constexpr u32 kBit00100000 = 0x00100000u;
+constexpr u32 kBit00200000 = 0x00200000u;
+constexpr u32 kBit00400000 = 0x00400000u;
+constexpr u32 kBit00800000 = 0x00800000u;
+constexpr u32 kBit01000000 = 0x01000000u;
+constexpr u32 kBit02000000 = 0x02000000u;
+constexpr u32 kBit04000000 = 0x04000000u;
+constexpr u32 kBit08000000 = 0x08000000u;
+constexpr u32 kBit20000000 = 0x20000000u;
+
+// 0x3B8844..0x3B8874.
+constexpr u32 kFirstFlagMask =
+    kBit00000010 | kBit00200000 | kBit00040000 | kBit00800000 |
+    kBit04000000 | kBit01000000 | kBit02000000 | kBit08000000 |
+    kBit20000000;
+
+// 0x3B88D8..0x3B8914.
+constexpr u32 kSecondFlagMask =
+    kBit00800000 | kBit01000000 | kBit02000000 | kBit08000000 |
+    kBit00100000 | kBit00080000 | kBit00200000 | kBit00040000 |
+    kBit04000000 | kBit20000000;
+
+// Result codes written to self+0x28.
+constexpr u32 kCode12 = 12;
+constexpr u32 kCode13 = 13;
+constexpr u32 kCode14 = 14;
+constexpr u32 kCode16 = 16;
+constexpr u32 kCode6 = 6;
+
+// Arguments of the 0x0029C660 status writes.
+constexpr u32 kStatusSlot0 = 0;
+constexpr u32 kStatusSlot1 = 1;
+constexpr u32 kStatusValue10 = 10;
+constexpr u32 kStatusValue30 = 30;
+constexpr u32 kStatusByteFF = 0xFF;
+
+__attribute__((always_inline)) inline u16 load_u16(u32 address) {
+    return *reinterpret_cast<const volatile u16*>(
+        static_cast<uintptr_t>(address));
 }
 
+__attribute__((always_inline)) inline u32 load_u32(u32 address) {
+    return *reinterpret_cast<const volatile u32*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline u8 load_u8(u32 address) {
+    return *reinterpret_cast<const volatile u8*>(
+        static_cast<uintptr_t>(address));
+}
+
+__attribute__((always_inline)) inline void store_u16(u32 address, u16 value) {
+    *reinterpret_cast<volatile u16*>(static_cast<uintptr_t>(address)) = value;
+}
+
+__attribute__((always_inline)) inline void store_u32(u32 address, u32 value) {
+    *reinterpret_cast<volatile u32*>(static_cast<uintptr_t>(address)) = value;
+}
+
+// The original writes self+0x28 then self+0x2C with a single `stm`.
+__attribute__((always_inline)) inline void store_code(u32 self, u32 code) {
+    store_u32(self + kCode28, code);
+    store_u32(self + kCode2C, 0);
+}
+
+}  // namespace script_vm_3b87a0
+
+// Direct call declarations.  Addresses follow config/functions.csv.
+namespace script_vm_3b87a0_calls {
+
+// 0x00276718: probes the object held in the 0x00433158 slot; returns 0/1.
+extern "C" u32 script_vm_func_00276718(void* object);
+
+// 0x0029C660: writes a 5-word status record indexed by r0 into the table at
+// 0x004D9758 (fields +4/+8/+0xC/+0x10).
+extern "C" void script_vm_func_0029c660(u32 slot, u32 value, u32 byte_value);
+
+// 0x00297128: global teardown helper; ignores r0 and returns void.
+extern "C" void shop_func_00297128(void);
+
+// 0x0022BA54: resolves the sub-object at r0 (self+0x9C) to a u32 handle.
+extern "C" u32 engine_func_0022ba54(void* object);
+
+// 0x003B897C: sub-object update routine for the state object in r0.
+extern "C" void engine_func_003b897c(void* self);
+
+// 0x0022B90C: frame interpolation of the state object (reads +0x20/+0x88).
+extern "C" void script_vm_func_0022b90c(void* self);
+
+// 0x0022B9D0: clamps the two floats at r1 (self+0x58/+0x5C) against
+// self+0x50/+0x54.  Return value not observed.
+extern "C" void engine_func_0022b9d0(void* self, void* output);
+
+// 0x00341C74: per-frame update for the object at self+0xE5C (tail branch).
+extern "C" u32 engine_func_00341c74(void* object);
+
+}  // namespace script_vm_3b87a0_calls
+
+extern "C" u32 script_vm_func_003b87a0(void* self_pointer) {
+    using namespace script_vm_3b87a0;
+    using namespace script_vm_3b87a0_calls;
+
+    const u32 self = reinterpret_cast<u32>(self_pointer);
+    u32 flags;
+    u32 second_flags;
+
+    // 0x3B87B0..0x3B87EC: two pending global status words, 0x7A first.
+    if (load_u16(kStatusWord7A) != 0) {
+        store_code(self, kCode13);
+        store_u16(kStatusWord7A, 0);
+        goto epilogue;
+    }
+    if (load_u16(kStatusWord78) != 0) {
+        store_code(self, kCode12);
+        store_u16(kStatusWord78, 0);
+        goto epilogue;
+    }
+
+    // 0x3B87F0..0x3B8814: probe of the object held at 0x00433158.
+    if (script_vm_func_00276718(reinterpret_cast<void*>(
+            static_cast<uintptr_t>(load_u32(kProbeSlot)))) != 0) {
+        store_code(self, kCode14);
+        goto epilogue;
+    }
+
+    // 0x3B8818..0x3B8840: flag 0x00400000 short-circuits to code 16.
+    flags = load_u32(self + kFlags20);
+    if ((flags & kBit00400000) != 0) {
+        script_vm_func_0029c660(kStatusSlot0, kStatusValue30, kStatusByteFF);
+        store_u32(self + kCode2C, 0);
+        store_u32(self + kCode28, kCode16);
+        goto epilogue;
+    }
+
+    // 0x3B8844..0x3B8880: the first `tst` chain selects between the
+    // second-flag block and the local update block.
+    if ((flags & kFirstFlagMask) != 0) {
+        if ((flags & kBit00000100) == 0) {
+            script_vm_func_0029c660(kStatusSlot0, kStatusValue10,
+                                    kStatusByteFF);
+        }
+    } else {
+        // 0x3B8884..0x3B88C4.
+        if ((flags & kBit00002000) == 0) {
+            engine_func_003b897c(
+                reinterpret_cast<void*>(static_cast<uintptr_t>(self)));
+            goto epilogue;
+        }
+        if ((flags & kBit00000040) != 0) {
+            store_u32(self + kFlags20, flags & ~kBit00000040);
+            shop_func_00297128();
+        }
+        store_code(self, kCode6);
+        store_u32(self + kUpdateResultD60,
+                  engine_func_0022ba54(reinterpret_cast<void*>(
+                      static_cast<uintptr_t>(self + kUpdateObject9C))));
+        store_u32(self + kFlags20,
+                  load_u32(self + kFlags20) & ~kBit00002000);
+        goto epilogue;
+    }
+
+    // 0x3B88D8..0x3B8938: reloaded flags; 0x00000100 suppresses the call.
+    second_flags = load_u32(self + kFlags20);
+    if ((second_flags & kSecondFlagMask) != 0 &&
+        (second_flags & kBit00000100) == 0) {
+        script_vm_func_0029c660(kStatusSlot1, kStatusValue10, kStatusByteFF);
+    }
+    store_code(self, kCode16);
+
+epilogue:
+    // 0x3B8944..0x3B8970.
+    script_vm_func_0022b90c(
+        reinterpret_cast<void*>(static_cast<uintptr_t>(self)));
+    engine_func_0022b9d0(
+        reinterpret_cast<void*>(static_cast<uintptr_t>(self)),
+        reinterpret_cast<void*>(static_cast<uintptr_t>(self + kTrailingOut58)));
+    if (load_u8(self + kTailFlagE58) != 0) {
+        return engine_func_00341c74(reinterpret_cast<void*>(
+            static_cast<uintptr_t>(load_u32(self + kTailObjectE5C))));
+    }
+    return 0;
+}
+
+// 0x001103BC: task/bootstrap entry that hands r0..r3 to the 0x0011D728
+// system call and retries it (sleeping 10 ms) while it answers with one of the
+// three "not ready" status words.  On success the signed status is checked for
+// a negative error code, the thread state is released, and r0 is optionally
+// updated from 0x0011D4AC.  The original pushes r0..r3 for the retry loop, so
+// the four incoming words are also the stack arguments of the loop's calls.
+
+// 0x002BB410: signed byte at 0x0044E3B0 (`ldrsb r0, [r0]`).
+extern "C" s32 func_002bb410();
+// 0x002BB420: ((*reinterpret_cast<u32*>(0x0044E398)) & 7) == 2.
+extern "C" u32 func_002bb420();
+// 0x002BB5B4: signed byte at 0x0044E459 (`ldrsb r0, [r0, #1]`).
+extern "C" s32 func_002bb5b4();
+// 0x002BB608: ((*reinterpret_cast<u32*>(0x0044E398)) & 7) == 0 (`tst`).
+extern "C" u32 func_002bb608();
+// 0x002BB490: sleeps for the 64-bit nanosecond value in (lo, hi).
+extern "C" void camp_func_002bb490(u32 lo, u32 hi);
+// 0x002BB4C0: clears the byte at 0x0044E459.
+extern "C" void func_002bb4c0();
+// 0x002BB4D4: thread-state transition driven by the u32 argument.
+extern "C" void func_002bb4d4(u32 value);
+// 0x002BB54C: thread cleanup (joins/terminates the registered callbacks).
+extern "C" void func_002bb54c();
+// 0x002BB648: thread switch/synchronisation point.
+extern "C" void engine_func_002bb648();
+// 0x002BB6B8: thread wait point.
+extern "C" void engine_func_002bb6b8();
+// 0x002BBD10: reports the signed error in r0 together with the caller PC in r1
+// through the block at 0x004D4200; the original passes 0x00110530.
+extern "C" void nn_sdk_func_002bbd10(s32 error, u32 caller_pc);
+extern "C" void func_00129af4();
+extern "C" void func_0012a6ec();
+// 0x002C57C4: clears the byte at its literal global, then reports/aborts `value`.
+extern "C" void engine_func_002c57c4(u32 value);
+// 0x0011D728: system call wrapper (SVC 0x32) with four forwarded arguments.
+extern "C" u32 func_0011d728(u32 arg0, u32 arg1, u32 arg2, u32 arg3);
+// 0x0011D4AC: follow-up system request for the r0 handle/word.
+extern "C" u32 func_0011d4ac(u32 arg0);
+
+namespace camp_001103bc {
+constexpr u32 kNoStateError = 0xC8A0CC04u;  // literal pool at 0x00110584
+constexpr u32 kNotReady0 = 0xC8A0CFF0u;     // literal pool at 0x0011058C
+constexpr u32 kNotReady1 = 0xE0A0CC08u;     // literal pool at 0x00110590
+constexpr u32 kNotReady2 = 0xC8A0CC02u;     // literal pool at 0x00110594
+constexpr u32 kRetryDelayNs = 10000000u;    // 10 * 0x000F4240 -> 10 ms
+constexpr u32 kStateBlock = 0x0044E360u;    // writes to +0x1 and +0x4
+constexpr u32 kErrorSite = 0x00110530u;     // `mov r1, pc` before 0x002BBD10
+}  // namespace camp_001103bc
+
 // DECOMP_FUNC(0x001103bc, 480)
-// 114 ARM instructions through unconditional pop; 24 trailing data bytes.
-extern "C" __attribute__((naked)) void camp_func_001103bc() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d5fff, 0xe1a06003, 0xe1a0a001, 0xe1a0b002\n"
-        ".word 0xeb06ac8d, 0xe3500000, 0x1a000003, 0xeb06ac10\n"
-        ".word 0xe3500000, 0x059f019c, 0x0a000064, 0xe320f000\n"
-        ".word 0xeb06ac0b, 0xe3500000, 0xe3a04001, 0x0a000004\n"
-        ".word 0xe3a00000, 0xeb06ac33, 0xe320f000, 0xe320f000\n"
-        ".word 0xea000014, 0xe320f000, 0xeb06ac7b, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a00000f, 0xe59f515c, 0xe5c54001\n"
-        ".word 0xeb0065b0, 0xe320f000, 0xe320f000, 0xeb06ac5d\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000001, 0xeb06ac3f\n"
-        ".word 0xe5c54004, 0xe3a00000, 0xeb06ac1e, 0xe320f000\n"
-        ".word 0xe320f000, 0xeb0068a1, 0xe320f000, 0xeb06abe8\n"
-        ".word 0xe1b05000, 0x13a00001, 0x1b06d4d2, 0xe59f710c\n"
-        ".word 0xe59f810c, 0xe59f910c, 0xe320f000, 0xeb06ac8a\n"
-        ".word 0xe59d0000, 0xe1a03006, 0xe1a0200b, 0xe1a0100a\n"
-        ".word 0xeb0034a1, 0xe1a04000, 0xe320f000, 0xeb06ac66\n"
-        ".word 0xe1540007, 0xe1a00004, 0x11500008, 0x11540009\n"
-        ".word 0x0a000008, 0xe3550000, 0x0a000011, 0xeb06abd0\n"
-        ".word 0xe3500000, 0x03a00001, 0x0b06d452, 0xe320f000\n"
-        ".word 0xe320f000, 0xea00000f, 0xe59fc0ac, 0xe3a0100a\n"
-        ".word 0xe3a03000, 0xe1a02fc1, 0xe0840c91, 0xe0224c92\n"
-        ".word 0xe0212391, 0xeb06abe2, 0xe320f000, 0xe320f000\n"
-        ".word 0xeaffffdc, 0xe320f000, 0xeb06abbd, 0xe3500000\n"
-        ".word 0x13a00001, 0x1b06d4a7, 0xe1a00004, 0xe1a0100f\n"
-        ".word 0xe1b02fa4, 0x1b06adf6, 0xe320f000, 0xe320f000\n"
-        ".word 0xeb06abdf, 0xe320f000, 0xe320f000, 0xeb06ac2e\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000002, 0xe59d0000\n"
-        ".word 0xeb0033d2, 0xe1a04000, 0xe320f000, 0xeb06abac\n"
-        ".word 0xe3500000, 0xe320f000, 0x1f000003, 0xe1a00004\n"
-        ".word 0xe28dd010, 0xe8bd9ff0, 0xc8a0cc04, 0x0044e360\n"
-        ".word 0xc8a0cff0, 0xe0a0cc08, 0xc8a0cc02, 0x000f4240\n"
-    );
+extern "C" u32 camp_func_001103bc(u32 arg0, u32 arg1, u32 arg2, u32 arg3) {
+    using namespace camp_001103bc;
+
+    // 0x001103CC..0x001103E4.
+    if (func_002bb608() == 0 && func_002bb420() == 0) {
+        return kNoStateError;
+    }
+
+    // 0x001103EC..0x0011040C: `mov r4, #1` also happens on this path.
+    const u32 state_is_two = func_002bb420();
+    if (state_is_two != 0) {
+        func_002bb4d4(0);
+    } else if (func_002bb608() != 0) {
+        // 0x00110414..0x00110460.
+        *reinterpret_cast<u8*>(kStateBlock + 1) = 1;
+        func_00129af4();
+        if (func_002bb5b4() != 0) {
+            func_002bb54c();
+            *reinterpret_cast<u8*>(kStateBlock + 4) = 1;
+        }
+        func_002bb4d4(0);
+        func_0012a6ec();
+    }
+
+    // 0x00110464..0x00110484: latched thread flag; only its zero/nonzero
+    // value is used later.
+    const s32 thread_flag = func_002bb410();
+    if (thread_flag != 0) {
+        engine_func_002c57c4(1);
+    }
+
+    // 0x00110484..0x0011050C: the retry loop.  Registration/wait around each
+    // attempt, and a 10 ms sleep for the three "not ready" statuses.
+    u32 status;
+    for (;;) {
+        engine_func_002bb6b8();
+        status = func_0011d728(arg0, arg1, arg2, arg3);
+        engine_func_002bb648();
+        if (status == kNotReady0 || status == kNotReady1 || status == kNotReady2) {
+            camp_func_002bb490(kRetryDelayNs, 0);
+            continue;
+        }
+        break;
+    }
+
+    // 0x001104C0..0x00110520: opposite re-checks of the latched flag.
+    if (thread_flag != 0) {
+        if (func_002bb410() == 0) {
+            engine_func_002c57c4(1);
+        }
+    } else if (func_002bb410() != 0) {
+        engine_func_002c57c4(1);
+    }
+
+    // 0x00110524..0x00110530: negative (bit 31) statuses are reported.
+    if (static_cast<s32>(status) < 0) {
+        nn_sdk_func_002bbd10(static_cast<s32>(status), kErrorSite);
+    }
+
+    // 0x0011053C..0x00110560.
+    func_002bb4c0();
+    if (func_002bb608() != 0) {
+        status = func_0011d4ac(arg0);
+    }
+
+    // 0x00110568..0x00110574: `svcne #3`, whose r0 is the 0x002BB420 result.
+    const u32 exit_code = func_002bb420();
+    if (exit_code != 0) {
+        register u32 svc_argument __asm__("r0") = exit_code;
+        __asm__ volatile("svc #3" : : "r"(svc_argument) : "memory");
+    }
+
+    // 0x00110578..0x00110580.
+    return status;
 }
 
 // DECOMP_FUNC(0x0014c5c0, 480)
-// 115 ARM instructions through unconditional pop; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void func_0014c5c0() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d47f0, 0xe1a04000, 0xe2806c01, 0xe1a05001\n"
-        ".word 0xed2d8b02, 0xe5d001f6, 0xe3500001, 0x1a000068\n"
-        ".word 0xe5950004, 0xe5951000, 0xe1c420d0, 0xe0911002\n"
-        ".word 0xe0a00003, 0xe5840004, 0xe5841000, 0xe5940008\n"
-        ".word 0xe2800001, 0xe5840008, 0xeb000ce1, 0xe594100c\n"
-        ".word 0xe0800001, 0xe584000c, 0xe5d600b4, 0xe3500001\n"
-        ".word 0x1a000057, 0xe59f2160, 0xe5956000, 0xe3a07000\n"
-        ".word 0xe5955004, 0xe59f1154, 0xe1a03fc2, 0xe1a00007\n"
-        ".word 0xeb05a53f, 0xe0823096, 0xe0cc3195, 0xe08ac095\n"
-        ".word 0xe1a09fc5, 0xe3a08000, 0xe020a099, 0xe08a9691\n"
-        ".word 0xe0200895, 0xe1a08fc1, 0xe3a05000, 0xe026a698\n"
-        ".word 0xe09cc009, 0xe0216591, 0xe0a11000, 0xe0922007\n"
-        ".word 0xe0a33005, 0xe09c0002, 0xe0a11003, 0xe3a02ffa\n"
-        ".word 0xe1a03005, 0xeb05a52a, 0xeb04da02, 0xee000a10\n"
-        ".word 0xeddf0a3b, 0xe2840010, 0xee208a20, 0xeddf0a39\n"
-        ".word 0xeeb00a48, 0xeeb40ae0, 0xeef1fa10, 0x3a000003\n"
-        ".word 0xe59f20d4, 0xee181a10, 0xe1510002, 0xda000002\n"
-        ".word 0xe59011a0, 0xe2811001, 0xe58011a0, 0xeef00a48\n"
-        ".word 0xed900a00, 0xeeb40ae0, 0xeef1fa10, 0xeef00a48\n"
-        ".word 0x3eb00a48, 0xeefd0ae0, 0xed800a00, 0xee101a90\n"
-        ".word 0xe3510065, 0xaa000003, 0xe0801101, 0xe5912008\n"
-        ".word 0xe2822001, 0xe5812008, 0xe590119c, 0xeeb00a48\n"
-        ".word 0xe2811001, 0xe580119c, 0xedd00a01, 0xee300a80\n"
-        ".word 0xed800a01, 0xe59401f8, 0xe3500000, 0x0a00000f\n"
-        ".word 0xe5941204, 0xe5942200, 0xe1520001, 0xda00000b\n"
-        ".word 0xe0805181, 0xeb05bac5, 0xe320f000, 0xe320f000\n"
-        ".word 0xeb00171c, 0xe5c50004, 0xe59401fc, 0xe5c50005\n"
-        ".word 0xed858a00, 0xe5940204, 0xe2800001, 0xe5840204\n"
-        ".word 0xe58471fc, 0xecbd8b02, 0xe8bd87f0, 0x0ffb0ff0\n"
-        ".word 0x3b9aca00, 0x3ca78f51, 0x00000000, 0x42c80000\n"
-    );
+//
+// Per-frame timing/statistics sampler. `ctx` holds the accumulated 64-bit
+// tick total, the running float statistics and a 101-entry histogram;
+// `sample` points at the 8-byte tick delta for this frame. The function:
+//   1. adds the delta to the 64-bit total and bumps the sample counter,
+//   2. scales the delta through two 64-bit division helpers and one
+//      int64->float conversion,
+//   3. records the scaled value into max/sum/histogram and clamps outliers,
+//   4. optionally appends an 8-byte entry to a caller-provided record array.
+// Both gate bytes (+0x1F6 first, +0x1B4 second) must be exactly 1; either
+// mismatch returns before the statistics block. The original leaves `r0`
+// unspecified on return (the sole caller at 0x0014C448 ignores it).
+namespace engine_14c5c0 {
+
+constexpr u32 kTotalLow = 0x000;        // u64 tick total, low word
+constexpr u32 kTotalHigh = 0x004;       // u64 tick total, high word
+constexpr u32 kFrameCount = 0x008;      // u32 samples accumulated
+constexpr u32 kTickAccumulator = 0x00C; // u32 sum of func_0014f994()
+
+constexpr u32 kMaximum = 0x010;         // f32 running maximum sample
+constexpr u32 kValueSum = 0x014;        // f32 running sum of samples
+constexpr u32 kHistogramBase = 0x018;   // u32 bins indexed 0..100
+constexpr s32 kHistogramLimit = 0x65;   // `cmp r1, #0x65; bge` skips a bin
+
+constexpr u32 kSampleTotal = 0x1AC;     // u32 all in-range samples
+constexpr u32 kOutOfRangeTotal = 0x1B0; // u32 samples outside [0, 100]
+constexpr u32 kEnableByte = 0x1B4;      // must be exactly 1
+constexpr u32 kActiveByte = 0x1F6;      // must be exactly 1
+
+constexpr u32 kRecordArray = 0x1F8;     // u8* record array or null
+constexpr u32 kRecordPending = 0x1FC;   // u32 copied into record+5, then zeroed
+constexpr u32 kRecordLimit = 0x200;     // s32 capacity
+constexpr u32 kRecordCount = 0x204;     // u32 used count
+constexpr u32 kRecordStride = 8;
+constexpr u32 kRecordTag = 4;           // u8 from engine_func_001523d8
+constexpr u32 kRecordPendingByte = 5;
+
+constexpr s64 kTickNumerator = 0x3B9ACA0000000000LL; // 1000000000 << 32
+constexpr s64 kTickFrequency = 0x0FFB0FF0;           // 268111856
+constexpr s64 kMicrosecondDivisor = 1000;
+
+constexpr f32 kValueScale = 0x1.4f1ea2p-6f; // bits 0x3CA78F51
+constexpr u32 kRangeMaximumBits = 0x42C80000u; // 100.0f
+
+// Bits 32..95 of the signed 128-bit product of `a` and `b`, i.e. the
+// Q32.32 middle word the original builds from the four 32x32 limb products.
+inline u64 SignedProductMiddle64(s64 a, s64 b) {
+    const u64 a_u = static_cast<u64>(a);
+    const u64 b_u = static_cast<u64>(b);
+    const u64 a_lo = static_cast<u32>(a_u);
+    const u64 a_hi = a_u >> 32;
+    const u64 b_lo = static_cast<u32>(b_u);
+    const u64 b_hi = b_u >> 32;
+
+    const u64 p0 = a_lo * b_lo;
+    const u64 p1 = a_lo * b_hi;
+    const u64 p2 = a_hi * b_lo;
+    const u64 p3 = a_hi * b_hi;
+
+    const u64 middle =
+        (p0 >> 32) + static_cast<u32>(p1) + static_cast<u32>(p2);
+    u64 high = p3 + (p1 >> 32) + (p2 >> 32) + (middle >> 32);
+    if (a < 0) {
+        high -= b_u;
+    }
+    if (b < 0) {
+        high -= a_u;
+    }
+    return static_cast<u64>(static_cast<u32>(middle)) | (high << 32);
 }
+
+inline u32 SampleFloatBits(f32 value) {
+    return __builtin_bit_cast(u32, value);
+}
+
+// VCVT.S32.F32: round toward zero, saturate on overflow, NaN -> 0.
+inline s32 SampleToS32(f32 value) {
+    if (value != value) {
+        return 0;
+    }
+    if (value >= 2147483648.0f) {
+        return 0x7FFFFFFF;
+    }
+    if (value < -2147483648.0f) {
+        return -2147483647 - 1;
+    }
+    return static_cast<s32>(value);
+}
+
+}  // namespace engine_14c5c0
+
+extern "C" u32 func_0014f994(void);
+extern "C" s64 script_vm_func_002b5b44(s64 dividend, s64 divisor);
+// 0x00282EA8 is a softfp `__aeabi_l2f`: it returns the float bit pattern in r0
+// and the original moves it to s0 with `vmov s0, r0`.
+extern "C" u32 func_00282ea8(s64 value);
+extern "C" void* engine_func_002bb270(void);
+extern "C" u32 engine_func_001523d8(void* list);
+
+extern "C" void func_0014c5c0(void* ctx, const void* sample) {
+    using namespace engine_14c5c0;
+
+    u8* const c = static_cast<u8*>(ctx);
+    const u8* const s = static_cast<const u8*>(sample);
+
+    if (c[kActiveByte] != 1) {
+        return;
+    }
+
+    // 64-bit tick total += delta (wrapping).
+    const u32 delta_low = *reinterpret_cast<const u32*>(s);
+    const u32 delta_high = *reinterpret_cast<const u32*>(s + 4);
+    const u64 delta = (static_cast<u64>(delta_high) << 32) | delta_low;
+    const u64 total =
+        ((static_cast<u64>(*reinterpret_cast<const u32*>(c + kTotalHigh)) << 32) |
+         *reinterpret_cast<const u32*>(c + kTotalLow)) +
+        delta;
+    *reinterpret_cast<u32*>(c + kTotalLow) = static_cast<u32>(total);
+    *reinterpret_cast<u32*>(c + kTotalHigh) = static_cast<u32>(total >> 32);
+
+    ++*reinterpret_cast<u32*>(c + kFrameCount);
+    *reinterpret_cast<u32*>(c + kTickAccumulator) += func_0014f994();
+
+    if (c[kEnableByte] != 1) {
+        return;
+    }
+
+    // ticks -> nanoseconds (Q32.32) -> microseconds -> scaled float sample.
+    const s64 ticks_per_second =
+        script_vm_func_002b5b44(kTickNumerator, kTickFrequency);
+    const u64 middle = SignedProductMiddle64(
+        ticks_per_second, static_cast<s64>(delta));
+    const s64 microseconds =
+        script_vm_func_002b5b44(static_cast<s64>(middle), kMicrosecondDivisor);
+    const f32 value =
+        __builtin_bit_cast(f32, func_00282ea8(microseconds)) * kValueScale;
+
+    // Outlier counter: value < 0 by VFP compare, or the raw float bits are
+    // greater than 100.0f in signed integer order (both are non-NaN paths
+    // for an ordered compare; NaN falls through to the bit test as in ARM).
+    if (value < 0.0f ||
+        static_cast<s32>(SampleFloatBits(value)) >
+            static_cast<s32>(kRangeMaximumBits)) {
+        ++*reinterpret_cast<u32*>(c + kOutOfRangeTotal);
+    }
+
+    f32* const maximum = reinterpret_cast<f32*>(c + kMaximum);
+    if (*maximum < value) {
+        *maximum = value;
+    }
+
+    // The upper bound is signed; negative bins wrap below the base exactly
+    // as `add r1, r0, r1, lsl #2` does in the original.
+    const s32 bin = SampleToS32(value);
+    if (bin < kHistogramLimit) {
+        const u32 bin_offset = static_cast<u32>(bin) * 4u;
+        ++*reinterpret_cast<u32*>(c + kHistogramBase + bin_offset);
+    }
+
+    ++*reinterpret_cast<u32*>(c + kSampleTotal);
+    f32* const sum = reinterpret_cast<f32*>(c + kValueSum);
+    *sum = *sum + value;
+
+    u8* const records = *reinterpret_cast<u8* const*>(c + kRecordArray);
+    if (records != nullptr) {
+        const u32 count = *reinterpret_cast<const u32*>(c + kRecordCount);
+        if (static_cast<s32>(*reinterpret_cast<const u32*>(c + kRecordLimit)) >
+            static_cast<s32>(count)) {
+            u8* const entry = records + count * kRecordStride;
+            void* const list = engine_func_002bb270();
+            const u32 tag = engine_func_001523d8(list);
+            entry[kRecordTag] = static_cast<u8>(tag);
+            entry[kRecordPendingByte] =
+                static_cast<u8>(*reinterpret_cast<const u32*>(
+                    c + kRecordPending));
+            *reinterpret_cast<f32*>(entry) = value;
+            ++*reinterpret_cast<u32*>(c + kRecordCount);
+        }
+    }
+    *reinterpret_cast<u32*>(c + kRecordPending) = 0;
+}
+
+// Direct calls made by ui_func_00258c58 (all C linkage in their own units).
+// 0x0029ad98 takes no arguments (the original arrives with r0 = the negative
+// selected id and r1 leftover); its return value is the replacement mode id.
+extern "C" s32 ui_func_0029ad98();
+// 0x0029cb94(0) returns the replacement mode id for the positive-selection path.
+extern "C" s32 script_vm_func_0029cb94(s32 value);
+// 0x00215a60 / 0x002e2f3c are 8-byte trampolines: `cmp r1, #0x10; bxne lr`.
+// They only fall through into the neighbouring list builder when mode == 16.
+extern "C" void script_vm_func_00215a60(u16* sub_ids, u32 mode);
+extern "C" void func_002e2f3c(u16* sub_ids, u32 mode);
+// 0x002b0824(id) -> demon record pointer or null; byte +0x4B is tested.
+extern "C" void* camp_func_002b0824(u16 demon_id);
+// 0x0026ac34(skill_id, threshold, existing_ids, out_ids, suppress) -> count.
+extern "C" s32 script_vm_func_0026ac34(u16 arg0, u32 arg1, const u16* arg2,
+                                        u16* arg3, u32 arg4);
+// 0x0026b0cc is a 4-byte no-op body; the call is still part of the sequence.
+extern "C" void func_0026b0cc();
+
+// Namespaced status helpers (smt4::ui); the party-prompt type is incomplete
+// here because only its address is forwarded.
+namespace smt4::ui {
+struct StatusDownPartyPrompt;
+void StatusDown_SetPartyPrompt(const StatusDownPartyPrompt* prompt);
+void StatusDown_SetSubIdsA(const u16* ids, s32 count);
+void StatusDown_PopulateSkillList(const u8* skill_bitfield);
+void StatusDown_PopulateItemList(const u8* item_counts);
+void StatusDown_UpdateHelpMessage(s32 msg_index);
+u8 StatusDown_GetActiveMode();
+void Status_UpdateAffinityTable();
+}  // namespace smt4::ui
 
 // DECOMP_FUNC(0x00258c58, 480)
-// 116 ARM instructions through unconditional pop; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_00258c58() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d43f0, 0xe24dd01c, 0xe1b07000, 0xe3a06008\n"
-        ".word 0xe59f91b8, 0xe5994004, 0xe2848c13, 0xe2845c13\n"
-        ".word 0xe1d800f0, 0x12845a01, 0x12855e8b, 0xe3500000\n"
-        ".word 0xaa000001, 0xeb010841, 0xea000007, 0xe320f000\n"
-        ".word 0xda000006, 0xe59f0188, 0xe7d00004, 0xe3500006\n"
-        ".word 0x0a000002, 0xe3a00000, 0xeb010fb7, 0xe1a06000\n"
-        ".word 0xe2840a01, 0xe20610ff, 0xe2800fd2, 0xebfef365\n"
-        ".word 0xe3570000, 0xe320f000, 0x0a000003, 0xe2840b06\n"
-        ".word 0xe20610ff, 0xe28000f8, 0xeb022895, 0xe3a07000\n"
-        ".word 0xe58d7008, 0xe58d700c, 0xe58d7010, 0xe58d7014\n"
-        ".word 0xe1d500f0, 0xe3500000, 0xda00001c, 0xe59f0120\n"
-        ".word 0xe7d00004, 0xe3500006, 0x0a000018, 0xe3500002\n"
-        ".word 0x13500003, 0x1a000006, 0xe1d800b0, 0xeb015ebe\n"
-        ".word 0xe3500000, 0x15d0004b, 0x13500000, 0x13a00001\n"
-        ".word 0x1a000000, 0xe3a00000, 0xe58d0000, 0xe1d510b2\n"
-        ".word 0xe1d500b0, 0xe28d3008, 0xe2852048, 0xeb0047b6\n"
-        ".word 0xe6af1070, 0xe28d0008, 0xeb00479e, 0xe59f00c4\n"
-        ".word 0xe7d00004, 0xe3500006, 0x1a00000a, 0xea000002\n"
-        ".word 0xe3e01000, 0xe3a00000, 0xeafffff6, 0xe5996004\n"
-        ".word 0xe59f00a4, 0xe7807006, 0xeb00ec2d, 0xe2866c1e\n"
-        ".word 0xe2866063, 0xe5c67000, 0xe1d500f0, 0xe3a06001\n"
-        ".word 0xe3500000, 0xaa000006, 0xe285003a, 0xebfef2f5\n"
-        ".word 0xe2840a01, 0xe59012e4, 0xe3510001, 0xc58062e4\n"
-        ".word 0xcb00ec1f, 0xe1d500f0, 0xe3500000, 0xda00000f\n"
-        ".word 0xeb01d9c0, 0xe2850058, 0xe320f000, 0xebfe55ee\n"
-        ".word 0xe2850098, 0xe320f000, 0xebfe5674, 0xe320f000\n"
-        ".word 0xe320f000, 0xeb00ebd3, 0xe3500002, 0xe320f000\n"
-        ".word 0x1a000002, 0xe59f0020, 0xe7806004, 0xeb00ec0c\n"
-        ".word 0xe320f000, 0xeb0048aa, 0xe28dd01c, 0xe8bd83f0\n"
-        ".word 0x0044e140, 0x00001e66, 0x00001e67, 0x000012e4\n"
-    );
+//
+// Refreshes the status HUD after a menu change. The status work area
+// (StatusManager::work, pointer at 0x0044E144) stores two 0x5B0-byte panels:
+// the selected-actor/affinity panel at +0x1300 and the "next" panel at +0x18B0.
+// The incoming flag selects which panel is refreshed. `mode` defaults to 8 and
+// is replaced by a menu lookup when the selected id at +0x1300 is negative, or
+// when it is positive and the main menu id at +0x1E66 is not 6. The selected
+// panel's skill id/threshold drive a sub-id build into a stack buffer, which is
+// then handed to the status-down workspace; afterwards the display state at
+// +0x12E4 is reset/advanced according to the panel state.
+extern "C" void ui_func_00258c58(u32 next_panel) {
+    // `movs r7, r0` + conditional addne pair: a nonzero flag picks +0x18B0.
+    u8* const work = *reinterpret_cast<u8* const*>(0x0044E144u);
+    u8* const panel = (next_panel != 0u) ? work + 0x18B0u : work + 0x1300u;
+
+    s32 mode = 8;
+    const s16 selected = *reinterpret_cast<const s16*>(work + 0x1300u);
+    if (selected < 0) {
+        mode = ui_func_0029ad98();
+    } else if (selected > 0) {
+        if (work[0x1E66u] != 6u) {
+            mode = script_vm_func_0029cb94(0);
+        }
+    }
+
+    // The mode is passed as its low byte; the panel list lives at +0x1348 and
+    // the alternate panel list at +0x18F8 (both panel base + 0x48).
+    script_vm_func_00215a60(reinterpret_cast<u16*>(work + 0x1348u),
+                            static_cast<u32>(mode) & 0xFFu);
+    if (next_panel != 0u) {
+        func_002e2f3c(reinterpret_cast<u16*>(work + 0x18F8u),
+                      static_cast<u32>(mode) & 0xFFu);
+    }
+
+    // Stack scratch holding up to eight sub-skill ids. The original zeroes the
+    // four words before either helper runs.
+    u16 sub_ids[8];
+    for (u32 i = 0; i < 8u; ++i) {
+        sub_ids[i] = 0u;
+    }
+
+    if (*reinterpret_cast<const s16*>(panel) > 0 && work[0x1E66u] != 6u) {
+        const u8 menu_id = work[0x1E66u];
+        u32 suppress = 0u;
+        if (menu_id == 2u || menu_id == 3u) {
+            const void* const demon = camp_func_002b0824(
+                *reinterpret_cast<const u16*>(work + 0x1300u));
+            if (demon != nullptr &&
+                *(static_cast<const u8*>(demon) + 0x4Bu) != 0u) {
+                suppress = 1u;
+            }
+        }
+        const s32 count = script_vm_func_0026ac34(
+            *reinterpret_cast<const u16*>(panel),
+            *reinterpret_cast<const u16*>(panel + 2u),
+            reinterpret_cast<const u16*>(panel + 0x48u), sub_ids, suppress);
+        // `sxtb` of the count: only the low byte is forwarded.
+        smt4::ui::StatusDown_SetSubIdsA(sub_ids, static_cast<s8>(count));
+    } else {
+        smt4::ui::StatusDown_SetSubIdsA(nullptr, -1);
+    }
+
+    if (work[0x1E67u] == 6u) {
+        // The original reloads the manager pointer here (helpers may have
+        // replaced the work area) and uses the reloaded value for both stores.
+        u8* const current = *reinterpret_cast<u8* const*>(0x0044E144u);
+        *reinterpret_cast<u32*>(current + 0x12E4u) = 0u;
+        smt4::ui::Status_UpdateAffinityTable();
+        current[0x1E63u] = 0u;
+    }
+
+    if (*reinterpret_cast<const s16*>(panel) < 0) {
+        smt4::ui::StatusDown_SetPartyPrompt(
+            reinterpret_cast<const smt4::ui::StatusDownPartyPrompt*>(
+                panel + 0x3Au));
+        // Signed compare (`strgt`): only a state greater than 1 is downgraded.
+        s32* const display_state = reinterpret_cast<s32*>(work + 0x12E4u);
+        if (*display_state > 1) {
+            *display_state = 1;
+            smt4::ui::Status_UpdateAffinityTable();
+        }
+    }
+
+    if (*reinterpret_cast<const s16*>(panel) > 0) {
+        smt4::ui::StatusDown_UpdateHelpMessage(
+            *reinterpret_cast<const s16*>(panel));
+        smt4::ui::StatusDown_PopulateSkillList(panel + 0x58u);
+        smt4::ui::StatusDown_PopulateItemList(panel + 0x98u);
+        if (smt4::ui::StatusDown_GetActiveMode() == 2u) {
+            *reinterpret_cast<u32*>(work + 0x12E4u) = 1u;
+            smt4::ui::Status_UpdateAffinityTable();
+        }
+    }
+
+    func_0026b0cc();
 }
 
+// Direct calls made by camp_func_0033504c. Every callee is an ordinary
+// address-identified helper; the two shared ones (0x002B66EC, 0x002C0BA8) are
+// declared earlier in this file.
+extern "C" u8* engine_func_0023f554();  // 0x0023F554: game-work bit area
+extern "C" void* Tbb_GetGlobalSubTable(u32 slot_id, u32 table_index);
+extern "C" const void* Tbb_GetPayloadData(const void* table);
+extern "C" u32 Tbb_GetRowCount(const void* table);
+// 0x002B48DC: generic table binary search (Thumb in the original): returns the
+// element whose comparator result is zero, or null.
+extern "C" void* script_vm_func_002b48dc(const void* key, const void* base,
+                                         u32 count, u32 element_size,
+                                         s32 (*compare)(const void*, const void*));
+extern "C" u32 script_vm_func_00295f90();  // 0x00295F90: reads one work word
+
+namespace {
+
+// 0x001455DC is an interior ARM block used only as the search comparator:
+// `return *(u16*)(a + 0x20) - *(u16*)(b + 0x20)`. It is a code address, not a
+// symbol in this TU, so it is passed as the recovered literal.
+using CampSearchCompareFn = s32 (*)(const void*, const void*);
+CampSearchCompareFn const kCampCompare001455dc =
+    reinterpret_cast<CampSearchCompareFn>(0x001455DCu);
+
+// The search key is a 0x40-byte record; only the u16 at +0x20 is initialized
+// and read back by the comparator.
+struct CampSearchKey0033504c {
+    u8 bytes[0x40];
+};
+
+}  // namespace
+
 // DECOMP_FUNC(0x0033504c, 480)
-// 119 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void camp_func_0033504c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4ff0, 0xe24dd04c, 0xebfc293e, 0xe59f91c8\n"
-        ".word 0xe3a07001, 0xe3a0b000, 0xe1a0a007, 0xe58d0004\n"
-        ".word 0xe3a01000, 0xe3a0000b, 0xebfe2f92, 0xe1b04000\n"
-        ".word 0xe320f000, 0x0a000063, 0xebfe2f84, 0xe1a05000\n"
-        ".word 0xe1a00004, 0xebfe2f6d, 0xe6ff8077, 0xe1a02000\n"
-        ".word 0xe1cd82b8, 0xe3a03040, 0xe1a01005, 0xe28d0008\n"
-        ".word 0xe58d9000, 0xfafdfe09, 0xe3500000, 0xe320f000\n"
-        ".word 0x0a000054, 0xe1d002b6, 0xe3500000, 0x1a000051\n"
-        ".word 0xe3a01000, 0xe3a0000b, 0xebfe2f7a, 0xe1b04000\n"
-        ".word 0xe320f000, 0x0a00004b, 0xebfe2f6c, 0xe1a05000\n"
-        ".word 0xe1a00004, 0xebfe2f55, 0xe1a02000, 0xe1cd82b8\n"
-        ".word 0xe3a03040, 0xe1a01005, 0xe28d0008, 0xe58d9000\n"
-        ".word 0xfafdfdf2, 0xe1b05000, 0xe320f000, 0x0a00003d\n"
-        ".word 0xebfe0572, 0xe5d5102b, 0xe5d00076, 0xe1510000\n"
-        ".word 0x93a04000, 0x8a000037, 0xe0850084, 0xe1d002bc\n"
-        ".word 0xe3500000, 0x0a000003, 0xebfe2e97, 0xe3500000\n"
-        ".word 0xe320f000, 0x0a00002f, 0xe2844001, 0xe3540003\n"
-        ".word 0xbafffff4, 0xe3a04000, 0xe0850084, 0xe1d063b2\n"
-        ".word 0xe3560000, 0x0a000004, 0xebfc28f6, 0xe7d001a6\n"
-        ".word 0xe2062007, 0xe110021a, 0x0a000022, 0xe2844001\n"
-        ".word 0xe3540003, 0xbafffff3, 0xe3a01000, 0xe3a0000b\n"
-        ".word 0xebfe2f48, 0xe1b04000, 0xe320f000, 0x0a00000a\n"
-        ".word 0xebfe2f3a, 0xe1a05000, 0xe1a00004, 0xebfe2f23\n"
-        ".word 0xe1a02000, 0xe1cd82b8, 0xe3a03040, 0xe1a01005\n"
-        ".word 0xe28d0008, 0xe58d9000, 0xfafdfdc0, 0xe320f000\n"
-        ".word 0xebfd836b, 0xe1a01fc7, 0xe59d0004, 0xe0872ea1\n"
-        ".word 0xe1a011c2, 0xe3c22007, 0xe0472002, 0xe7f03001\n"
-        ".word 0xe1a0121a, 0xe1832001, 0xe5c02000, 0xe5d02012\n"
-        ".word 0xe1811002, 0xe5c01012, 0xe2877001, 0xe357008d\n"
-        ".word 0x3affff92, 0xe28dd04c, 0xe8bd8ff0, 0x001455dc\n"
-    );
+//
+// Marks one bitset bit per record of TBB global slot 0x0B whose key (the
+// ascending u16 1..0x8C) has a "ready" entry. There is no return value.
+//
+// Each iteration searches the same table up to three times with the same key:
+//   1. reject when the table, the element, or the element's u16 +0x26 is
+//      non-zero;
+//   2. reject when the table/element is missing, when the entry's u8 +0x2B is
+//      greater (unsigned) than game-work byte +0x76, or when any non-zero u16
+//      event-flag id at +0x2C..+0x31 is not set;
+//   3. reject when any non-zero u16 bit index at +0x32..+0x37 is clear in the
+//      game-work bitset returned by engine_func_0023f554();
+//   4. repeat the search once more (its result is discarded) and read one work
+//      word through script_vm_func_00295f90() (also discarded), then set the
+//      key bit in the first snapshot's bitset at byte key>>3 and again 0x12
+//      bytes later.
+extern "C" void camp_func_0033504c() {
+    // Saved once in the prologue (`str r0, [sp, #4]`) and reused for the bit
+    // stores even though the bit-test loop calls the getter again.
+    u8* const flag_bits = engine_func_0023f554();
+    CampSearchKey0033504c key;
+
+    for (u32 index = 1u; index < 0x8Du; ++index) {
+        const u16 key_value = static_cast<u16>(index);
+
+        void* const table = Tbb_GetGlobalSubTable(0x0Bu, 0u);
+        if (table == nullptr) {
+            continue;
+        }
+        const void* const payload = Tbb_GetPayloadData(table);
+        const u32 rows = Tbb_GetRowCount(table);
+        *reinterpret_cast<u16*>(key.bytes + 0x20u) = key_value;
+        const u8* const record = static_cast<const u8*>(
+            script_vm_func_002b48dc(key.bytes, payload, rows, 0x40u,
+                                    kCampCompare001455dc));
+        if (record == nullptr) {
+            continue;
+        }
+        if (*reinterpret_cast<const u16*>(record + 0x26u) != 0u) {
+            continue;
+        }
+
+        void* const table2 = Tbb_GetGlobalSubTable(0x0Bu, 0u);
+        if (table2 == nullptr) {
+            continue;
+        }
+        const void* const payload2 = Tbb_GetPayloadData(table2);
+        const u32 rows2 = Tbb_GetRowCount(table2);
+        *reinterpret_cast<u16*>(key.bytes + 0x20u) = key_value;
+        const u8* const record2 = static_cast<const u8*>(
+            script_vm_func_002b48dc(key.bytes, payload2, rows2, 0x40u,
+                                    kCampCompare001455dc));
+        if (record2 == nullptr) {
+            continue;
+        }
+
+        const u8* const state = static_cast<const u8*>(script_vm_func_002b66ec());
+        // Unsigned `movls`/`bhi`: equal values are accepted.
+        if (record2[0x2Bu] > state[0x76u]) {
+            continue;
+        }
+
+        u32 slot = 0u;
+        for (; slot < 3u; ++slot) {
+            const u16 flag_id = *reinterpret_cast<const u16*>(
+                record2 + 0x2Cu + slot * 2u);
+            if (flag_id == 0u) {
+                continue;  // zero ids are not probed
+            }
+            if (script_vm_func_002c0ba8(flag_id) == 0u) {
+                break;  // clear flag aborts this key
+            }
+        }
+        if (slot != 3u) {
+            continue;
+        }
+
+        for (slot = 0u; slot < 3u; ++slot) {
+            const u16 bit_index = *reinterpret_cast<const u16*>(
+                record2 + 0x32u + slot * 2u);
+            if (bit_index == 0u) {
+                continue;  // zero indices are not tested
+            }
+            const u8* const bits = engine_func_0023f554();
+            if ((bits[bit_index >> 3] &
+                 static_cast<u8>(1u << (bit_index & 7u))) == 0u) {
+                break;  // clear bit aborts this key
+            }
+        }
+        if (slot != 3u) {
+            continue;
+        }
+
+        void* const table3 = Tbb_GetGlobalSubTable(0x0Bu, 0u);
+        if (table3 != nullptr) {
+            const void* const payload3 = Tbb_GetPayloadData(table3);
+            const u32 rows3 = Tbb_GetRowCount(table3);
+            *reinterpret_cast<u16*>(key.bytes + 0x20u) = key_value;
+            (void)script_vm_func_002b48dc(key.bytes, payload3, rows3, 0x40u,
+                                          kCampCompare001455dc);
+        }
+        // Both results are consumed by the original only as dead loads.
+        (void)script_vm_func_00295f90();
+
+        // `index` is non-negative here, so the original's sign-corrected bit
+        // split reduces to the plain /8 and &7.
+        const u8 mask = static_cast<u8>(1u << (index & 7u));
+        u8* const byte = flag_bits + (index >> 3);
+        *byte |= mask;
+        byte[0x12] |= mask;
+    }
 }
 
 // DECOMP_FUNC(0x0013a29c, 484)
-// 120 ARM instructions through unconditional bx; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_0013a29c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d41f0, 0xe1a04000, 0xed2d8b02, 0xe5d00000\n"
-        ".word 0xed9f8a67, 0xe3500000, 0x0a000005, 0xeeb00a48\n"
-        ".word 0xe59f0190, 0xed840a01, 0xedd40a02, 0xee200a20\n"
-        ".word 0xeb05b904, 0xe5d40000, 0xe3500000, 0x0a000005\n"
-        ".word 0xeeb00a48, 0xe59f016c, 0xed840a02, 0xedd40a01\n"
-        ".word 0xee200a80, 0xeb05b8fb, 0xeeb00a48, 0xe5d40000\n"
-        ".word 0xe3a01000, 0xe3500000, 0x0a000002, 0xe59f0144\n"
-        ".word 0xed840a03, 0xeb05b8d7, 0xeeb00a48, 0xe5d40000\n"
-        ".word 0xe3a01001, 0xe3500000, 0x0a000002, 0xe59f0124\n"
-        ".word 0xed840a04, 0xeb05b8cf, 0xe3a06000, 0xe2840034\n"
-        ".word 0xe1a07006, 0xe1a08006, 0xe1a05000, 0xeb0625d6\n"
-        ".word 0xe5847014, 0xe584801c, 0xe1d423d0, 0xe59f00f4\n"
-        ".word 0xe1a01006, 0xeb05b8a8, 0xe1a00005, 0xe320f000\n"
-        ".word 0xeb0625ac, 0xe3a07000, 0xe2845034, 0xe3a06001\n"
-        ".word 0xe1a08007, 0xe1a00005, 0xeb0625c7, 0xe5847018\n"
-        ".word 0xe5848020, 0xe1d423d1, 0xe59f00b8, 0xe1a01006\n"
-        ".word 0xeb05b899, 0xe1a00005, 0xe320f000, 0xeb06259d\n"
-        ".word 0xe3a02000, 0xe59f009c, 0xe1a01002, 0xe5c42024\n"
-        ".word 0xeb00332c, 0xe3a02000, 0xe59f0088, 0xe3a01001\n"
-        ".word 0xe5c42025, 0xeb003327, 0xe3a01902, 0xe59f0074\n"
-        ".word 0xe1c412ba, 0xeb0032e8, 0xe0661786, 0xe59f0064\n"
-        ".word 0xe1c412b8, 0xeb00330a, 0xe3a05001, 0xe320f000\n"
-        ".word 0xeb06046c, 0xe3500000, 0xe320f000, 0x0a000003\n"
-        ".word 0xe59f0040, 0xe1a01005, 0xe5c45001, 0xeb0032ee\n"
-        ".word 0xe3a00000, 0xe5c40030, 0xe5c40031, 0xe3a01002\n"
-        ".word 0xe59f0020, 0xe1c413b2, 0xeb00333b, 0xe3a01000\n"
-        ".word 0xe5c41003, 0xe59f000c, 0xecbd8b02, 0xe8bd41f0\n"
-        ".word 0xea0032bc, 0x3f800000, 0x004e6f64, 0xe5d01000\n"
-        ".word 0xe3510000, 0x0a000004, 0xed800a01, 0xedd00a02\n"
-        ".word 0xe59f0008, 0xee200a20, 0xea05b89a, 0xe12fff1e\n"
-        ".word 0x004e6f64\n"
-    );
+//
+// Recovered contract for the 0x0013A29C symbol span.
+//
+// The 484-byte ledger row covers two entry points and their literal words:
+//
+//   0x0013A29C  u32 engine_func_0013a29c(void* state)       (436 bytes)
+//   0x0013A450  literal 1.0f, 0x0013A454 literal 0x004E6F64
+//   0x0013A458  u32 engine_func_0013a458(void* state, f32 value) (40 bytes)
+//   0x0013A47C  literal 0x004E6F64
+//
+// `state` (r0) is a small channel/voice record.  The initializer first resets
+// four float fields to 1.0f (and forwards their products to the shared channel
+// helper) only while state->gate is non-zero, then resets four word fields
+// under two acquisitions of the heap lock at state+0x34, forwarding the two
+// signed gain bytes to the helper with mode 0/1.  After that it clears two
+// bytes, initialises two halfword fields, conditionally sets state->flag_01
+// when the readiness gate 0x002BB5B4 returns non-zero, clears the two gain
+// bytes, writes the halfword 2, clears state->flag_03 and tail-calls
+// 0x00146F44(base, 0).
+//
+// Every helper receives the fixed engine base 0x004E6F64 (the literal at
+// 0x0013A454 / 0x0013A47C), which is a channel table base, not `state`.
+//
+// The second entry point (0x0013A458) is a setter:
+//   if (state->gate != 0) {
+//       state->value_04 = value;
+//       return 0x002A86E4(base, value * state->value_08);
+//   }
+//   return <the incoming state address still in r0>;
+// The skip path leaves r0 untouched in the original, so its observed result is
+// the incoming pointer; that value is returned explicitly here.
+namespace leaf_0013a29c {
+
+// Literal 0x004E6F64 (0x0013A454, 0x0013A47C): engine channel-table base.
+constexpr u32 kEngineBase = 0x004E6F64u;
+// Literal 0x3F800000 (0x0013A450): the reset float value.
+constexpr f32 kUnity = 1.0f;
+
+// Channel/voice record touched by 0x0013A29C and 0x0013A458.  Field names are
+// deliberately offset-based; only the access widths and the gate semantics are
+// evidenced by the ARM body.
+struct ChannelRecord {
+    u8 gate;             // +0x00 ldrb, branch condition
+    u8 flag_01;          // +0x01 strb 1 when 0x002BB5B4() != 0
+    u8 pad_02;           // +0x02
+    u8 flag_03;          // +0x03 strb 0 at the end
+    f32 value_04;        // +0x04 float, reset to 1.0f / setter argument
+    f32 value_08;        // +0x08 float, reset to 1.0f
+    f32 value_0c;        // +0x0C float, reset to 1.0f
+    f32 value_10;        // +0x10 float, reset to 1.0f
+    u32 word_14;         // +0x14 str 0 under first lock
+    u32 word_18;         // +0x18 str 0 under second lock
+    u32 word_1c;         // +0x1C str 0 under first lock
+    u32 word_20;         // +0x20 str 0 under second lock
+    u8 byte_24;          // +0x24 strb 0
+    u8 byte_25;          // +0x25 strb 0
+    u8 pad_26[0x02];     // +0x26
+    u16 half_28;         // +0x28 strh 0x7FFF
+    u16 half_2a;         // +0x2A strh 0x8000
+    u8 pad_2c[0x04];     // +0x2C
+    s8 byte_30;          // +0x30 ldrsb (mode 0), later cleared
+    s8 byte_31;          // +0x31 ldrsb (mode 1), later cleared
+    u16 half_32;         // +0x32 strh 2
+    u8 lock_block[0x0C]; // +0x34 heap lock owned by 0x002C3AA8/0x002C3A24
+};
+static_assert(offsetof(ChannelRecord, value_04) == 0x04, "value_04");
+static_assert(offsetof(ChannelRecord, value_08) == 0x08, "value_08");
+static_assert(offsetof(ChannelRecord, value_0c) == 0x0C, "value_0c");
+static_assert(offsetof(ChannelRecord, value_10) == 0x10, "value_10");
+static_assert(offsetof(ChannelRecord, word_14) == 0x14, "word_14");
+static_assert(offsetof(ChannelRecord, word_18) == 0x18, "word_18");
+static_assert(offsetof(ChannelRecord, word_1c) == 0x1C, "word_1c");
+static_assert(offsetof(ChannelRecord, word_20) == 0x20, "word_20");
+static_assert(offsetof(ChannelRecord, byte_24) == 0x24, "byte_24");
+static_assert(offsetof(ChannelRecord, byte_25) == 0x25, "byte_25");
+static_assert(offsetof(ChannelRecord, half_28) == 0x28, "half_28");
+static_assert(offsetof(ChannelRecord, half_2a) == 0x2A, "half_2a");
+static_assert(offsetof(ChannelRecord, byte_30) == 0x30, "byte_30");
+static_assert(offsetof(ChannelRecord, byte_31) == 0x31, "byte_31");
+static_assert(offsetof(ChannelRecord, half_32) == 0x32, "half_32");
+static_assert(offsetof(ChannelRecord, lock_block) == 0x34, "lock_block");
+
+}  // namespace leaf_0013a29c
+
+// Direct calls made by the 0x0013A29C span (addresses from config/functions.csv).
+// 0x002A86E4: base, float in s0 -> writes target[+4], sets flags bit 0x10000.
+extern "C" u32 func_002a86e4(u32 base, f32 value);
+// 0x002A8674: base, mode, float in s0 -> writes target[+8+mode*4], mode bits.
+extern "C" u32 func_002a8674(u32 base, u32 mode, f32 value);
+// 0x002A8608: base, mode, s16 gain -> writes target[+0x28+mode*2], mode bits.
+extern "C" u32 func_002a8608(u32 base, u32 mode, s32 value);
+// 0x00147074: base, mode, u16 -> writes target[+0x24+mode*2], bits 0x40/0x80.
+extern "C" u32 func_00147074(u32 base, u32 mode, u32 value);
+// 0x00146F88: base, u16 -> clamps to 0x8000, writes target[+0x22].
+extern "C" u32 func_00146f88(u32 base, u32 value);
+// 0x00147020: base, u16 -> clamps to 0x7FFF, writes target[+0x1C].
+extern "C" u32 func_00147020(u32 base, u32 value);
+// 0x00146FD8: base, u16 -> writes target[+0x18].
+extern "C" u32 func_00146fd8(u32 base, u32 value);
+// 0x00147128: base, u16 -> writes target[+0x10].
+extern "C" u32 func_00147128(u32 base, u32 value);
+// 0x00146F44: base, u16 -> writes target[+0xBC] and sets target[+0xC0] bit.
+extern "C" u32 func_00146f44(u32 base, u32 value);
+// 0x002BB5B4: readiness gate; returns the signed byte at 0x0044E459.
+extern "C" s32 func_002bb5b4(void);
+// 0x002C3AA8: AsdMemLock acquire (thread id + reference count at +4/+8).
+extern "C" void engine_func_002c3aa8(void* lock);
+// 0x002C3A24: AsdMemLock release (decrements the reference count).
+extern "C" void engine_func_002c3a24(void* lock);
+
+extern "C" u32 engine_func_0013a29c(void* state_ptr) {
+    using namespace leaf_0013a29c;
+
+    ChannelRecord* const state = static_cast<ChannelRecord*>(state_ptr);
+
+    // 0x0013A2A8..0x0013A2CC: gate check 1, reset +0x04 and forward +0x08.
+    if (state->gate != 0) {
+        state->value_04 = kUnity;
+        (void)func_002a86e4(kEngineBase, kUnity * state->value_08);
+    }
+
+    // 0x0013A2D0..0x0013A2F0: gate check 2, reset +0x08 and forward +0x04.
+    if (state->gate != 0) {
+        state->value_08 = kUnity;
+        (void)func_002a86e4(kEngineBase, state->value_04 * kUnity);
+    }
+
+    // 0x0013A2F4..0x0013A310: gate check 3, reset +0x0C, mode 0.
+    if (state->gate != 0) {
+        state->value_0c = kUnity;
+        (void)func_002a8674(kEngineBase, 0u, kUnity);
+    }
+
+    // 0x0013A314..0x0013A330: gate check 4, reset +0x10, mode 1.
+    if (state->gate != 0) {
+        state->value_10 = kUnity;
+        (void)func_002a8674(kEngineBase, 1u, kUnity);
+    }
+
+    // 0x0013A334..0x0013A36C: first lock window.
+    engine_func_002c3aa8(state->lock_block);
+    state->word_14 = 0;
+    state->word_1c = 0;
+    (void)func_002a8608(kEngineBase, 0u, static_cast<s32>(state->byte_30));
+    engine_func_002c3a24(state->lock_block);
+
+    // 0x0013A370..0x0013A3A8: second lock window.
+    engine_func_002c3aa8(state->lock_block);
+    state->word_18 = 0;
+    state->word_20 = 0;
+    (void)func_002a8608(kEngineBase, 1u, static_cast<s32>(state->byte_31));
+    engine_func_002c3a24(state->lock_block);
+
+    // 0x0013A3AC..0x0013A3D0: clear the two bytes and forward zero for both
+    // modes of the +0x24 pair.
+    state->byte_24 = 0;
+    (void)func_00147074(kEngineBase, 0u, 0u);
+    state->byte_25 = 0;
+    (void)func_00147074(kEngineBase, 1u, 0u);
+
+    // 0x0013A3D4..0x0013A3F0: 0x8000 to the +0x22 helper, 0x7FFF to +0x1C.
+    state->half_2a = 0x8000u;
+    (void)func_00146f88(kEngineBase, 0x8000u);
+    state->half_28 = 0x7FFFu;
+    (void)func_00147020(kEngineBase, 0x7FFFu);
+
+    // 0x0013A3F4..0x0013A418: one-shot flag when the readiness gate passes.
+    if (func_002bb5b4() != 0) {
+        state->flag_01 = 1;
+        (void)func_00146fd8(kEngineBase, 1u);
+    }
+
+    // 0x0013A41C..0x0013A434: clear the two gain bytes, write halfword 2 and
+    // publish it through the +0x10 helper.
+    state->byte_30 = 0;
+    state->byte_31 = 0;
+    state->half_32 = 2;
+    (void)func_00147128(kEngineBase, 2u);
+
+    // 0x0013A438..0x0013A44C: clear +0x03 and tail-call 0x00146F44(base, 0);
+    // the tail call supplies the visible return value.
+    state->flag_03 = 0;
+    return func_00146f44(kEngineBase, 0u);
 }
+
+// Second entry point inside the same 484-byte ledger span (0x0013A458).
+extern "C" u32 engine_func_0013a458(void* state_ptr, f32 value) {
+    using namespace leaf_0013a29c;
+
+    ChannelRecord* const state = static_cast<ChannelRecord*>(state_ptr);
+    if (state->gate == 0) {
+        // The original neither reads nor writes r0 on this path; its visible
+        // result is therefore the incoming state pointer.
+        return static_cast<u32>(reinterpret_cast<std::uintptr_t>(state_ptr));
+    }
+
+    state->value_04 = value;
+    return func_002a86e4(kEngineBase, value * state->value_08);
+}
+
+// ---------------------------------------------------------------------------
+// 0x0029CCF8 -- status-menu model teardown and status-widget reset.
+//
+// The pinned block reads the status work pointer from g_StatusManager
+// (0x0044E140, work pointer at +0x04) without a null check, so the work area
+// must be live on entry.  Recovered control flow:
+//   * work+0x12DC (u32) == 3: return immediately with r0 = 3, no effects.
+//   * work+0x1E67 (u8, sub-menu state) == 3 or 9: tear down the menu model.
+//       - 0x002A0DD4() returns (*g_ViewWork)->subobject (+0x194).  When it is
+//         nonzero, work+0x1E80 must also be nonzero; the 12-byte record
+//         { u32 work+0x1E84, f32 work+0x1E88 + 1000.0f, f32 work+0x1E8C } is
+//         passed to 0x0029411C(work+0x1E80, &record) and 0x0029BC1C(1) is
+//         called.  Otherwise the same work+0x1E80 is cleaned by 0x00288990,
+//         0x002B8ADC() gates 0x002A7604(0), and manager byte +0x02 gates the
+//         model's vtable slot 1 call (model[0] -> vtable[1], r0 = model).
+//       - A path-specific null model skips the shared disposal below, exactly
+//         like the original branches to 0x0029CDE4.
+//       - Shared: reload work+0x1E80 and, when nonzero, call 0x00288948.
+//   * Always: reset 8 named widgets through 0x002BDAC0/0x002BF030, reset 10
+//     pairs of stride-0x8C list widgets, then reload g_StatusManager::work and
+//     write work+0x10 = 0 and work+0x12DC = 2.  The reload is observable:
+//     helpers may retarget the manager's work pointer.
+//   * r0 is 2 on every path after the reset; the state-3 path returns 3.
+//
+// The two NOPs after 0x00288990 (0x0029CD98/0x0029CD9C) have no effect.
+// Callers in this tree declare the function void; the raw r0 result is kept
+// here because it is the machine-visible contract on the early path.
+// ---------------------------------------------------------------------------
+namespace leaf_0029ccf8 {
+
+constexpr u32 kStatusManager = 0x0044E140u;  // smt4::ui::g_StatusManager
+constexpr u32 kWorkPointer   = 0x04u;        // StatusManager::work
+
+struct StatusManagerHead {
+    u8 ref_count;   // +0x00 (existing StatusManager::ref_count)
+    u8 pad_01;      // +0x01
+    u8 flag_02;     // +0x02: tested before the model's vtable slot 1 call
+    u8 pad_03;      // +0x03
+    u8* work;       // +0x04: status work area
+};
+static_assert(offsetof(StatusManagerHead, flag_02) == 0x02);
+static_assert(offsetof(StatusManagerHead, work) == 0x04);
+
+// 12-byte stack record handed to 0x0029411C.
+struct MenuModelParams {
+    u32 field_1e84;  // work+0x1E84 word; interpretation not established
+    f32 value_1e88;  // work+0x1E88 float, lifted by 1000.0f
+    f32 value_1e8c;  // work+0x1E8C float
+};
+static_assert(sizeof(MenuModelParams) == 12);
+
+constexpr f32 kSubobjectLift = 1000.0f;  // literal 0x447A0000 at 0x0029CED8
+
+constexpr u32 kStateOffset   = 0x12DCu;  // menu state word
+constexpr u32 kSubMenuState  = 0x1E67u;  // sub-menu state byte
+constexpr u32 kModelOffset   = 0x1E80u;  // menu model / entity pointer
+constexpr u32 kParamsOffset  = 0x1E84u;  // start of MenuModelParams source
+
+// Ten stride-0x8C list slots each owning two resettable widgets.
+constexpr u32 kListStride = 0x8Cu;       // 140 bytes
+constexpr u32 kListFirst  = 0x07ECu;
+constexpr u32 kListSecond = 0x0D64u;
+constexpr s32 kListCount  = 10;          // `cmp r4, #0xa; blt`
+
+}  // namespace leaf_0029ccf8
+
+// Direct calls made by script_vm_func_0029ccf8.  The first two are the small
+// view-workspace helpers whose own pinned bodies are:
+//   0x002A0DD4: return *(u32*)(*[0x00447E88] + 0x194)
+//   0x0029BC1C: *(*[0x00447E88] + 0x134) = (u8)value
+extern "C" u32 camp_func_002a0dd4(void);
+extern "C" void ui_func_0029411c(u32 model, const void* params);
+extern "C" void camp_func_0029bc1c(u32 value);
+extern "C" void ui_func_00288990(void* model);
+extern "C" s32 ui_func_002b8adc(void);
+extern "C" void script_vm_func_002a7604(s32 mode);
+extern "C" void camp_func_00288948(void* model);
+extern "C" void* camp_func_002bdac0(void* node, u32 index, u32 selector);
+extern "C" u32 camp_func_002bf030(u8* node, u32 index);
 
 // DECOMP_FUNC(0x0029ccf8, 484)
-// 117 ARM instructions through unconditional pop; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_0029ccf8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d40f0, 0xe24dd00c, 0xe59f71c4, 0xe59f01c4\n"
-        ".word 0xe5975004, 0xe7900005, 0xe3500003, 0x0a00006a\n"
-        ".word 0xe59f01b4, 0xe7d00005, 0xe3500003, 0x13500009\n"
-        ".word 0x1a00002d, 0xeb001028, 0xe3500000, 0x0a000012\n"
-        ".word 0xe2851d7a, 0xe5910000, 0xe3500000, 0x0a000026\n"
-        ".word 0xe2850b07, 0xed9f1a61, 0xed900aa2, 0xe5902284\n"
-        ".word 0xedd00aa3, 0xee300a01, 0xe28d0004, 0xe58d2000\n"
-        ".word 0xec800a02, 0xe5910000, 0xe1a0100d, 0xebffdce8\n"
-        ".word 0xe3a00001, 0xebfffba6, 0xea000013, 0xe2854d7a\n"
-        ".word 0xe5940000, 0xe3500000, 0x0a000013, 0xebffaefd\n"
-        ".word 0xe320f000, 0xe320f000, 0xeb006f4d, 0xe3500000\n"
-        ".word 0x03a00000, 0x0b002a14, 0xe5d70002, 0xe3500000\n"
-        ".word 0x0a000005, 0xe5940000, 0xe3500000, 0x0a000006\n"
-        ".word 0xe5901000, 0xe5911004, 0xe12fff31, 0xe3a00d7a\n"
-        ".word 0xe7900005, 0xe3500000, 0x1bffaed8, 0xe3a02000\n"
-        ".word 0xe3a01005, 0xe2850fe3, 0xeb008332, 0xe2850b01\n"
-        ".word 0xe3a01003, 0xe2800018, 0xeb00888a, 0xe2850b01\n"
-        ".word 0xe3a01003, 0xe28000a4, 0xeb008886, 0xe3a01003\n"
-        ".word 0xe2850e53, 0xeb008883, 0xe2850b01, 0xe3a02000\n"
-        ".word 0xe3a01005, 0xe2800f6f, 0xeb008322, 0xe2850b01\n"
-        ".word 0xe3a02000, 0xe3a01005, 0xe2800f92, 0xeb00831d\n"
-        ".word 0xe2850b01, 0xe3a02000, 0xe3a01005, 0xe2800fb5\n"
-        ".word 0xeb008318, 0xe3a01003, 0xe2850e76, 0xeb008871\n"
-        ".word 0xe3a04000, 0xe3a02000, 0xe0640184, 0xe3a01005\n"
-        ".word 0xe0800100, 0xe0856100, 0xe2860b01, 0xe2800ffb\n"
-        ".word 0xeb00830c, 0xe2860b03, 0xe2800f59, 0xe3a02000\n"
-        ".word 0xe3a01005, 0xeb008307, 0xe2844001, 0xe354000a\n"
-        ".word 0xbaffffef, 0xe5971004, 0xe59f3018, 0xe3a02000\n"
-        ".word 0xe3a00002, 0xe5812010, 0xe7830001, 0xe28dd00c\n"
-        ".word 0xe8bd80f0, 0x0044e140, 0x000012dc, 0x00001e67\n"
-        ".word 0x447a0000\n"
-    );
+extern "C" u32 script_vm_func_0029ccf8(void) {
+    using namespace leaf_0029ccf8;
+
+    const auto* const manager =
+        reinterpret_cast<const StatusManagerHead*>(kStatusManager);
+    u8* const work = manager->work;
+
+    const u32 state = *reinterpret_cast<const u32*>(work + kStateOffset);
+    if (state == 3u) {
+        return 3u;
+    }
+
+    const u8 sub_menu_state = work[kSubMenuState];
+    if (sub_menu_state == 3u || sub_menu_state == 9u) {
+        bool skip_final_dispose = false;
+
+        if (camp_func_002a0dd4() != 0u) {
+            if (*reinterpret_cast<const u32*>(work + kModelOffset) == 0u) {
+                skip_final_dispose = true;
+            } else {
+                MenuModelParams params;
+                params.field_1e84 =
+                    *reinterpret_cast<const u32*>(work + kParamsOffset);
+                params.value_1e88 =
+                    *reinterpret_cast<const f32*>(work + kParamsOffset + 4u)
+                    + kSubobjectLift;
+                params.value_1e8c =
+                    *reinterpret_cast<const f32*>(work + kParamsOffset + 8u);
+                ui_func_0029411c(
+                    *reinterpret_cast<const u32*>(work + kModelOffset),
+                    &params);
+                camp_func_0029bc1c(1u);
+            }
+        } else {
+            if (*reinterpret_cast<const u32*>(work + kModelOffset) == 0u) {
+                skip_final_dispose = true;
+            } else {
+                const u32 model =
+                    *reinterpret_cast<const u32*>(work + kModelOffset);
+                ui_func_00288990(
+                    reinterpret_cast<void*>(static_cast<uintptr_t>(model)));
+
+                if (ui_func_002b8adc() == 0) {
+                    script_vm_func_002a7604(0);
+                }
+
+                if (manager->flag_02 != 0u) {
+                    const u32 live_model =
+                        *reinterpret_cast<const u32*>(work + kModelOffset);
+                    if (live_model == 0u) {
+                        skip_final_dispose = true;
+                    } else {
+                        using VirtualSlot1 = void (*)(void*);
+                        const u32* const vtable =
+                            *reinterpret_cast<const u32* const*>(
+                                static_cast<uintptr_t>(live_model));
+                        const VirtualSlot1 slot1 =
+                            reinterpret_cast<VirtualSlot1>(vtable[1]);
+                        slot1(reinterpret_cast<void*>(
+                            static_cast<uintptr_t>(live_model)));
+                    }
+                }
+            }
+        }
+
+        if (!skip_final_dispose) {
+            const u32 model =
+                *reinterpret_cast<const u32*>(work + kModelOffset);
+            if (model != 0u) {
+                camp_func_00288948(
+                    reinterpret_cast<void*>(static_cast<uintptr_t>(model)));
+            }
+        }
+    }
+
+    camp_func_002bdac0(work + 0x038Cu, 5u, 0u);
+    camp_func_002bf030(work + 0x0418u, 3u);
+    camp_func_002bf030(work + 0x04A4u, 3u);
+    camp_func_002bf030(work + 0x0530u, 3u);
+    camp_func_002bdac0(work + 0x05BCu, 5u, 0u);
+    camp_func_002bdac0(work + 0x0648u, 5u, 0u);
+    camp_func_002bdac0(work + 0x06D4u, 5u, 0u);
+    camp_func_002bf030(work + 0x0760u, 3u);
+
+    for (s32 index = 0; index < kListCount; ++index) {
+        u8* const slot = work + static_cast<u32>(index) * kListStride;
+        camp_func_002bdac0(slot + kListFirst, 5u, 0u);
+        camp_func_002bdac0(slot + kListSecond, 5u, 0u);
+    }
+
+    // The original reloads the manager work pointer here (0x0029CEAC); the
+    // reset helpers are allowed to have retargeted it.
+    u8* const final_work =
+        *reinterpret_cast<u8* const*>(kStatusManager + kWorkPointer);
+    *reinterpret_cast<u32*>(final_work + 0x10u) = 0u;
+    *reinterpret_cast<u32*>(final_work + kStateOffset) = 2u;
+    return 2u;
 }
 
+// ---------------------------------------------------------------------------
+// engine_func_002b5820 -- bounded retry loop around the six-argument
+// `svc #0x32` request at 0x00148210, serialised by the engine object lock.
+//
+// ABI: r0..r3 = arg0, flags, buffer, size; [sp+0x00] = extra; [sp+0x04] is
+// alignment padding the original never reads; [sp+0x08] = the 64-bit timeout
+// in nanoseconds.  The result comes back in r0 only (the prologue also pushes
+// r0-r3, but the epilogue skips those four words).
+//
+//   * Entry compares the timeout with the 64-bit marker words at 0x0044E378
+//     and 0x0044E370.  When it equals either one, no system tick is sampled
+//     and the baseline stays 0.
+//   * Bit 16 of `flags` is latched once; after a non-negative request result
+//     it triggers the follow-up step 0x00147FE0(0).
+//   * Every attempt re-runs the same prologue: if `size > 0x1000` the
+//     close/yield notification 0x002BCE48 runs (it ignores r0);
+//     `buffer == 0 || size == 0` collapses both to 0; then lock 0x002BB6B8,
+//     context = 0x002BB440() ([0x0044E394]), the request
+//     0x00148210(context, arg0, flags, buffer, size, extra), unlock
+//     0x002BB648.
+//   * Non-negative results return immediately and other negative results also
+//     return.  Only 0xC8A0CC02 retries: it returns at once when the timeout
+//     equals [0x0044E378], retries without a clock read when the timeout
+//     equals [0x0044E370], and otherwise gives up once the signed elapsed
+//     value -- bits 32..95 of the signed 64x34 product of the wrapping tick
+//     delta with 0x3BAD34AEE, the same 268,111,856 Hz tick to nanosecond
+//     reduction used by 0x0011B6A8/0x0013B508 -- exceeds it.
+//   * Every retry sleeps 10,000,000 ns through 0x002BB490 and polls again.
+// ---------------------------------------------------------------------------
+// 0x002BB440: loads the engine object word at 0x0044E394.
+extern "C" u32 func_002bb440();
+// 0x00148210: `svc #0x32` request; four register arguments and two stack
+// words (length, extra).  Returns the signed kernel result.
+extern "C" s32 func_00148210(u32 context, u32 arg1, u32 arg2, u32 buffer,
+                             u32 size, u32 extra);
+// 0x00147FE0: follow-up engine step; the original leaves r0 at 0 here.
+extern "C" void engine_func_00147fe0(u32 value);
+// 0x002BCE48: close/yield notification (tail-calls 0x002AD8A8 with 0).  Its
+// r0 is dead on entry: the callee overwrites it with 0 before the tail call,
+// and in the original it is only a caller-saved leftover (flags & 0x10000 on
+// the first pass, the previous callee's return on later passes).
+extern "C" void engine_func_002bce48();
+// 0x002BB6B8 (lock), 0x002BB648 (unlock) and 0x002BB490 (sleep, 64-bit value
+// in lo/hi) are declared earlier in this translation unit.
+
+namespace engine_002b5820 {
+constexpr u32 kSecondaryMarkerAddress = 0x0044E378u;  // one 64-bit ldrd
+constexpr u32 kPrimaryMarkerAddress = 0x0044E370u;    // ldrd / two u32 loads
+constexpr u32 kRetryCode = 0xC8A0CC02u;
+constexpr u32 kMaximumSize = 0x1000u;
+constexpr u64 kTickNanosecondsMagic = 0x3BAD34AEEull;  // 3 << 32 | 0xBAD34AEE
+constexpr u32 kRetrySleepNanoseconds = 10000000u;      // 10 * 1,000,000 ns
+
+// The entry comparisons are one 64-bit load each.
+inline u64 LoadMarkerWord(u32 address) {
+    return *reinterpret_cast<const u64*>(static_cast<uintptr_t>(address));
+}
+
+// The retry path re-reads 0x0044E370 as two independent 32-bit words.
+inline u64 LoadMarkerPair(u32 address) {
+    const u32 low = *reinterpret_cast<const u32*>(static_cast<uintptr_t>(address));
+    const u32 high =
+        *reinterpret_cast<const u32*>(static_cast<uintptr_t>(address + 4));
+    return (static_cast<u64>(high) << 32) | low;
+}
+
+// `svc #0x28` returns the 64-bit 268,111,856 Hz system tick in r0:r1.
+inline u64 ReadSystemTick() {
+    register u32 low asm("r0");
+    register u32 high asm("r1");
+    asm volatile("svc #0x28" : "=r"(low), "=r"(high));
+    return (static_cast<u64>(high) << 32) | low;
+}
+
+// Bits 32..95 of the signed 64x34 product (tick * 0x3BAD34AEE): the same
+// 268,111,856 Hz tick reduction 0x0011B6A8 and 0x0013B508 use.  ARMv6K has no
+// 128-bit integer type, so the 128-bit product is rebuilt from the 32-bit
+// partial products.
+inline u64 MultiplyHighUnsigned(u64 a, u64 b) {
+    const u64 a_low = static_cast<u32>(a);
+    const u64 a_high = a >> 32;
+    const u64 b_low = static_cast<u32>(b);
+    const u64 b_high = b >> 32;
+    const u64 low_low = a_low * b_low;
+    const u64 low_high = a_low * b_high;
+    const u64 high_low = a_high * b_low;
+    const u64 high_high = a_high * b_high;
+    const u64 middle = (low_low >> 32) + static_cast<u32>(low_high) +
+                       static_cast<u32>(high_low);
+    return high_high + (low_high >> 32) + (high_low >> 32) + (middle >> 32);
+}
+
+inline u64 MultiplyHighSigned(u64 a, u64 b) {
+    u64 high = MultiplyHighUnsigned(a, b);
+    if (static_cast<s64>(a) < 0) {
+        high -= b;
+    }
+    if (static_cast<s64>(b) < 0) {
+        high -= a;
+    }
+    return high;
+}
+
+inline u64 TickToNanoseconds(u64 tick) {
+    return (tick * kTickNanosecondsMagic >> 32) +
+           (MultiplyHighSigned(tick, kTickNanosecondsMagic) << 32);
+}
+}  // namespace engine_002b5820
+
 // DECOMP_FUNC(0x002b5820, 484)
-// 116 ARM instructions through unconditional pop; 20 trailing data bytes.
-extern "C" __attribute__((naked)) void engine_func_002b5820() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4fff, 0xe24dd01c, 0xe1a06001, 0xe1a07000\n"
-        ".word 0xe1a08003, 0xe59f41b4, 0xe1cd05d8, 0xe59d9050\n"
-        ".word 0xe2445008, 0xe1cd00f8, 0xe1c420d0, 0xe0222000\n"
-        ".word 0xe0233001, 0xe1922003, 0x0a000009, 0xe1c520d0\n"
-        ".word 0xe0200002, 0xe0211003, 0xe1900001, 0x0a000004\n"
-        ".word 0xef000028, 0xe1cd01f0, 0xe2060801, 0xe1a0a820\n"
-        ".word 0xea000002, 0xe3a00000, 0xe1a01000, 0xeafffff8\n"
-        ".word 0xe59d5024, 0xe3580a01, 0xe1a04008, 0x8b001d69\n"
-        ".word 0xe3550000, 0x13540000, 0x03a05000, 0x01a04005\n"
-        ".word 0xeb001780, 0xe320f000, 0xe320f000, 0xeb0016df\n"
-        ".word 0xe1a03005, 0xe1a02006, 0xe1a01007, 0xe88d0210\n"
-        ".word 0xebfa4a4e, 0xe1a04000, 0xe2100102, 0x4a000001\n"
-        ".word 0xe35a0000, 0x1bfa49bd, 0xe320f000, 0xeb001755\n"
-        ".word 0xe2140102, 0xe58d4000, 0x5a000039, 0xe59f00f0\n"
-        ".word 0xe1540000, 0x1a000036, 0xe59f00e0, 0xe1c020d0\n"
-        ".word 0xe1cd00d8, 0xe0222000, 0xe0233001, 0xe1922003\n"
-        ".word 0x0a00002f, 0xe59f20cc, 0xe5923000, 0xe5922004\n"
-        ".word 0xe0233000, 0xe0210002, 0xe1900003, 0x0a00001d\n"
-        ".word 0xef000028, 0xe1a02000, 0xe28d4010, 0xe1a00001\n"
-        ".word 0xe894000a, 0xe3a0b000, 0xe58db004, 0xe0521001\n"
-        ".word 0xe0c00003, 0xe59f3090, 0xe3a02003, 0xe58db018\n"
-        ".word 0xe1a0400b, 0xe08c5391, 0xe08e5290, 0xe59de018\n"
-        ".word 0xe09cc004, 0xe1a0bfc0, 0xe0a5500e, 0xe08e4390\n"
-        ".word 0xe023e39b, 0xe59db004, 0xe0203b90, 0xe0a04192\n"
-        ".word 0xe1cd20d8, 0xe094100c, 0xe0a00005, 0xe0521001\n"
-        ".word 0xe0d30000, 0xba00000a, 0xe59fc040, 0xe3a0100a\n"
-        ".word 0xe3a03000, 0xe1a02fc1, 0xe0840c91, 0xe0224c92\n"
-        ".word 0xe0212391, 0xeb0016ad, 0xe320f000, 0xe320f000\n"
-        ".word 0xeaffffaa, 0xe59d0000, 0xe28dd02c, 0xe8bd8ff0\n"
-        ".word 0x0044e378, 0xc8a0cc02, 0x0044e370, 0xbad34aee\n"
-        ".word 0x000f4240\n"
-    );
+extern "C" u32 engine_func_002b5820(u32 arg0, u32 flags, u32 buffer, u32 size,
+                                    u32 extra, u64 timeout_nanoseconds) {
+    using namespace engine_002b5820;
+
+    // 0x002B5834..0x002B588C: marker equality suppresses the tick snapshot.
+    u64 tick_baseline = 0;
+    if (timeout_nanoseconds != LoadMarkerWord(kSecondaryMarkerAddress) &&
+        timeout_nanoseconds != LoadMarkerWord(kPrimaryMarkerAddress)) {
+        tick_baseline = ReadSystemTick();
+    }
+
+    // `and r0, flags, #0x10000; lsr sl, r0, #16` -- latched once.
+    const bool notify_after_success = ((flags >> 16) & 1u) != 0;
+
+    for (;;) {
+        // 0x002B5890..0x002B58AC: size guard and the buffer/length gate.
+        u32 length = size;
+        if (size > kMaximumSize) {
+            engine_func_002bce48();
+        }
+        u32 data = buffer;
+        if (data == 0 || length == 0) {
+            data = 0;
+            length = 0;
+        }
+
+        // 0x002B58B0..0x002B58EC: lock, query, request, unlock.
+        engine_func_002bb6b8();
+        const u32 context = func_002bb440();
+        u32 result = static_cast<u32>(
+            func_00148210(context, arg0, flags, data, length, extra));
+        if ((result & 0x80000000u) == 0 && notify_after_success) {
+            engine_func_00147fe0(0);
+        }
+        engine_func_002bb648();
+
+        // 0x002B58F0..0x002B5904.
+        if ((result & 0x80000000u) == 0) {
+            return result;
+        }
+        if (result != kRetryCode) {
+            return result;
+        }
+
+        // 0x002B5908..0x002B59B4.
+        if (timeout_nanoseconds == LoadMarkerWord(kSecondaryMarkerAddress)) {
+            return result;
+        }
+        if (timeout_nanoseconds != LoadMarkerPair(kPrimaryMarkerAddress)) {
+            const u64 elapsed_nanoseconds =
+                TickToNanoseconds(ReadSystemTick() - tick_baseline);
+            if (static_cast<s64>(timeout_nanoseconds) <
+                static_cast<s64>(elapsed_nanoseconds)) {
+                return result;
+            }
+        }
+
+        // 0x002B59B8..0x002B59E0: 10 ms, then poll again.
+        camp_func_002bb490(kRetrySleepNanoseconds, 0);
+    }
 }
 
 // DECOMP_FUNC(0x003821e4, 484)
@@ -9907,84 +14031,263 @@ extern "C" __attribute__((naked)) void func_0014e804() {
     );
 }
 
-// DECOMP_FUNC(0x0020d7b8, 500)
-// 121 ARM instructions through unconditional pop; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_0020d7b8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d5ff0, 0xe59f81d8, 0xed2d8b02, 0xe5980000\n"
-        ".word 0xe1d000bc, 0xe3500016, 0x1a00006f, 0xebff552e\n"
-        ".word 0xe3a06000, 0xe59fb1c0, 0xe3a0a001, 0xed9f8a6d\n"
-        ".word 0xe1a09006, 0xeddf8a6d, 0xea000003, 0xe3560000\n"
-        ".word 0x13a07003, 0x13a04000, 0x1a000004, 0xe3a07009\n"
-        ".word 0xe3a04000, 0xea000012, 0xe3560000, 0x0a000010\n"
-        ".word 0xe5980000, 0xe0841084, 0xe0811184, 0xe0800101\n"
-        ".word 0xe2805a01, 0xe2855e2a, 0xe5d50000, 0xe3500000\n"
-        ".word 0x0a00004f, 0xe5db0022, 0xe3500000, 0x0a000016\n"
-        ".word 0xe5950020, 0xe5901000, 0xe3110002, 0x0a000007\n"
-        ".word 0xea00000f, 0xe5980000, 0xe0841084, 0xe0811184\n"
-        ".word 0xe0800101, 0xe2805a01, 0xe2855f45, 0xeaffffed\n"
-        ".word 0xe3811002, 0xe5801000, 0xe5900008, 0xeeb00a48\n"
-        ".word 0xe590002c, 0xe5c091f6, 0xe5950020, 0xe5900008\n"
-        ".word 0xeb023945, 0xe5c5a001, 0xea000035, 0xe5d50001\n"
-        ".word 0xe3500000, 0x0a000032, 0xe5d50002, 0xe3500000\n"
-        ".word 0xe5950020, 0xe5901000, 0xe2012002, 0x0a00000a\n"
-        ".word 0xe3520000, 0x0a000013, 0xe3c11002, 0xe5801000\n"
-        ".word 0xe5900008, 0xeeb00a68, 0xe590002c, 0xe5c0a1f6\n"
-        ".word 0xe5950020, 0xe5900008, 0xea000009, 0xe3520000\n"
-        ".word 0x1a000008, 0xe3811002, 0xe5801000, 0xe5900008\n"
-        ".word 0xeeb00a48, 0xe590002c, 0xe5c091f6, 0xe5950020\n"
-        ".word 0xe5900008, 0xeb023924, 0xe5950020, 0xe2852004\n"
-        ".word 0xe3a01000, 0xe5900008, 0xeb01fbdc, 0xeeb00a48\n"
-        ".word 0xe5950020, 0xedd50a04, 0xe3a01000, 0xe5900008\n"
-        ".word 0xeeb01a40, 0xeb01fbcb, 0xe5950020, 0xe5900008\n"
-        ".word 0xe5900038, 0xe5951014, 0xe1500001, 0x0a000003\n"
-        ".word 0xe5950020, 0xeeb00a48, 0xe5900008, 0xeb026036\n"
-        ".word 0xe5c59001, 0xe2844001, 0xe1540007, 0xbaffffa1\n"
-        ".word 0xe2866001, 0xe3560002, 0xbaffff97, 0xecbd8b02\n"
-        ".word 0xe8bd9ff0, 0x00447e10, 0x00000000, 0x0049f91c\n"
-        ".word 0x3f800000\n"
-    );
+namespace func_20d7b8 {
+// *(0x00447E10) is the VM object pointer; 0x0049F91C is the shared instance
+// block whose byte +0x22 selects the "instance active" path.
+constexpr u32 kSlotTablePointer = 0x00447E10u;
+constexpr u32 kInstance = 0x0049F91Cu;
+constexpr u32 kInstanceActiveOffset = 0x22u;
+constexpr u16 kActiveMode = 0x16u;
+constexpr u32 kHiddenFlag = 2u;
+
+// slot+0x20 -> node, node+8 -> sub-node. Re-evaluated at every use so that a
+// helper call which rewrites either pointer is observed by the next access.
+inline u8* sub_of(u8* slot) {
+    u8* const node = *reinterpret_cast<u8**>(slot + 0x20);
+    return *reinterpret_cast<u8**>(node + 8);
 }
 
+inline func_275ca0::ModelBackend* backend_of(u8* slot) {
+    return reinterpret_cast<func_275ca0::ModelBackend*>(sub_of(slot));
+}
+}  // namespace func_20d7b8
+
+// Direct calls made by script_vm_func_0020d7b8. All return void.
+// 0x001e2c94 takes no arguments (it only reads its own globals); the original
+// arrives with r0 = 0x16 and the caller's r1, which are not part of the contract.
+extern "C" void script_vm_func_001e2c94();
+// ui_func_0029bdb4(backend, volume) is declared above for func_275ca0 and is
+// reused here: the slot's sub-node is the same func_275ca0::ModelBackend
+// object (word at +0x2C is the visual node).
+// (sub, 0, vec) - copies three words from `vec` into sub->[0x2C].
+extern "C" void engine_func_0028c8a8(void* sub, u32 unused, const void* vec);
+// (sub, 0, x, y, z) - sets the sub-node position/scale triple.
+extern "C" void engine_func_0028c880(void* sub, u32 unused, f32 x, f32 y, f32 z);
+// (model, index, value) - sets the animation/pose index on the sub-node.
+extern "C" void engine_func_002a5a54(void* model, s32 index, f32 value);
+
+// DECOMP_FUNC(0x0020d7b8, 500)
+//
+// Per-frame update of the nine "primary" and three "secondary" script-model
+// slots owned by the VM object at *(0x00447E10). Runs only while the VM mode
+// word at object+0x0C is 0x16. Slot layout (44 bytes each):
+//   +0x00 active byte     +0x01 pending-update byte  +0x02 direction byte
+//   +0x04 transform vector (3 words)   +0x10 float   +0x14 model index word
+//   +0x20 model/node pointer (node+0 = flags word, node+8 = sub pointer).
+// The sub pointer's word at +0x2C points at a visual node whose byte +0x1F6 is
+// the visibility flag, and the sub pointer itself has a word at +0x38.
+//
+// 0x0049F91C+0x22 is the shared "instance active" byte: when set, every active
+// slot is made visible with volume 0.0; otherwise a slot marked pending is
+// toggled according to its direction byte, then its transform, its float and
+// its pose index are pushed to the sub-node before the pending flag clears.
+extern "C" void script_vm_func_0020d7b8() {
+    namespace slots = func_20d7b8;
+
+    u8* const* const slot_table =
+        reinterpret_cast<u8* const*>(slots::kSlotTablePointer);
+    const u8* const instance = reinterpret_cast<const u8*>(slots::kInstance);
+    u8* const base = *slot_table;
+
+    if (*reinterpret_cast<const u16*>(base + 0x0C) != slots::kActiveMode) {
+        return;
+    }
+
+    script_vm_func_001e2c94();
+
+    for (s32 group = 0; group < 2; ++group) {
+        const s32 slot_count = (group == 0) ? 9 : 3;
+        const u32 slot_offset = (group == 0) ? 0x1114u : 0x12A0u;
+        for (s32 i = 0; i < slot_count; ++i) {
+            // The original recomputes the table pointer and the 44-byte stride
+            // on every iteration (base + i*44 + offset).
+            u8* const slot = *slot_table + static_cast<u32>(i) * 44u + slot_offset;
+
+            if (slot[0] == 0u) {
+                continue;
+            }
+
+            if (instance[slots::kInstanceActiveOffset] != 0u) {
+                u32* const node = *reinterpret_cast<u32* const*>(slot + 0x20);
+                if ((*node & slots::kHiddenFlag) == 0u) {
+                    *node |= slots::kHiddenFlag;
+                    u8* const sub = *reinterpret_cast<u8**>(node + 2);
+                    (*reinterpret_cast<u8**>(sub + 0x2C))[0x1F6] = 0u;
+                    ui_func_0029bdb4(slots::backend_of(slot), 0.0f);
+                }
+                slot[1] = 1u;
+                continue;
+            }
+
+            if (slot[1] == 0u) {
+                continue;
+            }
+
+            u32* const node = *reinterpret_cast<u32* const*>(slot + 0x20);
+            const u32 flags = *node;
+            if (slot[2] != 0u) {
+                if ((flags & slots::kHiddenFlag) != 0u) {
+                    *node = flags & ~slots::kHiddenFlag;
+                    u8* const sub = *reinterpret_cast<u8**>(node + 2);
+                    (*reinterpret_cast<u8**>(sub + 0x2C))[0x1F6] = 1u;
+                    ui_func_0029bdb4(slots::backend_of(slot), 1.0f);
+                }
+            } else if ((flags & slots::kHiddenFlag) == 0u) {
+                *node = flags | slots::kHiddenFlag;
+                u8* const sub = *reinterpret_cast<u8**>(node + 2);
+                (*reinterpret_cast<u8**>(sub + 0x2C))[0x1F6] = 0u;
+                ui_func_0029bdb4(slots::backend_of(slot), 0.0f);
+            }
+
+            // The node pointer is re-read from the slot before every call: the
+            // helper calls are unconstrained and may rewrite it.
+            engine_func_0028c8a8(slots::sub_of(slot), 0u, slot + 4);
+            engine_func_0028c880(slots::sub_of(slot), 0u, 0.0f,
+                                 *reinterpret_cast<const f32*>(slot + 0x10),
+                                 0.0f);
+            if (*reinterpret_cast<const u32*>(slots::sub_of(slot) + 0x38) !=
+                *reinterpret_cast<const u32*>(slot + 0x14)) {
+                engine_func_002a5a54(
+                    slots::sub_of(slot),
+                    static_cast<s32>(
+                        *reinterpret_cast<const u32*>(slot + 0x14)),
+                    0.0f);
+            }
+            slot[1] = 0u;
+        }
+    }
+}
+
+namespace func_292c7c {
+// Word at 0x00407FC0 is the base of a 256-entry table, four 32-bit floats per
+// entry (16 bytes). The original loads each entry's f0/f1 and f2/f3 as two
+// 8-byte vectors and interpolates f0/f1 by the fractional part of the index.
+constexpr u32 kTableAddress = 0x00407FC0u;
+// Constant 0x47800000 in the literal pool: 65536.0f. It is both the reduction
+// period and (as a bit pattern) the integer loop bound.
+constexpr f32 kPeriod = 65536.0f;
+constexpr s32 kPeriodBits = 0x47800000;
+
+struct TableEntry {
+    f32 f0;
+    f32 f1;
+    f32 f2;
+    f32 f3;
+};
+
+inline u32 bits_of(f32 value) {
+    u32 bits;
+    __builtin_memcpy(&bits, &value, sizeof(bits));
+    return bits;
+}
+
+// vabs.f32 followed by repeated vsub.f32 of 65536.0 while the absolute value's
+// bit pattern is at least 0x47800000 when compared as a signed word. For the
+// finite non-negative inputs the absolute value can produce, the signed and
+// unsigned comparisons agree. The original loops forever on +infinity/NaN, so
+// those inputs are outside the recovered domain.
+inline f32 abs_reduced(f32 value) {
+    f32 reduced = __builtin_fabsf(value);
+    while (static_cast<s32>(bits_of(reduced)) >= kPeriodBits) {
+        reduced -= kPeriod;
+    }
+    return reduced;
+}
+
+// vmla.f32 f0 + fraction * f2 (multiply-accumulate on the target VFP).
+inline f32 lerp(f32 base, f32 fraction, f32 delta) {
+    return base + fraction * delta;
+}
+}  // namespace func_292c7c
+
 // DECOMP_FUNC(0x00292c7c, 500)
-// 121 ARM instructions through unconditional bx; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void battle_func_00292c7c() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xeddf1a77, 0xe92d03f0, 0xeeb40ae1, 0xe59f21d4\n"
-        ".word 0xeef1fa10, 0xeeb00ac0, 0xeef40ae1, 0x33a03001\n"
-        ".word 0x23a03000, 0xee105a10, 0xeef1fa10, 0xeef00ae0\n"
-        ".word 0xeeb41ae1, 0x33a0c001, 0x23a0c000, 0xeef1fa10\n"
-        ".word 0xeeb01ac1, 0xeddf1a68, 0x33a04001, 0x23a04000\n"
-        ".word 0xe1550002, 0xba000003, 0xee300a61, 0xee105a10\n"
-        ".word 0xe1550002, 0xaafffffb, 0xee105a90, 0xe1550002\n"
-        ".word 0xba000003, 0xee700ae1, 0xee105a90, 0xe1550002\n"
-        ".word 0xaafffffb, 0xee115a10, 0xe1550002, 0xba000003\n"
-        ".word 0xee311a61, 0xee115a10, 0xe1550002, 0xaafffffb\n"
-        ".word 0xeefc1ac0, 0xe3530000, 0xee112a90, 0xeefc1ae0\n"
-        ".word 0xe6ff2072, 0xe20270ff, 0xee115a90, 0xeefc1ac1\n"
-        ".word 0xe6ff5075, 0xe20580ff, 0xee116a90, 0xee012a90\n"
-        ".word 0xe59f2118, 0xe6ff6076, 0xe20690ff, 0xeeb82a61\n"
-        ".word 0xee015a90, 0xe0825207, 0xedd53a01, 0xeef82a61\n"
-        ".word 0xee016a90, 0xe0826208, 0xee302a42, 0xe0822209\n"
-        ".word 0xed960a00, 0xed924a01, 0xeef81a61, 0xee702ae2\n"
-        ".word 0xedd20a00, 0xe2822008, 0xecd26a02, 0xe2802024\n"
-        ".word 0xee313a61, 0xed951a00, 0xe2855008, 0xedd61a01\n"
-        ".word 0xe2866008, 0xecd54a02, 0xecd65a02, 0xee021a24\n"
-        ".word 0xee430a26, 0xee423a05, 0xee020aa5, 0xee034a07\n"
-        ".word 0xee421a86, 0x1eb11a41, 0xe35c0000, 0x1eb10a40\n"
-        ".word 0xe3540000, 0x1ef10a60, 0xee213a04, 0xee232a84\n"
-        ".word 0xee244a21, 0xeef12a40, 0xe3510000, 0xee635aa0\n"
-        ".word 0xee215a20, 0xee600aa1, 0xedc02a08, 0xee211a21\n"
-        ".word 0xee631aa1, 0xed804a00, 0xeef02a65, 0xeef04a45\n"
-        ".word 0xedc00a04, 0xee532a00, 0xee153a80, 0xee424a00\n"
-        ".word 0xee052a00, 0xedc02a01, 0xed803a06, 0xedc04a02\n"
-        ".word 0xed802a05, 0xec821a02, 0x0a000003, 0xe3a01000\n"
-        ".word 0xe580100c, 0xe580101c, 0xe580102c, 0xe8bd03f0\n"
-        ".word 0xe12fff1e, 0x00000000, 0x47800000, 0x47800000\n"
-        ".word 0x00407fc0\n"
-    );
+//
+// Builds a 3x3 row-major matrix (three 4-word rows) in the buffer at r0 from
+// three signed angles in s0/s1/s2. Each angle is taken absolute, reduced modulo
+// 65536.0f by repeated subtraction, split into an 8-bit table index and a
+// fractional part, and interpolated through the four-float table at 0x00407FC0.
+// The original sign of each angle negates its own interpolated pair before the
+// final matrix products. When r1 is non-zero the three padding words at
+// +0x0C, +0x1C and +0x2C are zeroed; otherwise they are left untouched.
+extern "C" void battle_func_00292c7c(void* matrix, u32 clear_padding, f32 angle0,
+                                    f32 angle1, f32 angle2) {
+    using namespace func_292c7c;
+
+    f32 const x = abs_reduced(angle0);
+    f32 const y = abs_reduced(angle1);
+    f32 const z = abs_reduced(angle2);
+
+    // vcmpe.f32 sN, #0.0 before vabs; the sign flags are consumed after the
+    // absolute value is taken. NaN compares false here, like the original.
+    bool const negative_x = angle0 < 0.0f;
+    bool const negative_y = angle1 < 0.0f;
+    bool const negative_z = angle2 < 0.0f;
+
+    // vcvt.u32.f32 truncates; uxth keeps the low 16 bits for the fraction and
+    // the low 8 bits select the table entry.
+    u32 const int_x = static_cast<u32>(x);
+    u32 const int_y = static_cast<u32>(y);
+    u32 const int_z = static_cast<u32>(z);
+    u8 const index_x = static_cast<u8>(int_x);
+    u8 const index_y = static_cast<u8>(int_y);
+    u8 const index_z = static_cast<u8>(int_z);
+    f32 const frac_x = x - static_cast<f32>(int_x & 0xFFFFu);
+    f32 const frac_y = y - static_cast<f32>(int_y & 0xFFFFu);
+    f32 const frac_z = z - static_cast<f32>(int_z & 0xFFFFu);
+
+    TableEntry const* const table =
+        reinterpret_cast<TableEntry const*>(kTableAddress);
+    TableEntry const& ex = table[index_x];
+    TableEntry const& ey = table[index_y];
+    TableEntry const& ez = table[index_z];
+
+    f32 a = lerp(ex.f0, frac_x, ex.f2);
+    f32 b = lerp(ex.f1, frac_x, ex.f3);
+    f32 c = lerp(ey.f0, frac_y, ey.f2);
+    f32 d = lerp(ey.f1, frac_y, ey.f3);
+    f32 e = lerp(ez.f0, frac_z, ez.f2);
+    f32 f = lerp(ez.f1, frac_z, ez.f3);
+
+    // vnegne.f32: each pair is negated by its own angle's original sign.
+    if (negative_x) {
+        a = -a;
+    }
+    if (negative_y) {
+        c = -c;
+    }
+    if (negative_z) {
+        e = -e;
+    }
+
+    f32* const out = static_cast<f32*>(matrix);
+
+    // Products the original forms as standalone vmul.f32 before the
+    // multiply-accumulate stage (each stays rounded separately).
+    f32 const af = a * f;
+    f32 const bf = b * f;
+    f32 const fd = f * d;
+    f32 const be = b * e;
+    f32 const ae = a * e;
+    f32 const ed = e * d;
+    f32 const ad = a * d;
+    f32 const bd = b * d;
+
+    out[8] = -c;                // +0x20
+    out[0] = fd;                // +0x00
+    // VNMLS Sd, Sn, Sm computes Sn*Sm - Sd (negated multiply-subtract).
+    out[1] = af * c - be;       // +0x04  vnmls
+    out[6] = be * c - af;       // +0x18  vnmls
+    out[2] = ae + bf * c;       // +0x08  vmla
+    out[5] = bf + ae * c;       // +0x14  vmla
+    out[4] = ed;                // +0x10
+    out[9] = ad;                // +0x24
+    out[10] = bd;               // +0x28
+
+    if (clear_padding != 0u) {
+        out[3] = 0.0f;   // +0x0C
+        out[7] = 0.0f;   // +0x1C
+        out[11] = 0.0f;  // +0x2C
+    }
 }
 
 // DECOMP_FUNC(0x0036eaf4, 500)

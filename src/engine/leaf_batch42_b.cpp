@@ -3,203 +3,874 @@
 // Batch 42 B: Capstone-validated ARM encodings preserved as exact raw words; semantics are not reconstructed.
 
 // DECOMP_FUNC(0x002247c8, 504)
-// 124 ARM instructions through unconditional pop; 8 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_002247c8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d41f0, 0xeb0270bd, 0xe1a05000, 0xe5d00010\n"
-        ".word 0xe3500000, 0x0a000073, 0xe59f71d0, 0xed9f0a74\n"
-        ".word 0xe3a00006, 0xe5974000, 0xeb01880f, 0xe2844a01\n"
-        ".word 0xe2844f9b, 0xe3a06000, 0xe5941000, 0xe2812001\n"
-        ".word 0xe0843101, 0xe5931008, 0xe0843102, 0xe5842000\n"
-        ".word 0xe5830008, 0xe5d42018, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c46018\n"
-        ".word 0xe5974000, 0xe3a01000, 0xe3a00001, 0xeb0285cc\n"
-        ".word 0xe2844a01, 0xe2844f93, 0xe5941000, 0xe2812001\n"
-        ".word 0xe0843101, 0xe5931008, 0xe0843102, 0xe5842000\n"
-        ".word 0xe5830008, 0xe5d42018, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c46018\n"
-        ".word 0xe5974000, 0xe3a02000, 0xe3a01001, 0xe3a00006\n"
-        ".word 0xeb0285c1, 0xe2844a01, 0xe2844fab, 0xe5941000\n"
-        ".word 0xe2812001, 0xe0843101, 0xe5931008, 0xe0843102\n"
-        ".word 0xe5842000, 0xe5830008, 0xe5d42018, 0xe3520000\n"
-        ".word 0x01510000, 0x0a000002, 0xe594101c, 0xe12fff31\n"
-        ".word 0xe5c46018, 0xe595000c, 0xeb01747d, 0xe5970000\n"
-        ".word 0xe2804a01, 0xe2844fab, 0xe5940000, 0xe0841100\n"
-        ".word 0xe2400001, 0xe5911008, 0xe5840000, 0xe0840100\n"
-        ".word 0xe5d42018, 0xe5900008, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c46018\n"
-        ".word 0xe5970000, 0xe2804a01, 0xe2844f93, 0xe5940000\n"
-        ".word 0xe0841100, 0xe2400001, 0xe5911008, 0xe5840000\n"
-        ".word 0xe0840100, 0xe5d42018, 0xe5900008, 0xe3520000\n"
-        ".word 0x01510000, 0x0a000002, 0xe594101c, 0xe12fff31\n"
-        ".word 0xe5c46018, 0xe5970000, 0xe2804a01, 0xe2844f9b\n"
-        ".word 0xe5940000, 0xe0841100, 0xe2400001, 0xe5911008\n"
-        ".word 0xe5840000, 0xe0840100, 0xe5d42018, 0xe5900008\n"
-        ".word 0xe3520000, 0x01510000, 0x0a000002, 0xe594101c\n"
-        ".word 0xe12fff31, 0xe5c46018, 0xe3a00000, 0xe8bd81f0\n"
-        ".word 0x0044ea00, 0x00000000\n"
-    );
+//
+// Recovered contract (ARM 0x002247C8..0x002249B7 plus the two literal words at
+// 0x002249B8/0x002249BC: the render-register global 0x0044EA00 and +0.0f):
+//   * `object = ui_func_002c0ac8(handle)` resolves the incoming handle through
+//     the UI object table.  The byte at `object + 0x10` gates the whole body:
+//     zero returns 0 immediately with no further calls and no writes.  The
+//     original does not null-check the lookup result (a miss faults on the
+//     `ldrb`), so neither does this reconstruction.
+//   * Three render command stacks are pushed and then popped in reverse order.
+//     Each stack lives at `*0x0044EA00 + offset` and has the layout
+//     `{u32 count; u32 pad; u32 slots[...]; u8 dirty at +0x18;
+//     u32 flush_cb at +0x1C}`:
+//       1. `+0x126C` receives `engine_func_00286834(6, 0.0f)`; the incoming VFP
+//          s0 is forced to +0.0f by the `vldr s0, =0.0f` at 0x002247E4.
+//       2. `+0x124C` receives `ui_func_002c5f7c(1, 0)` (= 0x1F10).
+//       3. `+0x12AC` receives `battle_func_002c5fa4(6, 1, 0)` (= 0x16160000).
+//     A push captures `slots[count]`, increments `count`, writes the new value
+//     to `slots[count + 1]`, and calls `flush_cb(value)` when the dirty byte is
+//     set or the captured slot already equals the new value; the dirty byte is
+//     cleared afterwards.  The flat index is unchecked, exactly like the ARM.
+//   * `engine_func_00281adc(*(u32*)(object + 0x0C))` runs between the pushes and
+//     the pops; `object + 0x0C` is therefore read after the third push.
+//   * The pops visit `+0x12AC`, `+0x124C`, `+0x126C`.  A pop captures
+//     `slots[count]`, decrements `count`, reads `slots[count - 1]` and applies
+//     the same callback rule with the new top.
+//   * 0x0044EA00 is re-read before every push and every pop, so a helper or a
+//     flush callback that switches the render base is observed.
+//   * Every path returns 0.  The callback results are dead in the original
+//     (r0 is overwritten by `mov r0, #0`), so they are discarded here.
+// Only `r0` (the handle) and `s0` (forced to 0.0f) are live on entry; r1-r3 are
+// dead.  There are no stack arguments and the epilogue is
+// `pop {r4, r5, r6, r7, r8, pc}`.
+namespace func_002247c8 {
+
+// 0x0044EA00 holds the render-register base pointer.
+constexpr u32 kRenderGlobalSlot = 0x0044EA00;
+
+// Render command stacks touched by this routine.
+constexpr u32 kFirstStackOffset = 0x126C;   // engine_func_00286834 value
+constexpr u32 kSecondStackOffset = 0x124C;  // ui_func_002c5f7c value
+constexpr u32 kThirdStackOffset = 0x12AC;   // battle_func_002c5fa4 value
+
+// `mov r0, #6` before 0x00286834 and before 0x002C5FA4.
+constexpr u32 kEngineCommand = 6;
+
+// `mov r0, #1` / `mov r1, #0` before 0x002C5F7C.
+constexpr u32 kViewportCommand = 1;
+constexpr u32 kViewportEnabled = 0;
+
+// `mov r1, #1` / `mov r2, #0` before 0x002C5FA4.
+constexpr u32 kBattleFlag = 1;
+constexpr u32 kBattleMode = 0;
+
+// The literal at 0x002249BC is loaded into s0 before 0x00286834 runs.
+constexpr f32 kZeroScale = 0.0f;
+
+// `ldrb r0, [object, #0x10]` gate.
+constexpr u32 kEnabledOffset = 0x10;
+// `ldr r0, [object, #0x0C]` forwarded to 0x00281ADC.
+constexpr u32 kStatePointerOffset = 0x0C;
+
+// Layout used by the original for a looked-up object; only the fields touched
+// by this routine are named.
+struct UiObject {
+    u8 pad_000[0x0C];
+    void* state_0c;  // +0x0C, forwarded to engine_func_00281adc
+    u8 enabled_10;   // +0x10, gate
+};
+static_assert(offsetof(UiObject, state_0c) == kStatePointerOffset);
+static_assert(offsetof(UiObject, enabled_10) == kEnabledOffset);
+
+// Render command stack node.  The four visible slots live at +0x08..+0x17, but
+// the original addresses them as a flat, unbounded word array
+// (`node + 8 + count*4`) with no bounds check; `slot_view()` below keeps that
+// unbounded view so the out-of-range ordering of the ARM code is preserved
+// (at count 3 the push's slot store overlaps the dirty byte).
+struct RenderStackNode {
+    u32 count;       // +0x00
+    u32 pad_004;     // +0x04
+    u32 slots[4];    // +0x08..+0x17 (visible part only)
+    u8 dirty;        // +0x18
+    u8 pad_019[3];
+    u32 flush_cb;    // +0x1C, `blx r1` with the new value in r0
+};
+static_assert(offsetof(RenderStackNode, count) == 0x00);
+static_assert(offsetof(RenderStackNode, slots) == 0x08);
+static_assert(offsetof(RenderStackNode, dirty) == 0x18);
+static_assert(offsetof(RenderStackNode, flush_cb) == 0x1C);
+
+// `blx r1` with no null check: the original requires a non-null callback.
+using FlushCallback = u32 (*)(u32 value);
+
+inline RenderStackNode* render_stack(void* base, u32 offset) {
+    return reinterpret_cast<RenderStackNode*>(static_cast<u8*>(base) + offset);
+}
+
+inline void* render_base() {
+    return *reinterpret_cast<void* const*>(kRenderGlobalSlot);
+}
+
+// Flat slot view: an unbounded word pointer starting at node + 0x08.
+inline u32* slot_view(RenderStackNode* node) {
+    return reinterpret_cast<u32*>(reinterpret_cast<u8*>(node) + 0x08);
+}
+
+// Push: capture the current top, grow the stack, publish the new value, then
+// flush when the node is dirty or the captured slot already holds it.  The
+// slot store precedes the dirty read in the ARM code, so a count that makes
+// the slot overlap +0x18 is observed in that order.
+inline void render_push(RenderStackNode* node, u32 value) {
+    u32* const slots = slot_view(node);
+    const u32 count = node->count;
+    const u32 previous = slots[count];
+    node->count = count + 1;
+    slots[count + 1] = value;
+    // The ARM code publishes the slot before re-reading +0x18.  At a count that
+    // makes the slot overlap the dirty byte (count 3) the low byte of the new
+    // value is what the flush test sees; the barrier keeps that order, which
+    // the out-of-range index would otherwise let the optimizer discard as UB.
+    asm volatile("" ::: "memory");
+    if (node->dirty != 0 || previous != value) {
+        reinterpret_cast<FlushCallback>(node->flush_cb)(value);
+        node->dirty = 0;
+    }
+}
+
+// Pop: capture the current top, shrink the stack, then apply the same flush
+// rule to the new top.  The decremented index is used unchecked.
+inline void render_pop(RenderStackNode* node) {
+    u32* const slots = slot_view(node);
+    const u32 count = node->count;
+    const u32 previous = slots[count];
+    node->count = count - 1;
+    const u32 new_top = slots[count - 1];
+    if (node->dirty != 0 || previous != new_top) {
+        reinterpret_cast<FlushCallback>(node->flush_cb)(new_top);
+        node->dirty = 0;
+    }
+}
+
+}  // namespace func_002247c8
+
+// 0x002C0AC8: resolves a handle through the UI object table.  Returns the
+// object or null; the original performs no null check on the result.
+extern "C" void* ui_func_002c0ac8(u32 handle);
+
+// 0x00286834: packs a command word from the core argument and the incoming VFP
+// s0: `((kind != 1) | kind << 4) | ((u32)(0.5f + s0 * 255.0f) & 0xFF) << 8`.
+// This routine forces s0 to +0.0f, so kind 6 yields 0x61.
+extern "C" u32 engine_func_00286834(u32 kind, f32 scale);
+
+// 0x002C5F7C: packs a render command word from (kind, enabled).
+extern "C" u32 ui_func_002c5f7c(u32 kind, u32 enabled);
+
+// 0x002C5FA4: packs a battle command word from three core arguments.
+extern "C" u32 battle_func_002c5fa4(u32 kind, u32 flag, u32 mode);
+
+// 0x00281ADC: consumes the object's state pointer; no live result here.
+extern "C" void engine_func_00281adc(void* state);
+
+extern "C" u32 ui_func_002247c8(u32 handle) {
+    using namespace func_002247c8;
+
+    UiObject* const object = static_cast<UiObject*>(ui_func_002c0ac8(handle));
+    if (object->enabled_10 == 0) {
+        return 0;
+    }
+
+    // The base is captured before each helper call; the original re-reads
+    // 0x0044EA00 for every push and every pop.
+    void* const first_base = render_base();
+    const u32 first_value = engine_func_00286834(kEngineCommand, kZeroScale);
+    render_push(render_stack(first_base, kFirstStackOffset), first_value);
+
+    void* const second_base = render_base();
+    const u32 second_value =
+        ui_func_002c5f7c(kViewportCommand, kViewportEnabled);
+    render_push(render_stack(second_base, kSecondStackOffset), second_value);
+
+    void* const third_base = render_base();
+    const u32 third_value =
+        battle_func_002c5fa4(kEngineCommand, kBattleFlag, kBattleMode);
+    render_push(render_stack(third_base, kThirdStackOffset), third_value);
+
+    engine_func_00281adc(object->state_0c);
+
+    render_pop(render_stack(render_base(), kThirdStackOffset));
+    render_pop(render_stack(render_base(), kSecondStackOffset));
+    render_pop(render_stack(render_base(), kFirstStackOffset));
+
+    return 0;
 }
 
 // DECOMP_FUNC(0x0022f9c8, 504)
-// 125 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void shop_func_0022f9c8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xe1a05000, 0xe2806e86, 0xe5900860\n"
-        ".word 0xe24dd090, 0xe0801580, 0xe0802080, 0xe0620280\n"
-        ".word 0xe0851081, 0xe0850100, 0xe2814b03, 0xe2800d22\n"
-        ".word 0xe2844094, 0xeb000f67, 0xe5961000, 0xe0840100\n"
-        ".word 0xe1d040b0, 0xe0812081, 0xe0620281, 0xe0850100\n"
-        ".word 0xe2800d22, 0xeb064d56, 0xe2856b57, 0xe2866f55\n"
-        ".word 0xe3500000, 0x05960000, 0x01500004, 0x0a000006\n"
-        ".word 0xe3a00000, 0xeb01a7cc, 0xe3a00000, 0xe5c5001e\n"
-        ".word 0xe5c5001f, 0xe5864000, 0xea00000a, 0xe5d5001e\n"
-        ".word 0xe3a06001, 0xe3500000, 0x0a000025, 0xeb01a9fc\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000002, 0xe3a00001\n"
-        ".word 0xeb01a7bd, 0xe5c5601f, 0xe59f0134, 0xe7900005\n"
-        ".word 0xe3500000, 0x0a000048, 0xe2855b57, 0xe2855f4a\n"
-        ".word 0xe5950000, 0xe1500004, 0x0a000043, 0xe5854000\n"
-        ".word 0xeb021b0f, 0xe1a01000, 0xe3a0208c, 0xe1a0000d\n"
-        ".word 0xeb023526, 0xe3540000, 0xe320f000, 0x0a000035\n"
-        ".word 0xe1a00004, 0xeb01fade, 0xe2400002, 0xe3500007\n"
-        ".word 0x379ff100, 0xea00002f, 0x0022fb6c, 0x0022fb74\n"
-        ".word 0x0022fb7c, 0x0022fb84, 0x0022fb8c, 0x0022fb94\n"
-        ".word 0x0022fb9c, 0xe3540000, 0x0a000017, 0xe1a00004\n"
-        ".word 0xeb01facf, 0xe3500004, 0xe320f000, 0x1a000002\n"
-        ".word 0xe6ff1074, 0xe3a00000, 0xeb01a76c, 0xe1a00004\n"
-        ".word 0xeb01fac7, 0xe3500005, 0xe320f000, 0x1a000002\n"
-        ".word 0xe6ff1074, 0xe3a00001, 0xeb01a764, 0xe1a00004\n"
-        ".word 0xeb01fabf, 0xe3500006, 0xe320f000, 0x1a000002\n"
-        ".word 0xe6ff1074, 0xe3a00002, 0xeb01a75c, 0xe5c5601e\n"
-        ".word 0xeaffffc4, 0xe1cd40b0, 0xea00000a, 0xe1cd40b2\n"
-        ".word 0xea000008, 0xe1cd40b6, 0xea000006, 0xe1cd40b8\n"
-        ".word 0xea000004, 0xe1cd40ba, 0xea000002, 0xe1cd40bc\n"
-        ".word 0xea000000, 0xe1cd40b4, 0xe1a0000d, 0xeb01a698\n"
-        ".word 0xe1a0000d, 0xe320f000, 0xeb01a9ec, 0xe28dd090\n"
-        ".word 0xe8bd8070, 0x00015d24\n"
-    );
+//
+// Recovered contract (ARM 0x0022f9c8..0x0022fbb8 plus the literal word
+// 0x00015D24 at 0x0022fbbc):
+//   * `object` is the only live incoming pointer (r0); r1-r3 are dead.  The
+//     frame is `push {r4, r5, r6, lr}` plus a 0x90-byte scratch buffer, so the
+//     epilogue restores SP and pops r4/r5/r6/pc.
+//   * The selection index at `object + 0x860` is read twice: once before
+//     0x002337A0 and once again afterwards (the first helper can change it).
+//     The first value selects both the 0x74-byte entry handed to the helpers
+//     and the 0x1002-byte page holding the id; the second value selects only
+//     the entry handed to 0x003C2F7C.
+//   * `count = shop_func_002337a0(object + 0x880 + index*0x74)` indexes a
+//     halfword table: `id = *(u16*)(object + 0xC94 + index*0x1002 + count*4)`.
+//     This load happens before 0x003C2F7C runs, and neither index nor count is
+//     bounds-checked.
+//   * `visible = shop_func_003c2f7c(object + 0x880 + second_index*0x74)` is a
+//     zero/non-zero predicate.  When it is zero the code lazily loads
+//     `object + 0x15D54` (only on that path) and compares it to `id`.
+//       - equal: if `object->active_1e` is zero, item types 4/5/6 are pushed
+//         into UI slots 0/1/2 via 0x002998D8 (the type is re-read before each
+//         test), then `active_1e = 1`.  Otherwise 0x0029A25C is asked (its
+//         result is what the ARM tests) and only on a non-zero result does
+//         0x00299974(1) run and `pending_1f = 1`.
+//       - not equal (or not visible): 0x00299974(0), clear `active_1e` and
+//         `pending_1f`, publish the id at `object + 0x15D54`.
+//   * The whole block above is skipped only when `object + 0x15D24` is zero;
+//     that path returns the loaded zero.  Otherwise `object + 0x15D28` is
+//     compared with `id`; equality returns the stored word (== id) untouched.
+//   * Different stored value: publish `id`, then copy 0x8C bytes from
+//     0x002B66EC() into the scratch buffer and patch the halfword selected by
+//     the item type read from 0x002AE64C:
+//       type 2 -> +0x00, 3 -> +0x02, 4 -> +0x06, 5 -> +0x08, 6 -> +0x0A,
+//       7 -> +0x0C, 8 -> +0x04.  Types outside 2..8 and id 0 patch nothing.
+//     Finally 0x0029960C and 0x0029A368 consume the buffer; the latter's
+//     result is the function's return value on this path.
+//   * 0x002B66EC reads a global and takes no arguments; the original leaves a
+//     stale r0 in the register, which the callee never reads.  0x0029A25C
+//     likewise ignores its incoming r0, but the original does leave the
+//     `active_1e` byte there and that value is passed here for fidelity.
+namespace func_0022f9c8 {
+
+// `ldr r0, [object, #0x860]` (read at 0x0022F9D4 and again at 0x0022FA00).
+constexpr u32 kIndexOffset = 0x860;
+
+// Entry array addressed by both lookups: base + index * 0x74.
+constexpr u32 kEntryBase = 0x880;
+constexpr u32 kEntryStride = 0x74;
+
+// Per-selection page holding the halfword id table.
+constexpr u32 kSlotBase = 0xC94;
+constexpr u32 kSlotStride = 0x1002;
+constexpr u32 kIdStride = 4;
+
+// `str r4, [r6]` / `ldr r0, [r6]` with r6 = object + 0x15D54.
+constexpr u32 kVisibleIdOffset = 0x15D54;
+// The literal 0x00015D24 loaded at 0x0022FA80; zero short-circuits everything.
+constexpr u32 kEnabledOffset = 0x15D24;
+// `str r4, [r5]` with r5 = object + 0x15D28.
+constexpr u32 kAppliedIdOffset = 0x15D28;
+
+// `ldrb r0, [r5, #0x1e]` / `strb`.
+constexpr u32 kActiveOffset = 0x1E;
+// `strb r6, [r5, #0x1f]`.
+constexpr u32 kPendingOffset = 0x1F;
+
+// `mov r2, #0x8c` before 0x002BCF58.
+constexpr u32 kScratchSize = 0x8C;
+
+// Only the bytes touched by this routine are named.
+struct ShopObject {
+    u8 pad_000[0x1E];
+    u8 active_1e;    // +0x1E
+    u8 pending_1f;   // +0x1F
+    u8 pad_020[0x840];
+    u32 index_860;   // +0x860
+};
+static_assert(offsetof(ShopObject, active_1e) == kActiveOffset);
+static_assert(offsetof(ShopObject, pending_1f) == kPendingOffset);
+static_assert(offsetof(ShopObject, index_860) == kIndexOffset);
+
+// The 0x90-byte frame is addressed as a byte blob: 0x002BCF58 fills 0x8C
+// bytes and the type switch stores halfwords at seven fixed offsets.
+inline u8* object_bytes(ShopObject* object) {
+    return reinterpret_cast<u8*>(object);
+}
+
+inline u32 load_u32(const u8* address) {
+    return *reinterpret_cast<const u32*>(address);
+}
+
+inline void store_u32(u8* address, u32 value) {
+    *reinterpret_cast<u32*>(address) = value;
+}
+
+inline u32 load_u16(const u8* address) {
+    return *reinterpret_cast<const u16*>(address);
+}
+
+inline void store_u16(u8* address, u32 value) {
+    *reinterpret_cast<u16*>(address) = static_cast<u16>(value);
+}
+
+// `add r0, r4, r0, lsl #2` / `ldrh`: halfword table indexed by the count.
+inline u8* slot_address(u8* base, u32 index, u32 count) {
+    return base + kSlotBase + index * kSlotStride + count * kIdStride;
+}
+
+inline u8* entry_address(u8* base, u32 index) {
+    return base + kEntryBase + index * kEntryStride;
+}
+
+}  // namespace func_0022f9c8
+
+// 0x002337A0: element count of the per-selection entry; no range check.
+extern "C" u32 shop_func_002337a0(const void* entry);
+
+// 0x003C2F7C: zero/non-zero visibility predicate for the per-selection entry.
+extern "C" u32 shop_func_003c2f7c(const void* entry);
+
+// 0x002AE64C: item type derived from the resolved record (byte at +0x08).
+extern "C" u32 shop_func_002ae64c(u32 id);
+
+// 0x002998D8: assigns the id to UI slot r0 (0, 1 or 2).
+extern "C" void ui_func_002998d8(u32 slot, u32 id);
+
+// 0x00299974: toggles the UI pose/mode selected by r0 (0 or 1).
+extern "C" void ui_func_00299974(u32 mode);
+
+// 0x0029A25C: state query; the original leaves the active byte in r0, which
+// this callee ignores.
+extern "C" u32 ui_func_0029a25c(u32 active_state);
+
+// 0x002B66EC: returns a global render/state block pointer; no arguments.
+extern "C" u32 script_vm_func_002b66ec();
+
+// 0x002BCF58: copies `size` bytes from src to dst and returns dst.
+extern "C" u32 ui_func_002bcf58(void* dst, const void* src, u32 size);
+
+// 0x0029960C is defined in this translation unit as a naked body with an empty
+// parameter list, so the readable prototype is delivered through a typed
+// function pointer (the original passes the buffer in r0).
+extern "C" void engine_func_0029960c();
+
+using BufferConsumer = void (*)(void* buffer);
+
+inline void consume_buffer(void* buffer) {
+    reinterpret_cast<BufferConsumer>(engine_func_0029960c)(buffer);
+}
+
+// 0x0029A368: consumes the prepared buffer and returns its result.
+extern "C" u32 engine_func_0029a368(void* buffer);
+
+extern "C" u32 shop_func_0022f9c8(func_0022f9c8::ShopObject* object) {
+    using namespace func_0022f9c8;
+
+    u8* const base = object_bytes(object);
+
+    // First index read: selects the entry for 0x002337A0 and the id page.
+    const u32 index = load_u32(base + kIndexOffset);
+    const u32 count = shop_func_002337a0(entry_address(base, index));
+    const u32 id = load_u16(slot_address(base, index, count));
+
+    // Second index read: only the entry handed to 0x003C2F7C.
+    const u32 second_index = load_u32(base + kIndexOffset);
+    const u32 visible = shop_func_003c2f7c(entry_address(base, second_index));
+
+    // `&&` keeps the object + 0x15D54 read on the visibility-zero path only.
+    if (visible == 0 && load_u32(base + kVisibleIdOffset) == id) {
+        if (object->active_1e == 0) {
+            if (id != 0) {
+                if (shop_func_002ae64c(id) == 4) {
+                    ui_func_002998d8(0, id);
+                }
+                if (shop_func_002ae64c(id) == 5) {
+                    ui_func_002998d8(1, id);
+                }
+                if (shop_func_002ae64c(id) == 6) {
+                    ui_func_002998d8(2, id);
+                }
+            }
+            object->active_1e = 1;
+        } else if (ui_func_0029a25c(object->active_1e) != 0) {
+            ui_func_00299974(1);
+            object->pending_1f = 1;
+        }
+    } else {
+        ui_func_00299974(0);
+        object->active_1e = 0;
+        object->pending_1f = 0;
+        store_u32(base + kVisibleIdOffset, id);
+    }
+
+    // `ldr r0, [r0, r5]` with r0 = 0x00015D24: zero returns the loaded word.
+    const u32 enabled = load_u32(base + kEnabledOffset);
+    if (enabled == 0) {
+        return enabled;
+    }
+
+    const u32 previous = load_u32(base + kAppliedIdOffset);
+    if (previous == id) {
+        return previous;
+    }
+    store_u32(base + kAppliedIdOffset, id);
+
+    alignas(4) u8 buffer[kScratchSize];
+    ui_func_002bcf58(buffer,
+                     reinterpret_cast<const void*>(script_vm_func_002b66ec()),
+                     kScratchSize);
+
+    if (id != 0) {
+        // `sub r0, r0, #2; cmp r0, #7; ldrlo pc, [pc, r0, lsl #2]`.
+        const u32 type = shop_func_002ae64c(id);
+        if (type - 2 < 7) {
+            switch (type) {
+                case 2: store_u16(buffer + 0x00, id); break;
+                case 3: store_u16(buffer + 0x02, id); break;
+                case 4: store_u16(buffer + 0x06, id); break;
+                case 5: store_u16(buffer + 0x08, id); break;
+                case 6: store_u16(buffer + 0x0A, id); break;
+                case 7: store_u16(buffer + 0x0C, id); break;
+                case 8: store_u16(buffer + 0x04, id); break;
+            }
+        }
+    }
+
+    consume_buffer(buffer);
+    return engine_func_0029a368(buffer);
 }
 
 // DECOMP_FUNC(0x0026d1b8, 504)
-// 125 ARM instructions through unconditional pop; 4 trailing data bytes.
-extern "C" __attribute__((naked)) void script_vm_func_0026d1b8() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d41f0, 0xeb00c442, 0xe3500000, 0x1a000077\n"
-        ".word 0xe59f01dc, 0xe3a07000, 0xe5905000, 0xeb00b75c\n"
-        ".word 0xeb012ebb, 0xe1a04000, 0xeb0057be, 0xe1a06000\n"
-        ".word 0xeb005753, 0xe354001c, 0xe1a08000, 0x0a00000d\n"
-        ".word 0xe354001e, 0x135400b8, 0x0a00000a, 0xe35400bf\n"
-        ".word 0x135400cc, 0x0a000007, 0xe354001b, 0x1354001d\n"
-        ".word 0x0a000009, 0xe35400b7, 0x135400be, 0x135400e3\n"
-        ".word 0x0a000005, 0xea00000a, 0xe3560000, 0x15d50042\n"
-        ".word 0x13500000, 0x03a07001, 0xeafffff2, 0xe3560000\n"
-        ".word 0x0a000002, 0xe5d50042, 0xe3500000, 0x0a000000\n"
-        ".word 0xe3a07001, 0xe3540022, 0x13540024, 0x0a000003\n"
-        ".word 0xe35400b6, 0x135400c1, 0x135400cc, 0x1a000007\n"
-        ".word 0xe3560000, 0x1a000004, 0xe3580000, 0xba000002\n"
-        ".word 0xe5d50042, 0xe3500000, 0x1a000000, 0xe3a07001\n"
-        ".word 0xe3540021, 0x13540023, 0x0a000003, 0xe35400b5\n"
-        ".word 0x135400c0, 0x135400e3, 0x1a000007, 0xe3560000\n"
-        ".word 0x1a000004, 0xe3580000, 0xba000002, 0xe5d50042\n"
-        ".word 0xe3500000, 0x0a000000, 0xe3a07001, 0xe3540026\n"
-        ".word 0x13540004, 0x0a000003, 0xe35400bb, 0x135400c3\n"
-        ".word 0x135400cc, 0x1a000007, 0xe3560000, 0x1a000004\n"
-        ".word 0xe3580000, 0xaa000002, 0xe5d50042, 0xe3500000\n"
-        ".word 0x1a000000, 0xe3a07001, 0xe3540025, 0x13540003\n"
-        ".word 0x0a000003, 0xe35400ba, 0x135400c2, 0x135400e3\n"
-        ".word 0x1a000006, 0xe3560000, 0x1a000006, 0xe3580000\n"
-        ".word 0xaa000004, 0xe5d50042, 0xe3500000, 0x1a000001\n"
-        ".word 0xe3570000, 0x0a000001, 0xe320f000, 0xebfffc49\n"
-        ".word 0xe1d503fa, 0xe1500008, 0x01d504d4, 0x01500006\n"
-        ".word 0x0a00000e, 0xe5d5066c, 0xe3500003, 0x13500002\n"
-        ".word 0x0a000008, 0xe3500004, 0x1350000f, 0x0a000005\n"
-        ".word 0xe350000c, 0x1350000d, 0x0a000002, 0xe350000e\n"
-        ".word 0x13500010, 0x1a000001, 0xe8bd41f0, 0xeafd0c2a\n"
-        ".word 0xe8bd81f0, 0x0043dcf0\n"
-    );
+//
+// Recovered contract (ARM 0x0026D1B8..0x0026D3A7 plus the literal word
+// 0x0043DCF0 at 0x0026D3AC):
+//   * Gate: `camp_func_0029e2cc()` reads globals only.  A non-zero result is
+//     returned immediately; the object slot is not read and no other call is
+//     made on that path.
+//   * `object = *(u8**)0x0043DCF0` is loaded exactly once, before the four
+//     probe calls, and every later byte/halfword access goes through that saved
+//     pointer (the probes may replace the global; the original still uses r5).
+//   * Four probes run in order, all with no live incoming argument:
+//     `Status_GetSelectedActorPtr()` (result discarded), `camp_func_002b8ccc()`
+//     (event id byte), `camp_func_002830e0()` (signed comparison value) and
+//     `camp_func_00282f3c()` (second signed comparison value).
+//   * Six event-id groups update a sticky `flagged` boolean.  Group 1 sets it
+//     when `value6 == 0 || object[0x42] == 0`; group 2 when
+//     `value6 == 0 || object[0x42] != 0`; group 3 when
+//     `value6 != 0 || value8 < 0 || object[0x42] == 0`; group 4 when
+//     `value6 != 0 || value8 < 0 || object[0x42] != 0`; group 5 when
+//     `value6 != 0 || value8 >= 0 || object[0x42] == 0`.  The `object[0x42]`
+//     byte is only read when the preceding register tests do not decide the
+//     condition, exactly as in the ARM short-circuit chain.
+//   * Group 6 (`0x25/0x03/0xba/0xc2/0xe3`) calls `script_vm_func_0026c480()`
+//     when `value6 != 0 || value8 >= 0 || object[0x42] != 0 || flagged`; every
+//     other id calls it only when `flagged` is set.
+//   * If `(s16)object[0x3a] == value8` and `(s8)object[0x44] == value6`, the
+//     routine returns the sign-extended byte at `object[0x44]`.
+//   * Otherwise `state = object[0x66c]`.  States 2, 3, 4, 0xc, 0xd, 0xe, 0xf and
+//     0x10 tail-call `func_001b0454()` and forward its r0 result; every other
+//     state returns `state`.
+//   * All six helpers are argument-free in the pinned implementation (each
+//     starts by overwriting r0-r3); the tail target likewise reloads r0 before
+//     use, so forwarding the state byte in r0 is observationally invisible.
+//     There are no indirect calls and no stack arguments.  Epilogue is
+//     `pop {r4, r5, r6, r7, r8, pc}` (or `pop {r4, r5, r6, r7, r8, lr}` then a
+//     tail branch), so SP returns to its entry value.
+extern "C" s32 camp_func_0029e2cc();
+extern "C" const u16* Status_GetSelectedActorPtr();
+extern "C" u8 camp_func_002b8ccc();
+extern "C" s32 camp_func_002830e0();
+extern "C" s32 camp_func_00282f3c();
+// 0x0026C480 is defined later in this translation unit as a naked body, so an
+// asm-labelled alias is used instead of redeclaring the symbol here.
+extern "C" void script_vm_0026c480_call() __asm__("script_vm_func_0026c480");
+// 0x001B0454 has no recovered source signature; only its r0 result is visible
+// through the tail branch, so an alias exposes that ABI result.
+extern "C" u32 func_001b0454_result() __asm__("func_001b0454");
+
+namespace script_vm_0026d1b8_detail {
+
+constexpr u32 kObjectSlot = 0x0043DCF0;
+constexpr u32 kFlagByteOffset = 0x42;
+constexpr u32 kCompareHalfwordOffset = 0x3A;
+constexpr u32 kCompareByteOffset = 0x44;
+constexpr u32 kStateByteOffset = 0x66C;
+
+inline bool in_group_1(u32 id) {
+    return id == 0x1C || id == 0x1E || id == 0xB8 || id == 0xBF || id == 0xCC;
+}
+
+inline bool in_group_2(u32 id) {
+    return id == 0x1B || id == 0x1D || id == 0xB7 || id == 0xBE || id == 0xE3;
+}
+
+inline bool in_group_3(u32 id) {
+    return id == 0x22 || id == 0x24 || id == 0xB6 || id == 0xC1 || id == 0xCC;
+}
+
+inline bool in_group_4(u32 id) {
+    return id == 0x21 || id == 0x23 || id == 0xB5 || id == 0xC0 || id == 0xE3;
+}
+
+inline bool in_group_5(u32 id) {
+    return id == 0x26 || id == 0x04 || id == 0xBB || id == 0xC3 || id == 0xCC;
+}
+
+inline bool in_group_6(u32 id) {
+    return id == 0x25 || id == 0x03 || id == 0xBA || id == 0xC2 || id == 0xE3;
+}
+
+inline bool in_tail_state(u32 state) {
+    return state == 2 || state == 3 || state == 4 || state == 0x0C ||
+           state == 0x0D || state == 0x0E || state == 0x0F || state == 0x10;
+}
+
+inline const u8* global_object() {
+    return *reinterpret_cast<const u8* const*>(kObjectSlot);
+}
+
+inline u8 flag_byte(const u8* object) {
+    return *reinterpret_cast<const u8*>(object + kFlagByteOffset);
+}
+
+} // namespace script_vm_0026d1b8_detail
+
+extern "C" u32 script_vm_func_0026d1b8() {
+    using namespace script_vm_0026d1b8_detail;
+
+    const s32 gate = camp_func_0029e2cc();
+    if (gate != 0) {
+        return static_cast<u32>(gate);
+    }
+
+    const u8* const object = global_object();
+
+    (void)Status_GetSelectedActorPtr();
+    const u32 event = camp_func_002b8ccc();
+    const s32 value6 = camp_func_002830e0();
+    const s32 value8 = camp_func_00282f3c();
+
+    bool flagged = false;
+
+    if (in_group_1(event)) {
+        if (value6 == 0 || flag_byte(object) == 0) {
+            flagged = true;
+        }
+    }
+    if (in_group_2(event)) {
+        if (value6 == 0 || flag_byte(object) != 0) {
+            flagged = true;
+        }
+    }
+    if (in_group_3(event)) {
+        if (value6 != 0 || value8 < 0 || flag_byte(object) == 0) {
+            flagged = true;
+        }
+    }
+    if (in_group_4(event)) {
+        if (value6 != 0 || value8 < 0 || flag_byte(object) != 0) {
+            flagged = true;
+        }
+    }
+    if (in_group_5(event)) {
+        if (value6 != 0 || value8 >= 0 || flag_byte(object) == 0) {
+            flagged = true;
+        }
+    }
+    if (in_group_6(event)) {
+        if (value6 != 0 || value8 >= 0 || flag_byte(object) != 0 || flagged) {
+            flagged = true;
+        }
+    }
+    if (flagged) {
+        script_vm_0026c480_call();
+    }
+
+    if (*reinterpret_cast<const s16*>(object + kCompareHalfwordOffset) == value8) {
+        const s8 compare_byte =
+            *reinterpret_cast<const s8*>(object + kCompareByteOffset);
+        if (compare_byte == value6) {
+            return static_cast<u32>(static_cast<s32>(compare_byte));
+        }
+    }
+
+    const u32 state = *reinterpret_cast<const u8*>(object + kStateByteOffset);
+    if (in_tail_state(state)) {
+        return func_001b0454_result();
+    }
+    return state;
 }
 
 // DECOMP_FUNC(0x002c7090, 504)
-// 122 ARM instructions through unconditional pop; 16 trailing data bytes.
-extern "C" __attribute__((naked)) void func_002c7090() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d47f0, 0xe1a06000, 0xe5905024, 0xe28540c0\n"
-        ".word 0xe59580b8, 0xe3580000, 0x03a07000, 0x0a000004\n"
-        ".word 0xe596701c, 0xe1570008, 0xc3a00000, 0xc5c4000f\n"
-        ".word 0xca00006b, 0xe1a02008, 0xe1a01007, 0xe285008c\n"
-        ".word 0xebfe89a4, 0xe5d500bc, 0xe59f9198, 0xe3500000\n"
-        ".word 0x0a00000b, 0xe2840004, 0xeddf0a63, 0xed9f1a63\n"
-        ".word 0xee701ac0, 0xee312a40, 0xee702a20, 0xee300a01\n"
-        ".word 0xed840a08, 0xecc00a02, 0xe2840014, 0xecc01a03\n"
-        ".word 0xea000011, 0xedd60a05, 0xe896100e, 0xe2890c01\n"
-        ".word 0xee200a80, 0xe880100e, 0xebfc6aa0, 0xed991a40\n"
-        ".word 0xedd90a41, 0xed841a01, 0xee711a40, 0xee312a00\n"
-        ".word 0xee301ac0, 0xee300a80, 0xedc40a02, 0xedc41a05\n"
-        ".word 0xed841a06, 0xed842a07, 0xed840a08, 0xe1a03008\n"
-        ".word 0xe1a02007, 0xe2851024, 0xe1a00005, 0xebfe89e0\n"
-        ".word 0xe1a07000, 0xe5960010, 0xebfe4125, 0xe2890c01\n"
-        ".word 0xe2891e11, 0xe890100c, 0xe599010c, 0xe589011c\n"
-        ".word 0xe1a00007, 0xe881100c, 0xebfe411d, 0xed990a40\n"
-        ".word 0xedd90a44, 0xe2890f41, 0xe284100c, 0xee200a20\n"
-        ".word 0xed890a40, 0xed990a41, 0xedd90a45, 0xee200a20\n"
-        ".word 0xed890a41, 0xed990a42, 0xedd90a46, 0xee200a20\n"
-        ".word 0xed890a42, 0xedd90a47, 0xed990a43, 0xee200a20\n"
-        ".word 0xed890a43, 0xed9f0a26, 0xed992a40, 0xedd90a43\n"
-        ".word 0xec901a02, 0xee222a00, 0xee602a80, 0xee211a00\n"
-        ".word 0xee611a80, 0xeebc0ac2, 0xeefc0ac1, 0xee100a10\n"
-        ".word 0xeebc0ae2, 0xee102a90, 0xeefc0ae1, 0xe1a00c00\n"
-        ".word 0xe202c0ff, 0xe180080c, 0xee102a10, 0xee103a90\n"
-        ".word 0xe20220ff, 0xe20330ff, 0xe1800403, 0xe1800002\n"
-        ".word 0xe6bf2f30, 0xe6bfcf30, 0xe6bf6f30, 0xe6bf3f30\n"
-        ".word 0xe1a00822, 0xe1a0cc2c, 0xe5c1c000, 0xe1a02426\n"
-        ".word 0xe5c10001, 0xe5c12002, 0xe5c13003, 0xe5950028\n"
-        ".word 0xe5840010, 0xe8bd87f0, 0x004ea81c, 0x43480000\n"
-        ".word 0x42f00000, 0x437f0000\n"
-    );
+//
+// Recovered contract (ARM 0x002C7090..0x002C7277; the final 16 bytes at
+// 0x002C7278..0x002C7287 are the literal pool: 0x004EA81C, 200.0f, 120.0f and
+// 255.0f):
+//   * `owner` (r0) supplies `state = owner->state_24`; the refreshed display
+//     record is `state + 0xC0`.  `count = state->count_b8` (signed word) is
+//     always read.  When `count != 0`, `frame = owner->frame_1c` is read too
+//     (a zero count leaves `frame` at zero and never touches owner +0x1C), and
+//     a signed `frame > count` test then clears display byte +0x0F and leaves
+//     immediately with r0 = 0, before any helper runs.
+//   * `0x00269768(state + 0x8C, frame, count)` samples one curve and returns
+//     the float in s0; that value drives the rectangle geometry below.  r0 of
+//     the first callee is otherwise dead.
+//   * `state->flag_bc != 0` selects the two geometry variants:
+//       - set: display +4/+8 become 200.0f/120.0f and +0x14/+0x18/+0x1C/+0x20
+//         become 200-sample, 120-sample, 200+sample, 120+sample;
+//       - clear: the four owner words at owner+0x00..0x0C are copied to the
+//         shared colour block 0x004EA81C+0x100 (as raw words), then
+//         `0x001E1BB0(0x004EA81C+0x100, owner->scale_14 * sample)` runs and
+//         its float return becomes a radius.  display +4/+8 take the two
+//         colour components read back from the block and the four bounds are
+//         component0 - radius, component1 - radius, component0 + radius,
+//         component1 + radius.
+//   * The merge point runs `0x002698F4(state, state+0x24, frame, count)`, whose
+//     packed-colour return seeds the blend.  `0x00257614(owner->color_10)`
+//     converts that colour into four normalized floats at 0x004EA81C+0x100;
+//     those are copied to 0x004EA81C+0x110, the sampled colour is converted
+//     into the current block by a second `0x00257614`, and the two vectors are
+//     multiplied in place.
+//   * Each product is scaled by 255.0f and truncated to u32; the low bytes are
+//     written in reverse order to display +0x0C..+0x0F so display[0x0C] is
+//     component3 and display[0x0F] is component0.  The word at display +0x10
+//     is then set to `state->value_28`, which is also the function's r0 result.
+//   * All calls are direct; 0x001E1BB0 receives its float in s0.  There are no
+//     stack arguments, no loops, no indirect calls, and `sl` is pushed but
+//     never used.  Callee-saved r4-r8/sb/sl are preserved by the prologue
+//     `push {r4, r5, r6, r7, r8, sb, sl, lr}` / `pop {..., pc}`.
+
+extern "C" f32 func_00269768(void* curve, s32 frame, s32 count);
+extern "C" u32 func_002698f4(void* source, void* palette, s32 frame,
+                             s32 count);
+extern "C" void func_00257614(u32 color);
+extern "C" f32 ui_func_001e1bb0(void* color_block, f32 scale);
+
+namespace func_2c7090 {
+
+// Literal pool at 0x002C7278..0x002C7287.
+constexpr u32 kColorBlockAddress = 0x004EA81C;  // 0x002C7278
+constexpr u32 kColorCurrentOffset = 0x100;      // -> 0x004EA91C
+constexpr u32 kColorPreviousOffset = 0x110;     // -> 0x004EA92C
+
+constexpr f32 kDefaultSpanX = 200.0f;  // 0x43480000
+constexpr f32 kDefaultSpanY = 120.0f;  // 0x42F00000
+constexpr f32 kColorScale = 255.0f;    // 0x437F0000
+
+struct __attribute__((may_alias)) Display {
+    u8 pad_00[0x04];
+    f32 span_x_04;   // +0x04: 200.0f on the default path
+    f32 span_y_08;   // +0x08: 120.0f on the default path
+    u32 color_0c;    // +0x0C: packed colour, bytes [component3..component0]
+    u32 value_10;    // +0x10: state->value_28
+    f32 min_x_14;    // +0x14
+    f32 min_y_18;    // +0x18
+    f32 max_x_1c;    // +0x1C
+    f32 max_y_20;    // +0x20
+};
+
+struct __attribute__((may_alias)) State {
+    u8 pad_00[0x24];
+    u8 palette_24[0x04];  // +0x24: first word handed to 0x002698F4
+    u32 value_28;         // +0x28: copied to display +0x10
+    u8 pad_2c[0x60];      // +0x2C..+0x8B
+    u8 curve_8c[0x2C];    // +0x8C: 0x00269768 sampling record
+    s32 count_b8;         // +0xB8: signed record count
+    u8 flag_bc;           // +0xBC: selects the default geometry when non-zero
+    u8 pad_bd[0x03];
+    Display display_c0;   // +0xC0
+};
+
+struct __attribute__((may_alias)) Owner {
+    u32 color_source_00[0x04];  // +0x00..+0x0C: raw words for the colour block
+    u32 color_10;               // +0x10: packed colour converted by 0x00257614
+    f32 scale_14;               // +0x14: multiplied into the sampled value
+    u8 pad_18[0x04];
+    s32 frame_1c;               // +0x1C: read only when count != 0
+    u8 pad_20[0x04];
+    State* state_24;            // +0x24
+};
+
+}  // namespace func_2c7090
+
+extern "C" u32 func_002c7090(func_2c7090::Owner* owner) {
+    using namespace func_2c7090;
+
+    State* const state = owner->state_24;
+    Display* const display = &state->display_c0;
+
+    const s32 count = state->count_b8;
+    s32 frame = 0;
+    if (count != 0) {
+        frame = owner->frame_1c;
+        if (frame > count) {
+            reinterpret_cast<u8*>(&display->color_0c)[3] = 0;
+            return 0;
+        }
+    }
+
+    const f32 sample = func_00269768(state->curve_8c, frame, count);
+
+    if (state->flag_bc != 0) {
+        display->span_x_04 = kDefaultSpanX;
+        display->span_y_08 = kDefaultSpanY;
+        display->min_x_14 = kDefaultSpanX - sample;
+        display->min_y_18 = kDefaultSpanY - sample;
+        display->max_x_1c = kDefaultSpanX + sample;
+        display->max_y_20 = kDefaultSpanY + sample;
+    } else {
+        u32* const block = reinterpret_cast<u32*>(
+            kColorBlockAddress + kColorCurrentOffset);
+        block[0] = owner->color_source_00[0];
+        block[1] = owner->color_source_00[1];
+        block[2] = owner->color_source_00[2];
+        block[3] = owner->color_source_00[3];
+
+        const f32 radius =
+            ui_func_001e1bb0(block, owner->scale_14 * sample);
+
+        const f32 component0 = reinterpret_cast<f32*>(block)[0];
+        const f32 component1 = reinterpret_cast<f32*>(block)[1];
+        display->span_x_04 = component0;
+        display->span_y_08 = component1;
+        display->min_x_14 = component0 - radius;
+        display->min_y_18 = component1 - radius;
+        display->max_x_1c = component0 + radius;
+        display->max_y_20 = component1 + radius;
+    }
+
+    const u32 sampled = func_002698f4(state, state->palette_24, frame, count);
+
+    func_00257614(owner->color_10);
+
+    u32* const current = reinterpret_cast<u32*>(
+        kColorBlockAddress + kColorCurrentOffset);
+    u32* const previous = reinterpret_cast<u32*>(
+        kColorBlockAddress + kColorPreviousOffset);
+    previous[0] = current[0];
+    previous[1] = current[1];
+    previous[2] = current[2];
+    previous[3] = current[3];
+
+    func_00257614(sampled);
+
+    f32* const current_float = reinterpret_cast<f32*>(current);
+    const f32* const previous_float = reinterpret_cast<const f32*>(previous);
+    current_float[0] = current_float[0] * previous_float[0];
+    current_float[1] = current_float[1] * previous_float[1];
+    current_float[2] = current_float[2] * previous_float[2];
+    current_float[3] = current_float[3] * previous_float[3];
+
+    const u32 scaled0 = static_cast<u32>(current_float[0] * kColorScale);
+    const u32 scaled1 = static_cast<u32>(current_float[1] * kColorScale);
+    const u32 scaled2 = static_cast<u32>(current_float[2] * kColorScale);
+    const u32 scaled3 = static_cast<u32>(current_float[3] * kColorScale);
+
+    u8* const color_bytes = reinterpret_cast<u8*>(&display->color_0c);
+    color_bytes[0] = static_cast<u8>(scaled3);
+    color_bytes[1] = static_cast<u8>(scaled2);
+    color_bytes[2] = static_cast<u8>(scaled1);
+    color_bytes[3] = static_cast<u8>(scaled0);
+
+    display->value_10 = state->value_28;
+    return state->value_28;
 }
 
 // DECOMP_FUNC(0x001aa3a4, 508)
-// 125 ARM instructions through unconditional pop; 8 trailing data bytes.
-extern "C" __attribute__((naked)) void ui_func_001aa3a4() {
-    asm volatile(
-        ".arm\n"
-        ".word 0xe92d4070, 0xeb0459c6, 0xe59f61e4, 0xed9f0a79\n"
-        ".word 0xe3a00006, 0xe5964000, 0xeb03711c, 0xe2844a01\n"
-        ".word 0xe2844f9b, 0xe3a05000, 0xe5941000, 0xe2812001\n"
-        ".word 0xe0843101, 0xe5931008, 0xe0843102, 0xe5842000\n"
-        ".word 0xe5830008, 0xe5d42018, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c45018\n"
-        ".word 0xe5964000, 0xe3a01000, 0xe3a00001, 0xeb046ed9\n"
-        ".word 0xe2844a01, 0xe2844f93, 0xe5941000, 0xe2812001\n"
-        ".word 0xe0843101, 0xe5931008, 0xe0843102, 0xe5842000\n"
-        ".word 0xe5830008, 0xe5d42018, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c45018\n"
-        ".word 0xe5964000, 0xe3a02000, 0xe3a01001, 0xe3a00006\n"
-        ".word 0xeb046ece, 0xe2844a01, 0xe2844fab, 0xe5941000\n"
-        ".word 0xe2812001, 0xe0843101, 0xe5931008, 0xe0843102\n"
-        ".word 0xe5842000, 0xe5830008, 0xe5d42018, 0xe3520000\n"
-        ".word 0x01510000, 0x0a000002, 0xe594101c, 0xe12fff31\n"
-        ".word 0xe5c45018, 0xe3a00000, 0xeb0370a6, 0xe5960000\n"
-        ".word 0xe2804a01, 0xe2844fab, 0xe5940000, 0xe0841100\n"
-        ".word 0xe2400001, 0xe5911008, 0xe5840000, 0xe0840100\n"
-        ".word 0xe5d42018, 0xe5900008, 0xe3520000, 0x01510000\n"
-        ".word 0x0a000002, 0xe594101c, 0xe12fff31, 0xe5c45018\n"
-        ".word 0xe5960000, 0xe2804a01, 0xe2844f93, 0xe5940000\n"
-        ".word 0xe0841100, 0xe2400001, 0xe5911008, 0xe5840000\n"
-        ".word 0xe0840100, 0xe5d42018, 0xe5900008, 0xe3520000\n"
-        ".word 0x01510000, 0x0a000002, 0xe594101c, 0xe12fff31\n"
-        ".word 0xe5c45018, 0xe5960000, 0xe2804a01, 0xe2844f9b\n"
-        ".word 0xe5940000, 0xe0841100, 0xe2400001, 0xe5911008\n"
-        ".word 0xe5840000, 0xe0840100, 0xe5d42018, 0xe5900008\n"
-        ".word 0xe3520000, 0x01510000, 0x0a000002, 0xe594101c\n"
-        ".word 0xe12fff31, 0xe5c45018, 0xe5960000, 0xeb045d77\n"
-        ".word 0xe5960000, 0xe320f000, 0xeb045d4a, 0xe3a00000\n"
-        ".word 0xe8bd8070, 0x0044ea00, 0x00000000\n"
-    );
+//
+// Recovered contract (ARM 0x001AA3A4..0x001AA597 plus the two literal words at
+// 0x001AA598/0x001AA59C: the render-register global 0x0044EA00 and +0.0f):
+//   * `handle` (r0) is forwarded unchanged to ui_func_002c0ac8, the UI object
+//     table lookup (index = handle >> 20, key = handle & 0xFFFFF).  Its result
+//     is discarded; the routine only reads the incoming r0.  r1-r3 and the
+//     incoming s0 are dead.
+//   * This is the "EffectDrawUp3D" draw callback.  Three render command stacks
+//     are pushed and then popped in reverse order.  Each stack lives at
+//     `*0x0044EA00 + offset` and has the layout
+//     `{u32 count; u32 pad; u32 slots[...]; u8 dirty at +0x18;
+//     u32 flush_cb at +0x1C}`:
+//       1. `+0x126C` receives `engine_func_00286834(6, 0.0f)`; the incoming VFP
+//          s0 is forced to +0.0f by the `vldr s0, =0.0f` at 0x001AA3B0.
+//       2. `+0x124C` receives `ui_func_002c5f7c(1, 0)` (= 0x1F10).
+//       3. `+0x12AC` receives `battle_func_002c5fa4(6, 1, 0)` (= 0x16160000).
+//     A push captures `slots[count]`, increments `count`, writes the new value
+//     to `slots[count + 1]`, and calls `flush_cb(value)` when the dirty byte is
+//     set or the captured slot differs from the new value; the dirty byte is
+//     cleared afterwards.  The flat index is unchecked, exactly like the ARM.
+//   * `func_0028674c(0)` runs between the pushes and the pops; it walks the
+//     per-channel callback lists of render object 0.
+//   * The pops visit `+0x12AC`, `+0x124C`, `+0x126C`.  A pop captures
+//     `slots[count]`, decrements `count`, reads `slots[count - 1]` and applies
+//     the same callback rule with the new top.
+//   * Afterwards `ui_func_002c1b64(*0x0044EA00)` and then
+//     `ui_func_002c1abc(*0x0044EA00)` consume the render-register base in that
+//     exact order (the ARM reloads 0x0044EA00 between the two calls).
+//   * 0x0044EA00 is re-read before every push, every pop and both trailing
+//     consumers, so a helper or a flush callback that switches the render base
+//     is observed.  The base is read *before* each packing helper runs.
+//   * Every path returns 0; the callee results are dead in the original.  The
+//     frame is `push {r4, r5, r6, lr}` with no stack arguments and the epilogue
+//     is `pop {r4, r5, r6, pc}`.
+namespace func_001aa3a4 {
+
+// The push/pop protocol and the 0x0044EA00 accessor are byte-identical to
+// ui_func_002247c8 above; only the constants and the surrounding calls differ.
+constexpr u32 kFirstStackOffset = 0x126C;   // engine packer value
+constexpr u32 kSecondStackOffset = 0x124C;  // viewport packer value
+constexpr u32 kThirdStackOffset = 0x12AC;   // battle packer value
+
+// `mov r0, #6` before the engine packer and before the battle packer.
+constexpr u32 kEngineCommand = 6;
+
+// `mov r0, #1` / `mov r1, #0` before the viewport packer.
+constexpr u32 kViewportCommand = 1;
+constexpr u32 kViewportEnabled = 0;
+
+// `mov r1, #1` / `mov r2, #0` before the battle packer.
+constexpr u32 kBattleFlag = 1;
+constexpr u32 kBattleMode = 0;
+
+// Literal at 0x001AA59C: the scale handed to the engine packer.
+constexpr f32 kZeroScale = 0.0f;
+
+// `mov r0, #0` before the callback-list walk selects the first channel.
+constexpr u32 kSyncChannel = 0;
+
+using func_002247c8::render_base;
+using func_002247c8::render_pop;
+using func_002247c8::render_push;
+using func_002247c8::render_stack;
+
+}  // namespace func_001aa3a4
+
+// 0x0028674C: walks the five per-channel callback lists of the render object
+// selected by `which` (0..4); any other value does nothing.  No live result.
+extern "C" void func_0028674c(u32 which);
+
+// 0x002C1B64 / 0x002C1ABC: consume the render-register base; their results are
+// dead in the original (r0 is overwritten by `mov r0, #0`).
+extern "C" void ui_func_002c1b64(void* gpu_state);
+extern "C" void ui_func_002c1abc(void* gpu_state);
+
+extern "C" u32 ui_func_001aa3a4(u32 handle) {
+    using namespace func_001aa3a4;
+
+    // The lookup result is discarded; the original still performs the call with
+    // the caller's handle.
+    (void)ui_func_002c0ac8(handle);
+
+    // The base is captured before each helper call; the original re-reads
+    // 0x0044EA00 for every push and every pop.
+    void* const first_base = render_base();
+    const u32 first_value = engine_func_00286834(kEngineCommand, kZeroScale);
+    render_push(render_stack(first_base, kFirstStackOffset), first_value);
+
+    void* const second_base = render_base();
+    const u32 second_value =
+        ui_func_002c5f7c(kViewportCommand, kViewportEnabled);
+    render_push(render_stack(second_base, kSecondStackOffset), second_value);
+
+    void* const third_base = render_base();
+    const u32 third_value =
+        battle_func_002c5fa4(kEngineCommand, kBattleFlag, kBattleMode);
+    render_push(render_stack(third_base, kThirdStackOffset), third_value);
+
+    func_0028674c(kSyncChannel);
+
+    render_pop(render_stack(render_base(), kThirdStackOffset));
+    render_pop(render_stack(render_base(), kSecondStackOffset));
+    render_pop(render_stack(render_base(), kFirstStackOffset));
+
+    ui_func_002c1b64(render_base());
+    ui_func_002c1abc(render_base());
+
+    return 0;
 }
 
 // DECOMP_FUNC(0x0021aff4, 508)
