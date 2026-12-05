@@ -7089,7 +7089,7 @@ address,size,status,category,name,src_file
 0x003112b4,116,matching,engine,engine_func_003112b4,src/engine/leaf_batch33_a.cpp
 0x00311328,20,matching,script_vm,script_vm_func_00311328,src/engine/leaf_batch18_a.cpp
 0x0031133c,20,matching,battle,battle_func_0031133c,src/engine/leaf_batch18_a.cpp
-0x00311350,324,matching,ui,ui_func_00311350,src/engine/leaf_batch38_b.cpp
+0x00311350,324,non_matching,ui,ui_func_00311350,src/engine/leaf_batch38_b.cpp
 0x00311494,356,non_matching,ui,StatusDown_OpenCategorySelect,src/ui/status_down.cpp
 0x003115f8,32,matching,script_vm,script_vm_func_003115f8,src/engine/leaf_batch24_c.cpp
 0x00311618,276,matching,script_vm,script_vm_func_00311618,src/engine/leaf_batch43_c.cpp
