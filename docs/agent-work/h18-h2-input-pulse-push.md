@@ -1,0 +1,7 @@
+# H18 H2 logical input pulse push review
+
+The corrected runner preserves exact 68-byte good and wrong-counter helper bodies as separate scratch blobs and writes a manifest with their distinct SHA-256 values, scratch address `0x00800000`, mapping size `0x1000`, and a reproduction instruction. The supposedly mutant code image and IPS are no longer presented as mutant variants; both good and bad runs share candidate image/IPS while differing in the explicitly mapped helper body. Independent output hashes confirmed the two blobs differ.
+
+The fresh offline rerun passed: five release/press/held/release/press-again cases matched original and candidate; model, unavailable-refresh stale pulse, query flag gate, row gate, ABI/stack, ring seam and no-query-write gates passed; the wrong-counter scratch mutant was detected. The helper is 68 bytes versus a 60-byte original span and is executed from scratch, preserving adjacent code. The controlled `0x0012a758` ring seam supplies synthetic records; no physical button or natural cadence is established.
+
+Checks passed: `python -m unittest tests.test_h18_h2_input_pulse_composition -v` (5 tests) and `python tools/h18_h2_input_pulse_composition.py --output-dir build/agent-work/batch-h18-001/h18-h2-input-pulse-push/run-002/checks/push-review-001`. Commit `9e5dad4f24921c7add26758c96ab154c8064e104` contains only the four authorized paths and was pushed normally; branch tracking is 0/0.

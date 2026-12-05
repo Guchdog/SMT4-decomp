@@ -124,7 +124,7 @@ change matching status or establish a complete game boot.
 
 Only `matching` verifies exact machine code against the original binary. Relocations are accepted only when their type and symbol are supported and the encoded instruction can be checked against an unambiguous ledger target; currently that is limited to canonical ARM-state `R_ARM_CALL` relocations. Every other unresolved relocation remains ineligible for an exact match. The compiled-coverage tier uses a size threshold (at least 15% of the original function size, with a small minimum) to distinguish larger reconstructions from drafts. It does not establish equivalent behavior. Explored coverage includes stubs and should not be treated as runnable or completed game code.
 
-Use `python tools/progress.py --write` to regenerate the progress report and README from the reporting tool. Update that generator when changing generated documentation.
+Use `python tools/progress.py --write` to regenerate the detailed report and refresh the README progress block. To refresh just the README block from the ledger without compiling, run `python tools/update_readme_progress.py`.
 
 ## Safe analysis and automated matching
 
@@ -139,9 +139,7 @@ match, and 1 for a mismatch, compilation failure, or missing symbol. A semantic
 candidate can intentionally differ in bytes: validate it with its differential
 runner and caller tests, keeping its status separate from exact matching.
 
-`python tools/progress.py --write` regenerates the README with links to the
-functional roadmap and generated inventory; detailed functional state lives in
-`docs/functional-status.md` and the milestone records.
+Detailed functional state lives in `docs/functional-status.md` and the milestone records.
 
 ## Multi-agent batch coordination
 

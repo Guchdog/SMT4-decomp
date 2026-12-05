@@ -1,0 +1,28 @@
+# Placement reconnaissance: `0x003f3454`
+
+## Decision
+
+The existing 80-byte symbol cannot be copied inline at `0x003f3454`: its 80-byte write `[0x003f3454,0x003f34a4)` exceeds the 76-byte available interval `[0x003f3454,0x003f34a0)` by four bytes. The overrun is concrete: candidate offset `0x4c` stores the ARM veneer pointer `0x002c5f50` at `0x003f34a0..0x003f34a3`, replacing the next initializer's first instruction (`1c209fe5`, `ldr r2,[pc,#0x1c]`). Do not extend an inline patch into `0x003f34a0`.
+
+The candidate has a plausible out-of-line staging option in the zero-filled text alignment padding at `0x003fe640`, with a four-byte ARM branch at the original entry. Static bytes and range support this layout, but it is not yet proven safe at runtime because the cave is 0x1c bytes beyond the declared text size. The loader/package must either demonstrably copy and execute that alignment padding, or the package's executable text size must be extended while keeping the next segment aligned. Current evidence is insufficient to promote either route.
+
+## Exact layout and branch evidence
+
+The pinned `code.bin` has SHA-256 `1f98884fe997af22e032a14c51a46c872b05b0e079a0f29e307b0e059cfaa558`. `config/game_info.json` declares text VMA `0x00100000`, size `0x002fe624`, aligned size `0x002ff000`; hence the text's alignment padding is `[0x003fe624,0x003ff000)` (2,524 bytes). It is all zero. The rodata segment begins at VMA `0x003ff000`, file offset `0x002ff000`. The `functions.csv` catalog ends exactly at text end `0x003fe624`; a scan found no unclaimed catalog interval of 80 or more bytes within declared text. No direct ARM B/BL target in text or aligned pointer in initialized `code.bin` points into `[0x003fe640,0x003fe690)`. These scans cannot rule out computed or encoded references.
+
+At `0x003fe640`, 80 bytes fit wholly in the alignment pad and end at `0x003fe690`, leaving 2,416 pad bytes before rodata. The ARM branch from `0x003f3454` to `0x003fe640` has displacement `0x0000b1e4` from architectural PC (`entry+8`), within ARM B's signed ±32 MiB range. Its instruction word is `0xea002c79`, little-endian bytes `79 2c 00 ea`; Capstone decodes it as `b 0x003fe640`. An unconditional B preserves the incoming LR. Once reached, the candidate's own prologue/epilogue preserves the wrapper ABI and tail-calls through the original veneer.
+
+The existing candidate object is 80 bytes with no ELF relocations (object SHA-256 `e014d80916d154c912a3d1c043293d08746ae97abe52411227b4f098ccaa9326`; symbol SHA-256 `dc0378c3708d5c21afd3cda4e6fb4c394869105848d8f6aa00f3db38356720e2`). Its 64-byte instruction sequence ends in `bx ip`, followed by a 16-byte literal pool. All four PC-relative literal loads point inside the 80-byte symbol at relative offsets `0x40`, `0x44`, `0x48`, and `0x4c`, so moving the intact blob preserves those displacements. The final literal remains `0x002c5f50`; that ARM veneer has pinned bytes `01c08fe21cff2fe1` and transfers to Thumb entry `0x002c5f58`. Preserve this ARM-to-Thumb path.
+
+## Placement alternatives and prerequisites
+
+1. **Text alignment-pad cave plus entry branch (best bounded option):** write only the branch at `0x003f3454` and the 80-byte symbol at `0x003fe640`; this avoids the adjacent initializer and rodata. Before relying on it, prove the loader copies the changed pad bytes into executable text. If it does not, a package-level route is to raise declared text size from `0x002fe624` to `0x002fe690` (extension `0x6c`), with aligned text size still `0x002ff000` and rodata still at `0x003ff000`. That requires changing the executable segment metadata, recomputing package hashes, and validating the resulting load; the current package helper preserves the extracted ExHeader and this task did not alter that pipeline.
+2. **Another original text location:** no unused catalog gap of at least 80 bytes exists before text end. Reusing another function's bytes would need a separate proof that it is dead/unreferenced and a full caller/overlap audit; none is supplied. Do not assume a function body, literal pool, or branch island is a cave.
+3. **R/W data, rodata, or BSS:** not a safe code cave on present evidence. Their permissions and initialization are different from executable text; do not branch into them or move the code there without loader permission evidence.
+4. **Shrink/rearrange the candidate:** no change was attempted. A future semantic implementation can be separately compiled and validated if independently justified, but byte-shape pressure alone is not evidence to rearrange correct C++.
+
+The existing family reconnaissance found no demonstrated real caller or startup order for `0x003f3454`; its vector iterator and constructor are modeled in the bounded experiment. Before promotion, identify the runtime registration/caller, then test the exact final-VMA code and branch together in offline differential plus caller/startup composition, preserving neighboring `0x003f34a0` and all other entries. Any emulator check remains downstream of that offline gate.
+
+## Evidence and limits
+
+The prior family report at `build/agent-work/batch-h18-001/h18-003f3454-family/run-001/checks/seed-20261024/report.json` passed 32 cases for this entry and detected all three negative controls. It validates candidate behavior with synthetic memory and an intercepted vector iterator; it does not validate final-VMA staging, loaded padding, real startup, or caller behavior. This task compiled nothing, changed no candidate/production code, ran no emulator, and made no promotion claim. Static cave scans do not prove the absence of computed references or loader-level reachability.

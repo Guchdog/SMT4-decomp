@@ -278,9 +278,9 @@ def test_ui_func_002b8104():
         "func_002a9414": STUB_2A9414
     }, "ui_func_002b8104")
 
-    # Map tables at 0x004e31a0 and 0x004e35a0
-    # Note: 0x004e0000 is inside CODE_BASE..CODE_BASE+CODE_SIZE! (0x00100000 .. 0x00500000)
-    # So 0x004e31a0 and 0x004e35a0 are already populated from code.bin!
+    # Both tables lie in mapped BSS beyond the bytes copied from code.bin.
+    # Fresh Unicorn memory leaves them zero; this legacy check exercises only
+    # that synthetic table state, not the game's initialized table values.
 
     cases = [
         ("normal_quad", 10.0, 20.0, 100.0, 50.0, 0.0, 0.0, 1.0, 1.0, 0.5, [0x11223344, 0x55667788, 0x99AABBCC, 0xDDEEFF00]),

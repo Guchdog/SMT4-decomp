@@ -1,0 +1,7 @@
+# H18 ComWin/widget composition push review
+
+Independent review and fresh rerun support the bounded four-way composition. Thirteen synthetic cases compare original ComWin/original widget, original ComWin/C++ widget, C++ ComWin/original widget, and both C++ bodies. The cases cover states 0–5, readiness transitions, early completion, interpolation in both directions, animation sequence, and no-widget common-tail paths. All four variants matched the full observed return, SP, callee-saved state, work/counter bytes, widget bytes, and normalized external-helper trace in every case. Both compiled controls (widget readiness inversion and ComWin state-1 gate inversion) were detected.
+
+The five external widget callees are deliberately modeled. The normalized object-only arguments for the three tail helpers follow the original caller contracts and their decoded prologues; divider inputs/result and animation arguments remain explicit. These models return fixed values and omit real helper side effects. The evidence therefore applies only to these fixtures/models and does not establish live UI, scheduler, object lifecycle, or production promotion.
+
+Validation passed: `python -m unittest tests.test_h18_h2_widget_comwin_composition -v` (1 test) and `python tools/h18_h2_widget_comwin_composition.py --output build/agent-work/batch-h18-001/h18-h2-widget-comwin-push/run-001/checks/widget-comwin-review`. Commit `42e05112bb57775c1d4813b0455b8f78dbd75ea2` contains only the four authorized paths and was pushed normally; branch tracking is 0/0.

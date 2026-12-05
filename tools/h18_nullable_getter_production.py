@@ -222,8 +222,8 @@ def _compare_ram(original: dict, candidate: dict) -> str | None:
     return execution._compare(old, new)
 
 
-def run(code_path: Path, output: Path, *, seed: int = 7, samples: int = 256,
-        caller_randomized: int = 64) -> dict:
+def _run(code_path: Path, output: Path, *, seed: int = 7, samples: int = 256,
+         caller_randomized: int = 64) -> dict:
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
     source_contract = verify_source(ROOT)
@@ -318,6 +318,18 @@ def run(code_path: Path, output: Path, *, seed: int = 7, samples: int = 256,
     }
     (output / "report.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     return report
+
+
+def run(code_path: Path, output: Path, *, seed: int = 7, samples: int = 256,
+        caller_randomized: int = 64) -> dict:
+    # The shared executor is temporarily retargeted by _run. Always restore its
+    # configuration, including when a compiler or emulation check raises.
+    old_func, old_validator = execution.FUNC, execution.validate_leaf
+    try:
+        return _run(code_path, output, seed=seed, samples=samples,
+                    caller_randomized=caller_randomized)
+    finally:
+        execution.FUNC, execution.validate_leaf = old_func, old_validator
 
 
 def main() -> int:

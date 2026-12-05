@@ -26,6 +26,7 @@ if str(_REPO_ROOT) not in sys.path:
 
 from tools.asm_diff import compare_function, extract_elf_functions, find_symbol_in_elf
 from tools.build_check import ensure_tu_armv6k
+from tools.update_readme_progress import START_MARKER, END_MARKER, update_readme
 
 VALID_STATUSES = {"todo", "stub", "wip", "non_matching", "matching", "matching_span"}
 DECOMPILED_STATUSES = {"non_matching", "matching"}
@@ -670,7 +671,12 @@ def main() -> None:
     )
     if args.write:
         (args.root / "PROGRESS.md").write_text(render_progress_md(stats), encoding="utf-8")
-        (args.root / "README.md").write_text(render_readme_md(stats), encoding="utf-8")
+        readme = args.root / "README.md"
+        current_readme = readme.read_text(encoding="utf-8") if readme.is_file() else ""
+        if START_MARKER in current_readme or END_MARKER in current_readme:
+            update_readme(readme, args.functions)
+        else:
+            readme.write_text(render_readme_md(stats), encoding="utf-8")
         print("Updated PROGRESS.md and README.md.")
 
 

@@ -26,6 +26,51 @@ class TestProgress(unittest.TestCase):
         self.assertIn("Byte-for-byte identity is not an acceptance requirement", readme)
         self.assertLess(readme.index("## Primary goal"), readme.index("## Reference byte coverage"))
 
+    def test_readme_progress_uses_functions_and_preserves_other_content(self):
+        from tools.update_readme_progress import update_readme
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            ledger = root / "functions.csv"
+            ledger.write_text(
+                "status,category\n"
+                "non_matching,ui\n"
+                "matching,ui\n"
+                "todo,engine\n"
+                "matching_span,raw_span\n",
+                encoding="utf-8",
+            )
+            readme = root / "README.md"
+            before = "# Project\r\n<!-- progress:start -->\r\n"
+            after = "<!-- progress:end -->\r\n\r\n## Existing notes\r\n"
+            readme.write_bytes((before + "old\r\n" + after).encode("utf-8"))
+
+            self.assertTrue(update_readme(readme, ledger))
+            expected = (
+                before
+                + "**Functions classified as `non_matching`: 33.33%** (1 / 3).\r\n"
+                + after
+            ).encode("utf-8")
+            self.assertEqual(readme.read_bytes(), expected)
+            self.assertFalse(update_readme(readme, ledger))
+
+            with ledger.open("a", encoding="utf-8") as stream:
+                stream.write("non_matching,battle\n")
+            self.assertTrue(update_readme(readme, ledger))
+            self.assertIn(b"50.00%** (2 / 4)", readme.read_bytes())
+
+    def test_readme_progress_rejects_missing_end_marker(self):
+        from tools.update_readme_progress import update_readme
+
+        with tempfile.TemporaryDirectory() as tmp:
+            readme = Path(tmp) / "README.md"
+            original = "# Project\n<!-- progress:start -->\n"
+            readme.write_text(original, encoding="utf-8")
+
+            with self.assertRaisesRegex(ValueError, "progress markers"):
+                update_readme(readme, Path(tmp) / "functions.csv")
+            self.assertEqual(readme.read_text(encoding="utf-8"), original)
+
     def test_rejects_claimed_function_without_src_file(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

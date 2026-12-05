@@ -1,6 +1,10 @@
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+import tools.h18_nullable_getter_production as nullable
+import tools.h18_signed_byte_production as signed
 
 from tools.h18_nullable_getter_production import run, verify_source
 
@@ -29,6 +33,15 @@ class TestH18NullableGetterProduction(unittest.TestCase):
         self.assertEqual(len(report["callers"]), 2)
         self.assertTrue(all(caller["passed"] for caller in report["callers"]))
         self.assertTrue(all(control["detected"] for control in report["negative_controls"]))
+
+    def test_runner_restores_executor_globals_on_error(self):
+        original_func, original_validator = signed.FUNC, signed.validate_leaf
+        with tempfile.TemporaryDirectory() as temp:
+            with mock.patch.object(nullable, "_direct_cases", side_effect=RuntimeError("sentinel")):
+                with self.assertRaisesRegex(RuntimeError, "sentinel"):
+                    run(ROOT / "extracted/exefs/code.bin", Path(temp), seed=7, samples=0)
+        self.assertEqual(signed.FUNC, original_func)
+        self.assertIs(signed.validate_leaf, original_validator)
 
 
 if __name__ == "__main__":

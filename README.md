@@ -10,7 +10,7 @@ Decompilation and reverse-engineering project for **Shin Megami Tensei IV** (Nin
 
 Find and reconstruct readable C++ with supported behavior. Byte-for-byte identity is not an acceptance requirement. Prioritize coherent milestone behavior, differential/caller evidence, and integration; do not optimize the project around matching opcodes.
 
-Follow the [functional status](docs/functional-status.md), [milestone plan](docs/reconstruction-milestones.md), and [per-function workflow](docs/function-reconstruction-workflow.md). The [generated candidate inventory](docs/semantic-inventory.md) measures experimental definitions and static evidence links, not equivalence or integration. Milestone status lives in the functional and reconstruction plans. H2 (title audio settings) remains open: earlier paired runtime evidence stopped before readiness and re-entry, and the per-function conversions below do not close that milestone.
+Follow the [functional status](docs/functional-status.md), [milestone plan](docs/reconstruction-milestones.md), and [per-function workflow](docs/function-reconstruction-workflow.md). The [generated candidate inventory](docs/semantic-inventory.md) measures experimental definitions and static evidence links, not equivalence or integration. [H2 closed on 2026-11-16](docs/milestones/H2-audio-settings.md#cierre-del-hito-h2-2026-11-16). [H18 module promotion and integration](docs/milestones/H18-module-promotion.md) is active.
 
 Use the [agent workflow](docs/agent-workflow.md) for bounded parallel contracts, implementation and independent review; the coordinator owns shared files, integration and the CPU budget.
 
@@ -22,6 +22,16 @@ python tools/find_candidates.py --include-existing-candidates --limit 20
 ```
 
 ## Full C++ reconstruction and native port progress
+
+<!-- progress:start -->
+**Functions classified as `non_matching`: 15.10%** (1,655 / 10,959).
+<!-- progress:end -->
+
+This percentage tracks the share of callable entries marked `non_matching` in
+the [function ledger](config/functions.csv). GitHub Actions recalculates it on
+every push to the semantic branch. Byte-identical C++ and raw spans are excluded
+from the numerator. Per-function evidence and runtime coverage are documented
+in the [functional status](docs/functional-status.md).
 
 The [full reconstruction and native port plan](docs/native-port-plan.md) tracks every inventoried function and raw span through classification, readable C++ or a documented portable replacement, and contract-specific validation. Native gameplay scenarios are tracked separately from per-function coverage.
 
@@ -103,12 +113,10 @@ The recent helper batch compiled all 204 translation units. Runtime and integrat
 
 ## Reference byte coverage
 
-- **Current ledger exact matches:** `3,117,224 / 3,139,108 bytes` (**99.3029%**) across `10,881` matching functions and `8` matching raw spans, according to the current `config/functions.csv` classifications.
-- **Current non-matching reconstructions:** `21,884 bytes` across `78` functions; semantic evidence is recorded per function. `0x002B0188` and `0x002B96F0` have typed C++, but their relocated final bodies are byte-identical and remain `matching`. `0x00207D84`, `0x0027FBC8`, `0x002C17D4`, `0x002892C0`, `0x00297674`, `0x0029EDFC`, `0x0029F248`, `0x0029F260`, `0x002A63F8`, `0x002B787C`, `0x002AE6B0`, `0x002AE664`, `0x002BF41C`, `0x002B88C4`, `0x002BF6D0`, `0x002BDAC0`, `0x002C1830`, `0x002C32F8`, `0x002C615C`, `0x00297704`, `0x0029F278`, `0x001FF3C4`, `0x00254CA8`, `0x001078D8`, `0x0011C5EC`, `0x001285C4`, `0x00128610`, `0x0013B8F8`, `0x0013B9FC`, `0x0013BAE0`, `0x0013BCAC`, `0x002B9008`, `0x002F5B2C`, `0x002D65B4`, `0x002B8B78`, `0x002AEA28`, `0x002B8794`, `0x002B85BC`, `0x002AA268`, `0x002A8A8C`, `0x002BDB2C`, `0x002BB978`, `0x002BC9C8`, `0x00138F34`, `0x00128C2C`, `0x0012A758`, `0x00289640`, `0x0028686C`, `0x00296F60`, `0x0028DF3C`, and `0x0028DF70` have typed C++ with bounded offline evidence; caller and runtime scope is documented per function.
-- **Cumulative-image placement limit:** generic UI transform `0x00207D84` passes bounded VFP and caller differentials, but its 156-byte body exceeds the 128-byte slot. Its standalone cave at `0x003FEE54` overlaps Draw/Secondary code in the current cumulative H2 image, so it is not integrated there. No direct TitleConfig/Audio Settings reachability is established. See the [function record](docs/function-records/0x00207d84.md) and [placement review](docs/agent-work/ui-transform-independent-review-00207d84.md).
-- **Readable byte-identical C++ reconstructions:** `60` functions from the historical exact-conversion count. Non-identical semantic reconstructions, including `0x002B787C`, are counted separately in the ledger.
-- **Total Codebase Explored:** `3,139,108 / 3,139,108 bytes` (**100.0000%**) across `10,959` functions and `8` raw spans; this measures mapped inventory, not byte matching or behavioral equivalence.
-- See [`PROGRESS.md`](PROGRESS.md) for the full subsystem breakdown (`ui`, `camp`, `battle`, `script_vm`, `shop`, `unite`, `engine`, `nn_sdk`, `crt`) and explored function ledger. Coverage totals use original function sizes and do not measure behavioral equivalence.
+The [function ledger](config/functions.csv) records exact-match classifications.
+The [detailed report](PROGRESS.md) gives a separate snapshot of original byte
+coverage and subsystem counts. See [development setup](docs/development.md) for
+reproducing the exact-byte checks.
 
 ---
 

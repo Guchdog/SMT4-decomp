@@ -14,6 +14,210 @@
   ],
   "tasks": [
     {
+      "id": "h18-fix-002e0dd0-caller",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Correct 0x003bbfb0 caller continuation contract and validate both branches for 0x002e0dd0.",
+      "depends_on": [
+        "h18-review-002e0dd0-wrapper"
+      ],
+      "function_claims": [
+        "0x002e0dd0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "docs/agent-work/h18-002e0dd0-contract.md",
+        "docs/agent-work/h18-002e0dd0-candidate.md",
+        "docs/function-records/0x002e0dd0.md",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "docs/agent-work/h18-002e0dd0-contract.md",
+        "docs/agent-work/h18-002e0dd0-candidate.md",
+        "docs/function-records/0x002e0dd0.md",
+        "docs/agent-work/h18-002e0dd0-caller-fix.md",
+        "build/agent-work/batch-h18-001/h18-fix-002e0dd0-caller/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Confirm original branch target and both return values; cover both caller outcomes and controls with focused seeds. Do not alter candidate/production."
+      ],
+      "validation_plan": [
+        "Fresh outputs, differential pinned code and negative controls; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-review-002e0dd0-wrapper",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review bounded 0x002e0dd0 C++ candidate, helpers, caller composition and compound-span limits.",
+      "depends_on": [
+        "h18-002e0dd0-wrapper-candidate"
+      ],
+      "function_claims": [
+        "0x002e0dd0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-contract.md",
+        "docs/agent-work/h18-002e0dd0-candidate.md",
+        "docs/function-records/0x002e0dd0.md",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-wrapper-candidate/run-001/handoff.json"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "build/agent-work/batch-h18-001/h18-review-002e0dd0-wrapper/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently inspect ABI, modeled helper fidelity, seeded reports and negative controls, caller windows, limits and adjacent-body preservation. Identify production promotion blockers."
+      ],
+      "validation_plan": [
+        "Read-only review and structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-runner-isolation-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review restoration fix and regression evidence for shared runner globals.",
+      "depends_on": [
+        "h18-runner-isolation-fix"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_nullable_getter_production.py",
+        "tools/h18_signed_byte_production.py",
+        "tests/test_h18_nullable_getter_production.py",
+        "tests/test_h18_signed_byte_production.py",
+        "docs/agent-work/h18-runner-isolation-fix.md",
+        "build/agent-work/batch-h18-001/h18-runner-isolation-fix/run-001/handoff.json"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-runner-isolation-review.md",
+        "build/agent-work/batch-h18-001/h18-runner-isolation-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Check cleanup on success/failure, test sensitivity, regressions and concurrent-use limits without editing shared files."
+      ],
+      "validation_plan": [
+        "Read-only review and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0dd0-wrapper-candidate",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Reconstruct the complete callable entry at 0x002e0dd0 as bounded C++ preserving its helper interactions and real callers.",
+      "depends_on": [
+        "h18-contract-002e0dd0",
+        "h18-contract-00263534",
+        "h18-contract-002b5c2c"
+      ],
+      "function_claims": [
+        "0x002e0dd0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-reconstruction-workflow.md",
+        "docs/agent-work/h18-002e0dd0-contract.md",
+        "docs/agent-work/h18-00263534-contract.md",
+        "docs/agent-work/h18-002b5c2c-contract.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin",
+        "tools/semantic_experiment.py",
+        "tools/semantic_experiment_support.py"
+      ],
+      "write_paths": [
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "docs/function-records/0x002e0dd0.md",
+        "docs/agent-work/h18-002e0dd0-candidate.md",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-wrapper-candidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Implement the bounded first callable body with typed helper interfaces and exact five-argument ABI; preserve 0/5 branch, helper order/args and five argument stack behavior. Offline compare original vs compiled candidate with modeled helpers, negative controls and real caller compositions; explicitly preserve unresolved adjoining body 0x002e0e5c and scope. Do not alter production or user edits."
+      ],
+      "validation_plan": [
+        "Unique output, two seeds, boundary/branch/return/caller cases, handoff. No emulator or canonical full build."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-runner-isolation-fix",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Fix nullable getter runner leaking globals into signed-byte runner, preserving differential semantics.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_nullable_getter_production.py",
+        "tools/h18_signed_byte_production.py",
+        "tests/test_h18_nullable_getter_production.py",
+        "tests/test_h18_signed_byte_production.py",
+        "extracted/exefs/code.bin",
+        "config/functions.csv",
+        "src/engine/leaf_matching.cpp"
+      ],
+      "write_paths": [
+        "tools/h18_nullable_getter_production.py",
+        "tests/test_h18_nullable_getter_production.py",
+        "docs/agent-work/h18-runner-isolation-fix.md",
+        "build/agent-work/batch-h18-001/h18-runner-isolation-fix/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Remove global leakage on success and errors; retain all existing validation and controls. Reproduce original failure then show both suites pass together in either order. Do not touch production or user changes."
+      ],
+      "validation_plan": [
+        "Run focused combined suites, record exact outcomes and structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
       "id": "h18-0014ec5c-review",
       "role": "validation",
       "state": "accepted",
@@ -57,7 +261,7 @@
     {
       "id": "h18-getters-trigger-recon",
       "role": "recon",
-      "state": "queued",
+      "state": "accepted",
       "owner": null,
       "goal": "Identify a deterministic autonomous scenario that reaches script getters from their real game caller.",
       "depends_on": [
@@ -3510,6 +3714,2330 @@
         "python tools/generate_h18_experiments.py",
         "python tools/h18_staged_image_patch.py"
       ]
+    },
+    {
+      "depends_on": [],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "blocker": null,
+      "unblock_condition": null,
+      "id": "h18-003ac688-reconstruction",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover bounded contract and readable candidate C++ for active milestone function 0x003ac688, validate original versus compiled behavior and callers where supported.",
+      "function_claims": [
+        "0x003ac688"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "experiments/semantic_equivalence/h18_003ac688_candidate.cpp",
+        "tools/h18_003ac688_experiment.py",
+        "tests/test_h18_003ac688_experiment.py",
+        "docs/function-records/0x003ac688.md",
+        "docs/agent-work/h18-003ac688-candidate.md",
+        "build/agent-work/batch-h18-001/h18-003ac688-reconstruction/run-001/handoff.json"
+      ],
+      "acceptance": [
+        "Recover evidence-based contract, compile and test meaningful cases and caller composition or document exact blockers."
+      ],
+      "validation_plan": [
+        "Run focused differential and negative-control checks using private output directories."
+      ]
+    },
+    {
+      "id": "h18-push-readiness",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Inspect branch and remote, identify safe process for committing and pushing coordinator-reviewed work without including preexisting user changes.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-push-readiness.md",
+        "build/agent-work/batch-h18-001/h18-push-readiness/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Document remote and branch state, baseline uncommitted changes, and safe push procedure; do not commit or push unreviewed work."
+      ],
+      "validation_plan": [
+        "Read-only git inspection and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002080e0-boundary",
+      "role": "implementation",
+      "state": "blocked",
+      "owner": null,
+      "goal": "Resolve 0x002080e0 ABI and compound boundaries, recover the real entry and implement a bounded candidate if contract supports it.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002080e0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002080e0-contract.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002080e0-boundary.md",
+        "docs/function-records/0x002080e0.md",
+        "experiments/semantic_equivalence/h18_002080e0_candidate.cpp",
+        "tools/h18_002080e0_experiment.py",
+        "tests/test_h18_002080e0_experiment.py",
+        "build/agent-work/batch-h18-001/h18-002080e0-boundary/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Resolve actual entry/prologue and caller ABI from original; implement and validate supported C++ if possible, otherwise report exact evidence and blockers."
+      ],
+      "validation_plan": [
+        "Read-only analysis and focused offline differential plus caller composition if supported; handoff."
+      ],
+      "blocker": "0x002080e0 is an internal block whose prologue is at 0x00207ffc; callable ABI cannot be assigned to the catalog boundary.",
+      "unblock_condition": "Reconstruct the enclosing handler using its real entry and validate caller and helper behavior."
+    },
+    {
+      "id": "h18-discovery-fix-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and, if sound, commit and push only the coordinator discovery-classifier fix and its regression test.",
+      "depends_on": [
+        "h18-push-readiness"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/find_candidates.py",
+        "tests/test_find_candidates.py",
+        "tests/test_semantic_candidates.py"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-discovery-fix-push.md",
+        "build/agent-work/batch-h18-001/h18-discovery-fix-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Independently review classifier behavior and focused tests; if sound, stage only tools/find_candidates.py and tests/test_find_candidates.py, commit and push normally without touching existing user changes; document outcome."
+      ],
+      "validation_plan": [
+        "Run focused tests and git diff checks, verify clean index and remote fast-forward status."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-00207ffc-candidate",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover and implement the enclosing 0x00207ffc state handler as bounded C++ with explicit helper models and focused differential tests where possible.",
+      "depends_on": [],
+      "function_claims": [
+        "0x00207ffc"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002080e0-boundary.md",
+        "docs/agent-work/h18-002080e0-contract.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-00207ffc-candidate.md",
+        "docs/function-records/0x00207ffc.md",
+        "experiments/semantic_equivalence/h18_00207ffc_candidate.cpp",
+        "tools/h18_00207ffc_experiment.py",
+        "tests/test_h18_00207ffc_experiment.py",
+        "build/agent-work/batch-h18-001/h18-00207ffc-candidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Recover the full callable body, implement bounded C++ preserving branches and helper calls; test using explicit synthetic helper models where supported and report unresolved caller/runtime."
+      ],
+      "validation_plan": [
+        "Compare pinned original and compiled candidate with branch boundaries, helper trace and negative controls; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f3274-candidate",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover the trailing entry at 0x003f3274 in the partially reconstructed 0x003f31d8 compound span, implement and validate bounded editable C++.",
+      "depends_on": [],
+      "function_claims": [
+        "0x003f3274"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/003f31d8.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f3274-candidate.md",
+        "docs/function-records/0x003f3274.md",
+        "experiments/semantic_equivalence/h18_003f3274_candidate.cpp",
+        "tools/h18_003f3274_experiment.py",
+        "tests/test_h18_003f3274_experiment.py",
+        "build/agent-work/batch-h18-001/h18-003f3274-candidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Determine callable boundaries and ABI, reconstruct body in C++, test against pinned original with negative controls and caller composition when support permits."
+      ],
+      "validation_plan": [
+        "Private output focused offline differential, helper/ABI coverage and structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f3274-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review the bounded 0x003f3274 initializer candidate and, if sound, commit and push only the candidate and its evidence files.",
+      "depends_on": [
+        "h18-003f3274-candidate"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "experiments/semantic_equivalence/h18_003f3274_candidate.cpp",
+        "tools/h18_003f3274_experiment.py",
+        "tests/test_h18_003f3274_experiment.py",
+        "docs/function-records/0x003f3274.md",
+        "docs/agent-work/h18-003f3274-candidate.md",
+        "docs/agent-work/h18-003f3274-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f3274-push.md",
+        "build/agent-work/batch-h18-001/h18-003f3274-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review original instructions, candidate and bounded differential evidence; if sound, commit and push only the six approved candidate/evidence files, preserving all other work."
+      ],
+      "validation_plan": [
+        "Focused independent test and normal push, record precise limits; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-00207ffc-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review the corrected 0x00207ffc candidate and bounded differential evidence and push only its six approved files if sound.",
+      "depends_on": [
+        "h18-00207ffc-candidate"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "experiments/semantic_equivalence/h18_00207ffc_candidate.cpp",
+        "tools/h18_00207ffc_experiment.py",
+        "tests/test_h18_00207ffc_experiment.py",
+        "docs/function-records/0x00207ffc.md",
+        "docs/agent-work/h18-00207ffc-candidate.md",
+        "docs/agent-work/h18-00207ffc-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-00207ffc-push.md",
+        "build/agent-work/batch-h18-001/h18-00207ffc-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Independently review original ABI, branch coverage, reload mutation sensitivity and limitations; if sound publish only six explicitly approved files."
+      ],
+      "validation_plan": [
+        "Rerun focused differential and controls, inspect status, commit and normal push; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f32f4-family",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Reconstruct the coherent family of adjacent initializer entries 0x003f32f4 through 0x003f3428 inside the existing compound span.",
+      "depends_on": [
+        "h18-003f3274-candidate"
+      ],
+      "function_claims": [
+        "0x003f32f4",
+        "0x003f3320",
+        "0x003f334c",
+        "0x003f3378",
+        "0x003f33a4",
+        "0x003f33d0",
+        "0x003f33fc",
+        "0x003f3428"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x003f3274.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f32f4-family.md",
+        "docs/function-records/0x003f32f4-family.md",
+        "experiments/semantic_equivalence/h18_003f32f4_family.cpp",
+        "tools/h18_003f32f4_family.py",
+        "tests/test_h18_003f32f4_family.py",
+        "build/agent-work/batch-h18-001/h18-003f32f4-family/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Establish individual entry boundaries and true initialized ranges for the related functions, recover editable C++, test each original against compiled entry and meaningful negative controls."
+      ],
+      "validation_plan": [
+        "Focused pinned-image differentials with private output and caller/runtime limitations documented."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f32f4-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish the bounded initializer family if its evidence supports the documented claims.",
+      "depends_on": [
+        "h18-003f32f4-family"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "experiments/semantic_equivalence/h18_003f32f4_family.cpp",
+        "tools/h18_003f32f4_family.py",
+        "tests/test_h18_003f32f4_family.py",
+        "docs/function-records/0x003f32f4-family.md",
+        "docs/agent-work/h18-003f32f4-family.md",
+        "docs/agent-work/h18-003f32f4-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f32f4-push.md",
+        "build/agent-work/batch-h18-001/h18-003f32f4-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review all eight entry boundaries and differential evidence; if sound, push only six approved files and preserve all other work."
+      ],
+      "validation_plan": [
+        "Independent focused ARM tests and controls, normal commit/push; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f3454-family",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover remaining related initializer entries 0x003f3454, 0x003f34a0 and 0x003f34cc, including the tail-called helper and its ABI.",
+      "depends_on": [
+        "h18-003f3274-candidate"
+      ],
+      "function_claims": [
+        "0x003f3454",
+        "0x003f34a0",
+        "0x003f34cc"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x003f3274.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f3454-family.md",
+        "docs/function-records/0x003f3454-family.md",
+        "experiments/semantic_equivalence/h18_003f3454_family.cpp",
+        "tools/h18_003f3454_family.py",
+        "tests/test_h18_003f3454_family.py",
+        "build/agent-work/batch-h18-001/h18-003f3454-family/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Establish individual entry and literal boundaries, reconstruct C++ including tail-call ABI and model dependency, validate each with offline differential and negative controls."
+      ],
+      "validation_plan": [
+        "Focused pinned-original differential with helper trace, preserved registers, branch interworking, and clear caller/runtime limits."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-initializer-caller-recon",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Find concrete startup registration and caller path for the 0x003f initializer family to unlock caller composition and integrated scenarios.",
+      "depends_on": [
+        "h18-003f32f4-family"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x003f3274.md",
+        "docs/function-records/0x003f32f4-family.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-initializer-caller-recon.md",
+        "build/agent-work/batch-h18-001/h18-initializer-caller-recon/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Trace concrete startup registration, address representations and caller or report exact limitations; propose offline caller-composition inputs."
+      ],
+      "validation_plan": [
+        "Pinned-image static analysis with reproducible evidence; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f3454-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish the bounded 0x003f3454 family if supported by its evidence.",
+      "depends_on": [
+        "h18-003f3454-family"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "experiments/semantic_equivalence/h18_003f3454_family.cpp",
+        "tools/h18_003f3454_family.py",
+        "tests/test_h18_003f3454_family.py",
+        "docs/function-records/0x003f3454-family.md",
+        "docs/agent-work/h18-003f3454-family.md",
+        "docs/agent-work/h18-003f3454-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f3454-push.md",
+        "build/agent-work/batch-h18-001/h18-003f3454-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Verify original entries, ARM/Thumb interworking and deterministic helper model; if supported publish only six approved files."
+      ],
+      "validation_plan": [
+        "Focused independent differential and controls, normal commit/push; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-positive-service-composition",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover and validate positive-record path through H2 0x002bf030 original service 0x00138934 and nested 0x002bdac0 using production candidates and original callers.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002bf030",
+        "0x002bdac0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x002bf030.md",
+        "docs/function-records/0x002bdac0.md",
+        "tools/h2_bf030_experiment.py",
+        "tools/h2_002bdac0_experiment.py",
+        "src/engine/leaf_batch41_b.cpp",
+        "src/engine/leaf_batch13_c.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-positive-service-composition.md",
+        "tools/h18_h2_positive_service_composition.py",
+        "tests/test_h18_h2_positive_service_composition.py",
+        "build/agent-work/batch-h18-001/h18-h2-positive-service-composition/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Map positive-record branch and real caller/ABI, exercise original vs production candidates in composition and detect a negative control where feasible; explicitly report fixture and dependency limits."
+      ],
+      "validation_plan": [
+        "Fresh private offline differential and caller composition; no shared runner edits or emulator; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-current-runtime-audit",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Audit current H2 titleConfig runtime scenario, current source/image identity, and offline-first evidence to identify a concrete next integrated verification or reconstruction dependency.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/emulator-testing-guide.md",
+        "docs/milestones/H2-audio-settings.md",
+        "docs/function-records/0x00221168.md",
+        "docs/function-records/0x00286928.md",
+        "config/reconstruction.json",
+        "config/game_info.json"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-current-runtime-audit.md",
+        "build/agent-work/batch-h18-001/h18-h2-current-runtime-audit/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Reconcile current H2 claims and actual source/image evidence, identify gaps and precise offline gates and next autonomous runtime scenario; avoid unsupported milestone conclusions."
+      ],
+      "validation_plan": [
+        "Read-only provenance and contract audit; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-natural-comwin-recon",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover the real ComWin confirmation and input-state contract that makes 0x002c1830(0,1) succeed naturally in the H2 lifecycle scenario.",
+      "depends_on": [
+        "h18-h2-current-runtime-audit"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/emulator-testing-guide.md",
+        "docs/agent-work/h18-h2-current-runtime-audit.md",
+        "docs/function-records/0x002c1830.md",
+        "tools/h2_full_lifecycle_runtime_verify.py",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-natural-comwin-recon.md",
+        "build/agent-work/batch-h18-001/h18-h2-natural-comwin-recon/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Trace the original dispatcher and state/input update path, identify concrete autonomous stimulus and offline caller composition needed to remove the ComWin forced success hook, or document precise blocker."
+      ],
+      "validation_plan": [
+        "Read-only pinned-image and existing test harness analysis; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-positive-service-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Review and publish bounded H2 positive service composition and clarify observed cold-restart parity.",
+      "depends_on": [
+        "h18-h2-positive-service-composition",
+        "h18-h2-current-runtime-audit"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_positive_service_composition.py",
+        "tests/test_h18_h2_positive_service_composition.py",
+        "docs/agent-work/h18-h2-positive-service-composition.md",
+        "docs/agent-work/h18-h2-positive-service-independent-review.md",
+        "docs/agent-work/h18-h2-current-runtime-audit.md",
+        "docs/functional-status.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-positive-service-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-positive-service-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review actual original caller/composition, fixture and control, and restart wording; if sound commit and push only explicitly approved paths."
+      ],
+      "validation_plan": [
+        "Focused test and offline runner, normal push and structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-service-full-continuation",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Extend positive H2 service composition through original 0x00138980 continuation to actual return where feasible, including representative later record fields and dependency behavior.",
+      "depends_on": [
+        "h18-h2-positive-service-composition"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_positive_service_composition.py",
+        "tests/test_h18_h2_positive_service_composition.py",
+        "docs/agent-work/h18-h2-positive-service-composition.md",
+        "src/engine/leaf_batch41_b.cpp",
+        "src/engine/leaf_batch13_c.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-service-full-continuation.md",
+        "tools/h18_h2_service_full_continuation.py",
+        "tests/test_h18_h2_service_full_continuation.py",
+        "build/agent-work/batch-h18-001/h18-h2-service-full-continuation/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Trace service continuation and preserve actual return; execute pinned original vs production combinations on meaningful positive record paths with controls or document exact obstacle."
+      ],
+      "validation_plan": [
+        "Private offline differentials/caller composition, branch-specific traces, negative control; no shared runner edits or emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-service-full-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish bounded H2 service continuation evidence if supported.",
+      "depends_on": [
+        "h18-h2-service-full-continuation"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_service_full_continuation.py",
+        "tests/test_h18_h2_service_full_continuation.py",
+        "docs/agent-work/h18-h2-service-full-continuation.md",
+        "docs/agent-work/h18-h2-service-full-independent-review.md",
+        "tools/h18_h2_positive_service_composition.py"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-service-full-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-service-full-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review service branch and return coverage and limitations; if sound publish only four approved new files."
+      ],
+      "validation_plan": [
+        "Rerun focused test and original-vs-production comparison, review and normal push; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-calc-candidate",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Reconstruct original ComWin_Calc subentry 0x0011b094 with bounded ABI, states and widget helper behavior; preserve overlapping ledger span.",
+      "depends_on": [
+        "h18-h2-natural-comwin-recon"
+      ],
+      "function_claims": [
+        "0x0011b094"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-h2-natural-comwin-recon.md",
+        "src/ui/window.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-calc-candidate.md",
+        "docs/function-records/0x0011b094.md",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "tools/h18_h2_comwin_calc_experiment.py",
+        "tests/test_h18_h2_comwin_calc_experiment.py",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-calc-candidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Recover control flow, callable ABI and global/widget effects of entry; compare compiled candidate against pinned original with boundaries, helper traces and negative controls. Do not alter compound production span."
+      ],
+      "validation_plan": [
+        "Private offline ARM differential and caller composition where supported, interworking checks and structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-input-pulse-composition",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Compose the real logical-input refresh and query chain offline for ID0 mode1, validating one-refresh press, held, release and gating.",
+      "depends_on": [
+        "h18-h2-natural-comwin-recon"
+      ],
+      "function_claims": [
+        "0x001078d8",
+        "0x002c1830"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-h2-natural-comwin-recon.md",
+        "tools/h2_1078d8_11c5ec_chain.py",
+        "tools/h2_logical_query_caller_composition.py",
+        "tools/h2_2c1830_experiment.py",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-input-pulse-composition.md",
+        "tools/h18_h2_input_pulse_composition.py",
+        "tests/test_h18_h2_input_pulse_composition.py",
+        "build/agent-work/batch-h18-001/h18-h2-input-pulse-composition/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Run real refresher/reader and dispatcher with ring seam through release/press/held/release, unavailable and gate conditions; compare pinned original and applicable staged implementation; negative controls."
+      ],
+      "validation_plan": [
+        "Private offline caller composition with recorded counter/query traces; clarify physical input and runtime limits."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-calc-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish bounded experimental ComWin_Calc subentry and natural-input reconnaissance.",
+      "depends_on": [
+        "h18-h2-comwin-calc-candidate",
+        "h18-h2-natural-comwin-recon"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "tools/h18_h2_comwin_calc_experiment.py",
+        "tests/test_h18_h2_comwin_calc_experiment.py",
+        "docs/function-records/0x0011b094.md",
+        "docs/agent-work/h18-h2-comwin-calc-candidate.md",
+        "docs/agent-work/h18-h2-comwin-calc-independent-review.md",
+        "docs/agent-work/h18-h2-natural-comwin-recon.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-calc-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-calc-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review original subentry, ABI, helper-model limits and overlap; if sound publish only seven approved files."
+      ],
+      "validation_plan": [
+        "Fresh focused differential, mutation control, normal push and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-integration-study",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Develop reproducible final-address staging and original registered caller composition for ComWin_Calc 0x0011b094 while preserving enclosing compound span.",
+      "depends_on": [
+        "h18-h2-comwin-calc-candidate"
+      ],
+      "function_claims": [
+        "0x0011b094"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-h2-comwin-calc-candidate.md",
+        "docs/agent-work/h18-h2-natural-comwin-recon.md",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "tools/h18_h2_comwin_calc_experiment.py",
+        "src/ui/window.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-integration-study.md",
+        "tools/h18_h2_comwin_integration_study.py",
+        "tests/test_h18_h2_comwin_integration_study.py",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-integration-study/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Resolve candidate at final VMA and compound boundaries, verify interworking and all bytes outside subentry, IPS replay; exercise original registration/caller composition if possible or document exact blocker. No production edits."
+      ],
+      "validation_plan": [
+        "Private offline staging and pinned-original differential/caller controls, structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-input-pulse-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish bounded H2 logical pulse composition.",
+      "depends_on": [
+        "h18-h2-input-pulse-composition"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_input_pulse_composition.py",
+        "tests/test_h18_h2_input_pulse_composition.py",
+        "docs/agent-work/h18-h2-input-pulse-composition.md",
+        "docs/agent-work/h18-h2-input-pulse-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-input-pulse-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-input-pulse-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review stage relocations, ring seam, query and gating coverage and limitations; if sound publish only four approved files."
+      ],
+      "validation_plan": [
+        "Run independent composition and tests, verify git scope, normal push and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-integration-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Review and publish private final-VMA staging and registration composition evidence for ComWin_Calc.",
+      "depends_on": [
+        "h18-h2-comwin-integration-study"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_comwin_integration_study.py",
+        "tests/test_h18_h2_comwin_integration_study.py",
+        "docs/agent-work/h18-h2-comwin-integration-study.md",
+        "docs/agent-work/h18-h2-comwin-integration-independent-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-integration-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-integration-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review final VMA, IPS scope, ARM targets, actual registration boundary and synthetic scheduler caveat; publish only four approved files if sound."
+      ],
+      "validation_plan": [
+        "Rerun offline staging, tests and interworking checks; normal push and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-hit-probe-design",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Design deterministic paired runtime observation for natural ComWin_Calc 0x0011b094 hits, with recorded caller LR and work state, without changing input semantics.",
+      "depends_on": [
+        "h18-h2-comwin-integration-study"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/emulator-testing-guide.md",
+        "docs/agent-work/h18-h2-natural-comwin-recon.md",
+        "docs/agent-work/h18-h2-comwin-integration-study.md",
+        "docs/agent-work/h18-h2-comwin-paired-runtime.md",
+        "tools/h2_full_lifecycle_runtime_verify.py",
+        "tools/h2_autonomous_gdb_verify.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-hit-probe-design.md",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-hit-probe-design/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Identify safe RSP breakpoint or equivalent capture sequence, guest scheduling/caller constraints, exact modifications/steps and required offline gates for paired original/staged observation; do not launch emulator."
+      ],
+      "validation_plan": [
+        "Read-only analysis and reproducible precise design, structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-runtime-report-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently audit and publish the coordinator paired runtime report for experimental ComWin_Calc.",
+      "depends_on": [
+        "h18-h2-comwin-integration-study"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-h2-comwin-paired-runtime.md",
+        "docs/agent-work/h18-h2-comwin-integration-study.md",
+        "tools/h2_full_lifecycle_runtime_verify.py",
+        "build/agent-work/batch-h18-001/comwin-paired-runtime-001/autonomous-gdb-verification.json"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-runtime-report-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-runtime-report-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Check runtime report hashes, checkpoints, input hook and no-hit-counter caveats against actual JSON, and publish only approved documentation if sound."
+      ],
+      "validation_plan": [
+        "Read-only audit of runtime JSON and image identities, git scope and normal push; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-widget-comwin-composition",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review existing 0x002bf9f0 widget candidate and compose original and reconstructed widget with original and candidate ComWin_Calc.",
+      "depends_on": [
+        "h18-h2-comwin-calc-candidate"
+      ],
+      "function_claims": [
+        "0x002bf9f0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x002bf9f0.md",
+        "docs/agent-work/h1-preview-helper-contract.md",
+        "experiments/semantic_equivalence/h1_preview_helper_candidate.cpp",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "tools/h18_h2_comwin_calc_experiment.py",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-widget-comwin-composition.md",
+        "tools/h18_h2_widget_comwin_composition.py",
+        "tests/test_h18_h2_widget_comwin_composition.py",
+        "build/agent-work/batch-h18-001/h18-h2-widget-comwin-composition/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Review existing 0x002bf9f0 candidate against pinned original and compose with real 0x0011b094 caller; test meaningful widget-state branches, dependency models and negative controls or document blocker."
+      ],
+      "validation_plan": [
+        "Private offline pinned-image differential/caller composition with detailed fixture and dependency limits; no shared runner edits or emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-hit-probe-runner",
+      "role": "implementation",
+      "state": "blocked",
+      "owner": null,
+      "goal": "Implement an offline-tested private RSP hit-probe runner for paired natural ComWin_Calc observation, without launching emulator.",
+      "depends_on": [
+        "h18-h2-comwin-hit-probe-design"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/emulator-testing-guide.md",
+        "docs/agent-work/h18-h2-comwin-hit-probe-design.md",
+        "tools/h2_full_lifecycle_runtime_verify.py",
+        "tools/h2_autonomous_gdb_verify.py",
+        "tools/h2_azahar_rsp_probe.py",
+        "config/game_info.json"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-hit-probe-runner.md",
+        "tools/h18_h2_comwin_hit_probe.py",
+        "tests/test_h18_h2_comwin_hit_probe.py",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-hit-probe-runner/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Implement private multi-breakpoint RSP event loop with bounded hit/poll, ARM/Thumb LR handling, entry/return state capture, restoration and paired image verification; mocked transport tests including unexpected stops, collisions and cleanup. No emulator launch."
+      ],
+      "validation_plan": [
+        "Run focused offline mocked RSP tests and static interworking checks; deliver exact invocation and handoff."
+      ],
+      "blocker": "Prior session owner no longer exists in current agent tree; existing files and evidence retained.",
+      "unblock_condition": "Coordinator reassigns after reviewing current checkout and regenerating a task packet."
+    },
+    {
+      "id": "h18-h2-widget-comwin-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and publish bounded ComWin/widget composition evidence.",
+      "depends_on": [
+        "h18-h2-widget-comwin-composition"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_h2_widget_comwin_composition.py",
+        "tests/test_h18_h2_widget_comwin_composition.py",
+        "docs/agent-work/h18-h2-widget-comwin-composition.md",
+        "docs/agent-work/h18-h2-widget-comwin-independent-review.md",
+        "experiments/semantic_equivalence/h1_preview_helper_candidate.cpp",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-widget-comwin-push.md",
+        "build/agent-work/batch-h18-001/h18-h2-widget-comwin-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Review original widget/dependency ABI, fixtures, controls and limitations; if sound publish only four approved files."
+      ],
+      "validation_plan": [
+        "Run focused tests and differential; scope and normal push; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-h2-comwin-widget-track-composition",
+      "role": "validation",
+      "state": "blocked",
+      "owner": null,
+      "goal": "Replace synthetic widget tail-helper stubs with original and existing C++ track implementations in ComWin_Calc composition, with meaningful track paths.",
+      "depends_on": [
+        "h18-h2-widget-comwin-composition"
+      ],
+      "function_claims": [
+        "0x002b1fc0",
+        "0x002b1dfc",
+        "0x002b1c8c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-h2-widget-comwin-composition.md",
+        "docs/function-records/0x002b1fc0.md",
+        "docs/function-records/0x002b1dfc.md",
+        "docs/function-records/0x002b1c8c.md",
+        "experiments/semantic_equivalence/h1_preview_helper_candidate.cpp",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "experiments/semantic_equivalence/h1_preview_scale_track_candidate.cpp",
+        "experiments/semantic_equivalence/h1_preview_translation_track_candidate.cpp",
+        "experiments/semantic_equivalence/h1_preview_sequence_track_candidate.cpp",
+        "tools/h18_h2_widget_comwin_composition.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-h2-comwin-widget-track-composition.md",
+        "tools/h18_h2_comwin_widget_track_composition.py",
+        "tests/test_h18_h2_comwin_widget_track_composition.py",
+        "build/agent-work/batch-h18-001/h18-h2-comwin-widget-track-composition/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Execute original widget and actual original track helpers plus applicable candidate track helpers through ComWin caller, vary early and active track branches with meaningful controls; document any residual models and ABI limits."
+      ],
+      "validation_plan": [
+        "Pinned-original offline differential and caller composition in private output, VFP/ABI checks and structured handoff; no emulator."
+      ],
+      "blocker": "Prior session owner no longer exists in current agent tree; existing files and evidence retained.",
+      "unblock_condition": "Coordinator reassigns after reviewing current checkout and regenerating a task packet."
+    },
+    {
+      "id": "h18-current-h2-candidate-audit",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Audit current H2 ComWin/input/widget candidates and probe against current checkout, identify invalidated evidence or conflicts from intervening commits.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x0011b094.md",
+        "docs/agent-work/h18-h2-comwin-integration-study.md",
+        "docs/agent-work/h18-h2-comwin-paired-runtime.md",
+        "experiments/semantic_equivalence/h18_h2_comwin_calc.cpp",
+        "tools/h18_h2_comwin_calc_experiment.py",
+        "tools/h18_h2_comwin_integration_study.py",
+        "tools/h18_h2_widget_comwin_composition.py",
+        "tools/h18_h2_comwin_hit_probe.py",
+        "tests/test_h18_h2_comwin_hit_probe.py",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-current-h2-candidate-audit.md",
+        "build/agent-work/batch-h18-001/h18-current-h2-candidate-audit/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently verify source identities, current behavior and prior evidence for ComWin, widget, and probe; run focused checks in private output and identify next safe integration step."
+      ],
+      "validation_plan": [
+        "Fresh focused tests/differential and static overlap/ABI review; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-current-history-impact-audit",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Review intervening commits since 2bc50f0 for conflicts with prior work and assess whether old 0x001b4664 and 0x002e0dd0 claims still hold.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/001b4664.md",
+        "docs/function-records/0x002e0dd0.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "src/engine/leaf_batch45_b.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-current-history-impact-audit.md",
+        "build/agent-work/batch-h18-001/h18-current-history-impact-audit/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Identify material changes affecting old claims, independently inspect current 001b4664 and 002e0dd0 test limits and report precise regressions or unchanged evidence."
+      ],
+      "validation_plan": [
+        "Read-only history review and focused checks using private output; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-current-probe-independent-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently audit the unfinished ComWin runtime hit probe and its mocked tests for correctness and completeness after the session interruption.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/emulator-testing-guide.md",
+        "docs/agent-work/h18-h2-comwin-hit-probe-design.md",
+        "docs/agent-work/h18-h2-comwin-hit-probe-runner.md",
+        "tools/h18_h2_comwin_hit_probe.py",
+        "tests/test_h18_h2_comwin_hit_probe.py",
+        "tools/h2_full_lifecycle_runtime_verify.py",
+        "tools/h2_autonomous_gdb_verify.py"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-current-probe-independent-review.md",
+        "build/agent-work/batch-h18-001/h18-current-probe-independent-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Inspect RSP breakpoint multiplexing, loop bounds, ARM/Thumb interworking, cleanup, paired orchestration and test sensitivity; run safe offline tests and produce actionable findings. No emulator."
+      ],
+      "validation_plan": [
+        "Focused mock tests and static review, report evidence and readiness; no writes to probe."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-probe-failure-path-fix",
+      "role": "implementation",
+      "state": "blocked",
+      "owner": null,
+      "goal": "Correct ComWin hit probe observation-integrity and cleanup gaps identified in independent review.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-current-probe-independent-review.md",
+        "docs/agent-work/h18-h2-comwin-hit-probe-design.md",
+        "tools/h18_h2_comwin_hit_probe.py",
+        "tests/test_h18_h2_comwin_hit_probe.py",
+        "tools/h2_azahar_rsp_probe.py"
+      ],
+      "write_paths": [
+        "tools/h18_h2_comwin_hit_probe.py",
+        "tests/test_h18_h2_comwin_hit_probe.py",
+        "docs/agent-work/h18-probe-failure-path-fix.md",
+        "build/agent-work/batch-h18-001/h18-probe-failure-path-fix/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Preserve stop-reply details and reject or explicitly report ambiguous stops as supported; make fake reject unmatched clears; cover set/clear errors, snapshot failures and cleanup errors; validate positive bounds before any staging. No emulator."
+      ],
+      "validation_plan": [
+        "Reproduce relevant failure cases, implement minimal corrections, execute focused mock tests and structured handoff."
+      ],
+      "blocker": "Mock-tested changes await independent review; H2 is closed and current priority is H18.",
+      "unblock_condition": "Assign independent review if the ComWin runtime probe becomes needed."
+    },
+    {
+      "id": "h18-001b4664-fresh-validation",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Freshly rerun bounded 0x001b4664 production differential on current source after intervening commits using isolated output.",
+      "depends_on": [
+        "h18-current-history-impact-audit"
+      ],
+      "function_claims": [
+        "0x001b4664"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/001b4664.md",
+        "tools/test_leaf_001b4664.py",
+        "src/engine/leaf_batch45_b.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-001b4664-fresh-validation.md",
+        "build/agent-work/batch-h18-001/h18-001b4664-fresh-validation/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Run pinned original versus current compiled production with allocator outcomes and negative controls in a private output, verify source and report hashes and honest limits."
+      ],
+      "validation_plan": [
+        "Focused isolated differential and structured handoff, no source edits or emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-integration-recon",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Assess safe reproducible integration of reviewed initializer subentries in the compound 0x003f31d8 span without overwriting adjacent code.",
+      "depends_on": [
+        "h18-003f3274-candidate",
+        "h18-003f32f4-family",
+        "h18-003f3454-family"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/003f31d8.md",
+        "docs/function-records/0x003f3274.md",
+        "docs/function-records/0x003f32f4-family.md",
+        "docs/function-records/0x003f3454-family.md",
+        "docs/agent-work/h18-003f3274-independent-review.md",
+        "docs/agent-work/h18-003f32f4-independent-review.md",
+        "docs/agent-work/h18-003f3454-independent-review.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-integration-recon.md",
+        "build/agent-work/batch-h18-001/h18-003f-family-integration-recon/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Map subentry boundaries, already integrated code, candidate sizes and overlaps; identify safe final-VMA placement and precise caller/offline/runtime gates or blocker. Do not alter production or run emulator."
+      ],
+      "validation_plan": [
+        "Read-only analysis of pinned original and candidate evidence, structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-fit-staging",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Stage and validate the fitting 11 initializer subentries within the 0x003f31d8 compound span, preserving the oversized 0x003f3454 original.",
+      "depends_on": [
+        "h18-003f-family-integration-recon"
+      ],
+      "function_claims": [
+        "0x003f3274",
+        "0x003f32f4",
+        "0x003f3320",
+        "0x003f334c",
+        "0x003f3378",
+        "0x003f33a4",
+        "0x003f33d0",
+        "0x003f33fc",
+        "0x003f3428",
+        "0x003f34a0",
+        "0x003f34cc"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f-family-integration-recon.md",
+        "experiments/semantic_equivalence/h18_003f3274_candidate.cpp",
+        "experiments/semantic_equivalence/h18_003f32f4_family.cpp",
+        "experiments/semantic_equivalence/h18_003f3454_family.cpp",
+        "tools/h18_003f3274_experiment.py",
+        "tools/h18_003f32f4_family.py",
+        "tools/h18_003f3454_family.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-fit-staging.md",
+        "tools/h18_003f_family_fit_staging.py",
+        "tests/test_h18_003f_family_fit_staging.py",
+        "build/agent-work/batch-h18-001/h18-003f-family-fit-staging/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Compile and stage exactly 11 fitting subentries at final VMA on pinned original, verify every slot/boundary/relocation, unchanged oversized 3454 and outside span, IPS replay, direct differential and negative controls; identify actual caller coverage honestly. No production source or ledger edits."
+      ],
+      "validation_plan": [
+        "Private final-address offline differential, interworking and IPS scope, controls, structured handoff. No emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0dd0-caller-correction-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review corrected 0x002e0dd0 original caller return contract and new two-branch composition.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002e0dd0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-caller-fix.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "docs/function-records/0x002e0dd0.md",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0dd0-caller-correction-review.md",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-caller-correction-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Check exact original branch target 0x003bc02c and true return values, both caller paths and controls on current code; identify any counterexample or limits."
+      ],
+      "validation_plan": [
+        "Pinned original disassembly and fresh focused differential, caller composition and controls; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f3454-placement-recon",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Determine safe non-overlapping final placement for 0x003f3454 80-byte candidate without altering its semantic body to match instructions.",
+      "depends_on": [
+        "h18-003f-family-integration-recon"
+      ],
+      "function_claims": [
+        "0x003f3454"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f-family-integration-recon.md",
+        "docs/function-records/0x003f3454-family.md",
+        "experiments/semantic_equivalence/h18_003f3454_family.cpp",
+        "tools/h18_003f3454_family.py",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f3454-placement-recon.md",
+        "build/agent-work/batch-h18-001/h18-003f3454-placement-recon/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Analyze relocation-free staging and code-cave/branch alternatives with exact byte/target/overlap evidence, identify caller/runtime prerequisites or precise blocker. Do not change C++ to chase byte shape."
+      ],
+      "validation_plan": [
+        "Pinned-image static and existing report audit with structured handoff; no emulator or production edits."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0dd0-report-accuracy",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Fix mislabeled ignored-result caller stop and explicitly supersede the incorrect historical branch review for 0x002e0dd0.",
+      "depends_on": [
+        "h18-002e0dd0-caller-correction-review"
+      ],
+      "function_claims": [
+        "0x002e0dd0"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-caller-correction-review.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "docs/agent-work/h18-002e0dd0-report-accuracy.md",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-report-accuracy/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Correct only report stop metadata for ignored-result caller, add regression assertion for 0x003bbe18 vs synthetic LR, explicitly supersede old 0x81 claim while preserving historical context; rerun focused differential."
+      ],
+      "validation_plan": [
+        "Focused test with control and new report verifying exact stop PCs; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-fit-staging-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review private staging of fitting 003f initializer subentries.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f-family-fit-staging.md",
+        "docs/agent-work/h18-003f-family-integration-recon.md",
+        "tools/h18_003f_family_fit_staging.py",
+        "tests/test_h18_003f_family_fit_staging.py",
+        "experiments/semantic_equivalence/h18_003f3274_candidate.cpp",
+        "experiments/semantic_equivalence/h18_003f32f4_family.cpp",
+        "experiments/semantic_equivalence/h18_003f3454_family.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-fit-staging-review.md",
+        "build/agent-work/batch-h18-001/h18-003f-family-fit-staging-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently inspect and rerun final-VMA staging, exact slot and IPS replay checks, all differential cases and controls; verify unchanged 3454 and honest caller/runtime limits."
+      ],
+      "validation_plan": [
+        "Run fresh independent seed, focused tests, inspect patch bytes, no emulator; handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-fit-staging-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Publish reviewed private staging utility and evidence for fitting 003f initializer family.",
+      "depends_on": [
+        "h18-003f-family-fit-staging-review"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_003f_family_fit_staging.py",
+        "tests/test_h18_003f_family_fit_staging.py",
+        "docs/agent-work/h18-003f-family-fit-staging.md",
+        "docs/agent-work/h18-003f-family-fit-staging-review.md"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-fit-staging-push.md",
+        "build/agent-work/batch-h18-001/h18-003f-family-fit-staging-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Verify handoff evidence and git index/scope; publish only four newly owned files through normal push, preserve concurrent changes, no generated/private inputs."
+      ],
+      "validation_plan": [
+        "Inspect exact git diff and status, normal push and verified remote; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0dd0-report-accuracy-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently verify the corrected caller stop report and historical note for 002e0dd0.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-report-accuracy.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "docs/agent-work/h18-002e0dd0-caller-correction-review.md",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0dd0-report-accuracy-review.md",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-report-accuracy-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Verify reported ignored caller stop equals actual 0x003bbe18, historical false 0x81 claim clearly superseded, both branch tests and controls pass."
+      ],
+      "validation_plan": [
+        "Fresh focused execution, report JSON inspection and structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-text-padding-loader-audit",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Determine from the pinned private Azahar loader and game metadata whether text alignment padding at 0x003fe640 is loaded and executable when patched.",
+      "depends_on": [
+        "h18-003f3454-placement-recon"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f3454-placement-recon.md",
+        "config/game_info.json",
+        "extracted/exefs/code.bin",
+        "build/agent-work/H2-semantic/h2-private-azahar-source/azahar/src/core/loader/ncch.cpp"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-text-padding-loader-audit.md",
+        "build/agent-work/batch-h18-001/h18-text-padding-loader-audit/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Trace exact private loader, code segment sizing, IPS application, copy, and executable permission logic; prove or disprove static viability with file/line/hash evidence, state native hardware limits. No emulator."
+      ],
+      "validation_plan": [
+        "Read-only static loader source and metadata audit; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-legacy-candidates-revalidate",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Freshly revalidate prior 00207ffc handler and H2 input pulse experiments after intervening commits and document evidence limits.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x00207ffc.md",
+        "docs/agent-work/h18-00207ffc-candidate.md",
+        "experiments/semantic_equivalence/h18_00207ffc_candidate.cpp",
+        "tools/h18_00207ffc_experiment.py",
+        "tests/test_h18_00207ffc_experiment.py",
+        "tools/h18_h2_input_pulse_composition.py",
+        "tests/test_h18_h2_input_pulse_composition.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-legacy-candidates-revalidate.md",
+        "build/agent-work/batch-h18-001/h18-legacy-candidates-revalidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Rerun bounded handler differential including helper mutation stimuli and logical pulse composition in isolated output; inspect source hashes, control sensitivity and report current scope."
+      ],
+      "validation_plan": [
+        "Fresh focused offline tests and structured handoff, no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-boundary-contract",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover callable boundaries, ABI and real caller/dependencies for adjacent VFP routine at 0x002e0e5c in 0x002e0dd0 compound span.",
+      "depends_on": [
+        "h18-002e0dd0-caller-correction-review"
+      ],
+      "function_claims": [
+        "0x002e0e5c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/0x002e0dd0.md",
+        "docs/agent-work/h18-002e0dd0-caller-fix.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0e5c-boundary-contract.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-boundary-contract/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Identify actual callable boundaries and entry references, recover ABI and observable branches/dependencies from pinned image, recommend bounded implementation/tests or precise blocker."
+      ],
+      "validation_plan": [
+        "Read-only static analysis and structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0dd0-reviewed-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Publish independently reviewed bounded 002e0dd0 wrapper and corrected caller evidence, without including other work.",
+      "depends_on": [
+        "h18-002e0dd0-report-accuracy-review"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0dd0-contract.md",
+        "docs/agent-work/h18-002e0dd0-candidate.md",
+        "docs/agent-work/h18-002e0dd0-candidate-review.md",
+        "docs/agent-work/h18-002e0dd0-caller-fix.md",
+        "docs/agent-work/h18-002e0dd0-caller-correction-review.md",
+        "docs/agent-work/h18-002e0dd0-report-accuracy.md",
+        "docs/agent-work/h18-002e0dd0-report-accuracy-review.md",
+        "docs/function-records/0x002e0dd0.md",
+        "experiments/semantic_equivalence/h18_002e0dd0_candidate.cpp",
+        "tools/h18_002e0dd0_experiment.py",
+        "tests/test_h18_002e0dd0_experiment.py"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0dd0-reviewed-push.md",
+        "build/agent-work/batch-h18-001/h18-002e0dd0-reviewed-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Verify provenance, independent reviews and exact git scope; normal commit/push only approved 11 paths, preserving concurrent work and private inputs."
+      ],
+      "validation_plan": [
+        "Inspect reports/ownership, git diff check and clean index; normal push and handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-cumulative-staging",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Compose reviewed 11 fitting initializer replacements onto the existing pinned H18 integrated image while preserving all cumulative patches.",
+      "depends_on": [
+        "h18-003f-family-fit-staging-review"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f-family-fit-staging.md",
+        "docs/agent-work/h18-003f-family-fit-staging-review.md",
+        "docs/agent-work/h18-integrated-staging.md",
+        "tools/h18_003f_family_fit_staging.py",
+        "tests/test_h18_003f_family_fit_staging.py",
+        "build/agent-work/H18-semantic/h18-integrated-stage/code.h18-final.bin",
+        "build/agent-work/H18-semantic/h18-integrated-stage/code.h18-final.ips",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-cumulative-staging.md",
+        "tools/h18_003f_family_cumulative_staging.py",
+        "tests/test_h18_003f_family_cumulative_staging.py",
+        "build/agent-work/batch-h18-001/h18-003f-family-cumulative-staging/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Verify original-to-H18 IPS replay/hash, require every target slot matches original and reject overlap, stage exactly reviewed 11 bodies onto H18 base, preserve all preexisting bytes outside body ranges including H2 cave and 3454, generate combined IPS and replay; verify final-address differential/controls or document limitations."
+      ],
+      "validation_plan": [
+        "Private scoped staging, overlap negative control, final-VMA offline differential and structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-cumulative-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently audit H18 cumulative composition of 11 initializer subentries.",
+      "depends_on": [],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-003f-family-cumulative-staging.md",
+        "tools/h18_003f_family_cumulative_staging.py",
+        "tests/test_h18_003f_family_cumulative_staging.py",
+        "tools/h18_003f_family_fit_staging.py",
+        "build/agent-work/H18-semantic/h18-integrated-stage/code.h18-final.bin",
+        "build/agent-work/H18-semantic/h18-integrated-stage/code.h18-final.ips",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-003f-family-cumulative-review.md",
+        "build/agent-work/batch-h18-001/h18-003f-family-cumulative-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently verify base IPS provenance, exact 11 full-slot no-overlap, preserved H2 cave/3454 and outside bytes, combined IPS replay, final-VMA differential and controls; state caller/runtime limits."
+      ],
+      "validation_plan": [
+        "Fresh independent seed and separate byte/IPS audit with private output; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-candidate",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Strengthen bounded 002e0e5c adapter differential based on independent review without claiming production ABI.",
+      "depends_on": [
+        "h18-002e0e5c-boundary-contract"
+      ],
+      "function_claims": [
+        "0x002e0e5c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-boundary-contract.md",
+        "docs/function-records/0x002e0dd0.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin",
+        "docs/agent-work/h18-002e0e5c-candidate-review.md"
+      ],
+      "write_paths": [
+        "experiments/semantic_equivalence/h18_002e0e5c_candidate.cpp",
+        "tools/h18_002e0e5c_experiment.py",
+        "tests/test_h18_002e0e5c_experiment.py",
+        "docs/function-records/0x002e0e5c.md",
+        "docs/agent-work/h18-002e0e5c-candidate.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-candidate/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Fix distinct null-fallback fixture and add sensitivity test; verify SP/callee-saved/continuation and input immutability where ABI-equivalent; add meaningful executable negative controls, preserve honest adapter and table/helper limits."
+      ],
+      "validation_plan": [
+        "Focused ARM differential vs pinned image across structured table patterns and bit boundaries, helper trace, actual wrapper null/non-null caller composition; private output."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-003f-family-cumulative-push",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Publish independently reviewed cumulative H18 initializer staging evidence.",
+      "depends_on": [
+        "h18-003f-family-cumulative-review"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "tools/h18_003f_family_cumulative_staging.py",
+        "docs/agent-work/h18-003f-family-cumulative-staging.md",
+        "docs/agent-work/h18-003f-family-cumulative-review.md"
+      ],
+      "write_paths": [
+        "tests/test_h18_003f_family_cumulative_staging.py",
+        "docs/agent-work/h18-003f-family-cumulative-push.md",
+        "build/agent-work/batch-h18-001/h18-003f-family-cumulative-push/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [
+        "git-index-and-push"
+      ],
+      "acceptance": [
+        "Remove only extra EOF blank line from assigned test, rerun its focused tests, verify git scope and normal push only four approved newly-owned files, preserving concurrent changes."
+      ],
+      "validation_plan": [
+        "Focused unit tests, git diff check and normal push; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-table-producer",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Identify initialization and semantics of BSS conversion table at 0x004e31a0 used by 002e0e5c.",
+      "depends_on": [
+        "h18-002e0e5c-boundary-contract"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-boundary-contract.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0e5c-table-producer.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-table-producer/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Trace static BSS table references, writers, initialization/caller or report concrete limits and a safe offline capture/fixture contract. No emulator."
+      ],
+      "validation_plan": [
+        "Pinned-image ARM/Thumb reference and producer analysis with reproducible evidence; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-bss-table-existing-test-audit",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Audit existing 0x002b8104 differential harness for false BSS table provenance and determine coverage implications.",
+      "depends_on": [
+        "h18-002e0e5c-table-producer"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-table-producer.md",
+        "tools/batch32_c_part18_experiment.py",
+        "src/engine/leaf_batch32_c.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-bss-table-existing-test-audit.md",
+        "build/agent-work/batch-h18-001/h18-bss-table-existing-test-audit/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Establish actual memory table initialization and read coverage for 002b8104 runner, identify false claims and whether nonzero fixtures are needed; no source edits."
+      ],
+      "validation_plan": [
+        "Read-only static/test audit with direct address and fixture evidence; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002b8104-bss-fixture-validation",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Extend synthetic BSS validation of 002b8104 to signed bit-pattern boundaries under nonzero tables.",
+      "depends_on": [
+        "h18-bss-table-existing-test-audit"
+      ],
+      "function_claims": [
+        "0x002b8104"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-bss-table-existing-test-audit.md",
+        "docs/function-records/002b8104.md",
+        "tools/batch32_c_part18_experiment.py",
+        "src/engine/leaf_batch32_c.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin",
+        "docs/agent-work/h18-002b8104-bss-fixture-review.md"
+      ],
+      "write_paths": [
+        "tools/h18_002b8104_bss_fixture_validation.py",
+        "tests/test_h18_002b8104_bss_fixture_validation.py",
+        "docs/agent-work/h18-002b8104-bss-fixture-validation.md",
+        "build/agent-work/batch-h18-001/h18-002b8104-bss-fixture-validation/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Add negative zero and negative finite/subnormal/inf/NaN inputs under distinct nonzero tables, differential/oracle checks and sensitive controls; keep runtime BSS values unknown."
+      ],
+      "validation_plan": [
+        "Fresh private-output ARM differential and independent semantic assertions, structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-candidate-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and rerun bounded 002e0e5c adapter and wrapper composition.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002e0e5c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-boundary-contract.md",
+        "docs/agent-work/h18-002e0e5c-candidate.md",
+        "docs/function-records/0x002e0e5c.md",
+        "experiments/semantic_equivalence/h18_002e0e5c_candidate.cpp",
+        "tools/h18_002e0e5c_experiment.py",
+        "tests/test_h18_002e0e5c_experiment.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0e5c-candidate-review.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-candidate-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently review conversion/packing, explicit adapter vs real ABI and wrapper; rerun fresh evidence including BSS patterns, controls, and detect flaws. Preserve distinction between fixtures and true helper/caller behavior."
+      ],
+      "validation_plan": [
+        "Pinned-image offline differential and negative-control sensitivity in private output; structured handoff."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-caller-recon",
+      "role": "recon",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Recover full pre-call setup and valid fixtures for real UI callers of 0x002e0e5c via wrapper 0x00241e74.",
+      "depends_on": [
+        "h18-002e0e5c-boundary-contract"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-boundary-contract.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0e5c-caller-recon.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-caller-recon/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Map original register and VFP setup, globals and continuation for representative direct UI callers; propose exact offline caller-composition boundaries, fixture and negative controls."
+      ],
+      "validation_plan": [
+        "Read-only pinned ARM/VFP disassembly, address references and structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002b8104-bss-fixture-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Independently review and rerun 002b8104 synthetic BSS table validation.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002b8104"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-bss-table-existing-test-audit.md",
+        "docs/agent-work/h18-002b8104-bss-fixture-validation.md",
+        "tools/h18_002b8104_bss_fixture_validation.py",
+        "tests/test_h18_002b8104_bss_fixture_validation.py",
+        "tools/batch32_c_part18_experiment.py",
+        "src/engine/leaf_batch32_c.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002b8104-bss-fixture-review.md",
+        "build/agent-work/batch-h18-001/h18-002b8104-bss-fixture-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Review fixture tables, oracle independence and compiled mutation; independently rerun direct cases and tests, report counterexamples/limits."
+      ],
+      "validation_plan": [
+        "Private offline differential, control and handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-original-caller-harness",
+      "role": "implementation",
+      "state": "accepted",
+      "owner": null,
+      "goal": "Build original-only caller harness for 002e0e5c through actual UI caller windows while candidate inputs are under revision.",
+      "depends_on": [
+        "h18-002e0e5c-caller-recon"
+      ],
+      "function_claims": [],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-caller-recon.md",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "tools/h18_002e0e5c_original_caller.py",
+        "tests/test_h18_002e0e5c_original_caller.py",
+        "docs/agent-work/h18-002e0e5c-original-caller.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-original-caller-harness/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Exercise at least one real caller setup and continuation from audited seed boundary through wrapper and pinned original body, capture s0-s4/input and helper packed groups with synthetic BSS, meaningful corruption controls; do not consume changing candidate."
+      ],
+      "validation_plan": [
+        "Pinned Unicorn original-only caller tests and clear synthetic-fixture limitations, structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002b8104-signed-fixture-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": "luna_history_audit",
+      "goal": "Independently review added signed and nonzero-table fixture coverage for 002b8104.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002b8104"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002b8104-bss-fixture-validation.md",
+        "tools/h18_002b8104_bss_fixture_validation.py",
+        "tests/test_h18_002b8104_bss_fixture_validation.py",
+        "tools/batch32_c_part18_experiment.py",
+        "src/engine/leaf_batch32_c.cpp",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002b8104-signed-fixture-review.md",
+        "build/agent-work/batch-h18-001/h18-002b8104-signed-fixture-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Review 26 cases and signed-zero/subnormal/inf/NaN patterns under nonzero tables, compiled sign/packing controls, rerun privately and identify limits."
+      ],
+      "validation_plan": [
+        "Fresh private offline differential and focused tests; handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-002e0e5c-revision-review",
+      "role": "validation",
+      "state": "accepted",
+      "owner": "luna_probe_review",
+      "goal": "Independently review corrected 002e0e5c adapter fixture, ABI checks and original caller harness.",
+      "depends_on": [],
+      "function_claims": [
+        "0x002e0e5c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/agent-work/h18-002e0e5c-candidate.md",
+        "docs/agent-work/h18-002e0e5c-candidate-review.md",
+        "docs/agent-work/h18-002e0e5c-original-caller.md",
+        "experiments/semantic_equivalence/h18_002e0e5c_candidate.cpp",
+        "tools/h18_002e0e5c_experiment.py",
+        "tests/test_h18_002e0e5c_experiment.py",
+        "tools/h18_002e0e5c_original_caller.py",
+        "tests/test_h18_002e0e5c_original_caller.py",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-002e0e5c-revision-review.md",
+        "build/agent-work/batch-h18-001/h18-002e0e5c-revision-review/run-001/handoff.json"
+      ],
+      "compiler_slots": 1,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Independently inspect distinct fallback/ABI checks and compiled mutants; verify original caller harness and limitations, fresh private test evidence."
+      ],
+      "validation_plan": [
+        "Read-only review and isolated offline tests; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
+    },
+    {
+      "id": "h18-00124f0c-contract",
+      "role": "recon",
+      "state": "accepted",
+      "owner": "luna_h2_audit",
+      "goal": "Recover remaining raw ARM subentry 0x00124f0c inside 00124c48 compound H18 span.",
+      "depends_on": [],
+      "function_claims": [
+        "0x00124f0c"
+      ],
+      "read_paths": [
+        "AGENTS.md",
+        "docs/agent-workflow.md",
+        "docs/function-records/00124c48.md",
+        "docs/agent-work/h2-002c1830-contract.md",
+        "src/engine/leaf_batch45_a.cpp",
+        "config/functions.csv",
+        "config/game_info.json",
+        "extracted/exefs/code.bin"
+      ],
+      "write_paths": [
+        "docs/agent-work/h18-00124f0c-contract.md",
+        "build/agent-work/batch-h18-001/h18-00124f0c-contract/run-001/handoff.json"
+      ],
+      "compiler_slots": 0,
+      "exclusive_resources": [],
+      "acceptance": [
+        "Establish callable entry and exact bounds, ABI, state and lookup behavior, callers and dependencies; distinguish already reconstructed neighbors. Recommend bounded candidate and offline composition or precise blocker."
+      ],
+      "validation_plan": [
+        "Pinned ARM disassembly and caller inventory with structured handoff; no emulator."
+      ],
+      "blocker": null,
+      "unblock_condition": null
     }
   ]
 }
