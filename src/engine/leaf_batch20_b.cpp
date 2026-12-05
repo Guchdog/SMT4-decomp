@@ -426,13 +426,8 @@ extern "C" void unite_func_00232800(uint8_t* a0, int32_t a1, int32_t a2, int32_t
 }
 
 // DECOMP_FUNC(0x002333ac, 16)
-extern "C" __attribute__((naked)) void func_002333ac() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "vldr s0, [r0, #0x84]\n"
-        "bx lr\n"
-        ".word 0x004d4680\n"
-    );
+extern "C" float func_002333ac() {
+    return *reinterpret_cast<float*>(0x004d4680 + 0x84);
 }
 
 // DECOMP_FUNC(0x002333bc, 24)
