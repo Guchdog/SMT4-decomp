@@ -416,20 +416,13 @@ extern "C" uint8_t* func_002327ec() {
 }
 
 // DECOMP_FUNC(0x00232800, 44)
-extern "C" __attribute__((naked)) void unite_func_00232800() {
-    asm volatile(
-        "vmov s2, r2\n"
-        "vmov s1, r1\n"
-        "vldr s0, [pc, #0x18]\n"
-        "str r3, [r0, #0x10]\n"
-        "vstr s0, [r0, #8]\n"
-        "vstr s0, [r0, #0xc]\n"
-        "vcvt.f32.s32 s2, s2\n"
-        "vcvt.f32.s32 s1, s1\n"
-        "vstmia r0, {s1, s2}\n"
-        "bx lr\n"
-        ".word 0x00000000\n"
-    );
+extern "C" void unite_func_00232800(uint8_t* a0, int32_t a1, int32_t a2, int32_t a3) {
+    float* f = reinterpret_cast<float*>(a0);
+    f[0] = static_cast<float>(a1);
+    f[1] = static_cast<float>(a2);
+    f[2] = 0.0f;
+    f[3] = 0.0f;
+    *reinterpret_cast<int32_t*>(a0 + 0x10) = a3;
 }
 
 // DECOMP_FUNC(0x002333ac, 16)

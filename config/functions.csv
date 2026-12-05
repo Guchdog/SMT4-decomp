@@ -3341,7 +3341,7 @@ address,size,status,category,name,src_file
 0x002327c4,20,non_matching,unknown,func_002327c4,src/engine/leaf_batch20_b.cpp
 0x002327d8,20,non_matching,unknown,func_002327d8,src/engine/leaf_batch20_b.cpp
 0x002327ec,20,non_matching,unknown,func_002327ec,src/engine/leaf_batch20_b.cpp
-0x00232800,44,matching,unite,unite_func_00232800,src/engine/leaf_batch20_b.cpp
+0x00232800,44,non_matching,unite,unite_func_00232800,src/engine/leaf_batch20_b.cpp
 0x0023282c,328,matching,camp,camp_func_0023282c,src/engine/leaf_batch32_b.cpp
 0x00232974,104,non_matching,unknown,func_00232974,src/engine/leaf_batch30_b.cpp
 0x002329dc,12,matching,shop,shop_func_002329dc,src/engine/leaf_batch38_a.cpp
