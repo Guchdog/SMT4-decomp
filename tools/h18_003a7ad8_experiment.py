@@ -1,0 +1,521 @@
+#!/usr/bin/env python3
+"""Offline Unicorn ARMv6K differential runner for 0x003a7ad8 (bibleDevil_func_003a7ad8)."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import struct
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import unicorn
+from unicorn import arm_const as A
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.asm_diff import extract_elf_functions_detailed
+from tools.build_check import compile_tu_armv6k, find_clang, get_armv6k_flags
+
+SRC = ROOT / "experiments/semantic_equivalence/h18_003a7ad8_candidate.cpp"
+BIN = ROOT / "extracted/exefs/code.bin"
+DEFAULT_OUTPUT = ROOT / "build/agent-work/h18-003a7ad8-candidate/run-001"
+
+CODE_BASE = 0x00100000
+FUNC_ADDR = 0x003A7AD8
+FUNC_END = 0x003A7D74
+ORIG_SIZE = FUNC_END - FUNC_ADDR  # 668 bytes
+
+RODATA_ADDR = 0x03000000
+RODATA_SIZE = 0x00010000
+INJECT_ADDR = 0x04000000
+INJECT_SIZE = 0x00010000
+VTABLE_SLOT8_ADDR = INJECT_ADDR + 0xE000
+RETURN_ADDR = INJECT_ADDR + 0xF000
+STACK_ADDR = 0x08000000
+STACK_SIZE = 0x00010000
+SP_INIT = STACK_ADDR + 0x8000
+
+DATA_ADDR = 0x20000000
+DATA_SIZE = 0x00020000
+WORK_ADDR = DATA_ADDR + 0x0000
+WORK_SIZE = 0xA5B4
+HANDLE_ADDR = DATA_ADDR + 0xB000
+UI_LIST_ADDR = DATA_ADDR + 0xB100
+UI_LIST_SIZE = 0x68
+VTABLE_ADDR = DATA_ADDR + 0xB200
+
+GLOBAL_BIBLE_DEVIL_MGR = 0x0043D9C8
+CALC_TASK_PTR = 0x50001001
+DRAW_UP_TASK_PTR = 0x50001002
+DRAW_DOWN_TASK_PTR = 0x50001003
+
+CALLEE_REGS = [
+    A.UC_ARM_REG_R4,
+    A.UC_ARM_REG_R5,
+    A.UC_ARM_REG_R6,
+    A.UC_ARM_REG_R7,
+    A.UC_ARM_REG_R8,
+    A.UC_ARM_REG_R9,
+    A.UC_ARM_REG_R10,
+    A.UC_ARM_REG_R11,
+]
+CALLEE_SENTINELS = [0x44440004 + i * 0x01010101 for i in range(8)]
+
+CALLEE_ARITY: dict[int, int] = {
+    0x0022E490: 1,         # unite_func_0022e490
+    VTABLE_SLOT8_ADDR: 1,  # work->vtable[8](work)
+    0x0029E01C: 1,         # camp_func_0029e01c
+    0x002C4B84: 5,         # AsdMem_Alloc
+    0x002C5978: 7,         # AsdTask_CreateCalc
+    0x002C4C00: 8,         # AsdTask_CreateDraw
+    0x00232800: 4,         # unite_func_00232800
+    0x002C23F8: 1,         # AsdMemory_func_002c23f8
+    0x002333BC: 1,         # unite_func_002333bc
+    0x0022D5C8: 1,         # unite_func_0022d5c8
+    0x003AAD60: 1,         # unite_func_003aad60
+    0x0022DF7C: 2,         # unite_func_0022df7c
+    0x002338AC: 1,         # unite_func_002338ac
+    0x00233600: 1,         # unite_func_00233600
+    0x00233804: 4,         # unite_func_00233804
+    0x0029F10C: 2,         # camp_func_0029f10c
+    0x002E32C8: 0,         # unite_func_002e32c8
+    0x0022D33C: 1,         # camp_func_0022d33c (tail call)
+}
+CALLEE_ADDRS = sorted(CALLEE_ARITY)
+CALLEE_SET = set(CALLEE_ADDRS)
+
+BX_LR_BYTES = struct.pack("<I", 0xE12FFF1E)
+
+
+def s32(v: int) -> int:
+    v &= 0xFFFFFFFF
+    return v - 0x100000000 if (v & 0x80000000) else v
+
+
+def read_cstr(uc: unicorn.Uc, addr: int, max_len: int = 64) -> str:
+    raw = bytes(uc.mem_read(addr, max_len))
+    return raw.split(b"\x00", 1)[0].decode("ascii", errors="replace")
+
+
+def extract_rodata_and_apply_relocs(
+    obj_path: Path, symbol: str, target_addr: int, rodata_addr: int
+) -> tuple[bytes, bytes]:
+    data = obj_path.read_bytes()
+    e_shoff = struct.unpack_from("<I", data, 32)[0]
+    e_shentsize = struct.unpack_from("<H", data, 46)[0]
+    e_shnum = struct.unpack_from("<H", data, 48)[0]
+    e_shstrndx = struct.unpack_from("<H", data, 50)[0]
+    sections = [
+        struct.unpack_from("<IIIIIIIIII", data, e_shoff + i * e_shentsize)
+        for i in range(e_shnum)
+    ]
+    shstr = sections[e_shstrndx]
+    shstrtab = data[shstr[4] : shstr[4] + shstr[5]]
+
+    def sh_name(off: int) -> str:
+        return shstrtab[off:].split(b"\x00", 1)[0].decode("ascii", errors="replace")
+
+    rodata_chunks: list[bytes] = []
+    rodata_map: dict[int, int] = {}
+    cursor = 0
+    for sec_idx, s in enumerate(sections):
+        name = sh_name(s[0])
+        if name.startswith(".rodata"):
+            align = max(1, s[8])
+            pad = (-cursor) & (align - 1)
+            if pad:
+                rodata_chunks.append(b"\x00" * pad)
+                cursor += pad
+            rodata_map[sec_idx] = cursor
+            rodata_chunks.append(data[s[4] : s[4] + s[5]])
+            cursor += s[5]
+    rodata = b"".join(rodata_chunks)
+
+    symtab = next(s for s in sections if s[1] == 2)
+    strtab = sections[symtab[6]]
+    str_data = data[strtab[4] : strtab[4] + strtab[5]]
+
+    def sym_name_by_idx(sym_idx: int) -> tuple[str, int, int]:
+        off = symtab[4] + sym_idx * 16
+        st_name, st_value, _st_size, _st_info, _st_other, st_shndx = struct.unpack_from(
+            "<IIIBBH", data, off
+        )
+        end = str_data.find(b"\x00", st_name)
+        return str_data[st_name:end].decode("ascii", errors="replace"), st_value, st_shndx
+
+    symbols = extract_elf_functions_detailed(obj_path)
+    if symbol not in symbols:
+        raise ValueError(f"candidate symbol missing: {symbol}")
+    code_bytes, _ = symbols[symbol]
+    mutable = bytearray(code_bytes)
+
+    rel_text = next((s for s in sections if sh_name(s[0]) == ".rel.text"), None)
+    if rel_text is not None:
+        for i in range(rel_text[5] // 8):
+            r_off, r_info = struct.unpack_from("<II", data, rel_text[4] + i * 8)
+            r_type = r_info & 0xFF
+            r_sym = r_info >> 8
+            s_name, s_val, s_shndx = sym_name_by_idx(r_sym)
+            sec_name = sh_name(sections[s_shndx][0]) if s_shndx < len(sections) else ""
+            if sec_name == ".text" or s_name == ".text":
+                sym_base = target_addr + s_val
+            elif s_shndx in rodata_map:
+                sym_base = rodata_addr + rodata_map[s_shndx] + s_val
+            else:
+                raise ValueError(
+                    f"unresolved relocation at 0x{r_off:x}: sym={s_name!r} sec={sec_name!r}"
+                )
+            if r_type in (2, 38):  # R_ARM_ABS32 / R_ARM_TARGET1
+                orig = struct.unpack_from("<I", mutable, r_off)[0]
+                struct.pack_into("<I", mutable, r_off, (sym_base + orig) & 0xFFFFFFFF)
+            else:
+                raise ValueError(f"unsupported relocation type {r_type} at 0x{r_off:x}")
+    return bytes(mutable), rodata
+
+
+def compile_candidate(extra_defines: list[str] | None = None) -> tuple[bytes, bytes, dict[str, Any]]:
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = Path(tmp) / "candidate.o"
+        if not extra_defines:
+            res = compile_tu_armv6k(SRC, obj, repo_root=ROOT)
+        else:
+            clang = find_clang()
+            flags = get_armv6k_flags(ROOT, clang) + [f"-D{d}" for d in extra_defines]
+            cmd = [str(clang)] + flags + ["-c", str(SRC), "-o", str(obj)]
+            res = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+        if res.returncode != 0:
+            raise RuntimeError(f"compile failed:\n{res.stdout}\n{res.stderr}")
+        code, rodata = extract_rodata_and_apply_relocs(
+            obj, "h18_003a7ad8_candidate", INJECT_ADDR, RODATA_ADDR
+        )
+        meta = {
+            "source_sha256": hashlib.sha256(SRC.read_bytes()).hexdigest(),
+            "object_sha256": hashlib.sha256(obj.read_bytes()).hexdigest(),
+            "candidate_sha256": hashlib.sha256(code).hexdigest(),
+            "candidate_size_bytes": len(code),
+            "rodata_size_bytes": len(rodata),
+        }
+        return code, rodata, meta
+
+
+def execute_case(
+    image: bytes,
+    cand_code: bytes | None,
+    cand_rodata: bytes,
+    case: dict[str, Any],
+) -> dict[str, Any]:
+    uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
+    uc.ctl_set_cpu_model(A.UC_CPU_ARM_11MPCORE)
+
+    text_size = max(0x00400000, ((len(image) + 0xFFF) // 0x1000) * 0x1000)
+    uc.mem_map(CODE_BASE, text_size, unicorn.UC_PROT_ALL)
+    uc.mem_write(CODE_BASE, image)
+
+    uc.mem_map(RODATA_ADDR, RODATA_SIZE, unicorn.UC_PROT_ALL)
+    if cand_rodata:
+        uc.mem_write(RODATA_ADDR, cand_rodata)
+
+    uc.mem_map(INJECT_ADDR, INJECT_SIZE, unicorn.UC_PROT_ALL)
+    if cand_code is not None:
+        uc.mem_write(INJECT_ADDR, cand_code)
+    uc.mem_write(VTABLE_SLOT8_ADDR, BX_LR_BYTES)
+    uc.mem_write(RETURN_ADDR, BX_LR_BYTES)
+
+    uc.mem_map(STACK_ADDR, STACK_SIZE, unicorn.UC_PROT_ALL)
+    uc.mem_map(DATA_ADDR, DATA_SIZE, unicorn.UC_PROT_ALL)
+
+    # Initialize work struct (0xA5B4 bytes)
+    uc.mem_write(WORK_ADDR, b"\x00" * WORK_SIZE)
+    uc.mem_write(WORK_ADDR + 0x0000, struct.pack("<I", VTABLE_ADDR))
+    uc.mem_write(VTABLE_ADDR + 0x20, struct.pack("<I", VTABLE_SLOT8_ADDR))
+
+    if "init_sort_mode" in case:
+        uc.mem_write(WORK_ADDR + 0x05A5, struct.pack("<B", case["init_sort_mode"]))
+    if "init_completion" in case:
+        uc.mem_write(WORK_ADDR + 0x0094, struct.pack("<b", case["init_completion"]))
+    if "init_field_014" in case:
+        uc.mem_write(WORK_ADDR + 0x0014, struct.pack("<i", case["init_field_014"]))
+    if "init_field_018" in case:
+        uc.mem_write(WORK_ADDR + 0x0018, struct.pack("<i", case["init_field_018"]))
+    if "init_field_a5b0" in case:
+        uc.mem_write(WORK_ADDR + 0xA5B0, struct.pack("<B", case["init_field_a5b0"]))
+    if "init_field_a5b2" in case:
+        uc.mem_write(WORK_ADDR + 0xA5B2, struct.pack("<h", case["init_field_a5b2"]))
+    if "init_rows_enabled" in case:
+        uc.mem_write(WORK_ADDR + 0x056C, struct.pack("<B", case["init_rows_enabled"]))
+
+    uc.mem_write(WORK_ADDR + 0x0028, struct.pack("<i", case["result_count"]))
+    for idx, demon_id in enumerate(case.get("entries", [])):
+        entry_addr = WORK_ADDR + 0x05AC + idx * 0x20
+        uc.mem_write(entry_addr, struct.pack("<H", demon_id & 0xFFFF))
+
+    mgr_init_0 = case.get("init_mgr_handle", 0x11111111)
+    mgr_init_4 = case.get("init_mgr_field_04", 0x22222222)
+    uc.mem_write(GLOBAL_BIBLE_DEVIL_MGR, struct.pack("<Ii", mgr_init_0, mgr_init_4))
+
+    for addr in CALLEE_ADDRS:
+        if addr != VTABLE_SLOT8_ADDR:
+            uc.mem_write(addr, BX_LR_BYTES)
+
+    call_log: list[tuple[str, list[Any]]] = []
+    draw_call_idx = 0
+
+    def on_callee(uc_inst: unicorn.Uc, address: int, _size: int, _user: Any) -> None:
+        nonlocal draw_call_idx
+        if address not in CALLEE_SET:
+            return
+        r0 = uc_inst.reg_read(A.UC_ARM_REG_R0)
+        r1 = uc_inst.reg_read(A.UC_ARM_REG_R1)
+        r2 = uc_inst.reg_read(A.UC_ARM_REG_R2)
+        r3 = uc_inst.reg_read(A.UC_ARM_REG_R3)
+        sp_cur = uc_inst.reg_read(A.UC_ARM_REG_SP)
+
+        arity = CALLEE_ARITY[address]
+        args: list[Any] = [r0, r1, r2, r3][: min(arity, 4)]
+        if arity > 4:
+            stack_words = struct.unpack(
+                f"<{arity - 4}I", bytes(uc_inst.mem_read(sp_cur, 4 * (arity - 4)))
+            )
+            args.extend(stack_words)
+
+        if address in (0x002C5978, 0x002C4C00):
+            args[0] = read_cstr(uc_inst, r0)
+
+        tag = "vtable_8" if address == VTABLE_SLOT8_ADDR else f"0x{address:08x}"
+        call_log.append((tag, args))
+
+        if address == 0x002C4B84:  # AsdMem_Alloc
+            uc_inst.reg_write(A.UC_ARM_REG_R0, HANDLE_ADDR)
+        elif address == 0x002C5978:  # AsdTask_CreateCalc
+            uc_inst.reg_write(A.UC_ARM_REG_R0, CALC_TASK_PTR)
+        elif address == 0x002C4C00:  # AsdTask_CreateDraw
+            ret_ptr = DRAW_UP_TASK_PTR if draw_call_idx == 0 else DRAW_DOWN_TASK_PTR
+            draw_call_idx += 1
+            uc_inst.reg_write(A.UC_ARM_REG_R0, ret_ptr)
+        elif address == 0x002C23F8:  # AsdMemory_func_002c23f8
+            uc_inst.reg_write(A.UC_ARM_REG_R0, UI_LIST_ADDR)
+        elif address == 0x002338AC:  # unite_func_002338ac
+            uc_inst.reg_write(A.UC_ARM_REG_R0, case["visible"] & 0xFFFFFFFF)
+
+    uc.hook_add(
+        unicorn.UC_HOOK_CODE,
+        on_callee,
+        begin=min(CALLEE_ADDRS),
+        end=max(CALLEE_ADDRS) + 4,
+    )
+
+    for reg, val in zip(CALLEE_REGS, CALLEE_SENTINELS):
+        uc.reg_write(reg, val)
+
+    uc.reg_write(A.UC_ARM_REG_SP, SP_INIT)
+    uc.reg_write(A.UC_ARM_REG_LR, RETURN_ADDR)
+    uc.reg_write(A.UC_ARM_REG_R0, WORK_ADDR)
+
+    entry = FUNC_ADDR if cand_code is None else INJECT_ADDR
+    uc.emu_start(entry, RETURN_ADDR, timeout=5_000_000, count=200_000)
+
+    abi_ok = (
+        uc.reg_read(A.UC_ARM_REG_SP) == SP_INIT
+        and all(uc.reg_read(r) == v for r, v in zip(CALLEE_REGS, CALLEE_SENTINELS))
+    )
+
+    work_bytes = bytes(uc.mem_read(WORK_ADDR, WORK_SIZE))
+    handle_val = struct.unpack("<I", bytes(uc.mem_read(HANDLE_ADDR, 4)))[0]
+    ui_list_bytes = bytes(uc.mem_read(UI_LIST_ADDR, UI_LIST_SIZE))
+    mgr_bytes = bytes(uc.mem_read(GLOBAL_BIBLE_DEVIL_MGR, 8))
+
+    return {
+        "abi_ok": abi_ok,
+        "work_sha256": hashlib.sha256(work_bytes).hexdigest(),
+        "work_fields": {
+            "calc_task": struct.unpack_from("<I", work_bytes, 0x0004)[0],
+            "draw_up_task": struct.unpack_from("<I", work_bytes, 0x0008)[0],
+            "draw_down_task": struct.unpack_from("<I", work_bytes, 0x000C)[0],
+            "field_014": struct.unpack_from("<i", work_bytes, 0x0014)[0],
+            "field_018": struct.unpack_from("<i", work_bytes, 0x0018)[0],
+            "completion": struct.unpack_from("<b", work_bytes, 0x0094)[0],
+            "rows_enabled": work_bytes[0x056C],
+            "ui_list": struct.unpack_from("<I", work_bytes, 0x0590)[0],
+            "sort_mode": work_bytes[0x05A5],
+            "field_a5b0": work_bytes[0xA5B0],
+            "field_a5b2": struct.unpack_from("<h", work_bytes, 0xA5B2)[0],
+        },
+        "handle_0": handle_val,
+        "ui_list_vtable": struct.unpack_from("<I", ui_list_bytes, 0x00)[0],
+        "ui_list_rect": struct.unpack_from("<I", ui_list_bytes, 0x64)[0],
+        "mgr_work_handle": struct.unpack_from("<I", mgr_bytes, 0x00)[0],
+        "mgr_field_04": struct.unpack_from("<i", mgr_bytes, 0x04)[0],
+        "calls": call_log,
+    }
+
+
+def build_cases() -> list[dict[str, Any]]:
+    return [
+        {
+            "name": "visible_0_rows_0",
+            "visible": 0,
+            "result_count": 0,
+            "entries": [],
+        },
+        {
+            "name": "visible_3_mixed_zero_nonzero",
+            "visible": 3,
+            "result_count": 5,
+            "entries": [101, 0, 202],
+        },
+        {
+            "name": "visible_6_all_nonzero_rows_10",
+            "visible": 6,
+            "result_count": 10,
+            "entries": [1, 2, 3, 4, 5, 6],
+        },
+        {
+            "name": "visible_4_rows_15_clamped",
+            "visible": 4,
+            "result_count": 15,
+            "entries": [0x123, 0x456, 0, 0x789],
+        },
+        {
+            "name": "visible_negative_rows_negative",
+            "visible": -2,
+            "result_count": -1,
+            "entries": [99, 100],
+        },
+        {
+            "name": "visible_2_high_u16_demon_ids",
+            "visible": 2,
+            "result_count": 1,
+            "entries": [0x8001, 0x7FFF],
+        },
+        {
+            "name": "prepopulated_work_fields_overwritten",
+            "visible": 1,
+            "result_count": 12,
+            "entries": [42],
+            "init_sort_mode": 9,
+            "init_completion": 77,
+            "init_field_014": 5,
+            "init_field_018": 6,
+            "init_field_a5b0": 3,
+            "init_field_a5b2": 4,
+            "init_rows_enabled": 0,
+            "init_mgr_handle": 0xCAFEBABE,
+            "init_mgr_field_04": 99,
+        },
+    ]
+
+
+def run_differential(
+    image: bytes, cand_code: bytes, cand_rodata: bytes, cases: list[dict[str, Any]]
+) -> list[dict[str, Any]]:
+    results = []
+    for case in cases:
+        orig = execute_case(image, None, b"", case)
+        cand = execute_case(image, cand_code, cand_rodata, case)
+        passed = (
+            orig["abi_ok"]
+            and cand["abi_ok"]
+            and orig["work_sha256"] == cand["work_sha256"]
+            and orig["work_fields"] == cand["work_fields"]
+            and orig["handle_0"] == cand["handle_0"]
+            and orig["ui_list_vtable"] == cand["ui_list_vtable"]
+            and orig["ui_list_rect"] == cand["ui_list_rect"]
+            and orig["mgr_work_handle"] == cand["mgr_work_handle"]
+            and orig["mgr_field_04"] == cand["mgr_field_04"]
+            and orig["calls"] == cand["calls"]
+            and bool(orig["calls"])
+            and orig["calls"][-1][0] == "0x0022d33c"
+        )
+        results.append(
+            {
+                "name": case["name"],
+                "pass": passed,
+                "abi_ok": orig["abi_ok"] and cand["abi_ok"],
+                "call_count": len(cand["calls"]),
+                "tail_call": cand["calls"][-1][0] if cand["calls"] else None,
+                "orig": orig if not passed else None,
+                "cand": cand if not passed else None,
+            }
+        )
+    return results
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--output-dir",
+        "--output",
+        dest="output_dir",
+        type=Path,
+        default=DEFAULT_OUTPUT,
+        help="Directory to write differential.json",
+    )
+    parser.add_argument(
+        "--overwrite",
+        action="store_true",
+        help="Allow writing into an existing output directory",
+    )
+    args = parser.parse_args()
+
+    out_dir: Path = args.output_dir
+    if out_dir.exists() and not args.overwrite:
+        print(f"error: output directory already exists: {out_dir}", file=sys.stderr)
+        return 2
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    image = BIN.read_bytes()
+    cand_code, cand_rodata, meta = compile_candidate()
+    cases = build_cases()
+    results = run_differential(image, cand_code, cand_rodata, cases)
+    failures = [r for r in results if not r["pass"]]
+
+    mutants = {
+        "mutant_wrong_sort_mode_detected": False,
+        "mutant_skip_loop_mark_detected": False,
+        "mutant_no_clamp_rows_detected": False,
+    }
+    mutant_defs = [
+        ("MUTANT_WRONG_SORT_MODE", "mutant_wrong_sort_mode_detected"),
+        ("MUTANT_SKIP_LOOP_MARK", "mutant_skip_loop_mark_detected"),
+        ("MUTANT_NO_CLAMP_ROWS", "mutant_no_clamp_rows_detected"),
+    ]
+    for define, key in mutant_defs:
+        m_code, m_rodata, _ = compile_candidate([define])
+        m_res = run_differential(image, m_code, m_rodata, cases)
+        mutants[key] = any(not r["pass"] for r in m_res)
+
+    report = {
+        "target_address": "0x003a7ad8",
+        "original_size_bytes": ORIG_SIZE,
+        **meta,
+        "case_count": len(results),
+        "failures": failures,
+        "cases": results,
+        "negative_controls": mutants,
+    }
+    (out_dir / "differential.json").write_text(
+        json.dumps(report, indent=2), encoding="utf-8"
+    )
+
+    if failures or not all(mutants.values()):
+        print(
+            json.dumps({"failures": len(failures), "negative_controls": mutants}, indent=2),
+            file=sys.stderr,
+        )
+        return 1
+    print(
+        f"PASS: {len(results)}/{len(results)} cases matched, "
+        f"size={meta['candidate_size_bytes']}+{meta['rodata_size_bytes']} B (orig {ORIG_SIZE} B), "
+        f"mutants={sum(mutants.values())}/{len(mutants)}"
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
