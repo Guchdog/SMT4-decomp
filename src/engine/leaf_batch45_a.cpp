@@ -13490,31 +13490,23 @@ extern "C" void ui_func_00124c48(u32 r8_flag) {
     func_002bef88(*g_gpu, 3u);
 }
 
-extern "C" __attribute__((naked)) void func_00124f0c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x1090, 0xe59f\n"
-        ".hword 0x2004, 0xe591, 0x0000, 0xe352\n"
-        ".hword 0x1000, 0x13a0, 0x001e, 0x0a00\n"
-        ".hword 0x3101, 0xe082, 0x3494, 0xe5d3\n"
-        ".hword 0x0000, 0xe153, 0x0003, 0x1a00\n"
-        ".hword 0xc001, 0xe082, 0xc4b8, 0xe5dc\n"
-        ".hword 0x0000, 0xe35c, 0x0011, 0x1a00\n"
-        ".hword 0x0008, 0xe353, 0x0002, 0x0a00\n"
-        ".hword 0x0009, 0xe353, 0x0007, 0x0a00\n"
-        ".hword 0x000e, 0xea00, 0x0004, 0xe350\n"
-        ".hword 0x000c, 0x1a00, 0x3001, 0xe082\n"
-        ".hword 0x34b8, 0xe5d3, 0x0000, 0xe353\n"
-        ".hword 0x0006, 0x1a00, 0x0007, 0xea00\n"
-        ".hword 0x0003, 0xe350, 0x0005, 0x1a00\n"
-        ".hword 0x3001, 0xe082, 0x34b8, 0xe5d3\n"
-        ".hword 0x0000, 0xe353, 0x0001, 0x0a00\n"
-        ".hword 0x0001, 0xe3a0, 0xff1e, 0xe12f\n"
-        ".hword 0x1001, 0xe281, 0x0006, 0xe351\n"
-        ".hword 0xffe0, 0xbaff, 0x0000, 0xe3a0\n"
-        ".hword 0xff1e, 0xe12f, 0xda28, 0x0043\n"
-    );
-};
+extern "C" u32 func_00124f0c(u32 code) {
+    const u8* const ptr = *reinterpret_cast<const u8* const*>(0x0043DA2Cu);
+    if (ptr == nullptr) {
+        return 0u;
+    }
+    #pragma clang loop unroll(disable)
+    for (u32 i = 0u; i < 6u; ++i) {
+        const u32 slot_code = ptr[i * 4u + 0x494u];
+        const bool match = (slot_code == code) ||
+                           (slot_code == 8u && code == 4u) ||
+                           (slot_code == 9u && code == 3u);
+        if (match && ptr[i + 0x4B8u] != 0u) {
+            return 1u;
+        }
+    }
+    return 0u;
+}
 
 namespace {
 
