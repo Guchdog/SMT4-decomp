@@ -1,20 +1,59 @@
-import json
+from __future__ import annotations
+
 import subprocess
 import sys
 from pathlib import Path
 
-from tools.h18_00142bf0_experiment import ROOT, SPAN_SIZE, run, verify_reference
+import pytest
+
+from tools.h18_00142bf0_experiment import DEFAULT_IMAGE, FUNC_ADDR, ORIG_SIZE, run
 
 
-def test_verify_reference_matches_pinned_code():
-    image = verify_reference(ROOT / "extracted/exefs/code.bin")
-    assert len(image) == 3_633_152
+def test_h18_00142bf0_differential_and_negative_controls(tmp_path: Path) -> None:
+    out_dir = tmp_path / "run"
+    result = run(DEFAULT_IMAGE, out_dir, seed=29, cases=3)
+
+    assert result["address"] == hex(FUNC_ADDR)
+    assert result["orig_size_bytes"] == ORIG_SIZE
+    assert result["candidate_size_bytes"] > 0
+    assert result["passed"] is True
+    assert result["direct"]["passed"] is True
+    assert result["direct"]["cases"] == 17
+    labels = {case["label"] for case in result["direct"]["results"]}
+    assert {
+        "screen0_not_present",
+        "screen1_zero_addr_present",
+        "screen3_invalid_present",
+        "screen0_bad_mode",
+        "screen1_bad_mode_6040",
+        "screen0_mode6040",
+        "screen0_mode675a_6e00",
+        "screen1_mode1908_2703",
+        "screen2_mode675b_2601",
+    } <= labels
+    assert all(
+        case["passed"] and case["abi_ok"] and case["parity_ok"]
+        for case in result["direct"]["results"]
+    )
+    assert len(result["negative_controls"]) == 5
+    assert all(ctrl["detected"] for ctrl in result["negative_controls"])
+    assert (out_dir / "report.json").is_file()
 
 
-def test_cli_help_exits_zero():
+def test_h18_00142bf0_overwrite_guard(tmp_path: Path) -> None:
+    out_dir = tmp_path / "guard"
+    run(DEFAULT_IMAGE, out_dir, seed=3, cases=1)
+    with pytest.raises(FileExistsError):
+        run(DEFAULT_IMAGE, out_dir, seed=3, cases=1, overwrite=False)
+    res = run(DEFAULT_IMAGE, out_dir, seed=3, cases=1, overwrite=True)
+    assert res["passed"] is True
+
+
+def test_h18_00142bf0_cli_help(tmp_path: Path) -> None:
+    script = Path(__file__).resolve().parents[1] / "tools/h18_00142bf0_experiment.py"
+    out_dir = tmp_path / "help_should_not_exist"
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "tools/h18_00142bf0_experiment.py"), "--help"],
-        cwd=ROOT,
+        [sys.executable, str(script), "--output", str(out_dir), "--help"],
         capture_output=True,
         text=True,
         check=False,
@@ -23,58 +62,4 @@ def test_cli_help_exits_zero():
     assert "--output-dir" in proc.stdout
     assert "--output" in proc.stdout
     assert "--overwrite" in proc.stdout
-
-
-def test_differential_runner_and_negative_controls(tmp_path: Path):
-    out_dir = tmp_path / "run_out"
-    report = run(ROOT / "extracted/exefs/code.bin", out_dir, overwrite=False)
-    assert report["passed"] is True
-    assert report["span_size"] == SPAN_SIZE
-    assert report["candidate_size"] > 0
-    assert len(report["cases"]) == 15
-    assert {case["screen"] for case in report["cases"]} == {0, 1, 2, 3}
-    assert all(case["passed"] for case in report["cases"])
-    assert all(case["abi_ok"] for case in report["cases"])
-    assert {item["name"] for item in report["negative_controls"]} == {
-        "null_submit_data",
-        "extra_before_mode_check",
-        "wrong_screen_return",
-    }
-    assert all(item["detected"] for item in report["negative_controls"])
-    assert (out_dir / "report.json").is_file()
-
-
-def test_cli_output_alias_and_overwrite(tmp_path: Path):
-    existing = tmp_path / "existing_out"
-    existing.mkdir()
-
-    fail_proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "tools/h18_00142bf0_experiment.py"),
-            "--output",
-            str(existing),
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert fail_proc.returncode != 0
-
-    ok_proc = subprocess.run(
-        [
-            sys.executable,
-            str(ROOT / "tools/h18_00142bf0_experiment.py"),
-            "--output",
-            str(existing),
-            "--overwrite",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert ok_proc.returncode == 0, ok_proc.stderr
-    report = json.loads((existing / "report.json").read_text(encoding="utf-8"))
-    assert report["passed"] is True
+    assert not out_dir.exists()
