@@ -58,6 +58,20 @@ scripts (`docs/emulator-testing-guide.md`) rather than asking the user for
 manual playtesting or hotkey presses. Keep the task board lean: do not spawn
 multi-task chains for minor script or hash-pin updates.
 
+### Batched reconstruction
+
+- Follow the 3-tier [Batched semantic reconstruction strategy](docs/agent-workflow.md#batched-semantic-reconstruction-strategy)
+  instead of defaulting to 1-function-per-file boilerplate (`4` files + `6–7`
+  Clang calls per tiny function).
+- **Tier 1 (20–50 funcs/batch)**: compile existing `src/` drafts and tiny UI
+  batches one TU per `src_file`, reusing existing `test_leaf_*` harnesses.
+- **Tier 2 (15–25 funcs/batch)**: group pure-leaf / `<=128` B functions into a
+  single family TU, runner, pytest module, and batch doc.
+- **Tier 3 (3–8 funcs/batch)**: group callee-heavy / `>512` B functions by
+  subsystem sharing struct headers and stub maps. Preserve every quality gate
+  (differential/boundary/random cases, ABI checks, executable negative controls,
+  independent review, honest limits, truthful ledger labels, offline-first gate).
+
 ## Agentic execution
 
 Use the coordinator-plus-bounded-subagents workflow in `docs/agent-workflow.md`

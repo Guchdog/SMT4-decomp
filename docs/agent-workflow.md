@@ -178,6 +178,66 @@ a generic non-leaf/VFP runner. Family scaffolding generates review material, not
 implementations. For unsupported calls/relocations/VFP, request a bounded,
 integrator-owned support task and tests. Do not weaken a validator to obtain green.
 
+## Batched semantic reconstruction strategy
+
+An audit of the remaining `non_matching` backlog in `config/functions.csv`
+(`2,074` functions / `645,900` B) shows that one-function-per-file workflows
+waste most of their time on boilerplate and process startup:
+
+- **Existing C++ drafts**: `1,969` functions (`94.9%`, `604,052` B) already
+  have readable C++ drafts in `src/`; only `63` (`3.0%`) are raw naked `.hword`
+  blocks and `42` (`2.0%`) use inline asm.
+- **Size skew**: `1,014` functions (`48.9%`) are `<=128` B (only `56,952` B,
+  `8.8%` of bytes), while `422` functions (`>512` B, `20.3%`) account for
+  `407,588` B (`63.1%` of bytes).
+- **Leaf vs callee-heavy**: `890` (`42.9%`, `94,772` B) are pure leaves with no
+  `BL`/`BLX`; `553` (`26.7%`) have 1–3 callees; `631` (`30.4%`, `399,420` B)
+  have `>3` callees.
+- **Existing test harnesses**: `752` functions (`36.3%`) already have either a
+  `tools/test_leaf_*` script (`730`) or an `h18_*` artifact (`30`).
+- **Concentrated byte volume**: `src/engine/leaf_batch45_{a,b,c}.cpp` alone hold
+  `272,540` B (`42.2%` of all remaining `non_matching` bytes), while the three
+  tiny UI batch files (`battle_message_tail_exact.cpp`,
+  `battle_hud_reset_batch.cpp`, `battle_hud_exact_batch.cpp`) hold `355`
+  functions averaging `51` B each.
+
+**Default rule:** Do **not** default to 1-function-per-file (`4` separate files,
+`6–7` Clang invocations, and `~150` lines of duplicated Unicorn/ELF boilerplate
+per tiny function) when functions can be batched cleanly.
+
+Use the following **3-tier batching strategy**:
+
+1. **Tier 1 — Existing `src/` drafts & tiny UI batches (20–50 functions/batch)**
+   - Compile **one TU per `src_file`** (starting with
+     `src/ui/battle_message_tail_exact.cpp`, `src/ui/battle_hud_reset_batch.cpp`,
+     `src/ui/battle_hud_exact_batch.cpp`, and existing `tools/test_leaf_*`
+     clusters).
+   - Verify all functions in the batch in a single shared runner invocation and
+     pytest module.
+
+2. **Tier 2 — Pure-leaf & small (`<=128` B) packs (15–25 functions/batch)**
+   - Group related pure-leaf or tiny functions into one family `.cpp` TU, one
+     parameterized runner, one pytest module, and one concise batch doc.
+   - Reuse `tools/semantic_experiment_support.py::compile_candidate_symbols` for
+     relocation-free leaves so Clang runs once per batch instead of once per
+     function.
+
+3. **Tier 3 — Callee-heavy / `>512` B subsystem clusters (3–8 functions/batch)**
+   - Group related caller/callee functions (for example,
+     `src/engine/leaf_batch45_{a,b,c}.cpp` and GPU/UI subsystems) sharing struct
+     headers, `static_assert` layouts, and callee stub maps.
+   - Factor shared ELF/relocation/VFP Unicorn runner helpers into a reusable
+     module rather than copy-pasting boilerplate across every experiment script.
+
+**Non-negotiable quality gates inside every batch:** Batching reduces file and
+compile overhead, **not** verification rigor. Every function in a batch must
+still have targeted, boundary, and randomized differential cases; ARMv6K
+callee-saved ABI checks (`r4..r11`, `d8..d11`, `sp`); executable negative
+controls (mutants) that actually fail when behavior changes; independent review
+of the batch before promotion; honest stub/domain/null-pointer limitations; and
+truthful ledger labels (never calling differing bytes `matching`, and no fake
+single completion percentage).
+
 ## Handoff, independent review and promotion
 
 Use [`templates/agent-handoff.json`](templates/agent-handoff.json) for one handoff
