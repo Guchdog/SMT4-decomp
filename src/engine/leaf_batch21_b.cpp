@@ -537,14 +537,11 @@ extern "C" u32 func_002c1494(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002c23e4, 20)
-extern "C" __attribute__((naked)) void engine_func_002c23e4() {
-    asm volatile(
-        "vldr s0, [pc, #8]\n"
-        "vstr s0, [r0, #0x50]\n"
-        "vstr s0, [r0, #0x5c]\n"
-        "bx lr\n"
-        ".word 0x00000000\n"
-    );
+extern "C" u32 engine_func_002c23e4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = 0x0u; f32 f0; __builtin_memcpy(&f0, &t0, 4);
+    *reinterpret_cast<f32*>((a0 + 0x50u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x5cu)) = f0;
+    return a0;
 }
 
 // DECOMP_FUNC(0x002c5218, 20)

@@ -1,5 +1,8 @@
 #include "types.h"
 
+extern "C" u32 engine_func_00138f5c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00138f5c
+
+
 // Batch 33 A: raw ARM/Thumb encodings with explicit bounded return/data tails.
 
 // DECOMP_FUNC(0x00395fd8, 112)
@@ -393,39 +396,31 @@ extern "C" __attribute__((naked)) void func_0036fa40() {
 }
 
 // DECOMP_FUNC(0x0037e8cc, 116)
-extern "C" __attribute__((naked)) void engine_func_0037e8cc() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe92d4010\n"
-        ".inst 0xe1a04000\n"
-        ".inst 0xe2800004\n"
-        ".inst 0xebf6e99f\n"
-        ".inst 0xe3a00000\n"
-        ".inst 0xe5c4000c\n"
-        ".inst 0xe5c4000d\n"
-        ".inst 0xe5c4000e\n"
-        ".inst 0xeddf0a11\n"
-        ".inst 0xe5c4000f\n"
-        ".inst 0xe5c40010\n"
-        ".inst 0xed9f0a0f\n"
-        ".inst 0xedc40a05\n"
-        ".inst 0xedc40a06\n"
-        ".inst 0xed840a07\n"
-        ".inst 0xed840a08\n"
-        ".inst 0xed840a09\n"
-        ".inst 0xe5c4002e\n"
-        ".inst 0xe5c4002c\n"
-        ".inst 0xed840a0a\n"
-        ".inst 0xed840a0c\n"
-        ".inst 0xe5c40034\n"
-        ".inst 0xe5c40035\n"
-        ".inst 0xed840a0e\n"
-        ".inst 0xed840a0f\n"
-        ".inst 0xe5840040\n"
-        ".inst 0xe8bd8010\n"
-        ".word 0x3f800000 @ bounded tail data\n"
-        ".word 0x00000000 @ bounded tail data\n"
-    );
+extern "C" u32 engine_func_0037e8cc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 + 0x4u);
+    u32 t1 = engine_func_00138f5c(t0, a1, a2, a3);
+    *reinterpret_cast<u8*>((a0 + 0xcu)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0xdu)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0xeu)) = static_cast<u8>(0x0u);
+    u32 t2 = 0x3f800000u; f32 f0; __builtin_memcpy(&f0, &t2, 4);
+    *reinterpret_cast<u8*>((a0 + 0xfu)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0x10u)) = static_cast<u8>(0x0u);
+    u32 t3 = 0x0u; f32 f1; __builtin_memcpy(&f1, &t3, 4);
+    *reinterpret_cast<f32*>((a0 + 0x14u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x18u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x1cu)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x20u)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x24u)) = f1;
+    *reinterpret_cast<u8*>((a0 + 0x2eu)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0x2cu)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<f32*>((a0 + 0x28u)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x30u)) = f1;
+    *reinterpret_cast<u8*>((a0 + 0x34u)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0x35u)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<f32*>((a0 + 0x38u)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x3cu)) = f1;
+    *reinterpret_cast<u32*>((a0 + 0x40u)) = static_cast<u32>(0x0u);
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x0037e958, 116)
@@ -501,39 +496,30 @@ extern "C" __attribute__((naked)) void func_00381324() {
 }
 
 // DECOMP_FUNC(0x00396178, 116)
-extern "C" __attribute__((naked)) void func_00396178() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe59f2060\n"
-        ".inst 0xe3a03001\n"
-        ".inst 0xed9f0a17\n"
-        ".inst 0xe5802000\n"
-        ".inst 0xe3a02000\n"
-        ".inst 0xe5801004\n"
-        ".inst 0xe5802024\n"
-        ".inst 0xe5802068\n"
-        ".inst 0xe580206c\n"
-        ".inst 0xe5802070\n"
-        ".inst 0xe5c03008\n"
-        ".inst 0xe580200c\n"
-        ".inst 0xe5802010\n"
-        ".inst 0xe5802014\n"
-        ".inst 0xe5802018\n"
-        ".inst 0xed800a0a\n"
-        ".inst 0xed800a0b\n"
-        ".inst 0xed800a0c\n"
-        ".inst 0xed800a10\n"
-        ".inst 0xed800a11\n"
-        ".inst 0xed800a12\n"
-        ".inst 0xed9f0a05\n"
-        ".inst 0xed800a13\n"
-        ".inst 0xed800a14\n"
-        ".inst 0xed800a15\n"
-        ".inst 0xe12fff1e\n"
-        ".word 0x00421f64 @ bounded tail data\n"
-        ".word 0x00000000 @ bounded tail data\n"
-        ".word 0x3f800000 @ bounded tail data\n"
-    );
+extern "C" u32 func_00396178(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = 0x0u; f32 f0; __builtin_memcpy(&f0, &t0, 4);
+    *reinterpret_cast<u32*>(a0) = static_cast<u32>(0x421f64u);
+    *reinterpret_cast<u32*>((a0 + 0x4u)) = static_cast<u32>(a1);
+    *reinterpret_cast<u32*>((a0 + 0x24u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x68u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x6cu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x70u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u8*>((a0 + 0x8u)) = static_cast<u8>(0x1u);
+    *reinterpret_cast<u32*>((a0 + 0xcu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x10u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x14u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x18u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<f32*>((a0 + 0x28u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x2cu)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x30u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x40u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x44u)) = f0;
+    *reinterpret_cast<f32*>((a0 + 0x48u)) = f0;
+    u32 t1 = 0x3f800000u; f32 f1; __builtin_memcpy(&f1, &t1, 4);
+    *reinterpret_cast<f32*>((a0 + 0x4cu)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x50u)) = f1;
+    *reinterpret_cast<f32*>((a0 + 0x54u)) = f1;
+    return a0;
 }
 
 // DECOMP_FUNC(0x003e85ec, 116)

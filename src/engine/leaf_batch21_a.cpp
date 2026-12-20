@@ -1,5 +1,8 @@
 #include "types.h"
 
+extern "C" u32 camp_func_0025c294(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0025c294
+
+
 extern "C" u32 ui_func_00131420(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00131420
 
 
@@ -60,13 +63,8 @@ extern "C" u32 func_0010f72c() {
 }
 
 // DECOMP_FUNC(0x0010f878, 16)
-extern "C" __attribute__((naked)) void func_0010f878() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldr r0, [r0, #0x40]\n"
-        "bx lr\n"
-        ".word 0x1ff80000 @ tail data\n"
-    );
+extern "C" u32 func_0010f878() {
+    return *reinterpret_cast<const u32*>(0x1ff80000u + 0x40u);
 }
 
 // DECOMP_FUNC(0x0011007c, 16)
@@ -623,15 +621,10 @@ extern "C" u32 script_vm_func_001db538(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x001e2860, 24)
-extern "C" __attribute__((naked)) void func_001e2860() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb01e68a @ bl #0x25c294\n"
-        "ldr r1, [pc, #4]\n"
-        "ldrb r0, [r1, r0]\n"
-        "pop {r4, pc}\n"
-        ".word 0x00447620 @ tail data\n"
-    );
+extern "C" u32 func_001e2860(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = camp_func_0025c294(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u8*>((0x447620u + t0)));
+    return t1;
 }
 
 // DECOMP_FUNC(0x001ea7f0, 24)
@@ -728,16 +721,12 @@ extern "C" __attribute__((naked)) void battle_func_0013af88() {
 }
 
 // DECOMP_FUNC(0x00195408, 28)
-extern "C" __attribute__((naked)) void script_vm_func_00195408() {
-    asm volatile(
-        "ldr r1, [pc, #0x10]\n"
-        "ldr r1, [r1, #4]\n"
-        "add r1, r1, #0x24000\n"
-        "add r1, r1, #0xbb0\n"
-        "strb r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0043e2a8 @ tail data\n"
-    );
+extern "C" u32 script_vm_func_00195408(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x43e2a8u + 0x4u)));
+    u32 t1 = (t0 + 0x24000u);
+    u32 t2 = (t1 + 0xbb0u);
+    *reinterpret_cast<u8*>(t2) = static_cast<u8>(a0);
+    return a0;
 }
 
 // DECOMP_FUNC(0x001ab8ac, 28)

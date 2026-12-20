@@ -71,8 +71,17 @@ extern "C" __attribute__((naked)) void func_002a6d58() {
 }
 
 // DECOMP_FUNC(0x002bdbcc, 60)
-extern "C" __attribute__((naked)) void engine_func_002bdbcc() {
-    asm volatile("ldr r2, [r0]\ncmp r2, #0\nbeq 1f\nldr r3, [r2, #8]\nmov r1, #0\ncmp r3, r0\nstreq r1, [r2, #8]\nldr r2, [r0]\nldr r3, [r2, #0xc]\ncmp r3, r0\nstreq r1, [r2, #0xc]\nldr r2, [r0]\ncmp r2, #0\nstrne r1, [r0]\n1:\nbx lr\n");
+extern "C" u32 engine_func_002bdbcc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>(a0));
+    if (t0 == 0x0u) return a0;
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x8u)));
+    if (t1 == a0) { *reinterpret_cast<u32*>((t0 + 0x8u)) = static_cast<u32>(0x0u); }
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>(a0));
+    u32 t3 = static_cast<u32>(*reinterpret_cast<const u32*>((t2 + 0xcu)));
+    if (t3 == a0) { *reinterpret_cast<u32*>((t2 + 0xcu)) = static_cast<u32>(0x0u); }
+    u32 t4 = static_cast<u32>(*reinterpret_cast<const u32*>(a0));
+    if (t4 != 0x0u) { *reinterpret_cast<u32*>(a0) = static_cast<u32>(0x0u); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x00378d60, 60)
@@ -101,8 +110,21 @@ extern "C" __attribute__((naked)) void func_0013add4() {
 }
 
 // DECOMP_FUNC(0x0015d5b4, 64)
-extern "C" __attribute__((naked)) void func_0015d5b4() {
-    asm volatile("ldrb r1, [r0, #0x104]\ncmp r1, #0\nbeq 1f\nmov r1, #0\nstrb r1, [r0, #0x104]\nstr r1, [r0, #0x3c]\nstr r1, [r0, #0x4c]\nstr r1, [r0, #0x5c]\nstr r1, [r0, #0x60]\nstr r1, [r0, #0x7c]\nstr r1, [r0, #0x40]\nstr r1, [r0, #0x50]\nstr r1, [r0, #0x64]\nstr r1, [r0, #0x68]\nstr r1, [r0, #0x80]\n1:\nbx lr\n");
+extern "C" u32 func_0015d5b4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>((a0 + 0x104u)));
+    if (t0 == 0x0u) return a0;
+    *reinterpret_cast<u8*>((a0 + 0x104u)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x3cu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x4cu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x5cu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x60u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x7cu)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x40u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x50u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x64u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x68u)) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((a0 + 0x80u)) = static_cast<u32>(0x0u);
+    return a0;
 }
 
 // DECOMP_FUNC(0x0023d460, 64)

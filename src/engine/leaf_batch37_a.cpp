@@ -1,5 +1,11 @@
 #include "types.h"
 
+extern "C" u32 func_00242aa8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00242aa8
+extern "C" u32 func_00395d60(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00395d60
+extern "C" u32 script_vm_func_00227220(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00227220
+extern "C" u32 ui_func_00243e8c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00243e8c
+
+
 extern "C" u32 InfoWin_SetState(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010af48
 extern "C" u32 PlaceWin_IsActive(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0026394c
 extern "C" u32 Tbb_GetGlobalSubTable(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0ec4
@@ -187,39 +193,35 @@ extern "C" __attribute__((naked)) void func_002eb164() {
 }
 
 // DECOMP_FUNC(0x00324b58, 16)
-extern "C" __attribute__((naked)) void func_00324b58() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x24, 0x10, 0x80, 0xe2, 0x34, 0x20, 0x90, 0xe5\n"
-        ".byte 0xc8, 0x7c, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00324b58(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = (t0 + 0x24u);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x34u)));
+    return ui_func_00243e8c(t0, t1, t2, a3);
 }
 
 // DECOMP_FUNC(0x0032714c, 16)
-extern "C" __attribute__((naked)) void func_0032714c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x24, 0x10, 0x80, 0xe2, 0x34, 0x20, 0x90, 0xe5\n"
-        ".byte 0x4b, 0x73, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0032714c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = (t0 + 0x24u);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x34u)));
+    return ui_func_00243e8c(t0, t1, t2, a3);
 }
 
 // DECOMP_FUNC(0x0032715c, 16)
-extern "C" __attribute__((naked)) void func_0032715c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x24, 0x10, 0x80, 0xe2, 0x34, 0x20, 0x90, 0xe5\n"
-        ".byte 0x47, 0x73, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0032715c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = (t0 + 0x24u);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x34u)));
+    return ui_func_00243e8c(t0, t1, t2, a3);
 }
 
 // DECOMP_FUNC(0x003286c4, 16)
-extern "C" __attribute__((naked)) void func_003286c4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x24, 0x10, 0x80, 0xe2, 0x34, 0x20, 0x90, 0xe5\n"
-        ".byte 0xed, 0x6d, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_003286c4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = (t0 + 0x24u);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x34u)));
+    return ui_func_00243e8c(t0, t1, t2, a3);
 }
 
 // DECOMP_FUNC(0x003422b0, 16)
@@ -431,30 +433,30 @@ extern "C" u32 func_00307964(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00327ae4, 20)
-extern "C" __attribute__((naked)) void func_00327ae4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x3c, 0x10, 0x90, 0xe5, 0x60, 0x00, 0x80, 0xe2\n"
-        ".byte 0x01, 0x10, 0x81, 0xe2, 0xeb, 0x6b, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00327ae4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x3cu)));
+    u32 t2 = (t0 + 0x60u);
+    u32 t3 = (t1 + 0x1u);
+    return func_00242aa8(t2, t3, a2, a3);
 }
 
 // DECOMP_FUNC(0x00328d3c, 20)
-extern "C" __attribute__((naked)) void func_00328d3c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x8c, 0x10, 0x90, 0xe5, 0x70, 0x00, 0x80, 0xe2\n"
-        ".byte 0x01, 0x10, 0x81, 0xe2, 0x55, 0x67, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00328d3c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x8cu)));
+    u32 t2 = (t0 + 0x70u);
+    u32 t3 = (t1 + 0x1u);
+    return func_00242aa8(t2, t3, a2, a3);
 }
 
 // DECOMP_FUNC(0x00328eb0, 20)
-extern "C" __attribute__((naked)) void func_00328eb0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x00, 0x90, 0xe5, 0x60, 0x10, 0x80, 0xe2, 0x80, 0x20, 0x90, 0xe5\n"
-        ".byte 0x3c, 0x00, 0x80, 0xe2, 0xf1, 0x6b, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00328eb0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = (t0 + 0x60u);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x80u)));
+    u32 t3 = (t0 + 0x3cu);
+    return ui_func_00243e8c(t3, t1, t2, a3);
 }
 
 // DECOMP_FUNC(0x0034b3c0, 20)
@@ -521,12 +523,9 @@ extern "C" u32 engine_func_003bbd00(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x003dd14c, 20)
-extern "C" __attribute__((naked)) void engine_func_003dd14c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x08, 0x20, 0x9f, 0xe5, 0x00, 0x10, 0xa0, 0xe3, 0x00, 0x10, 0x82, 0xe7\n"
-        ".byte 0x30, 0x28, 0xf9, 0xea, 0x48, 0x30, 0x00, 0x00\n"
-    );
+extern "C" u32 engine_func_003dd14c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    *reinterpret_cast<u32*>((0x3048u + a0)) = static_cast<u32>(0x0u);
+    return script_vm_func_00227220(a0, 0x0u, 0x3048u, a3);
 }
 
 // DECOMP_FUNC(0x003e0da8, 20)
@@ -625,12 +624,11 @@ extern "C" u32 camp_func_00385d14(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00396048, 24)
-extern "C" __attribute__((naked)) void func_00396048() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0c, 0x10, 0x90, 0xe5, 0x50, 0x20, 0xa0, 0xe3, 0x01, 0x0a, 0x9f, 0xed\n"
-        ".byte 0x58, 0x20, 0x81, 0xe5, 0x40, 0xff, 0xff, 0xea, 0x00, 0x00, 0x00, 0x00\n"
-    );
+extern "C" u32 func_00396048(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((a0 + 0xcu)));
+    u32 t1 = 0x0u; f32 f0; __builtin_memcpy(&f0, &t1, 4);
+    *reinterpret_cast<u32*>((t0 + 0x58u)) = static_cast<u32>(0x50u);
+    return func_00395d60(a0, t0, 0x50u, a3);
 }
 
 // DECOMP_FUNC(0x0039fec4, 24)
