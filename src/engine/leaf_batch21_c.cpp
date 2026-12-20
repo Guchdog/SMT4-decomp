@@ -1,9 +1,11 @@
 #include "types.h"
 
+extern "C" u32 Tbb_GetGlobalSubTable(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0ec4
+extern "C" u32 Tbb_GetPayloadData(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0e9c
+extern "C" u32 Tbb_GetRowCount(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0e4c
+
+
 extern "C" void AsdSequence_func_002c59b8();
-extern "C" void Tbb_GetGlobalSubTable();
-extern "C" void Tbb_GetPayloadData();
-extern "C" void Tbb_GetRowCount();
 extern "C" void aocFileContent_func_0038bd00();
 extern "C" void battle_func_00123858();
 extern "C" void battle_func_002ad6d8();
@@ -2280,42 +2282,22 @@ extern "C" __attribute__((naked)) void engine_func_00385498() {
     );
 }
 // DECOMP_FUNC(0x00385cc4, 56)
-extern "C" __attribute__((naked)) void camp_func_00385cc4() {
-    asm volatile(
-        "push {r4, r5, r6, lr}" "\n"
-        "mov r4, r1" "\n"
-        "mov r1, #1" "\n"
-        "mov r0, #0x28" "\n"
-        "bl Tbb_GetGlobalSubTable" "\n"
-        "mov r6, r0" "\n"
-        "bl Tbb_GetPayloadData" "\n"
-        "mov r5, r0" "\n"
-        "mov r0, r6" "\n"
-        "bl Tbb_GetRowCount" "\n"
-        "cmp r4, r0" "\n"
-        "movhs r0, #0" "\n"
-        "addlo r0, r5, r4, lsl #6" "\n"
-        "pop {r4, r5, r6, pc}" "\n"
-    );
+extern "C" u32 camp_func_00385cc4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = Tbb_GetGlobalSubTable(0x28u, 0x1u, a2, a3);
+    u32 t1 = Tbb_GetPayloadData(t0, 0u, 0u, 0u);
+    u32 t2 = Tbb_GetRowCount(t0, 0u, 0u, 0u);
+    u32 t3 = (a1 >= t2) ? (0x0u) : (t2);
+    u32 t4 = (a1 < t2) ? ((t1 + (a1 << 0x6u))) : (t3);
+    return t4;
 }
 // DECOMP_FUNC(0x00385d34, 56)
-extern "C" __attribute__((naked)) void camp_func_00385d34() {
-    asm volatile(
-        "push {r4, r5, r6, lr}" "\n"
-        "mov r4, r1" "\n"
-        "mov r1, #0" "\n"
-        "mov r0, #0x28" "\n"
-        "bl Tbb_GetGlobalSubTable" "\n"
-        "mov r6, r0" "\n"
-        "bl Tbb_GetPayloadData" "\n"
-        "mov r5, r0" "\n"
-        "mov r0, r6" "\n"
-        "bl Tbb_GetRowCount" "\n"
-        "cmp r4, r0" "\n"
-        "movhs r0, #0" "\n"
-        "addlo r0, r5, r4, lsl #6" "\n"
-        "pop {r4, r5, r6, pc}" "\n"
-    );
+extern "C" u32 camp_func_00385d34(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = Tbb_GetGlobalSubTable(0x28u, 0x0u, a2, a3);
+    u32 t1 = Tbb_GetPayloadData(t0, 0u, 0u, 0u);
+    u32 t2 = Tbb_GetRowCount(t0, 0u, 0u, 0u);
+    u32 t3 = (a1 >= t2) ? (0x0u) : (t2);
+    u32 t4 = (a1 < t2) ? ((t1 + (a1 << 0x6u))) : (t3);
+    return t4;
 }
 // DECOMP_FUNC(0x003890c4, 136)
 extern "C" __attribute__((naked)) void engine_func_003890c4() {
@@ -2987,43 +2969,23 @@ extern "C" __attribute__((naked)) void func_0039fde4() {
     );
 }
 // DECOMP_FUNC(0x0039fe50, 60)
-extern "C" __attribute__((naked)) void camp_func_0039fe50() {
-    asm volatile(
-        "push {r4, r5, r6, lr}" "\n"
-        "mov r4, r1" "\n"
-        "mov r1, #3" "\n"
-        "mov r0, #0x2b" "\n"
-        "bl Tbb_GetGlobalSubTable" "\n"
-        "mov r6, r0" "\n"
-        "bl Tbb_GetPayloadData" "\n"
-        "mov r5, r0" "\n"
-        "mov r0, r6" "\n"
-        "bl Tbb_GetRowCount" "\n"
-        "cmp r4, r0" "\n"
-        "addlo r0, r4, r4, lsl #1" "\n"
-        "movhs r0, #0" "\n"
-        "addlo r0, r5, r0, lsl #2" "\n"
-        "pop {r4, r5, r6, pc}" "\n"
-    );
+extern "C" u32 camp_func_0039fe50(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = Tbb_GetGlobalSubTable(0x2bu, 0x3u, a2, a3);
+    u32 t1 = Tbb_GetPayloadData(t0, 0u, 0u, 0u);
+    u32 t2 = Tbb_GetRowCount(t0, 0u, 0u, 0u);
+    u32 t3 = (a1 < t2) ? ((a1 + (a1 << 0x1u))) : (t2);
+    u32 t4 = (a1 >= t2) ? (0x0u) : (t3);
+    u32 t5 = (a1 < t2) ? ((t1 + (t4 << 0x2u))) : (t4);
+    return t5;
 }
 // DECOMP_FUNC(0x0039fe8c, 56)
-extern "C" __attribute__((naked)) void camp_func_0039fe8c() {
-    asm volatile(
-        "push {r4, r5, r6, lr}" "\n"
-        "mov r4, r1" "\n"
-        "mov r1, #2" "\n"
-        "mov r0, #0x2b" "\n"
-        "bl Tbb_GetGlobalSubTable" "\n"
-        "mov r6, r0" "\n"
-        "bl Tbb_GetPayloadData" "\n"
-        "mov r5, r0" "\n"
-        "mov r0, r6" "\n"
-        "bl Tbb_GetRowCount" "\n"
-        "cmp r4, r0" "\n"
-        "movhs r0, #0" "\n"
-        "addlo r0, r5, r4, lsl #4" "\n"
-        "pop {r4, r5, r6, pc}" "\n"
-    );
+extern "C" u32 camp_func_0039fe8c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = Tbb_GetGlobalSubTable(0x2bu, 0x2u, a2, a3);
+    u32 t1 = Tbb_GetPayloadData(t0, 0u, 0u, 0u);
+    u32 t2 = Tbb_GetRowCount(t0, 0u, 0u, 0u);
+    u32 t3 = (a1 >= t2) ? (0x0u) : (t2);
+    u32 t4 = (a1 < t2) ? ((t1 + (a1 << 0x4u))) : (t3);
+    return t4;
 }
 // DECOMP_FUNC(0x0039fef4, 76)
 extern "C" __attribute__((naked)) void shop_func_0039fef4() {

@@ -178,8 +178,9 @@ extern "C" __attribute__((naked)) void func_003f7394() {
 }
 
 // DECOMP_FUNC(0x001384d0, 40)
-extern "C" __attribute__((naked)) void func_001384d0() {
-    asm volatile("ldr r0, [pc, #4]\nvldr s0, [r0]\nbx lr\n.word 0x00464a98\nldrh r0, [r0, #0x60]\nldrh r1, [r1, #0x60]\nsub r0, r0, r1\nbx lr\nstrb r1, [r0, #0x85]\nbx lr\n");
+extern "C" u32 func_001384d0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    f32 f0 = *reinterpret_cast<const f32*>(0x464a98u);
+    return 0x464a98u;
 }
 
 // DECOMP_FUNC(0x00211ee4, 40)
