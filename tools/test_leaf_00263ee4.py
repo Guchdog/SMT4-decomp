@@ -159,10 +159,22 @@ def compile_candidate(source: Path = SOURCE,
 
 def compile_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
-        raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
+    marker = f"// DECOMP_FUNC(0x{FUNC_ADDR:08x},"
+    marker_pos = text.find(marker)
+    if marker_pos == -1:
+        raise RuntimeError(f"missing marker {marker!r}")
+    prev_marker = text.rfind("// DECOMP_FUNC(", 0, marker_pos)
+    start = prev_marker if prev_marker != -1 else 0
+    end = text.find("// DECOMP_FUNC(", marker_pos + len(marker))
+    region = text[start:] if end == -1 else text[start:end]
+    if region.count(old) == 1:
+        mutated = text[:start] + region.replace(old, new, 1) + ("" if end == -1 else text[end:])
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
+        raise RuntimeError(f"mutation anchor {old!r} occurs {region.count(old)} times in {marker} ({text.count(old)} globally)")
     mutant_src = OUT_DIR / f"mutant_{name}.cpp"
-    mutant_src.write_text(text.replace(old, new), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     return compile_candidate(mutant_src, f"mutant_{name}.o")
 
 

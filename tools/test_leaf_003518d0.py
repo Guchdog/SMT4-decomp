@@ -228,10 +228,17 @@ def compile_candidate_baseline() -> bytes:
 
 def compile_candidate_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
-        raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
+    marker = f"// DECOMP_FUNC(0x{FUNC_ADDR:08x},"
+    start = text.find(marker)
+    if start == -1:
+        raise RuntimeError(f"missing marker {marker!r}")
+    end = text.find("// DECOMP_FUNC(", start + len(marker))
+    region = text[start:] if end == -1 else text[start:end]
+    if region.count(old) != 1:
+        raise RuntimeError(f"mutation anchor {old!r} occurs {region.count(old)} times in {marker}")
+    mutated = text[:start] + region.replace(old, new, 1) + ("" if end == -1 else text[end:])
     mutant_src = OUT_DIR / f"mutant_{name}.cpp"
-    mutant_src.write_text(text.replace(old, new), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     obj_file = OUT_DIR / f"mutant_{name}.o"
     res = compile_tu_armv6k(mutant_src, obj_file, ROOT)
     if res.returncode != 0:

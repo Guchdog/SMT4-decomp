@@ -327,10 +327,27 @@ def compile_candidate_baseline() -> bytes:
 
 def compile_candidate_mutant(name: str, edits: list[tuple[str, str]]) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
+    marker = f"// DECOMP_FUNC(0x{FUNC_ADDR:08x},"
+    marker_pos = text.find(marker)
+    if marker_pos == -1:
+        raise RuntimeError(f"missing marker {marker!r}")
+    prev_marker = text.rfind("// DECOMP_FUNC(", 0, marker_pos)
+    start = prev_marker if prev_marker != -1 else 0
+    end = text.find("// DECOMP_FUNC(", marker_pos + len(marker))
+    region = text[start:] if end == -1 else text[start:end]
     for old, new in edits:
-        if text.count(old) != 1:
-            raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
-        text = text.replace(old, new)
+        if region.count(old) == 1:
+            region = region.replace(old, new, 1)
+        elif text.count(old) == 1:
+            text = text.replace(old, new, 1)
+            marker_pos = text.find(marker)
+            prev_marker = text.rfind("// DECOMP_FUNC(", 0, marker_pos)
+            start = prev_marker if prev_marker != -1 else 0
+            end = text.find("// DECOMP_FUNC(", marker_pos + len(marker))
+            region = text[start:] if end == -1 else text[start:end]
+        else:
+            raise RuntimeError(f"mutation anchor {old!r} occurs {region.count(old)} times in {marker} ({text.count(old)} globally)")
+    text = text[:start] + region + ("" if end == -1 else text[end:])
     mutant = OUT_DIR / f"mutant_{name}.cpp"
     mutant.write_text(text, encoding="utf-8")
     return compile_candidate(mutant, OUT_DIR / f"mutant_{name}.o")

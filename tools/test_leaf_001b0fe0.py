@@ -392,12 +392,15 @@ def run_negative_controls(orig_bytes: bytes):
         assert old in src_text, f"Mutant target missing: {old}"
         mut_src = tmp_dir / f"{mname}.cpp"
         mut_obj = tmp_dir / f"{mname}.o"
-        # Replace in engine_func_001b0fe0 region (last occurrence for shared strings)
+        # Replace strictly inside engine_func_001b0fe0 region (or unique helper for mut1).
+        fn_start = src_text.find("engine_func_001b0fe0(")
+        assert fn_start >= 0, "engine_func_001b0fe0 definition missing"
         if mname in ("mut2_wrong_case11_ret", "mut5_wrong_case10_r1_next"):
-            pos = src_text.rfind(old)
-            mut_text = src_text[:pos] + new + src_text[pos + len(old) :]
+            pos = src_text.find(old, fn_start)
         else:
-            mut_text = src_text.replace(old, new, 1)
+            pos = src_text.find(old)
+        assert pos >= 0, f"Mutant target missing for {mname}: {old}"
+        mut_text = src_text[:pos] + new + src_text[pos + len(old) :]
         mut_src.write_text(mut_text, encoding="utf-8")
         res = compile_tu_armv6k(mut_src, mut_obj)
         if res.returncode != 0:

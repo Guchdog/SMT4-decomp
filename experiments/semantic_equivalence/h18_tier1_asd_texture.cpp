@@ -1,0 +1,638 @@
+#include "engine/asd_texture.h"
+#include "engine/asd_symbols.h"
+#include <cstdint>
+
+// ---------------------------------------------------------------------------
+// Observed call targets (addresses are the branch targets in code.bin)
+// ---------------------------------------------------------------------------
+
+extern "C" {
+    // AsdMemory (c:\SMT4\XRD686\AsdSDK\Source\Sys\Mem\AsdMemory.cpp)
+    void* AsdMem_Alloc(u32 a0, u32 a1, u32 a2, u32 size, u32 flag);         // 0x002c4b84
+    void* AsdMem_AllocAlign(u32 a0, u32 a1, u32 a2, u32 size, u32 flag);    // 0x002c54f0
+    void  AsdMem_Zero(void* ptr, u32 size);                                 // 0x002c4b30
+    void  AsdMem_Free(void* ptr);                                           // 0x002c4360
+
+    // Buffer blocks.  0x002C34A4 and 0x002BF798 are byte-identical 196-byte
+    // bodies; they only differ in which arena literal their caller selects.
+    void* AsdWork_Alloc(u32 a0, u32 a1, u32 a2, void* owner, u32 a4, u32 a5); // 0x002c34a4
+    void* AsdWork_Alloc2(u32 a0, u32 a1, u32 a2, u32 size, u32 a4, u32 a5)
+        __asm__("engine_func_002bf798"); // 0x002bf798
+
+    // String / file helpers
+    void  UiText_Format(char* dst, const char* fmt, ...);                   // 0x002be7fc
+    char* AsdString_Char(const char* s, int c);                             // 0x0010024c (Thumb)
+    int   AsdMem_Compare(const void* a, const void* b, u32 len)
+        __asm__("engine_func_002b45f8"); // 0x002b45f8
+    void  AsdMem_Copy(void* dst, const void* src, u32 size)
+        __asm__("engine_func_002c5ff4"); // 0x002c5ff4
+    void* AsdRes_Load(const char* name, u32* out_size, u32 flags);          // 0x002c32f0
+
+    // AsdSDK heap-limit / GPU address helpers
+    u32   AsdGpu_HeapStart();                                               // 0x002c3b98
+    u32   AsdGpu_HeapSize();                                                // 0x002c3b88
+    u32   AsdGpu_Address(const void* ptr);                                  // 0x002bc300
+    void  AsdGpu_Lock(void* object);                                        // 0x002bf2b0 (`mov r0,r0`)
+    f32   AsdGpu_ResolveFormat(u32 format, u32 param, u32* out_code);       // 0x002a6a24
+    void  AsdGpu_SubmitCopy(const void* src, void* dst, u32 size);          // 0x002a69b0
+    void  AsdGpu_Submit2D(u32 width, u32 height, const void* pixels);       // 0x00349a5c
+
+    // Primitive builders
+    u32   AsdPrim_VertexSize(const smt4::engine::AsdPrimRenderData* data);  // 0x00347380
+    void  AsdGpu_Submit(void* queue,
+                        const smt4::engine::AsdPrimUploadDesc* attr,
+                        u32 address, u32 type);                             // 0x0023bb2c
+
+    // AsdTMTexTable
+    void* AsdMem_AllocFlags(u32 size, u32 flags);                           // 0x002b76e8
+
+    // TMSprite binding helpers
+    u32   UiTMSpr_func_0014f3fc(smt4::ui::AsdTMSpr* sprite);                // 0x0014f3fc
+    void  UiTMSpr_func_0014f070(smt4::ui::AsdTMSpr* sprite, void* buffer);  // 0x0014f070
+    void  UiTMSpr_func_0014f30c(smt4::ui::AsdTMSpr* sprite, void* buffer);  // 0x0014f30c
+    void  UiTMSpr_func_0014f1cc(smt4::ui::AsdTMSpr* sprite, void* buffer);  // 0x0014f1cc
+}
+
+namespace {
+
+using namespace smt4::engine;
+
+u32 AsdAddr(const void* ptr)
+{
+    return static_cast<u32>(reinterpret_cast<std::uintptr_t>(ptr));
+}
+
+// The TMX/TGA loaders normalise every '\' in a directory string to '/'.
+// 0x002C4E88..0x002C4EA4 (and the identical copy in 0x002C5B50) calls
+// strchr from the advancing cursor, replaces the hit, then advances one byte.
+void AsdTMTex_NormalizeSlashes(char* path)
+{
+    for (char* scan = path; *scan != '\0'; ++scan) {
+        char* backslash = AsdString_Char(scan, '\\');
+        if (backslash != nullptr)
+            *backslash = '/';
+    }
+}
+
+// 32-bit byte reversal matching the `rev` instruction used by the two
+// palette-expansion paths in 0x0019FB58.
+u32 AsdByteReverse(u32 value)
+{
+    return ((value & 0x000000FFu) << 24) |
+           ((value & 0x0000FF00u) << 8)  |
+           ((value & 0x00FF0000u) >> 8)  |
+           ((value & 0xFF000000u) >> 24);
+}
+
+} // namespace
+
+namespace smt4::engine {
+
+AsdPrimState g_AsdPrimState{};              // 0x004DAEC0
+AsdTMTexTableGlobal g_AsdTMTexTable{};      // 0x0044EA28
+
+// ---------------------------------------------------------------------------
+// AsdPrim (c:\SMT4\XRD686\AsdSDK\Source\Gfx\Prim\AsdPrim.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x001042c8, 176)
+void AsdPrim_func_001042c8(void* owner)
+{
+    for (u32 i = 0; i < 2; ++i) {
+        g_AsdPrimState.buffers[i] = AsdWork_Alloc(0x10000, 0x100, 0, owner, 0x10, 1);
+        reinterpret_cast<void**>(&g_AsdPrimState.field_08)[i] = nullptr;
+    }
+    g_AsdPrimState.field_10 = nullptr;
+    g_AsdPrimState.owner = owner;
+}
+// ---------------------------------------------------------------------------
+// AsdMemory (c:\SMT4\XRD686\AsdSDK\Source\Sys\Mem\AsdMemory.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x002c23f8, 56)
+void* AsdMemory_func_002c23f8(u32 size)
+{
+    return AsdMem_AllocAlign(0x100, 0x100, 0, size, 1);
+}
+// ---------------------------------------------------------------------------
+// AsdTexture (c:\SMT4\XRD686\AsdSDK\Source\Gfx\Tex\AsdTexture.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x002bd940, 172)
+void* AsdTexture_func_002bd940(u32 flag)
+{
+    const u32 alloc_flag = (flag != 0) ? 0 : 1;
+    auto* const tex = static_cast<AsdTexture*>(
+        AsdMem_AllocAlign(0x10000, 0x100, 0, sizeof(AsdTexture), alloc_flag)
+    );
+    AsdMem_Zero(tex, sizeof(AsdTexture));
+    tex->format = 0xDE1;
+    tex->kind = 0x10000;
+    tex->field_38 = 2;
+    tex->field_3c = 0;
+    tex->field_40 = 0;
+    tex->ref_count = 1;
+    return tex;
+}
+
+// DECOMP_FUNC(0x002bd730, 528)
+void AsdTexture_func_002bd730(AsdTexture* texture)
+{
+    AsdGpu_Lock(texture);
+
+    u32 address = AsdAddr(texture->data);
+    u32 heap_start = AsdGpu_HeapStart();
+    u32 heap_size = AsdGpu_HeapSize();
+
+    if (address < heap_start || address >= heap_start + heap_size)
+        return;
+
+    if ((address & 0x7Fu) != 0)
+        return;
+
+    if ((address & 0xFE000000u) !=
+        ((address + texture->data_size) & 0xFE000000u))
+        return;
+
+    f32 bytes_per_texel =
+        AsdGpu_ResolveFormat(texture->format2, texture->param, &texture->gpu_format);
+
+    u32 pixel_count = texture->width * texture->height;
+    u32 byte_size =
+        static_cast<u32>(static_cast<f32>(pixel_count) * bytes_per_texel);
+
+    if (texture->kind == 0x10000) {
+        texture->gpu_address = AsdGpu_Address(texture->data);
+        AsdGpu_Lock(reinterpret_cast<void*>(
+            static_cast<std::uintptr_t>(texture->gpu_address)));
+        return;
+    }
+
+    texture->converted = nullptr;
+    if (texture->kind == 0x20000) {
+        texture->converted = AsdMem_AllocAlign(0x20000, 0x100, 0, byte_size, 1);
+    } else if (texture->kind == 0x30000) {
+        texture->converted = AsdMem_AllocAlign(0x30000, 0x100, 0, byte_size, 1);
+    }
+
+    AsdGpu_SubmitCopy(texture->data, texture->converted, byte_size);
+    texture->gpu_address = AsdGpu_Address(texture->converted);
+    AsdGpu_Lock(reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(texture->gpu_address)));
+}
+
+// ---------------------------------------------------------------------------
+// AsdTexTMX (c:\SMT4\XRD686\AsdSDK\Source\Gfx\Tex\AsdTexTMX.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x0019fb58, 756)
+void AsdTexTMX_func_0019fb58(AsdTexture* texture, const AsdTMXHeader* tmx,
+                             u32 unused, u32 texture_kind)
+{
+    (void)unused;
+
+    const u32 width = tmx->width;
+    const u32 height = tmx->height;
+    const u32 palette_entry_size = 4;
+
+    u32* pixels = nullptr;
+
+    if (tmx->field_11 == 0) {
+        texture->data_size = width * height * 4u;
+        pixels = reinterpret_cast<u32*>(
+            AsdMem_Alloc(0x100, 0x100, 0, texture->data_size, 1));
+    }
+
+    const u8* palette = reinterpret_cast<const u8*>(tmx) + 0x40;
+
+    if (tmx->format == 0x14 || tmx->format == 0x24 || tmx->format == 0x2C) {
+        const u8* texels = palette + palette_entry_size * 16u;
+
+        for (u32 y = 0; y < height; ++y) {
+            const u32 row_base = (height - y - 1u) * width;
+            u32* out = pixels + y * width;
+
+            for (u32 x = 0; x < width; ++x) {
+                u8 packed = texels[(row_base + x) >> 1];
+                u32 index = (x & 1u) != 0 ? (packed >> 4) : (packed & 0x0Fu);
+                u32 color = reinterpret_cast<const u32*>(palette)[index];
+                u32 alpha = color >> 24;
+
+                alpha = alpha < 0x7Fu ? ((alpha << 1) & 0xFFu) : 0xFFu;
+                out[x] = (AsdByteReverse(color) & 0xFFFFFF00u) | alpha;
+            }
+        }
+    } else if (tmx->format == 0x13 || tmx->format == 0x1B) {
+        u32* lut = reinterpret_cast<u32*>(
+            AsdMem_Alloc(0x100, 0x100, 0, 0x400, 1));
+
+        for (u32 i = 0; i < 0x100u; ++i) {
+            u32 index = (i & 0xE7u) | ((i & 0x10u) >> 1) | ((i & 8u) << 1);
+            u32 color = reinterpret_cast<const u32*>(palette)[index];
+            u32 b = color & 0xFFu;
+            u32 g = (color >> 8) & 0xFFu;
+            u32 r = (color >> 16) & 0xFFu;
+            u32 a = color >> 24;
+
+            a = a < 0x7Fu ? ((a << 1) & 0xFFu) : 0xFFu;
+            lut[i] = (b << 24) | (g << 16) | (r << 8) | a;
+        }
+
+        const u8* texels = palette + palette_entry_size * 0x100u;
+
+        for (u32 y = 0; y < height; ++y) {
+            const u8* row = texels + (height - y - 1u) * width;
+            u32* out = pixels + y * width;
+
+            for (u32 x = 0; x < width; ++x) {
+                out[x] = lut[row[x]];
+            }
+        }
+
+        AsdMem_Free(lut);
+    }
+
+    texture->kind = texture_kind;
+    texture->format = 0xDE1;
+    texture->format2 = 0x6752;
+    texture->param = 0x1401;
+    texture->width = width;
+    texture->height = height;
+
+    texture->data = AsdWork_Alloc(
+        0x10000, 0x100, 0,
+        reinterpret_cast<void*>(static_cast<std::uintptr_t>(texture->data_size)),
+        0x80, 1);
+    AsdGpu_Submit2D(width, height, pixels);
+    AsdMem_Free(pixels);
+}
+
+// ---------------------------------------------------------------------------
+// AsdTexTGA (c:\SMT4\XRD686\AsdSDK\Source\Gfx\Tex\AsdTexTGA.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x00257e6c, 436)
+void AsdTexTGA_func_00257e6c(AsdTexture* texture, const AsdTGAHeader* tga,
+                             const void* unused, u32 texture_kind)
+{
+    (void)unused;
+    const u8* const signature = reinterpret_cast<const u8*>(tga) + 0x12;
+    if (AsdMem_Compare(signature, "NW4C_Tga Ver1.0", 0x10) != 0)
+        return;
+
+    const u8* const header_bytes = reinterpret_cast<const u8*>(tga);
+    const u32 height = static_cast<u32>(header_bytes[0x0E]) |
+                       (static_cast<u32>(header_bytes[0x0F]) << 8);
+    const u32 width = static_cast<u32>(header_bytes[0x0C]) |
+                      (static_cast<u32>(header_bytes[0x0D]) << 8);
+
+    texture->height = height;
+    texture->width = width;
+    texture->kind = texture_kind;
+    texture->format = 0xDE1;
+
+    const u32 chunk_offset = *reinterpret_cast<const u32*>(signature + 0x10);
+    const u8* chunk = header_bytes + chunk_offset;
+
+    for (;;) {
+        if (AsdMem_Compare(chunk, "nw4c_txd", 8) == 0) {
+            const u32 size = reinterpret_cast<const AsdTGABlock*>(chunk)->size;
+            const u8* payload = chunk + 0x0C;
+
+            texture->data_size = size - 0x0Cu;
+            texture->data = AsdWork_Alloc2(0x10000, 0x100, 0,
+                                           texture->data_size, 0x80, 1);
+            AsdMem_Copy(texture->data, payload, texture->data_size);
+        }
+
+        if (AsdMem_Compare(chunk, "nw4c_tfm", 8) == 0) {
+            const u32 size = reinterpret_cast<const AsdTGABlock*>(chunk)->size;
+            u8 name[8] = {};
+            AsdMem_Copy(name, chunk + 0x0C, size - 0x0C);
+
+            if (AsdMem_Compare(name, "Etc1_a4", 8) == 0) {
+                texture->param = 0x1401;
+                texture->format2 = 0x675B;
+            } else {
+                const u8 etc1[8] = {'E', 't', 'c', '1', 0, 0, 0, 0};
+                if (AsdMem_Compare(name, etc1, 8) == 0) {
+                    texture->format2 = 0x675A;
+                    texture->param = 0x1401;
+                }
+            }
+        }
+
+        if (AsdMem_Compare(chunk, "nw4c_end", 8) == 0)
+            break;
+
+        chunk += reinterpret_cast<const AsdTGABlock*>(chunk)->size;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AsdTMTexTable (c:\SMT4\XRD686\AsdSDK\Source\Gfx\AsdTexManager\AsdTMTexTable.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x002c4e28, 620)
+void* AsdTMTexTable_func_002c4e28(u32 group_id)
+{
+    void* table = AsdTMTexTable_func_002c5b04(group_id, 0);
+
+    if (table == nullptr) {
+        return nullptr;
+    }
+
+    AsdTMTexGroupEntry* entry = &g_AsdTMTexTable.groups[group_id];
+
+    // The .tgd group is loaded only once.
+    if (entry->group != nullptr) {
+        return table;
+    }
+
+    char path[0x80];
+    char filename[0x100];
+
+    AsdString_Strcpy(path, g_AsdTMTexTable.paths->root);
+    AsdTMTex_NormalizeSlashes(path);
+    AsdString_Strcpy(g_AsdTMTexTable.paths->root, path);
+
+    UiText_Format(filename, "%s%s%s.%s",
+                  g_AsdTMTexTable.paths->root, entry->name,
+                  "GroupTable", "tgd");
+
+    u32 file_size = 0;
+    const u8* file = reinterpret_cast<const u8*>(
+        AsdRes_Load(filename, &file_size, 0));
+
+    if (file == nullptr) {
+        return table;
+    }
+
+    AsdTMTexGroup* group = reinterpret_cast<AsdTMTexGroup*>(
+        AsdMem_Alloc(0x100, 0x100, 0, 8, 1));
+    entry->group = group;
+
+    group->header = reinterpret_cast<AsdTMTexGroupHeader*>(
+        AsdMem_Alloc(0x100, 0x100, 0, 0x40, 1));
+    auto* const hdr_words = reinterpret_cast<u32*>(group->header);
+    const auto* const file_words = reinterpret_cast<const u32*>(file);
+    for (u32 i = 0; i < 16; ++i) {
+        hdr_words[i] = file_words[i];
+    }
+
+    const u8* record_data = file + 0x40;
+    AsdTMTexGroupRecord* previous = nullptr;
+
+    for (s32 i = 0; i < group->header->record_count; ++i) {
+        AsdTMTexGroupRecord* record = reinterpret_cast<AsdTMTexGroupRecord*>(
+            AsdMem_Alloc(0x100, 0x100, 0, 0x14, 1));
+
+        record->field_00 = record_data[0];
+        record->item_count = record_data[4];
+        record->field_08 = record_data[8];
+
+        if (record->item_count > 0) {
+            const u32 item_bytes = record->item_count * 20u;
+            record->items = AsdMem_Alloc(0x100, 0x100, 0, item_bytes, 1);
+            AsdMem_CopyLarge(record->items, record_data + 0x0C, item_bytes);
+        } else {
+            record->items = nullptr;
+        }
+
+        if (previous == nullptr) {
+            group->first = record;
+        } else {
+            previous->next = record;
+        }
+        previous = record;
+
+        record_data += 0x0C + record->item_count * 20u;
+    }
+
+    AsdMem_Free(const_cast<u8*>(file));
+    return table;
+}
+
+// DECOMP_FUNC(0x002c5b04, 652)
+void* AsdTMTexTable_func_002c5b04(u32 group_id, u32 flags)
+{
+    AsdTMTexGroupEntry* entry = &g_AsdTMTexTable.groups[group_id];
+
+    // Return the cached table.
+    if (entry->table != nullptr) {
+        return entry->table;
+    }
+
+    char path[0x80];
+    char filename[0x100];
+
+    AsdString_Strcpy(path, g_AsdTMTexTable.paths->root);
+    AsdTMTex_NormalizeSlashes(path);
+    AsdString_Strcpy(g_AsdTMTexTable.paths->root, path);
+
+    UiText_Format(filename, "%s%s.%s",
+                  g_AsdTMTexTable.paths->root, entry->name, "ttd");
+
+    u32 file_size = 0;
+    const u8* file = reinterpret_cast<const u8*>(
+        AsdRes_Load(filename, &file_size, flags & 3u));
+
+    if (file == nullptr) {
+        entry->table = nullptr;
+        return nullptr;
+    }
+
+    const AsdTMTexFile* header = reinterpret_cast<const AsdTMTexFile*>(file);
+    u8* nodes = const_cast<u8*>(file) + header->node_offset;
+    AsdTMTexEntry* entries = reinterpret_cast<AsdTMTexEntry*>(
+        const_cast<u8*>(file) + header->entry_offset);
+    AsdTMTexRef* refs = reinterpret_cast<AsdTMTexRef*>(
+        const_cast<u8*>(file) + header->ref_offset);
+    const u8* payload = file + header->data_offset;
+
+    for (s32 i = 0; i < header->entry_count; ++i) {
+        u32 node = entries[i].node_offset;
+
+        if (node == 0xFFFFFFFFu) {
+            entries[i].node_offset = 0;
+        } else {
+            entries[i].node_offset =
+                AsdAddr(nodes + node * sizeof(AsdTMTexNode));
+        }
+    }
+
+    for (s32 i = 0; i < header->ref_count; ++i) {
+        AsdTMTexRef* ref = refs + i;
+        ref->node_index =
+            AsdAddr(reinterpret_cast<u8*>(entries) +
+                    ref->node_index * sizeof(AsdTMTexEntry));
+        ref->data_offset = AsdAddr(payload + ref->data_offset);
+    }
+
+    AsdTMTexTable* table = reinterpret_cast<AsdTMTexTable*>(
+        AsdMem_AllocFlags(0x2C, flags));
+
+    if (header->ref_count <= 0) {
+        table->entries = nullptr;
+    } else {
+        table->entries = reinterpret_cast<AsdTMTexTableEntry*>(
+            AsdMem_AllocFlags(static_cast<u32>(header->ref_count) * 0x20u,
+                              flags));
+    }
+
+    for (s32 i = 0; i < header->ref_count; ++i) {
+        table->entries[i].owner = table;
+        table->entries[i].record = refs + i;
+    }
+
+    table->file = const_cast<u8*>(file);
+    table->file_alt = const_cast<u8*>(file);
+
+    char* base = g_AsdTMTexTable.paths->base;
+    AsdString_Strcpy(path, base);
+    AsdTMTex_NormalizeSlashes(path);
+    AsdString_Strcpy(base, path);
+    UiText_Format(table->path, "%s%s/", base,
+                  reinterpret_cast<const char*>(file) + 4);
+
+    entry->table = table;
+    return table;
+}
+
+// ---------------------------------------------------------------------------
+// AsdPrimRenderData (c:\SMT4\XRD686\AsdSDK\Source\Gfx\Prim\AsdPrimRenderData.cpp)
+// ---------------------------------------------------------------------------
+
+// DECOMP_FUNC(0x00346db0, 992)
+void AsdPrimRenderData_func_00346db0(AsdPrimRenderData* data)
+{
+    AsdPrimUploadDesc attr_18 = { { 0, 1, 0xFF, 0xFF }, 0u };
+    AsdPrimUploadDesc attr_10 = { { 0, 1, 0xFF, 0xFF }, 0u };
+    AsdPrimUploadDesc attr_08 = { { 0, 1, 0xFF, 0xFF }, 0u };
+
+    const u32 flags = data->flags;
+    void* const vtx_size = reinterpret_cast<void*>(
+        static_cast<std::uintptr_t>(AsdPrim_VertexSize(data)));
+
+    if ((flags & 0x100u) != 0) {
+        data->buffer = AsdWork_Alloc(0x10000, 0x100, 0, vtx_size, 0x10, 1);
+    } else {
+        data->buffer = AsdWork_Alloc(0x100, 0x100, 0, vtx_size, 0x10, 1);
+    }
+
+    u32 cursor = 0;
+
+    if ((flags & 1u) != 0) {
+        data->positions = data->buffer;
+        cursor = data->vertex_count * 3u * 4u;
+
+        if ((flags & 0x100u) != 0) {
+            attr_18.rgba[2] = 0;
+            u32 address = AsdGpu_Address(data->positions);
+            AsdGpu_Submit(data->command_queue, &attr_18, address, 0x0B);
+        }
+    }
+
+    if ((flags & 2u) != 0) {
+        data->uv = reinterpret_cast<u8*>(data->buffer) + cursor;
+        u32 float_count = data->vertex_count * 4u;
+        f32* values = reinterpret_cast<f32*>(data->uv);
+
+        for (u32 i = 0; i < float_count; ++i) {
+            values[i] = 1.0f;
+        }
+
+        cursor += data->vertex_count * 0x10u;
+
+        if ((flags & 0x100u) != 0) {
+            attr_08.rgba[2] = 1;
+            u32 address = AsdGpu_Address(data->uv);
+            AsdGpu_Submit(data->command_queue, &attr_08, address, 0x0F);
+        }
+    }
+
+    if ((flags & 0x20u) != 0) {
+        data->colors = reinterpret_cast<u8*>(data->buffer) + cursor;
+        u32 byte_count = data->vertex_count * 4u;
+        u8* values = reinterpret_cast<u8*>(data->colors);
+
+        for (u32 i = 0; i < byte_count; ++i) {
+            values[i] = 0xFF;
+        }
+
+        cursor += data->vertex_count * 4u;
+
+        if ((flags & 0x100u) != 0) {
+            attr_08.rgba[2] = 1;
+            u32 address = AsdGpu_Address(data->colors);
+            AsdGpu_Submit(data->command_queue, &attr_08, address, 0x0D);
+        }
+    }
+
+    if ((flags & 4u) != 0) {
+        data->indices = reinterpret_cast<u8*>(data->buffer) + cursor;
+
+        if ((flags & 0x100u) != 0) {
+            attr_10.rgba[2] = 2;
+            u32 address = AsdGpu_Address(data->indices);
+            AsdGpu_Submit(data->command_queue, &attr_10, address, 7);
+        }
+    }
+
+    if ((flags & 0x100u) != 0) {
+        data->index_buffer = AsdWork_Alloc2(0x10000, 0x100, 0,
+                                            data->index_count * 2u, 0x10, 1);
+    } else {
+        data->index_buffer = AsdWork_Alloc2(0x100, 0x100, 0,
+                                            data->index_count * 2u, 0x10, 1);
+    }
+
+    u16* indices = reinterpret_cast<u16*>(data->index_buffer);
+    for (u32 i = 0; i < data->index_count; ++i) {
+        indices[i] = 0;
+    }
+
+    if ((flags & 0x100u) != 0) {
+        data->index_address = AsdGpu_Address(data->index_buffer);
+        data->index_address_count = data->index_count;
+        data->index_uploaded = 0;
+    }
+}
+
+// ---------------------------------------------------------------------------
+// AsdTMSpr (c:\SMT4\XRD686\AsdSDK\Source\Gfx\AsdTexManager\AsdTMSpr.cpp)
+// ---------------------------------------------------------------------------
+
+} // namespace smt4::engine
+
+namespace smt4::ui {
+// DECOMP_FUNC(0x00144fbc, 416)
+void* AsdTMSpr_func_00144fbc(AsdTMSpr* sprite, u32 flags, u32 arg2, u32)
+{
+    const u32 kind = (*reinterpret_cast<const u8*>(sprite)) & 0xF0u;
+    if (kind != 0x10u && kind != 0x20u && kind != 0x30u) {
+        return sprite;
+    }
+
+    const u32 size = UiTMSpr_func_0014f3fc(sprite);
+    if (size == 0) {
+        return sprite;
+    }
+
+    const u32 arena = ((flags & 1u) != 0) ? 0x10000u : 0x100u;
+    const u32 alloc_flag = ((flags & 2u) != 0) ? 0u : 1u;
+    void* const buffer = AsdWork_Alloc2(arena, 0x100u, 0u, size, arg2, alloc_flag);
+
+    if (kind == 0x10u) {
+        UiTMSpr_func_0014f070(sprite, buffer);
+    } else if (kind == 0x20u) {
+        UiTMSpr_func_0014f30c(sprite, buffer);
+    } else if (kind == 0x30u) {
+        UiTMSpr_func_0014f1cc(sprite, buffer);
+    }
+
+    AsdMem_Free(sprite);
+    return buffer;
+}
+
+} // namespace smt4::ui

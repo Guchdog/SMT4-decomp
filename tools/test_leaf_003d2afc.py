@@ -321,7 +321,11 @@ def run_negative_controls(orig_bytes: bytes):
         assert old in src_text, f"Mutant target missing: {old}"
         mut_src = tmp_dir / f"{mname}.cpp"
         mut_obj = tmp_dir / f"{mname}.o"
-        pos = src_text.rfind(old) if mname == "mut4_wrong_cmd35_type" else src_text.find(old)
+        # Replace strictly inside battle_func_003d2afc region.
+        fn_start = src_text.find("battle_func_003d2afc(")
+        assert fn_start >= 0, "battle_func_003d2afc definition missing"
+        pos = src_text.find(old, fn_start)
+        assert pos >= 0, f"Mutant target missing in battle_func_003d2afc: {old}"
         mut_text = src_text[:pos] + new + src_text[pos + len(old) :]
         mut_src.write_text(mut_text, encoding="utf-8")
         res = compile_tu_armv6k(mut_src, mut_obj)
