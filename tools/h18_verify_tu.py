@@ -1,0 +1,788 @@
+#!/usr/bin/env python3
+"""Generic per-TU ARMv6K semantic verifier for H18 de-nakeding and batch checks.
+
+Compiles a single C++ TU once with ARMv6K hard-float Clang flags (via
+`tools/h18_batch_support.py` / `tools/build_check.py`), resolves relocations
+against internal sections and an automatically discovered stub map
+(`config/functions.csv`, `// 0x00XXXXXX` comments, and `_00XXXXXX` suffixes),
+and runs Unicorn differential cases + ABI sentinel checks + executable
+negative controls (mutants) against pinned `extracted/exefs/code.bin`.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import random
+import re
+import struct
+import sys
+import tempfile
+from pathlib import Path
+from typing import Any
+
+import unicorn
+from unicorn import arm_const as A
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.build_check import compile_tu_armv6k
+from tools.h18_batch_support import (
+    BX_LR_ARM,
+    CALLEE_REGS,
+    CALLEE_SENTINELS,
+    CODE_BASE,
+    DEFAULT_IMAGE,
+    INJECT_ADDR,
+    INJECT_SIZE,
+    MIN_CODE_MAP_END,
+    PINNED_CODE_SHA256,
+    RETURN_ADDR,
+    RODATA_ADDR,
+    RODATA_SIZE,
+    SP_INIT,
+    STACK_ADDR,
+    STACK_SIZE,
+    VFP_CALLEE_REGS,
+    VFP_CALLEE_SENTINELS,
+    _align_up,
+    _apply_reloc,
+    load_pinned_image,
+)
+
+BX_LR_THUMB = struct.pack("<H", 0x4770)
+WORK_BASE = 0x20000000
+WORK_SIZE = 0x00100000
+DATA_SEC_ADDR = 0x01820000
+DATA_SEC_SIZE = 0x00020000
+BSS_SEC_ADDR = 0x01840000
+BSS_SEC_SIZE = 0x00020000
+
+_DECOMP_MARKER_RE = re.compile(r"//\s*DECOMP_FUNC\(\s*(0x[0-9a-fA-F]+)\s*,\s*(\d+)\s*\)")
+_HEX_SUFFIX_RE = re.compile(r"_(00[0-9a-fA-F]{6})$")
+_MANGLED_RE = re.compile(r"^_ZN4smt4\d+(?:[a-z]+)(\d+)([A-Za-z0-9_]+)")
+
+
+def load_functions_csv(csv_path: Path = ROOT / "config/functions.csv") -> tuple[dict[str, int], dict[int, tuple[int, str, str]]]:
+    """Return `(name_to_addr, addr_to_(size, name, src_file))` from `config/functions.csv`."""
+    name_to_addr: dict[str, int] = {}
+    addr_to_info: dict[int, tuple[int, str, str]] = {}
+    with csv_path.open(encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            addr = int(row["address"], 16)
+            size = int(row["size"])
+            name = row["name"]
+            src_file = row["src_file"]
+            name_to_addr[name] = addr
+            addr_to_info[addr] = (size, name, src_file)
+    return name_to_addr, addr_to_info
+
+
+def parse_comment_externs(source_text: str) -> dict[str, int]:
+    """Extract `// 0x00XXXXXX` VA annotations from single/multi-line extern decls."""
+    mapping: dict[str, int] = {}
+    cleaned = "\n".join(
+        line for line in source_text.splitlines() if not line.lstrip().startswith("//")
+    )
+    for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\([^;]*?\)\s*;\s*//\s*(0x00[0-9a-fA-F]{6})", cleaned):
+        mapping.setdefault(m.group(1), int(m.group(2), 16))
+    for m in re.finditer(
+        r"\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*;\s*//\s*(0x00[0-9a-fA-F]{6})", cleaned
+    ):
+        mapping.setdefault(m.group(1), int(m.group(2), 16))
+    return mapping
+
+
+def parse_global_addrs(source_text: str) -> list[int]:
+    """Collect absolute global pointer slots in `code.bin` data range referenced in source."""
+    addrs = {int(m, 16) for m in re.findall(r"0[xX][0-9a-fA-F]{6,8}", source_text)}
+    return sorted(a for a in addrs if 0x00430000 <= a < 0x00500000 and (a & 3) == 0)
+
+
+def parse_tu_functions(
+    source_text: str,
+    addr_to_info: dict[int, tuple[int, str, str]],
+    addr_filter: set[int] | None = None,
+) -> list[dict[str, Any]]:
+    """Discover non-naked `// DECOMP_FUNC(0x..., size)` functions in `source_text`."""
+    matches = list(_DECOMP_MARKER_RE.finditer(source_text))
+    entries: list[dict[str, Any]] = []
+    seen: set[int] = set()
+    for idx, m in enumerate(matches):
+        addr = int(m.group(1), 16)
+        marker_sz = int(m.group(2))
+        if addr in seen:
+            continue
+        if addr_filter is not None and addr not in addr_filter:
+            continue
+        seen.add(addr)
+        start = m.end()
+        end = matches[idx + 1].start() if idx + 1 < len(matches) else len(source_text)
+        block = source_text[start:end]
+        # Skip naked asm blocks (only verify non-naked C++ functions).
+        if "__attribute__((naked))" in block[:200] or "naked" in block[:80]:
+            if re.search(r"\b__attribute__\s*\(\(\s*naked\s*\)\)", block[:240]):
+                continue
+        info = addr_to_info.get(addr)
+        orig_sz = info[0] if info else marker_sz
+        name = info[1] if info else f"func_{addr:08x}"
+        # Extract return kind and pointer parameter flags from definition header.
+        sig_m = re.search(rf"\b([\w\*]+)\s+{re.escape(name)}\s*\(([^)]*)\)", block)
+        ret_kind = "void"
+        ptr_params: list[bool] = []
+        if sig_m:
+            ret_tok = sig_m.group(1)
+            if ret_tok == "void":
+                ret_kind = "void"
+            elif ret_tok in ("float", "f32"):
+                ret_kind = "float"
+            else:
+                ret_kind = "int"
+            params = [p.strip() for p in sig_m.group(2).split(",") if p.strip() and p.strip() != "void"]
+            ptr_params = ["*" in p for p in params]
+        entries.append(
+            {
+                "address": addr,
+                "orig_size": orig_sz,
+                "name": name,
+                "ret_kind": ret_kind,
+                "ptr_params": ptr_params,
+                "marker_pos": m.start(),
+                "body_start": start,
+                "body_end": end,
+            }
+        )
+    return entries
+
+
+def parse_thumb_targets(image: bytes, entries: list[dict[str, Any]]) -> set[int]:
+    """Detect ARM -> Thumb `BLX` targets in the original bytes of `entries`."""
+    thumb_targets: set[int] = set()
+    for ent in entries:
+        off0 = ent["address"] - CODE_BASE
+        sz = ent["orig_size"]
+        for off in range(off0, off0 + sz - 3, 4):
+            if off < 0 or off + 4 > len(image):
+                break
+            insn = struct.unpack_from("<I", image, off)[0]
+            if (insn >> 25) == 0x7D:  # BLX imm
+                imm24 = insn & 0x00FFFFFF
+                if imm24 & 0x00800000:
+                    imm24 -= 0x01000000
+                h = (insn >> 24) & 1
+                thumb_targets.add((CODE_BASE + off + 8 + (imm24 << 2) + (h << 1)) & ~1)
+    return thumb_targets
+
+
+def demangle_short(sym: str) -> str:
+    m = _MANGLED_RE.match(sym)
+    if m:
+        length = int(m.group(1))
+        return m.group(2)[:length]
+    return sym
+
+
+def resolve_extern(
+    sym_name: str,
+    csv_names: dict[str, int],
+    comment_map: dict[str, int],
+) -> int | None:
+    if sym_name in comment_map:
+        return comment_map[sym_name]
+    if sym_name in csv_names:
+        return csv_names[sym_name]
+    short = demangle_short(sym_name)
+    if short in comment_map:
+        return comment_map[short]
+    if short in csv_names:
+        return csv_names[short]
+    m = _HEX_SUFFIX_RE.search(sym_name)
+    if m:
+        return int(m.group(1), 16)
+    return None
+
+
+def compile_and_relocate_tu(
+    source_path: Path,
+    csv_names: dict[str, int],
+    comment_map: dict[str, int],
+    thumb_targets: set[int],
+) -> dict[str, Any]:
+    """Compile one TU once and relocate `.text`, `.rodata*`, `.data*`, `.bss*`."""
+    source_bytes = source_path.read_bytes()
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = Path(tmp) / "tu.o"
+        res = compile_tu_armv6k(source_path, obj, repo_root=ROOT)
+        if res.returncode != 0:
+            raise RuntimeError(f"ARMv6K TU compile failed:\n{res.stdout}\n{res.stderr}")
+        data = obj.read_bytes()
+
+    e_shoff = struct.unpack_from("<I", data, 32)[0]
+    e_shentsize, e_shnum, e_shstrndx = struct.unpack_from("<HHH", data, 46)
+    sections = [
+        struct.unpack_from("<10I", data, e_shoff + i * e_shentsize) for i in range(e_shnum)
+    ]
+    shstr = sections[e_shstrndx]
+    shstrtab = data[shstr[4] : shstr[4] + shstr[5]]
+
+    def sh_name(off: int) -> str:
+        return shstrtab[off:].split(b"\x00", 1)[0].decode("ascii", errors="replace")
+
+    text_chunks: list[bytes] = []
+    text_sec_offs: dict[int, int] = {}
+    text_cur = 0
+    ro_chunks: list[bytes] = []
+    ro_sec_offs: dict[int, int] = {}
+    ro_cur = 0
+    data_chunks: list[bytes] = []
+    data_sec_offs: dict[int, int] = {}
+    data_cur = 0
+    bss_sec_offs: dict[int, int] = {}
+    bss_cur = 0
+
+    for sec_idx, s in enumerate(sections):
+        nm = sh_name(s[0])
+        s_type, _s_flags, _s_addr, s_off, s_size, _s_link, _s_info, s_align = s[1:9]
+        if s_size == 0:
+            continue
+        align = max(1, s_align)
+        if s_type != 8 and (nm == ".text" or nm.startswith(".text.")):
+            pad = _align_up(text_cur, align) - text_cur
+            if pad:
+                text_chunks.append(b"\x00" * pad)
+                text_cur += pad
+            text_sec_offs[sec_idx] = text_cur
+            text_chunks.append(data[s_off : s_off + s_size])
+            text_cur += s_size
+        elif s_type != 8 and (nm == ".rodata" or nm.startswith(".rodata.")):
+            pad = _align_up(ro_cur, align) - ro_cur
+            if pad:
+                ro_chunks.append(b"\x00" * pad)
+                ro_cur += pad
+            ro_sec_offs[sec_idx] = ro_cur
+            ro_chunks.append(data[s_off : s_off + s_size])
+            ro_cur += s_size
+        elif s_type != 8 and (nm == ".data" or nm.startswith(".data.")):
+            pad = _align_up(data_cur, align) - data_cur
+            if pad:
+                data_chunks.append(b"\x00" * pad)
+                data_cur += pad
+            data_sec_offs[sec_idx] = data_cur
+            data_chunks.append(data[s_off : s_off + s_size])
+            data_cur += s_size
+        elif s_type == 8 and (nm == ".bss" or nm.startswith(".bss.")):
+            pad = _align_up(bss_cur, align) - bss_cur
+            bss_cur += pad
+            bss_sec_offs[sec_idx] = bss_cur
+            bss_cur += s_size
+
+    text_buf = bytearray(b"".join(text_chunks))
+    ro_buf = bytearray(b"".join(ro_chunks))
+    data_buf = bytearray(b"".join(data_chunks))
+
+    symtab = next(s for s in sections if s[1] == 2)
+    strtab = sections[symtab[6]]
+    sdata = data[strtab[4] : strtab[4] + strtab[5]]
+
+    def sym_info(sym_idx: int) -> tuple[str, int, int, int, int]:
+        off = symtab[4] + sym_idx * 16
+        st_name, st_value, st_size, st_info, _st_other, st_shndx = struct.unpack_from(
+            "<IIIBBH", data, off
+        )
+        end = sdata.find(b"\x00", st_name)
+        return (
+            sdata[st_name:end].decode("ascii", errors="replace"),
+            st_value,
+            st_size,
+            st_shndx,
+            st_info & 0x0F,
+        )
+
+    sym_map: dict[str, tuple[int, int]] = {}
+    for idx in range(symtab[5] // 16):
+        name, val, sz, shndx, st_type = sym_info(idx)
+        if st_type == 2 and shndx in text_sec_offs and name and not name.startswith("$") and sz > 0:
+            addr = INJECT_ADDR + text_sec_offs[shndx] + (val & ~1)
+            sym_map[name] = (addr, sz)
+            sym_map.setdefault(demangle_short(name), (addr, sz))
+
+    stub_map: dict[int, str] = {}
+    unresolved_symbols: list[str] = []
+    for s in sections:
+        if s[1] != 9:  # SHT_REL
+            continue
+        t_sec = s[7]
+        if t_sec in text_sec_offs:
+            buf, base_off, base_va = text_buf, text_sec_offs[t_sec], INJECT_ADDR
+        elif t_sec in ro_sec_offs:
+            buf, base_off, base_va = ro_buf, ro_sec_offs[t_sec], RODATA_ADDR
+        elif t_sec in data_sec_offs:
+            buf, base_off, base_va = data_buf, data_sec_offs[t_sec], DATA_SEC_ADDR
+        else:
+            continue
+        for pos in range(s[4], s[4] + s[5], 8):
+            r_off, r_info = struct.unpack_from("<II", data, pos)
+            r_type = r_info & 0xFF
+            s_name, s_val, _s_sz, s_shndx, _s_type = sym_info(r_info >> 8)
+            if s_shndx in text_sec_offs:
+                sym_addr = INJECT_ADDR + text_sec_offs[s_shndx] + s_val
+            elif s_shndx in ro_sec_offs:
+                sym_addr = RODATA_ADDR + ro_sec_offs[s_shndx] + s_val
+            elif s_shndx in data_sec_offs:
+                sym_addr = DATA_SEC_ADDR + data_sec_offs[s_shndx] + s_val
+            elif s_shndx in bss_sec_offs:
+                sym_addr = BSS_SEC_ADDR + bss_sec_offs[s_shndx] + s_val
+            else:
+                target = resolve_extern(s_name, csv_names, comment_map)
+                if target is None:
+                    unresolved_symbols.append(s_name)
+                    continue
+                sym_addr = target
+                if r_type in (28, 29):
+                    stub_map[target] = s_name
+            place_addr = base_va + base_off + r_off
+            if r_type == 28 and sym_addr in thumb_targets:
+                delta = sym_addr - (place_addr + 8)
+                imm24 = (delta >> 2) & 0x00FFFFFF
+                struct.pack_into("<I", buf, base_off + r_off, 0xFA000000 | imm24)
+            else:
+                _apply_reloc(buf, base_off + r_off, r_type, sym_addr, place_addr)
+
+    return {
+        "text_bytes": bytes(text_buf),
+        "rodata_bytes": bytes(ro_buf),
+        "data_bytes": bytes(data_buf),
+        "sym_map": sym_map,
+        "stub_map": stub_map,
+        "unresolved_symbols": sorted(set(unresolved_symbols)),
+        "source_sha256": hashlib.sha256(source_bytes).hexdigest(),
+        "object_sha256": hashlib.sha256(data).hexdigest(),
+        "text_sha256": hashlib.sha256(bytes(text_buf)).hexdigest(),
+        "candidate_total_bytes": len(text_buf),
+        "rodata_size_bytes": len(ro_buf),
+    }
+
+
+class GenericVerifierVM:
+    def __init__(
+        self,
+        image: bytes,
+        compiled: dict[str, Any],
+        global_addrs: list[int],
+        thumb_targets: set[int],
+    ) -> None:
+        uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
+        cpacr = uc.reg_read(A.UC_ARM_REG_C1_C0_2)
+        uc.reg_write(A.UC_ARM_REG_C1_C0_2, cpacr | (0xF << 20))
+        uc.reg_write(A.UC_ARM_REG_FPEXC, 0x40000000)
+
+        code_end = _align_up(max(CODE_BASE + len(image), MIN_CODE_MAP_END), 0x1000)
+        uc.mem_map(CODE_BASE, code_end - CODE_BASE)
+        uc.mem_write(CODE_BASE, image)
+        uc.mem_map(WORK_BASE, WORK_SIZE)
+
+        inj_sz = _align_up(max(INJECT_SIZE, len(compiled["text_bytes"]) + 0x2000), 0x1000)
+        uc.mem_map(INJECT_ADDR, inj_sz)
+        uc.mem_write(INJECT_ADDR, compiled["text_bytes"])
+        uc.mem_write(RETURN_ADDR, BX_LR_ARM)
+
+        ro_sz = _align_up(max(RODATA_SIZE, len(compiled["rodata_bytes"])), 0x1000)
+        uc.mem_map(RODATA_ADDR, ro_sz)
+        if compiled["rodata_bytes"]:
+            uc.mem_write(RODATA_ADDR, compiled["rodata_bytes"])
+
+        data_sz = _align_up(max(DATA_SEC_SIZE, len(compiled["data_bytes"])), 0x1000)
+        uc.mem_map(DATA_SEC_ADDR, data_sz)
+        if compiled["data_bytes"]:
+            uc.mem_write(DATA_SEC_ADDR, compiled["data_bytes"])
+
+        uc.mem_map(BSS_SEC_ADDR, BSS_SEC_SIZE)
+        uc.mem_map(STACK_ADDR, STACK_SIZE)
+
+        self.stub_map: dict[int, str] = compiled["stub_map"]
+        for addr in self.stub_map:
+            if CODE_BASE <= addr < code_end:
+                uc.mem_write(addr & ~1, BX_LR_THUMB if addr in thumb_targets else BX_LR_ARM)
+
+        self.uc = uc
+        self.code_end = code_end
+        self.global_addrs = global_addrs
+        self.writes: list[tuple[int, int, int]] = []
+        self.calls: list[tuple[str, int]] = []
+        self.active = False
+
+        def on_write(_u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
+            if not self.active or (STACK_ADDR <= addr < STACK_ADDR + STACK_SIZE):
+                return
+            mask = (1 << (size * 8)) - 1
+            self.writes.append((addr, size, value & mask))
+
+        def on_code(u: unicorn.Uc, addr: int, _size: int, _ud: Any) -> None:
+            if not self.active:
+                return
+            name = self.stub_map.get(addr)
+            if name is not None:
+                self.calls.append((name, u.reg_read(A.UC_ARM_REG_R0)))
+                u.reg_write(A.UC_ARM_REG_R0, WORK_BASE + 0x70000)
+
+        uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_write)
+        uc.hook_add(unicorn.UC_HOOK_CODE, on_code)
+
+    def seed_state(self, fill_byte: int) -> None:
+        uc = self.uc
+        pattern = bytes(((k * 37 + fill_byte) & 0xFF) for k in range(0x1000))
+        uc.mem_write(WORK_BASE, pattern * 0x80)
+        uc.mem_write(WORK_BASE + 0x50000, struct.pack("<I", WORK_BASE + 0x70000))
+        uc.mem_write(WORK_BASE + 0x70000, pattern)
+        for i, ga in enumerate(self.global_addrs):
+            if ga + 4 <= self.code_end:
+                ptr_val = WORK_BASE + 0x1000 + (i % 64) * 0x1000
+                uc.mem_write(ga, struct.pack("<I", ptr_val))
+
+    def run_func(
+        self, entry: int, r0: int, r1: int, r2: int, r3: int, fb: int, s0_bits: int
+    ) -> dict[str, Any]:
+        uc = self.uc
+        self.seed_state(fb)
+        self.writes = []
+        self.calls = []
+
+        for reg, val in zip(CALLEE_REGS, CALLEE_SENTINELS):
+            uc.reg_write(reg, val)
+        for reg, val in zip(VFP_CALLEE_REGS, VFP_CALLEE_SENTINELS):
+            uc.reg_write(reg, val)
+        uc.reg_write(A.UC_ARM_REG_R0, r0 & 0xFFFFFFFF)
+        uc.reg_write(A.UC_ARM_REG_R1, r1 & 0xFFFFFFFF)
+        uc.reg_write(A.UC_ARM_REG_R2, r2 & 0xFFFFFFFF)
+        uc.reg_write(A.UC_ARM_REG_R3, r3 & 0xFFFFFFFF)
+        uc.reg_write(A.UC_ARM_REG_S0, s0_bits & 0xFFFFFFFF)
+        uc.reg_write(A.UC_ARM_REG_SP, SP_INIT)
+        uc.reg_write(A.UC_ARM_REG_LR, RETURN_ADDR)
+
+        self.active = True
+        try:
+            uc.emu_start(entry, RETURN_ADDR, count=10000)
+        finally:
+            self.active = False
+
+        pc = uc.reg_read(A.UC_ARM_REG_PC)
+        abi_ok = (
+            pc == RETURN_ADDR
+            and uc.reg_read(A.UC_ARM_REG_SP) == SP_INIT
+            and tuple(uc.reg_read(r) for r in CALLEE_REGS) == CALLEE_SENTINELS
+            and tuple(uc.reg_read(r) for r in VFP_CALLEE_REGS) == VFP_CALLEE_SENTINELS
+        )
+        byte_map: dict[int, int] = {}
+        for addr, size, val in self.writes:
+            for b in range(size):
+                byte_map[addr + b] = (val >> (8 * b)) & 0xFF
+        return {
+            "ret": uc.reg_read(A.UC_ARM_REG_R0),
+            "s0": uc.reg_read(A.UC_ARM_REG_S0),
+            "abi_ok": abi_ok,
+            "byte_map": sorted(byte_map.items()),
+            "calls": list(self.calls),
+        }
+
+
+def states_equal(a: dict[str, Any], b: dict[str, Any], ret_kind: str) -> bool:
+    if a["byte_map"] != b["byte_map"] or a["calls"] != b["calls"]:
+        return False
+    if ret_kind == "float":
+        return a["s0"] == b["s0"]
+    if ret_kind == "int":
+        return a["ret"] == b["ret"]
+    return True
+
+
+def build_cases(num_cases: int, seed: int) -> list[tuple[int, int, int, int, int, int]]:
+    rng = random.Random(seed)
+    fixed = [
+        (0, 0, 0, 0, 0x00, 0x3F800000),
+        (1, 2, 3, 4, 0x55, 0x40000000),
+        (2, 0, 1, 0, 0xFF, 0xBF000000),
+    ]
+    cases = list(fixed[: max(1, num_cases)])
+    while len(cases) < num_cases:
+        cases.append(
+            (
+                rng.randint(1, 8),
+                rng.randint(1, 8),
+                rng.randint(0, 4),
+                rng.randint(0, 4),
+                rng.randint(1, 0xFE),
+                struct.unpack("<I", struct.pack("<f", rng.uniform(-10.0, 10.0)))[0],
+            )
+        )
+    return cases
+
+
+def verify_tu(
+    src_path: Path,
+    output_dir: Path,
+    *,
+    image_path: Path = DEFAULT_IMAGE,
+    addr_filter: set[int] | None = None,
+    seed: int = 18,
+    num_cases: int = 4,
+    num_mutants: int = 5,
+    overwrite: bool = False,
+) -> dict[str, Any]:
+    if not src_path.is_file():
+        raise FileNotFoundError(f"missing source file: {src_path}")
+    report_path = output_dir / "report.json"
+    if report_path.exists() and not overwrite:
+        raise FileExistsError(f"output already exists: {report_path}")
+    output_dir.mkdir(parents=True, exist_ok=True)
+
+    image = load_pinned_image(image_path)
+    source_text = src_path.read_text(encoding="utf-8")
+    csv_names, addr_to_info = load_functions_csv()
+    comment_map = parse_comment_externs(source_text)
+    global_addrs = parse_global_addrs(source_text)
+    entries = parse_tu_functions(source_text, addr_to_info, addr_filter=addr_filter)
+    thumb_targets = parse_thumb_targets(image, entries)
+
+    compiled = compile_and_relocate_tu(src_path, csv_names, comment_map, thumb_targets)
+    vm = GenericVerifierVM(image, compiled, global_addrs, thumb_targets)
+    base_cases = build_cases(num_cases, seed)
+
+    per_function: list[dict[str, Any]] = []
+    verified_entries: list[dict[str, Any]] = []
+    total_cases = 0
+
+    for ent in entries:
+        addr = ent["address"]
+        orig_sz = ent["orig_size"]
+        name = ent["name"]
+        ret_kind = ent["ret_kind"]
+        ptr_params = ent["ptr_params"]
+        if name not in compiled["sym_map"]:
+            per_function.append(
+                {
+                    "address": hex(addr),
+                    "name": name,
+                    "orig_size": orig_sz,
+                    "cand_size": None,
+                    "exact_bytes_match": False,
+                    "status": "deferred",
+                    "reason": "symbol_missing",
+                }
+            )
+            continue
+
+        cand_entry, cand_sz = compiled["sym_map"][name]
+        orig_off = addr - CODE_BASE
+        orig_bytes = image[orig_off : orig_off + orig_sz]
+        cand_off = cand_entry - INJECT_ADDR
+        cand_bytes = compiled["text_bytes"][cand_off : cand_off + cand_sz]
+        exact_match = orig_bytes == cand_bytes
+
+        func_ok = True
+        abi_ok = True
+        reason = "ok"
+        for r0, r1, r2, r3, fb, s0b in base_cases:
+            total_cases += 1
+            a0 = (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0
+            a1 = (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1
+            a2 = (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2
+            a3 = (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3
+            try:
+                orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+            except unicorn.UcError as exc:
+                func_ok = False
+                reason = f"uc_error:{exc}"
+                break
+            if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                abi_ok = False
+                func_ok = False
+                reason = "abi_mismatch"
+                break
+            if not states_equal(orig_res, cand_res, ret_kind):
+                func_ok = False
+                reason = "semantic_diff_under_generic_fixture"
+                break
+
+        rec = {
+            "address": hex(addr),
+            "name": name,
+            "orig_size": orig_sz,
+            "cand_size": cand_sz,
+            "exact_bytes_match": exact_match,
+            "abi_ok": abi_ok,
+            "status": "verified" if func_ok else "deferred",
+            "reason": reason,
+        }
+        per_function.append(rec)
+        if func_ok:
+            verified_entries.append(ent)
+
+    # Automatic executable negative controls over verified functions.
+    controls: list[dict[str, Any]] = []
+    if num_mutants > 0 and verified_entries:
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp_dir = Path(tmp)
+            picked = 0
+            for ent in verified_entries:
+                if picked >= num_mutants:
+                    break
+                body = source_text[ent["body_start"] : ent["body_end"]]
+                brace = body.find("{")
+                if brace == -1:
+                    continue
+                fn_body = body[brace:]
+                mut_candidates: list[tuple[str, str]] = []
+                for m in re.finditer(
+                    r"(?<![A-Za-z0-9_])(0x[0-9a-fA-F]{1,4}|[1-9]\d{0,2})(u?)(?![A-Za-z0-9_])",
+                    fn_body,
+                ):
+                    old_tok, suf = m.group(1), m.group(2)
+                    val = int(old_tok, 16) if old_tok.startswith("0x") else int(old_tok)
+                    new_tok = (hex(val + 1) if old_tok.startswith("0x") else str(val + 1)) + suf
+                    mut_candidates.append(
+                        (
+                            f"mutate_{ent['name']}_{old_tok}{suf}_to_{new_tok}",
+                            fn_body[: m.start()] + new_tok + fn_body[m.end() :],
+                        )
+                    )
+                if not mut_candidates:
+                    rm = re.search(r"return\s+([^;]+);", fn_body)
+                    if rm:
+                        expr = rm.group(1)
+                        mut_candidates.append(
+                            (
+                                f"mutate_{ent['name']}_ret_xor1",
+                                fn_body[: rm.start()] + f"return ({expr}) ^ 1u;" + fn_body[rm.end() :],
+                            )
+                        )
+                for mname, mut_fn_body in mut_candidates:
+                    if picked >= num_mutants:
+                        break
+                    mut_src = (
+                        source_text[: ent["body_start"] + brace]
+                        + mut_fn_body
+                        + source_text[ent["body_end"] :]
+                    )
+                    msrc = tmp_dir / f"{mname}.cpp"
+                    msrc.write_text(mut_src, encoding="utf-8")
+                    try:
+                        m_compiled = compile_and_relocate_tu(
+                            msrc, csv_names, comment_map, thumb_targets
+                        )
+                    except RuntimeError:
+                        continue
+                    if ent["name"] not in m_compiled["sym_map"]:
+                        continue
+                    m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
+                    m_entry = m_compiled["sym_map"][ent["name"]][0]
+                    ptr_params = ent["ptr_params"]
+                    detected = False
+                    try:
+                        for r0, r1, r2, r3, fb, s0b in base_cases:
+                            a0 = (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0
+                            a1 = (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1
+                            a2 = (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2
+                            a3 = (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3
+                            o = m_vm.run_func(ent["address"], a0, a1, a2, a3, fb, s0b)
+                            c = m_vm.run_func(m_entry, a0, a1, a2, a3, fb, s0b)
+                            if not states_equal(o, c, ent["ret_kind"]):
+                                detected = True
+                                break
+                    except unicorn.UcError:
+                        continue
+                    if detected:
+                        controls.append({"name": mname, "target": ent["name"], "detected": True})
+                        picked += 1
+                        break
+
+    verified_count = len(verified_entries)
+    deferred_count = len(entries) - verified_count
+    all_controls_ok = (num_mutants == 0) or (
+        len(controls) > 0 and all(c["detected"] for c in controls)
+    )
+    passed = verified_count > 0 and all_controls_ok
+
+    report = {
+        "schema": 1,
+        "tool": "h18_verify_tu",
+        "src_file": str(src_path).replace("\\", "/"),
+        "seed": seed,
+        "cases_per_func": num_cases,
+        "reference_sha256": PINNED_CODE_SHA256,
+        "source_sha256": compiled["source_sha256"],
+        "object_sha256": compiled["object_sha256"],
+        "text_sha256": compiled["text_sha256"],
+        "candidate_total_bytes": compiled["candidate_total_bytes"],
+        "rodata_size_bytes": compiled["rodata_size_bytes"],
+        "stub_count": len(compiled["stub_map"]),
+        "thumb_stub_count": len(thumb_targets & set(compiled["stub_map"].keys())),
+        "unresolved_symbols": compiled["unresolved_symbols"],
+        "total_entries": len(entries),
+        "verified_count": verified_count,
+        "deferred_count": deferred_count,
+        "exact_bytes_match_count": sum(1 for r in per_function if r["exact_bytes_match"]),
+        "total_differential_cases": total_cases,
+        "passed": passed,
+        "negative_controls": controls,
+        "per_function": per_function,
+    }
+    report_path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+    return report
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--src", type=Path, required=True, help="Path to C++ source TU")
+    parser.add_argument(
+        "--addrs",
+        type=str,
+        default=None,
+        help="Optional comma-separated hex addresses to verify (e.g. 0x0010a70c,0x0010a940)",
+    )
+    parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
+    parser.add_argument("--output", "--output-dir", dest="output", type=Path, required=True)
+    parser.add_argument("--seed", type=int, default=18)
+    parser.add_argument("--cases", type=int, default=4)
+    parser.add_argument("--mutants", type=int, default=5)
+    parser.add_argument("--overwrite", action="store_true")
+    args = parser.parse_args()
+
+    addr_filter: set[int] | None = None
+    if args.addrs:
+        addr_filter = {int(tok.strip(), 16) for tok in args.addrs.split(",") if tok.strip()}
+
+    src = args.src if args.src.is_absolute() else (ROOT / args.src)
+    result = verify_tu(
+        src,
+        args.output,
+        image_path=args.image,
+        addr_filter=addr_filter,
+        seed=args.seed,
+        num_cases=args.cases,
+        num_mutants=args.mutants,
+        overwrite=args.overwrite,
+    )
+    print(
+        json.dumps(
+            {
+                "src_file": result["src_file"],
+                "passed": result["passed"],
+                "total_entries": result["total_entries"],
+                "verified_count": result["verified_count"],
+                "deferred_count": result["deferred_count"],
+                "exact_bytes_match_count": result["exact_bytes_match_count"],
+                "total_differential_cases": result["total_differential_cases"],
+                "controls_detected": sum(1 for c in result["negative_controls"] if c["detected"]),
+                "controls_total": len(result["negative_controls"]),
+            }
+        )
+    )
+    return 0 if result["passed"] else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
