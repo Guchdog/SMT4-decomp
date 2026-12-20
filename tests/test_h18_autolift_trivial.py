@@ -206,3 +206,47 @@ def test_apply_replaces_colliding_extern_c_decl(tmp_path: Path) -> None:
     assert 'extern "C" void UnrelatedFn();' in updated
     assert "return TargetFn(a0, a1, a2, a3);" in updated
 
+
+def test_find_naked_blocks_ignores_braces_in_strings_and_comments() -> None:
+    src = (
+        "// DECOMP_FUNC(0x00100000, 12)\n"
+        'extern "C" __attribute__((naked)) void fn_push() {\n'
+        "    asm volatile(\n"
+        '        "push {r4, lr}\\n"\n'
+        '        "pop {r4, pc}\\n"\n'
+        "    ); // trailing comment with } brace\n"
+        "}\n"
+    )
+    blocks = find_naked_blocks(src)
+    assert len(blocks) == 1
+    assert src[blocks[0]["end"] - 1] == "}"
+    assert "pop {r4, pc}" in src[blocks[0]["start"] : blocks[0]["end"]]
+    assert blocks[0]["end"] == src.rfind("}") + 1
+
+
+def test_apply_removes_stale_self_and_bare_extern_c_block_decl(tmp_path: Path) -> None:
+    from tools.h18_autolift_trivial import apply_to_file
+
+    md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    img = _img(0xEA000002, 0, 0, 0, 0xE12FFF1E)
+    sample = tmp_path / "self_collide.cpp"
+    sample.write_text(
+        "#include <cstdint>\n"
+        'extern "C" void fn_tail();\n'
+        'extern "C" {\n'
+        "    void TargetFn();\n"
+        "}\n"
+        "// DECOMP_FUNC(0x00100000, 4)\n"
+        'extern "C" __attribute__((naked)) void fn_tail() {\n'
+        '    asm volatile(".word 0xea000002\\n");\n'
+        "}\n",
+        encoding="utf-8",
+    )
+    res = apply_to_file(sample, md, img, {CODE_BASE + 16: "TargetFn"}, apply=True)
+    updated = sample.read_text(encoding="utf-8")
+    assert res["applied"] is True
+    assert res["decls_replaced"] >= 2
+    assert 'extern "C" void fn_tail();' not in updated
+    assert "    void TargetFn();" not in updated
+    assert 'extern "C" u32 TargetFn(u32 a0, u32 a1, u32 a2, u32 a3);' in updated
+

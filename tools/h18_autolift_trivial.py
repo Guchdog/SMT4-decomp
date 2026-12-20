@@ -1205,6 +1205,53 @@ def lift_function(
     return _lift_symbolic_straight_line(insns, image, func_name, func_names)
 
 
+def _find_matching_brace(text: str, start_idx: int) -> int:
+    """Return index immediately after the matching `}`, ignoring strings/chars/comments."""
+    depth = 1
+    idx = start_idx
+    n = len(text)
+    while idx < n and depth > 0:
+        ch = text[idx]
+        if ch == "/" and idx + 1 < n:
+            nxt = text[idx + 1]
+            if nxt == "/":
+                nl = text.find("\n", idx + 2)
+                idx = n if nl < 0 else nl + 1
+                continue
+            if nxt == "*":
+                end_c = text.find("*/", idx + 2)
+                idx = n if end_c < 0 else end_c + 2
+                continue
+        if ch == '"':
+            idx += 1
+            while idx < n:
+                if text[idx] == "\\":
+                    idx += 2
+                    continue
+                if text[idx] == '"':
+                    idx += 1
+                    break
+                idx += 1
+            continue
+        if ch == "'":
+            idx += 1
+            while idx < n:
+                if text[idx] == "\\":
+                    idx += 2
+                    continue
+                if text[idx] == "'":
+                    idx += 1
+                    break
+                idx += 1
+            continue
+        if ch == "{":
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+        idx += 1
+    return idx if depth == 0 else -1
+
+
 def find_naked_blocks(text: str) -> list[dict[str, Any]]:
     """Find `__attribute__((naked))` blocks paired with nearest preceding `// DECOMP_FUNC(...)`."""
     blocks: list[dict[str, Any]] = []
@@ -1220,17 +1267,9 @@ def find_naked_blocks(text: str) -> list[dict[str, Any]]:
                 break
         if addr is None or size is None:
             continue
-        # Match closing brace of the naked function body
-        depth = 1
-        idx = m.end()
-        while idx < len(text) and depth > 0:
-            ch = text[idx]
-            if ch == "{":
-                depth += 1
-            elif ch == "}":
-                depth -= 1
-            idx += 1
-        if depth != 0:
+        # Match closing brace while ignoring braces inside string literals & comments.
+        idx = _find_matching_brace(text, m.end())
+        if idx < 0:
             continue
         blocks.append({
             "start": sig_start,
@@ -1284,21 +1323,59 @@ def apply_to_file(
             if ms:
                 decls_by_sym.setdefault(ms.group(1), d)
     removed_decls = 0
+    # Also remove any pre-existing colliding forward decls for functions WE just lifted
+    # (e.g. `extern "C" void func_0031ec60();` left over above a newly-lifted `u32 func_0031ec60(...)`).
+    lifted_names = {m["name"] for m in matched}
+    for sym in sorted(lifted_names):
+        pat_ext = re.compile(
+            rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+            re.MULTILINE,
+        )
+        new_text, n_sub = pat_ext.subn("", new_text)
+        removed_decls += n_sub
+        pat_bare = re.compile(
+            rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+            re.MULTILINE,
+        )
+        new_text, n_sub2 = pat_bare.subn("", new_text)
+        removed_decls += n_sub2
     if decls_by_sym:
-        # Remove any pre-existing colliding `extern "C" <ret> <sym>(...);` forward decls
-        # so the lifted canonical 4-arg declaration compiles cleanly without manual cleanup.
-        for sym in sorted(decls_by_sym):
-            pat = re.compile(
-                rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);\s*(?://[^\n]*)?\r?\n?',
+        # Collect function definitions already present in this TU so we don't emit
+        # a conflicting forward declaration for a symbol defined right here.
+        local_defs = set(
+            re.findall(
+                r'^(?:extern\s+"C"\s+)?(?:__attribute__\(\(naked\)\)\s+)?(?:u32|s32|void|f32|bool|u16|u8|s16|s8)\s+(\w+)\s*\([^)]*\)\s*\{',
+                new_text,
                 re.MULTILINE,
             )
-            new_text, n_sub = pat.subn("", new_text)
+        )
+        # Remove any pre-existing colliding `extern "C" <ret> <sym>(...);` forward decls
+        # (and bare `<ret> <sym>(...);` decls inside `extern "C" { ... }` blocks).
+        for sym in sorted(decls_by_sym):
+            pat_ext = re.compile(
+                rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                re.MULTILINE,
+            )
+            new_text, n_sub = pat_ext.subn("", new_text)
             removed_decls += n_sub
-        decl_block = "\n".join(decls_by_sym[k] for k in sorted(decls_by_sym)) + "\n\n"
-        # Insert after the last #include line (or at file top).
-        inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
-        ins_pos = inc_matches[-1].end() if inc_matches else 0
-        new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
+            # Also handle bare forward decls inside `extern "C" { ... }`
+            pat_bare = re.compile(
+                rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                re.MULTILINE,
+            )
+            new_text, n_sub2 = pat_bare.subn("", new_text)
+            removed_decls += n_sub2
+        emit_decls = [
+            decls_by_sym[k]
+            for k in sorted(decls_by_sym)
+            if k not in local_defs or k in lifted_names
+        ]
+        if emit_decls:
+            decl_block = "\n".join(emit_decls) + "\n\n"
+            # Insert after the last #include line (or at file top).
+            inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
+            ins_pos = inc_matches[-1].end() if inc_matches else 0
+            new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
     path.write_text(new_text, encoding="utf-8")
     return {
         "file": str(path),

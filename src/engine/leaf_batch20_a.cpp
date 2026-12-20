@@ -1,5 +1,27 @@
 #include "types.h"
 
+extern "C" u32 ComWin_SetState(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010a70c
+extern "C" u32 engine_func_0010a1d4(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010a1d4
+extern "C" u32 engine_func_00110910(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00110910
+extern "C" u32 engine_func_00111aa0(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00111aa0
+extern "C" u32 engine_func_00128098(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00128098
+extern "C" u32 engine_func_00138208(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00138208
+extern "C" u32 engine_func_0014d908(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0014d908
+extern "C" u32 engine_func_002c4000(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c4000
+extern "C" u32 engine_func_002c4360(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c4360
+extern "C" u32 engine_func_002c4b30(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c4b30
+extern "C" u32 func_0010df94(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010df94
+extern "C" u32 func_0010fb34(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010fb34
+extern "C" u32 func_0010fbe8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0010fbe8
+extern "C" u32 func_002c3618(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c3618
+extern "C" u32 func_002c3714(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c3714
+extern "C" u32 func_002c6bf4(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c6bf4
+extern "C" u32 ui_func_002c0a6c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0a6c
+extern "C" u32 ui_func_002c0ac8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c0ac8
+extern "C" u32 ui_func_002c5188(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c5188
+extern "C" u32 ui_func_002c5218(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c5218
+
+
 // Direct branch encodings stay as raw ARM words to preserve their code-bin displacement.
 // Literal-pool words after each terminal return are retained as data.
 
@@ -22,30 +44,14 @@ extern "C" __attribute__((naked)) void crt_func_00102338() {
     );
 }
 // DECOMP_FUNC(0x0010236c, 84)
-extern "C" __attribute__((naked)) void crt_func_0010236c() {
-    asm volatile(
-        "ldr r1, [pc, #0x44]\n"
-        "mov r0, #0\n"
-        "push {r4, lr}\n"
-        "mov r0, r0\n"
-        "ldr r1, [pc, #0x38]\n"
-        "mov r0, #0\n"
-        "mov r0, r0\n"
-        ".inst 0xeb071219 @ bl #0x2c6bf4\n"
-        "mov r4, r0\n"
-        "mov r1, #0\n"
-        "mov r0, r1\n"
-        ".inst 0xeb00d79a @ bl #0x138208\n"
-        "add r0, r0, #1\n"
-        "mov r1, #0\n"
-        "str r0, [r4, #4]\n"
-        "mov r0, r1\n"
-        ".inst 0xeb012d55 @ bl #0x14d908\n"
-        "str r0, [r4, #0xc]\n"
-        "pop {r4, pc}\n"
-        ".word 0x04000000 @ literal/data\n"
-        ".word 0x04000026 @ literal/data\n"
-    );
+extern "C" u32 crt_func_0010236c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_002c6bf4(0x0u, 0x4000026u, a2, a3);
+    u32 t1 = engine_func_00138208(0x0u, 0x0u, 0u, 0u);
+    u32 t2 = (t1 + 0x1u);
+    *reinterpret_cast<u32*>((t0 + 0x4u)) = static_cast<u32>(t2);
+    u32 t3 = engine_func_0014d908(0x0u, 0x0u, 0u, 0u);
+    *reinterpret_cast<u32*>((t0 + 0xcu)) = static_cast<u32>(t3);
+    return t3;
 }
 
 // DECOMP_FUNC(0x001023e0, 88)
@@ -252,26 +258,18 @@ extern "C" __attribute__((naked)) void func_00102810() {
 }
 
 // DECOMP_FUNC(0x00103484, 68)
-extern "C" __attribute__((naked)) void func_00103484() {
-    asm volatile(
-        "push {r4, lr}\n"
-        "ldr r4, [pc, #0x30]\n"
-        "add r0, r4, #0x184\n"
-        ".inst 0xeb003982 @ bl #0x111aa0\n"
-        "cmp r0, #0\n"
-        ".inst 0x0a000002 @ beq #0x1034a8\n"
-        ".inst 0xeb002abc @ bl #0x10df94\n"
-        "add r0, r4, #0x184\n"
-        ".inst 0xeb003519 @ bl #0x110910\n"
-        "ldr r0, [pc, #0x14]\n"
-        "ldrb r1, [r0, #0x15]\n"
-        "cmp r1, #0\n"
-        "movne r1, #1\n"
-        "strbne r1, [r0, #0x16]\n"
-        "pop {r4, pc}\n"
-        ".word 0x004e1f68 @ literal/data\n"
-        ".word 0x004e3154 @ literal/data\n"
-    );
+extern "C" u32 func_00103484(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (0x4e1f68u + 0x184u);
+    u32 t1 = engine_func_00111aa0(t0, a1, a2, a3);
+    if (t1 != 0x0u) {
+        u32 t2 = func_0010df94(t1, 0u, 0u, 0u);
+        u32 t3 = (0x4e1f68u + 0x184u);
+        u32 t4 = engine_func_00110910(t3, 0u, 0u, 0u);
+    }
+    u32 t5 = static_cast<u32>(*reinterpret_cast<const u8*>((0x4e3154u + 0x15u)));
+    u32 t6 = (t5 != 0x0u) ? (0x1u) : (t5);
+    if (t5 != 0x0u) { *reinterpret_cast<u8*>((0x4e3154u + 0x16u)) = static_cast<u8>(t6); }
+    return 0x4e3154u;
 }
 
 // DECOMP_FUNC(0x001035d4, 12)
@@ -376,36 +374,22 @@ extern "C" void func_00103cbc(u32 value) {
 }
 
 // DECOMP_FUNC(0x00103ccc, 68)
-extern "C" __attribute__((naked)) void func_00103ccc() {
-    asm volatile(
-        "push {r4, r5, r6, lr}\n"
-        "ldr r5, [pc, #0x34]\n"
-        "ldrb r0, [r5]\n"
-        "cmp r0, #0\n"
-        "moveq r0, #1\n"
-        ".inst 0x0a000008 @ beq #0x103d08\n"
-        ".inst 0xeb06fe4b @ bl #0x2c3618\n"
-        ".inst 0xeb0700c4 @ bl #0x2c4000\n"
-        "mov r4, r0\n"
-        ".inst 0xeb06fe87 @ bl #0x2c3714\n"
-        "and r0, r4, #0x80000000\n"
-        "cmp r0, #0\n"
-        "mov r0, #0\n"
-        "strbge r0, [r5]\n"
-        "movge r0, #1\n"
-        "pop {r4, r5, r6, pc}\n"
-        ".word 0x00465210 @ literal/data\n"
-    );
+extern "C" u32 func_00103ccc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>(0x465210u));
+    u32 t1 = (t0 == 0x0u) ? (0x1u) : (t0);
+    if (t0 == 0x0u) return t1;
+    u32 t2 = func_002c3618(t1, a1, a2, a3);
+    u32 t3 = engine_func_002c4000(t2, 0u, 0u, 0u);
+    u32 t4 = func_002c3714(t3, 0u, 0u, 0u);
+    u32 t5 = (t3 & 0x80000000u);
+    if (static_cast<s32>(t5) >= static_cast<s32>(0x0u)) { *reinterpret_cast<u8*>(0x465210u) = static_cast<u8>(0x0u); }
+    u32 t6 = (static_cast<s32>(t5) >= static_cast<s32>(0x0u)) ? (0x1u) : (0x0u);
+    return t6;
 }
 
 // DECOMP_FUNC(0x00103dd4, 16)
-extern "C" __attribute__((naked)) void func_00103dd4() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldrsb r0, [r0, #2]\n"
-        "bx lr\n"
-        ".word 0x0043e2a8 @ literal/data\n"
-    );
+extern "C" s32 func_00103dd4() {
+    return *reinterpret_cast<const s8*>(0x43e2a8u + 0x2u);
 }
 
 // DECOMP_FUNC(0x00103de4, 16)
@@ -414,16 +398,10 @@ extern "C" void func_00103de4(u32 value) {
 }
 
 // DECOMP_FUNC(0x00103ef8, 28)
-extern "C" __attribute__((naked)) void func_00103ef8() {
-    asm volatile(
-        "cmp r0, #0\n"
-        ".inst 0x0a000002 @ beq #0x103f0c\n"
-        "ldr r1, [pc, #8]\n"
-        "str r0, [r1, #0x10]\n"
-        "mov r0, #1\n"
-        "bx lr\n"
-        ".word 0x004650a0 @ literal/data\n"
-    );
+extern "C" u32 func_00103ef8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    if (a0 == 0x0u) return a0;
+    *reinterpret_cast<u32*>((0x4650a0u + 0x10u)) = static_cast<u32>(a0);
+    return 0x1u;
 }
 
 // DECOMP_FUNC(0x00103f14, 92)
@@ -456,16 +434,10 @@ extern "C" __attribute__((naked)) void func_00103f14() {
 }
 
 // DECOMP_FUNC(0x00103f70, 28)
-extern "C" __attribute__((naked)) void func_00103f70() {
-    asm volatile(
-        "ldr r0, [pc, #0x10]\n"
-        "mov r1, #0\n"
-        "str r1, [r0]\n"
-        "mov r1, #0x64\n"
-        "str r1, [r0, #4]\n"
-        "bx lr\n"
-        ".word 0x00464ce8 @ literal/data\n"
-    );
+extern "C" u32 func_00103f70(u32 a0, u32 a1, u32 a2, u32 a3) {
+    *reinterpret_cast<u32*>(0x464ce8u) = static_cast<u32>(0x0u);
+    *reinterpret_cast<u32*>((0x464ce8u + 0x4u)) = static_cast<u32>(0x64u);
+    return 0x464ce8u;
 }
 
 // DECOMP_FUNC(0x00103f8c, 36)
@@ -508,23 +480,13 @@ extern "C" __attribute__((naked)) void func_00103fb0() {
 }
 
 // DECOMP_FUNC(0x00104184, 16)
-extern "C" __attribute__((naked)) void func_00104184() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldrsb r0, [r0]\n"
-        "bx lr\n"
-        ".word 0x00465210 @ literal/data\n"
-    );
+extern "C" s32 func_00104184() {
+    return *reinterpret_cast<const s8*>(0x465210u);
 }
 
 // DECOMP_FUNC(0x00104194, 16)
-extern "C" __attribute__((naked)) void func_00104194() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldrsb r0, [r0]\n"
-        "bx lr\n"
-        ".word 0x00465228 @ literal/data\n"
-    );
+extern "C" s32 func_00104194() {
+    return *reinterpret_cast<const s8*>(0x465228u);
 }
 
 // DECOMP_FUNC(0x001041a4, 52)
@@ -552,67 +514,39 @@ extern "C" f32* func_0010428c() {
 }
 
 // DECOMP_FUNC(0x00104298, 48)
-extern "C" __attribute__((naked)) void func_00104298() {
-    asm volatile(
-        "ldr r0, [pc, #0x1c]\n"
-        "vldr s0, [pc, #0x1c]\n"
-        "ldr r1, [pc, #0x1c]\n"
-        "vstr s0, [r0]\n"
-        "vstr s0, [r0, #4]\n"
-        "vstr s0, [r0, #8]\n"
-        "vstr s0, [r0, #0xc]\n"
-        "str r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x004daed8 @ literal/data\n"
-        ".word 0x3f800000 @ literal/data\n"
-        ".word 0x00464c40 @ literal/data\n"
-    );
+extern "C" u32 func_00104298(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = 0x3f800000u; f32 f0; __builtin_memcpy(&f0, &t0, 4);
+    *reinterpret_cast<f32*>(0x4daed8u) = f0;
+    *reinterpret_cast<f32*>((0x4daed8u + 0x4u)) = f0;
+    *reinterpret_cast<f32*>((0x4daed8u + 0x8u)) = f0;
+    *reinterpret_cast<f32*>((0x4daed8u + 0xcu)) = f0;
+    *reinterpret_cast<u32*>(0x464c40u) = static_cast<u32>(0x4daed8u);
+    return 0x4daed8u;
 }
 
 // DECOMP_FUNC(0x00104db0, 28)
-extern "C" __attribute__((naked)) void func_00104db0() {
-    asm volatile(
-        "ldr r0, [pc, #0x10]\n"
-        "ldrb r0, [r0, #4]\n"
-        "cmp r0, #2\n"
-        "moveq r0, #1\n"
-        "movne r0, #0\n"
-        "bx lr\n"
-        ".word 0x00464af0 @ literal/data\n"
-    );
+extern "C" u32 func_00104db0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>((0x464af0u + 0x4u)));
+    u32 t1 = (t0 == 0x2u) ? (0x1u) : (t0);
+    u32 t2 = (t0 != 0x2u) ? (0x0u) : (t1);
+    return t2;
 }
 
 // DECOMP_FUNC(0x00104dcc, 28)
-extern "C" __attribute__((naked)) void func_00104dcc() {
-    asm volatile(
-        "cmp r0, #0\n"
-        ".inst 0x0a000002 @ beq #0x104de0\n"
-        "ldr r1, [pc, #8]\n"
-        "str r0, [r1, #0xc]\n"
-        "mov r0, #1\n"
-        "bx lr\n"
-        ".word 0x004650a0 @ literal/data\n"
-    );
+extern "C" u32 func_00104dcc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    if (a0 == 0x0u) return a0;
+    *reinterpret_cast<u32*>((0x4650a0u + 0xcu)) = static_cast<u32>(a0);
+    return 0x1u;
 }
 
 // DECOMP_FUNC(0x00104de8, 16)
-extern "C" __attribute__((naked)) void func_00104de8() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x004650e0 @ literal/data\n"
-    );
+extern "C" void func_00104de8(u32 val) {
+    *reinterpret_cast<u8*>(0x4650e0u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00105070, 16)
-extern "C" __attribute__((naked)) void func_00105070() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldrsb r0, [r0]\n"
-        "bx lr\n"
-        ".word 0x00465240 @ literal/data\n"
-    );
+extern "C" s32 func_00105070() {
+    return *reinterpret_cast<const s8*>(0x465240u);
 }
 
 // DECOMP_FUNC(0x00105194, 100)
@@ -681,19 +615,12 @@ extern "C" __attribute__((naked)) void func_00105bac() {
 }
 
 // DECOMP_FUNC(0x00105c1c, 40)
-extern "C" __attribute__((naked)) void func_00105c1c() {
-    asm volatile(
-        "ldr r0, [pc, #0x1c]\n"
-        "mov r3, #0x32\n"
-        "mov r1, #0x50\n"
-        "mov r2, #0x30\n"
-        "strb r3, [r0]\n"
-        "strb r1, [r0, #1]\n"
-        "strb r1, [r0, #2]\n"
-        "strb r2, [r0, #3]\n"
-        "bx lr\n"
-        ".word 0x0044e0f8 @ literal/data\n"
-    );
+extern "C" u32 func_00105c1c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    *reinterpret_cast<u8*>(0x44e0f8u) = static_cast<u8>(0x32u);
+    *reinterpret_cast<u8*>((0x44e0f8u + 0x1u)) = static_cast<u8>(0x50u);
+    *reinterpret_cast<u8*>((0x44e0f8u + 0x2u)) = static_cast<u8>(0x50u);
+    *reinterpret_cast<u8*>((0x44e0f8u + 0x3u)) = static_cast<u8>(0x30u);
+    return 0x44e0f8u;
 }
 
 // DECOMP_FUNC(0x00105c44, 12)
@@ -702,13 +629,9 @@ extern "C" f32* func_00105c44() {
 }
 
 // DECOMP_FUNC(0x00105da4, 16)
-extern "C" __attribute__((naked)) void func_00105da4() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "vldr s0, [r0, #0x1c4]\n"
-        "bx lr\n"
-        ".word 0x004e39e0 @ literal/data\n"
-    );
+extern "C" u32 func_00105da4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    f32 f0 = *reinterpret_cast<const f32*>((0x4e39e0u + 0x1c4u));
+    return 0x4e39e0u;
 }
 
 // DECOMP_FUNC(0x00105db4, 24)
@@ -724,25 +647,15 @@ extern "C" __attribute__((naked)) void func_00105db4() {
 }
 
 // DECOMP_FUNC(0x00105dcc, 16)
-extern "C" __attribute__((naked)) void func_00105dcc() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1, #3]\n"
-        "bx lr\n"
-        ".word 0x00464af0 @ literal/data\n"
-    );
+extern "C" void func_00105dcc(u32 val) {
+    *reinterpret_cast<u8*>(0x464af0u + 0x3u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00105ddc, 24)
-extern "C" __attribute__((naked)) void func_00105ddc() {
-    asm volatile(
-        "ldr r1, [pc, #0xc]\n"
-        "ldr r2, [r1, #0x1c8]\n"
-        "cmp r2, r0\n"
-        "strne r0, [r1, #0x1cc]\n"
-        "bx lr\n"
-        ".word 0x004e39e0 @ literal/data\n"
-    );
+extern "C" u32 func_00105ddc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x4e39e0u + 0x1c8u)));
+    if (t0 != a0) { *reinterpret_cast<u32*>((0x4e39e0u + 0x1ccu)) = static_cast<u32>(a0); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x00105df4, 56)
@@ -766,13 +679,8 @@ extern "C" __attribute__((naked)) void func_00105df4() {
 }
 
 // DECOMP_FUNC(0x00105e2c, 16)
-extern "C" __attribute__((naked)) void func_00105e2c() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x00465170 @ literal/data\n"
-    );
+extern "C" void func_00105e2c(u32 val) {
+    *reinterpret_cast<u8*>(0x465170u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00105e3c, 96)
@@ -806,39 +714,25 @@ extern "C" __attribute__((naked)) void func_00105e3c() {
 }
 
 // DECOMP_FUNC(0x00106130, 48)
-extern "C" __attribute__((naked)) void ui_func_00106130() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb06fc37 @ bl #0x2c5218\n"
-        "cmp r0, #0\n"
-        ".inst 0x0a000004 @ beq #0x106154\n"
-        ".inst 0xeb06fc34 @ bl #0x2c5218\n"
-        "mov r1, r0\n"
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r0, [r0]\n"
-        ".inst 0xeb06fc0c @ bl #0x2c5188\n"
-        "mov r0, #0\n"
-        "pop {r4, pc}\n"
-        ".word 0x0044ea00 @ literal/data\n"
-    );
+extern "C" u32 ui_func_00106130(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = ui_func_002c5218(a0, a1, a2, a3);
+    if (t0 != 0x0u) {
+        u32 t1 = ui_func_002c5218(t0, 0u, 0u, 0u);
+        u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>(0x44ea00u));
+        u32 t3 = ui_func_002c5188(t2, t1, 0u, 0u);
+    }
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x00106160, 48)
-extern "C" __attribute__((naked)) void ui_func_00106160() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb06fc2b @ bl #0x2c5218\n"
-        "cmp r0, #0\n"
-        ".inst 0x0a000004 @ beq #0x106184\n"
-        ".inst 0xeb06fc28 @ bl #0x2c5218\n"
-        "mov r1, r0\n"
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r0, [r0]\n"
-        ".inst 0xeb06fc00 @ bl #0x2c5188\n"
-        "mov r0, #0\n"
-        "pop {r4, pc}\n"
-        ".word 0x0044ea00 @ literal/data\n"
-    );
+extern "C" u32 ui_func_00106160(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = ui_func_002c5218(a0, a1, a2, a3);
+    if (t0 != 0x0u) {
+        u32 t1 = ui_func_002c5218(t0, 0u, 0u, 0u);
+        u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>(0x44ea00u));
+        u32 t3 = ui_func_002c5188(t2, t1, 0u, 0u);
+    }
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x00106ce4, 116)
@@ -877,30 +771,18 @@ extern "C" __attribute__((naked)) void engine_func_00106ce4() {
 }
 
 // DECOMP_FUNC(0x00106d78, 16)
-extern "C" __attribute__((naked)) void func_00106d78() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0044e7a8 @ literal/data\n"
-    );
+extern "C" void func_00106d78(u32 val) {
+    *reinterpret_cast<u8*>(0x44e7a8u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00106d88, 44)
-extern "C" __attribute__((naked)) void func_00106d88() {
-    asm volatile(
-        "push {r4, lr}\n"
-        "ldr r4, [pc, #0x1c]\n"
-        "ldrb r0, [r4]\n"
-        "cmp r0, #0\n"
-        ".inst 0x1a000003 @ bne #0x106dac\n"
-        ".inst 0xeb002364 @ bl #0x10fb34\n"
-        ".inst 0xeb0084bc @ bl #0x128098\n"
-        "mov r0, #1\n"
-        "strb r0, [r4]\n"
-        "pop {r4, pc}\n"
-        ".word 0x0044e7bc @ literal/data\n"
-    );
+extern "C" u32 func_00106d88(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>(0x44e7bcu));
+    if (t0 != 0x0u) return t0;
+    u32 t1 = func_0010fb34(t0, a1, a2, a3);
+    u32 t2 = engine_func_00128098(t1, 0u, 0u, 0u);
+    *reinterpret_cast<u8*>(0x44e7bcu) = static_cast<u8>(0x1u);
+    return 0x1u;
 }
 
 // DECOMP_FUNC(0x00106db4, 80)
@@ -1059,27 +941,19 @@ extern "C" __attribute__((naked)) void func_001076a0() {
 }
 
 // DECOMP_FUNC(0x00107890, 72)
-extern "C" __attribute__((naked)) void ui_func_00107890() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb06e48b @ bl #0x2c0ac8\n"
-        "mov r4, r0\n"
-        "ldr r0, [r0, #4]\n"
-        ".inst 0xeb06e471 @ bl #0x2c0a6c\n"
-        "ldr r0, [r4, #8]\n"
-        ".inst 0xeb06e46f @ bl #0x2c0a6c\n"
-        "ldr r0, [r4, #0xf20]\n"
-        ".inst 0xeb06e46d @ bl #0x2c0a6c\n"
-        "ldr r0, [r4, #0xf24]\n"
-        ".inst 0xeb06e46b @ bl #0x2c0a6c\n"
-        "mov r0, r4\n"
-        ".inst 0xeb06f2a6 @ bl #0x2c4360\n"
-        "ldr r1, [pc, #8]\n"
-        "mov r0, #0\n"
-        "str r0, [r1]\n"
-        "pop {r4, pc}\n"
-        ".word 0x0043e278 @ literal/data\n"
-    );
+extern "C" u32 ui_func_00107890(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = ui_func_002c0ac8(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x4u)));
+    u32 t2 = ui_func_002c0a6c(t1, 0u, 0u, 0u);
+    u32 t3 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0x8u)));
+    u32 t4 = ui_func_002c0a6c(t3, 0u, 0u, 0u);
+    u32 t5 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0xf20u)));
+    u32 t6 = ui_func_002c0a6c(t5, 0u, 0u, 0u);
+    u32 t7 = static_cast<u32>(*reinterpret_cast<const u32*>((t0 + 0xf24u)));
+    u32 t8 = ui_func_002c0a6c(t7, 0u, 0u, 0u);
+    u32 t9 = engine_func_002c4360(t0, 0u, 0u, 0u);
+    *reinterpret_cast<u32*>(0x43e278u) = static_cast<u32>(0x0u);
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x00108018, 76)
@@ -1174,13 +1048,8 @@ extern "C" __attribute__((naked)) void ui_func_00108154() {
 }
 
 // DECOMP_FUNC(0x00108244, 16)
-extern "C" __attribute__((naked)) void func_00108244() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0044e098 @ literal/data\n"
-    );
+extern "C" void func_00108244(u32 val) {
+    *reinterpret_cast<u8*>(0x44e098u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00108254, 96)
@@ -1320,13 +1189,8 @@ extern "C" __attribute__((naked)) void ui_func_001094c4() {
 }
 
 // DECOMP_FUNC(0x00109614, 16)
-extern "C" __attribute__((naked)) void func_00109614() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "strb r0, [r1, #0x1e5]\n"
-        "bx lr\n"
-        ".word 0x004c5634 @ literal/data\n"
-    );
+extern "C" void func_00109614(u32 val) {
+    *reinterpret_cast<u8*>(0x4c5634u + 0x1e5u) = static_cast<u8>(val);
 }
 
 // DECOMP_FUNC(0x00109ed8, 116)
@@ -1425,28 +1289,18 @@ extern "C" __attribute__((naked)) void func_0010a13c() {
 }
 
 // DECOMP_FUNC(0x0010a4a8, 28)
-extern "C" __attribute__((naked)) void ui_func_0010a4a8() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb06d985 @ bl #0x2c0ac8\n"
-        "ldr r1, [pc, #8]\n"
-        "mov r0, #0\n"
-        "str r0, [r1, #0x10]\n"
-        "pop {r4, pc}\n"
-        ".word 0x00465120 @ literal/data\n"
-    );
+extern "C" u32 ui_func_0010a4a8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = ui_func_002c0ac8(a0, a1, a2, a3);
+    *reinterpret_cast<u32*>((0x465120u + 0x10u)) = static_cast<u32>(0x0u);
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x0010a4c4, 24)
-extern "C" __attribute__((naked)) void func_0010a4c4() {
-    asm volatile(
-        "ldr r0, [pc, #0xc]\n"
-        "ldr r1, [r0]\n"
-        "rsb r1, r1, #1\n"
-        "str r1, [r0]\n"
-        "bx lr\n"
-        ".word 0x00465058 @ literal/data\n"
-    );
+extern "C" u32 func_0010a4c4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>(0x465058u));
+    u32 t1 = (0x1u - t0);
+    *reinterpret_cast<u32*>(0x465058u) = static_cast<u32>(t1);
+    return 0x465058u;
 }
 
 // DECOMP_FUNC(0x0010ba24, 88)
@@ -1478,17 +1332,12 @@ extern "C" __attribute__((naked)) void ui_func_0010ba24() {
 }
 
 // DECOMP_FUNC(0x0010be60, 32)
-extern "C" __attribute__((naked)) void ui_func_0010be60() {
-    asm volatile(
-        "ldr r1, [pc, #0x14]\n"
-        "ldr r2, [r1, #4]\n"
-        "cmp r0, r2\n"
-        "strlo r0, [r1, #8]\n"
-        "movhs r0, #0\n"
-        "movlo r0, #1\n"
-        "bx lr\n"
-        ".word 0x00464a70 @ literal/data\n"
-    );
+extern "C" u32 ui_func_0010be60(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x464a70u + 0x4u)));
+    if (a0 < t0) { *reinterpret_cast<u32*>((0x464a70u + 0x8u)) = static_cast<u32>(a0); }
+    u32 t1 = (a0 >= t0) ? (0x0u) : (a0);
+    u32 t2 = (a0 < t0) ? (0x1u) : (t1);
+    return t2;
 }
 
 // DECOMP_FUNC(0x0010be80, 72)
@@ -1588,15 +1437,10 @@ extern "C" __attribute__((naked)) void engine_func_0010d1a8() {
 }
 
 // DECOMP_FUNC(0x0010d234, 24)
-extern "C" __attribute__((naked)) void func_0010d234() {
-    asm volatile(
-        "ldr r1, [pc, #0xc]\n"
-        "ldrb r2, [r1, #0x15]\n"
-        "cmp r2, #0\n"
-        "strbne r0, [r1, #0x17]\n"
-        "bx lr\n"
-        ".word 0x004e3154 @ literal/data\n"
-    );
+extern "C" u32 func_0010d234(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>((0x4e3154u + 0x15u)));
+    if (t0 != 0x0u) { *reinterpret_cast<u8*>((0x4e3154u + 0x17u)) = static_cast<u8>(a0); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x0010d610, 28)
@@ -1613,30 +1457,16 @@ extern "C" __attribute__((naked)) void ui_func_0010d610() {
 }
 
 // DECOMP_FUNC(0x0010db6c, 84)
-extern "C" __attribute__((naked)) void engine_func_0010db6c() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".inst 0xeb00081c @ bl #0x10fbe8\n"
-        ".inst 0xebfff196 @ bl #0x10a1d4\n"
-        ".inst 0xebfff2e3 @ bl #0x10a70c\n"
-        "pop {r4, lr}\n"
-        "mov r0, r0\n"
-        "ldr r0, [pc, #0x30]\n"
-        "mov r1, #0x70\n"
-        "push {r4, lr}\n"
-        ".inst 0xeb06dbe6 @ bl #0x2c4b30\n"
-        "ldr r0, [pc, #0x20]\n"
-        "mov r3, #0\n"
-        "mov r2, #0x40\n"
-        "mov r1, #1\n"
-        "strh r3, [r0]\n"
-        "strh r2, [r0, #2]\n"
-        "strb r1, [r0, #4]\n"
-        "str r1, [r0, #8]\n"
-        "mov r0, r1\n"
-        "pop {r4, pc}\n"
-        ".word 0x004eaae0 @ literal/data\n"
-    );
+extern "C" u32 engine_func_0010db6c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_0010fbe8(a0, a1, a2, a3);
+    u32 t1 = engine_func_0010a1d4(t0, 0u, 0u, 0u);
+    u32 t2 = ComWin_SetState(t1, 0u, 0u, 0u);
+    u32 t3 = engine_func_002c4b30(0x4eaae0u, 0x70u, 0u, 0u);
+    *reinterpret_cast<u16*>(0x4eaae0u) = static_cast<u16>(0x0u);
+    *reinterpret_cast<u16*>((0x4eaae0u + 0x2u)) = static_cast<u16>(0x40u);
+    *reinterpret_cast<u8*>((0x4eaae0u + 0x4u)) = static_cast<u8>(0x1u);
+    *reinterpret_cast<u32*>((0x4eaae0u + 0x8u)) = static_cast<u32>(0x1u);
+    return 0x1u;
 }
 
 // DECOMP_FUNC(0x0010dcc8, 92)
@@ -1694,13 +1524,8 @@ extern "C" __attribute__((naked)) void ui_func_0010dd24() {
 }
 
 // DECOMP_FUNC(0x0010e550, 16)
-extern "C" __attribute__((naked)) void func_0010e550() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldr r0, [r0, #8]\n"
-        "bx lr\n"
-        ".word 0x004651e8 @ literal/data\n"
-    );
+extern "C" u32 func_0010e550() {
+    return *reinterpret_cast<const u32*>(0x4651e8u + 0x8u);
 }
 
 // DECOMP_FUNC(0x0010e560, 16)
@@ -1714,13 +1539,8 @@ extern "C" __attribute__((naked)) void func_0010e560() {
 }
 
 // DECOMP_FUNC(0x0010e570, 16)
-extern "C" __attribute__((naked)) void ui_func_0010e570() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "str r0, [r1, #0x10]\n"
-        "bx lr\n"
-        ".word 0x00464d48 @ literal/data\n"
-    );
+extern "C" void ui_func_0010e570(u32 val) {
+    *reinterpret_cast<u32*>(0x464d48u + 0x10u) = static_cast<u32>(val);
 }
 
 // DECOMP_FUNC(0x0010e580, 60)
@@ -1745,34 +1565,20 @@ extern "C" __attribute__((naked)) void func_0010e580() {
 }
 
 // DECOMP_FUNC(0x0010e5bc, 16)
-extern "C" __attribute__((naked)) void ui_func_0010e5bc() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "str r0, [r1, #0x28]\n"
-        "bx lr\n"
-        ".word 0x00464d48 @ literal/data\n"
-    );
+extern "C" void ui_func_0010e5bc(u32 val) {
+    *reinterpret_cast<u32*>(0x464d48u + 0x28u) = static_cast<u32>(val);
 }
 
 // DECOMP_FUNC(0x0010e5cc, 20)
-extern "C" __attribute__((naked)) void ui_func_0010e5cc() {
-    asm volatile(
-        "ldr r1, [pc, #8]\n"
-        "bic r0, r0, #0xff\n"
-        "str r0, [r1, #8]\n"
-        "bx lr\n"
-        ".word 0x00464d48 @ literal/data\n"
-    );
+extern "C" u32 ui_func_0010e5cc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 & ~(0xffu));
+    *reinterpret_cast<u32*>((0x464d48u + 0x8u)) = static_cast<u32>(t0);
+    return t0;
 }
 
 // DECOMP_FUNC(0x0010e5e0, 16)
-extern "C" __attribute__((naked)) void battle_func_0010e5e0() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "str r0, [r1, #4]\n"
-        "bx lr\n"
-        ".word 0x00465058 @ literal/data\n"
-    );
+extern "C" void battle_func_0010e5e0(u32 val) {
+    *reinterpret_cast<u32*>(0x465058u + 0x4u) = static_cast<u32>(val);
 }
 
 // DECOMP_FUNC(0x0010e8c4, 96)
@@ -1806,41 +1612,21 @@ extern "C" __attribute__((naked)) void engine_func_0010e8c4() {
 }
 
 // DECOMP_FUNC(0x0010e9cc, 32)
-extern "C" __attribute__((naked)) void engine_func_0010e9cc() {
-    asm volatile(
-        "push {r4, lr}\n"
-        "ldr r4, [pc, #0x10]\n"
-        "ldr r0, [r4, #4]\n"
-        ".inst 0xeb06d660 @ bl #0x2c4360\n"
-        "mov r0, #0\n"
-        "str r0, [r4, #4]\n"
-        "pop {r4, pc}\n"
-        ".word 0x0044ea58 @ literal/data\n"
-    );
+extern "C" u32 engine_func_0010e9cc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44ea58u + 0x4u)));
+    u32 t1 = engine_func_002c4360(t0, a1, a2, a3);
+    *reinterpret_cast<u32*>((0x44ea58u + 0x4u)) = static_cast<u32>(0x0u);
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x0010ec3c, 16)
-extern "C" __attribute__((naked)) void func_0010ec3c() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldr r0, [r0, #0x1c0]\n"
-        "bx lr\n"
-        ".word 0x004e39e0 @ literal/data\n"
-    );
+extern "C" u32 func_0010ec3c() {
+    return *reinterpret_cast<const u32*>(0x4e39e0u + 0x1c0u);
 }
 
 // DECOMP_FUNC(0x0010ec4c, 32)
-extern "C" __attribute__((naked)) void ui_func_0010ec4c() {
-    asm volatile(
-        "ldr r1, [pc, #4]\n"
-        "str r0, [r1, #0x24]\n"
-        "bx lr\n"
-        "subeq r4, r6, r8, asr #26\n"
-        "ldr r1, [pc, #4]\n"
-        "str r0, [r1, #0x2c]\n"
-        "bx lr\n"
-        ".word 0x00464d48 @ literal/data\n"
-    );
+extern "C" void ui_func_0010ec4c(u32 val) {
+    *reinterpret_cast<u32*>(0x464d48u + 0x24u) = static_cast<u32>(val);
 }
 
 // DECOMP_FUNC(0x0010ed98, 60)
@@ -1865,13 +1651,8 @@ extern "C" __attribute__((naked)) void func_0010ed98() {
 }
 
 // DECOMP_FUNC(0x0010f110, 16)
-extern "C" __attribute__((naked)) void func_0010f110() {
-    asm volatile(
-        "ldr r0, [pc, #4]\n"
-        "ldrb r0, [r0]\n"
-        "bx lr\n"
-        ".word 0x0044e0b0 @ literal/data\n"
-    );
+extern "C" u32 func_0010f110() {
+    return *reinterpret_cast<const u8*>(0x44e0b0u);
 }
 
 // DECOMP_FUNC(0x0010f4e8, 60)

@@ -49,22 +49,105 @@ def _slug_for_src(src_path: Path) -> str:
 
 def render_lifted_subset(orig_text: str, matched: list[dict[str, Any]], keep_addrs: set[int]) -> tuple[str, int]:
     """Return `(new_text, decls_added)` applying only matched blocks in `keep_addrs`."""
+    new_text, decls_added, _spans = render_lifted_subset_with_spans(orig_text, matched, keep_addrs)
+    return new_text, decls_added
+
+
+def _compute_decomp_spans(text: str, addrs: set[int]) -> list[tuple[int, int, int]]:
+    """Compute exact 1-based `(start_line, end_line, addr)` spans from `// DECOMP_FUNC` markers."""
+    matches = list(re.finditer(r"//\s*DECOMP_FUNC\(\s*(0x[0-9a-fA-F]+)", text))
+    spans: list[tuple[int, int, int]] = []
+    for idx, m in enumerate(matches):
+        addr = int(m.group(1), 16)
+        if addr not in addrs:
+            continue
+        end_pos = matches[idx + 1].start() if idx + 1 < len(matches) else len(text)
+        start_line = text.count("\n", 0, m.start()) + 1
+        end_line = text.count("\n", 0, end_pos) + 1
+        spans.append((start_line, end_line, addr))
+    return spans
+
+
+def render_lifted_subset_with_spans(
+    orig_text: str, matched: list[dict[str, Any]], keep_addrs: set[int]
+) -> tuple[str, int, list[tuple[int, int, int]]]:
+    """Return `(new_text, decls_added, [(start_line, end_line, addr), ...])` (1-based inclusive).
+
+    Mirrors `tools/h18_autolift_trivial.py::apply_to_file()` decl deduplication
+    and stale forward-decl stripping so emitted TUs compile cleanly.
+    """
     subset = [m for m in matched if m["addr"] in keep_addrs]
     if not subset:
-        return orig_text, 0
+        return orig_text, 0, []
+    # Apply replacements back-to-front so scan_file() LF offsets stay exact.
     new_text = orig_text
-    all_decls: list[str] = []
+    decls_by_sym: dict[str, str] = {}
     for m in sorted(subset, key=lambda x: x["start"], reverse=True):
         new_text = new_text[: m["start"]] + m["c_code"] + new_text[m["end"] :]
         for d in m["extern_decls"]:
-            if d not in new_text and d not in all_decls:
-                all_decls.append(d)
-    if all_decls:
-        decl_block = "\n".join(sorted(set(all_decls))) + "\n\n"
-        inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
-        ins_pos = inc_matches[-1].end() if inc_matches else 0
-        new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
-    return new_text, len(set(all_decls))
+            ms = re.match(r'^extern\s+"C"\s+\S+\s+(\w+)\s*\(', d)
+            if ms:
+                decls_by_sym.setdefault(ms.group(1), d)
+
+    # Strip pre-existing colliding forward decls for newly lifted self-symbols.
+    # Use [ \t]* (not \s*) before optional trailing comment so we never eat the next line!
+    lifted_names = {m["name"] for m in subset}
+    for sym in sorted(lifted_names):
+        pat_ext = re.compile(
+            rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+            re.MULTILINE,
+        )
+        new_text = pat_ext.sub("", new_text)
+        pat_bare = re.compile(
+            rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+            re.MULTILINE,
+        )
+        new_text = pat_bare.sub("", new_text)
+
+    emit_decls: list[str] = []
+    if decls_by_sym:
+        local_defs = set(
+            re.findall(
+                r'^(?:extern\s+"C"\s+)?(?:__attribute__\(\(naked\)\)\s+)?(?:u32|s32|void|f32|bool|u16|u8|s16|s8)\s+(\w+)\s*\([^)]*\)\s*\{',
+                new_text,
+                re.MULTILINE,
+            )
+        )
+        for sym in sorted(decls_by_sym):
+            pat_ext = re.compile(
+                rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                re.MULTILINE,
+            )
+            new_text = pat_ext.sub("", new_text)
+            pat_bare = re.compile(
+                rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                re.MULTILINE,
+            )
+            new_text = pat_bare.sub("", new_text)
+        emit_decls = [decls_by_sym[k] for k in sorted(decls_by_sym) if k not in local_defs]
+        if emit_decls:
+            decl_block = "\n".join(emit_decls) + "\n\n"
+            inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
+            ins_pos = inc_matches[-1].end() if inc_matches else 0
+            new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
+
+    spans = _compute_decomp_spans(new_text, keep_addrs)
+    return new_text, len(emit_decls), spans
+
+
+_CLANG_ERR_LINE_RE = re.compile(r":(\d+)(?::\d+)?:\s*(?:fatal\s+)?error:", re.IGNORECASE)
+
+
+def parse_compile_error_addrs(error_text: str, spans: list[tuple[int, int, int]]) -> set[int]:
+    """Map Clang error line numbers back to owning lifted function addresses."""
+    bad: set[int] = set()
+    for m in _CLANG_ERR_LINE_RE.finditer(error_text):
+        ln = int(m.group(1))
+        for start_ln, end_ln, addr in spans:
+            if start_ln <= ln <= end_ln:
+                bad.add(addr)
+                break
+    return bad
 
 
 def _run_verifier(
@@ -134,7 +217,8 @@ def sweep_file(
     out_dir.mkdir(parents=True, exist_ok=True)
 
     orig_bytes = src_path.read_bytes()
-    orig_text = orig_bytes.decode("utf-8")
+    # Normalize CRLF -> LF identically to scan_file() (Path.read_text) so offsets match.
+    orig_text = src_path.read_text(encoding="utf-8")
     total_naked, matched = scan_file(src_path, md, image, func_names)
     lifted_addrs = [m["addr"] for m in matched]
 
@@ -164,23 +248,38 @@ def sweep_file(
         summary_path.write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
         return summary
 
-    # Step 1: Write all lifted candidates and verify.
-    full_text, _ = render_lifted_subset(orig_text, matched, set(lifted_addrs))
-    src_path.write_text(full_text, encoding="utf-8")
+    # Step 1: Write all lifted candidates and verify, with up to 3 compile-error
+    # retry rounds that revert only offending lifted functions mapped by line number.
+    keep_set: set[int] = set(lifted_addrs)
+    compile_retries = 0
+    report: dict[str, Any] | None = None
+    rc = 1
+    tail = ""
+    while keep_set:
+        full_text, _, spans = render_lifted_subset_with_spans(orig_text, matched, keep_set)
+        src_path.write_text(full_text, encoding="utf-8")
+        rc, report, tail = verifier_fn(
+            src_path,
+            sorted(keep_set),
+            out_dir,
+            image_path=image_path,
+            seed=seed,
+            cases=cases,
+            mutants=mutants,
+            overwrite=True,
+        )
+        if report is not None:
+            break
+        if compile_retries >= 3:
+            break
+        bad_addrs = parse_compile_error_addrs(tail, spans)
+        if not bad_addrs:
+            break
+        keep_set -= bad_addrs
+        compile_retries += 1
 
-    rc, report, tail = verifier_fn(
-        src_path,
-        lifted_addrs,
-        out_dir,
-        image_path=image_path,
-        seed=seed,
-        cases=cases,
-        mutants=mutants,
-        overwrite=True,
-    )
-
-    if report is None:
-        # Compile failure or runner crash: restore original bytes atomically.
+    if report is None or not keep_set:
+        # Unresolvable compile failure or runner crash: restore original bytes atomically.
         src_path.write_bytes(orig_bytes)
         summary = {
             "src_file": rel_src,
@@ -193,6 +292,7 @@ def sweep_file(
             "non_matching_converted": 0,
             "mutants_detected": 0,
             "mutants_total": 0,
+            "compile_retries": compile_retries,
             "verified_addrs": [],
             "reverted_addrs": [f"0x{a:08x}" for a in sorted(lifted_addrs)],
             "report_path": None,
@@ -208,9 +308,12 @@ def sweep_file(
     }
     reverted_list = sorted(a for a in lifted_addrs if a not in verified_set)
 
-    # Step 2: If any function did not verify, rebuild from snapshot with ONLY
-    # the verified subset and re-run verification so the saved file is clean.
-    if reverted_list:
+    # Step 2: If any function did not verify (or was dropped by compile retry),
+    # rebuild from snapshot with ONLY the verified subset and re-run verification
+    # so the saved file is clean (when compile_retries > 0 and verified_set == keep_set,
+    # the file on disk was already verified in the last retry round).
+    need_subset_rerun = any(a not in verified_set for a in keep_set)
+    if reverted_list and need_subset_rerun:
         if not verified_set:
             src_path.write_bytes(orig_bytes)
             final_report = report
@@ -271,6 +374,7 @@ def sweep_file(
         "non_matching_converted": verified_pass - exact_matches,
         "mutants_detected": mutants_detected,
         "mutants_total": mutants_total,
+        "compile_retries": compile_retries,
         "verified_addrs": [f"0x{a:08x}" for a in sorted(verified_set)],
         "reverted_addrs": [f"0x{a:08x}" for a in reverted_list],
         "report_path": str(report_file).replace("\\", "/") if report_file.is_file() else None,

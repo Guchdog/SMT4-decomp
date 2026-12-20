@@ -1,5 +1,29 @@
 #include "types.h"
 
+extern "C" u32 camp_func_002976ac(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002976ac
+extern "C" u32 camp_func_0029cee4(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0029cee4
+extern "C" u32 engine_func_002b2520(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002b2520
+extern "C" u32 engine_func_002bb804(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002bb804
+extern "C" u32 engine_func_002c4360(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c4360
+extern "C" u32 engine_func_002c5e3c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c5e3c
+extern "C" u32 func_00124158(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00124158
+extern "C" u32 func_0022cd3c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0022cd3c
+extern "C" u32 func_0023a354(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0023a354
+extern "C" u32 func_0029cedc(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0029cedc
+extern "C" u32 func_002c01b8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c01b8
+extern "C" u32 func_003524a0(u32 a0, u32 a1, u32 a2, u32 a3); // 0x003524a0
+extern "C" u32 func_0036a2a0(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0036a2a0
+extern "C" u32 func_003ab5fc(u32 a0, u32 a1, u32 a2, u32 a3); // 0x003ab5fc
+extern "C" u32 func_003e4774(u32 a0, u32 a1, u32 a2, u32 a3); // 0x003e4774
+extern "C" u32 func_003e888c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x003e888c
+extern "C" u32 func_003e896c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x003e896c
+extern "C" u32 script_vm_func_0023ebc8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0023ebc8
+extern "C" u32 script_vm_func_002a497c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002a497c
+extern "C" u32 script_vm_func_002b49d8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002b49d8
+extern "C" u32 script_vm_func_002bf9e8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002bf9e8
+extern "C" u32 ui_func_002a7540(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002a7540
+
+
 // Batch 36 C: exact raw byte encodings in ARM mode; semantics are not reconstructed.
 
 // Tail veneer at 0x00147830: reloads the global word at 0x0040B5AC, asks
@@ -23,99 +47,63 @@ extern "C" __attribute__((naked)) void camp_func_002c3b44() {
 }
 
 // DECOMP_FUNC(0x002d137c, 4)
-extern "C" __attribute__((naked)) void func_002d137c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xf7, 0xcb, 0xff, 0xea\n"
-    );
+extern "C" u32 func_002d137c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002e4234, 4)
-extern "C" __attribute__((naked)) void func_002e4234() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x28, 0xe3, 0xfe, 0xea\n"
-    );
+extern "C" u32 func_002e4234(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0029cedc(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002f8170, 4)
-extern "C" __attribute__((naked)) void func_002f8170() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x7a, 0x30, 0xff, 0xea\n"
-    );
+extern "C" u32 func_002f8170(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00302454, 4)
-extern "C" __attribute__((naked)) void func_00302454() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xc1, 0x07, 0xff, 0xea\n"
-    );
+extern "C" u32 func_00302454(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00340a04, 4)
-extern "C" __attribute__((naked)) void func_00340a04() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xc5, 0xc6, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_00340a04(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003428a0, 4)
-extern "C" __attribute__((naked)) void func_003428a0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x1e, 0xbf, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_003428a0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003434cc, 4)
-extern "C" __attribute__((naked)) void func_003434cc() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x13, 0xbc, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_003434cc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00348ae0, 4)
-extern "C" __attribute__((naked)) void func_00348ae0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x8e, 0xa6, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_00348ae0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0034a4e0, 4)
-extern "C" __attribute__((naked)) void func_0034a4e0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0e, 0xa0, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_0034a4e0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0034dda0, 4)
-extern "C" __attribute__((naked)) void func_0034dda0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xde, 0x91, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_0034dda0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003522e8, 4)
-extern "C" __attribute__((naked)) void func_003522e8() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x6c, 0x00, 0x00, 0xea\n"
-    );
+extern "C" u32 func_003522e8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_003524a0(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00354d4c, 4)
-extern "C" __attribute__((naked)) void script_vm_func_00354d4c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x80, 0x95, 0xfb, 0xea\n"
-    );
+extern "C" u32 script_vm_func_00354d4c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0023a354(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003570a0, 4)
@@ -135,19 +123,13 @@ extern "C" __attribute__((naked)) void func_00363a8c() {
 }
 
 // DECOMP_FUNC(0x0036ce40, 4)
-extern "C" __attribute__((naked)) void func_0036ce40() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x16, 0xf5, 0xff, 0xea\n"
-    );
+extern "C" u32 func_0036ce40(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0036a2a0(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0036d8b4, 4)
-extern "C" __attribute__((naked)) void func_0036d8b4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x79, 0xf2, 0xff, 0xea\n"
-    );
+extern "C" u32 func_0036d8b4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0036a2a0(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0037f76c, 4)
@@ -159,115 +141,73 @@ extern "C" __attribute__((naked)) void func_0037f76c() {
 }
 
 // DECOMP_FUNC(0x0038aee0, 4)
-extern "C" __attribute__((naked)) void func_0038aee0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x8e, 0x9d, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0038aee0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0038bfa4, 4)
-extern "C" __attribute__((naked)) void func_0038bfa4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x5d, 0x99, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0038bfa4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0038c0f8, 4)
-extern "C" __attribute__((naked)) void func_0038c0f8() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x08, 0x99, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0038c0f8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0038c438, 4)
-extern "C" __attribute__((naked)) void func_0038c438() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x38, 0x98, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0038c438(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0038d598, 4)
-extern "C" __attribute__((naked)) void func_0038d598() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xe0, 0x93, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_0038d598(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00394938, 4)
-extern "C" __attribute__((naked)) void func_00394938() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x2a, 0xac, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00394938(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_002bf9e8(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00394968, 4)
-extern "C" __attribute__((naked)) void func_00394968() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xfa, 0x3d, 0xf6, 0xea\n"
-    );
+extern "C" u32 func_00394968(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_00124158(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00395824, 4)
-extern "C" __attribute__((naked)) void func_00395824() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x3d, 0x73, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00395824(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00395a48, 4)
-extern "C" __attribute__((naked)) void func_00395a48() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xb4, 0x72, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00395a48(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00396084, 4)
-extern "C" __attribute__((naked)) void func_00396084() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x25, 0x71, 0xfc, 0xea\n"
-    );
+extern "C" u32 func_00396084(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2520(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003a8528, 4)
-extern "C" __attribute__((naked)) void func_003a8528() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x03, 0x12, 0xfa, 0xea\n"
-    );
+extern "C" u32 func_003a8528(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0022cd3c(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003a852c, 4)
-extern "C" __attribute__((naked)) void func_003a852c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x02, 0x12, 0xfa, 0xea\n"
-    );
+extern "C" u32 func_003a852c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0022cd3c(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003a8530, 4)
-extern "C" __attribute__((naked)) void func_003a8530() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x12, 0xfa, 0xea\n"
-    );
+extern "C" u32 func_003a8530(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0022cd3c(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003abfa4, 4)
-extern "C" __attribute__((naked)) void func_003abfa4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x94, 0xfd, 0xff, 0xea\n"
-    );
+extern "C" u32 func_003abfa4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_003ab5fc(a0, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002c01b0, 8)
@@ -279,11 +219,8 @@ extern "C" __attribute__((naked)) void func_002c01b0() {
 }
 
 // DECOMP_FUNC(0x002c32f0, 8)
-extern "C" __attribute__((naked)) void engine_func_002c32f0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x04, 0x30, 0xa0, 0xe3, 0xd0, 0x0a, 0x00, 0xea\n"
-    );
+extern "C" u32 engine_func_002c32f0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c5e3c(a0, a1, a2, 0x4u);
 }
 
 // DECOMP_FUNC(0x002c423c, 8)
@@ -319,19 +256,13 @@ extern "C" __attribute__((naked)) void engine_func_002c5834() {
 }
 
 // DECOMP_FUNC(0x002cf06c, 8)
-extern "C" __attribute__((naked)) void func_002cf06c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x13, 0x00, 0xa0, 0xe3, 0x58, 0x96, 0xff, 0xea\n"
-    );
+extern "C" u32 func_002cf06c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_002b49d8(0x13u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002d65ac, 8)
-extern "C" __attribute__((naked)) void func_002d65ac() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0e, 0x00, 0xa0, 0xe3, 0xf1, 0x38, 0xff, 0xea\n"
-    );
+extern "C" u32 func_002d65ac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_002a497c(0xeu, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002e2f3c, 8)
@@ -343,11 +274,8 @@ extern "C" __attribute__((naked)) void func_002e2f3c() {
 }
 
 // DECOMP_FUNC(0x002f1430, 8)
-extern "C" __attribute__((naked)) void func_002f1430() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x00, 0xa0, 0xe3, 0xaa, 0xae, 0xfe, 0xea\n"
-    );
+extern "C" u32 func_002f1430(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return camp_func_0029cee4(0x1u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x002f3468, 8)
@@ -471,27 +399,18 @@ extern "C" __attribute__((naked)) void func_00343d94() {
 }
 
 // DECOMP_FUNC(0x00346d30, 8)
-extern "C" __attribute__((naked)) void func_00346d30() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x00, 0xa0, 0xe1, 0x89, 0xf5, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_00346d30(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a1, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00348a14, 8)
-extern "C" __attribute__((naked)) void func_00348a14() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x00, 0xa0, 0xe1, 0x50, 0xee, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_00348a14(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a1, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0034b3d4, 8)
-extern "C" __attribute__((naked)) void func_0034b3d4() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x00, 0xa0, 0xe1, 0xe0, 0xe3, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_0034b3d4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002c4360(a1, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x0034ed9c, 8)
@@ -527,11 +446,8 @@ extern "C" __attribute__((naked)) void func_0034fbd8() {
 }
 
 // DECOMP_FUNC(0x00354f48, 8)
-extern "C" __attribute__((naked)) void func_00354f48() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x04, 0x00, 0x80, 0xe2, 0x2c, 0x9a, 0xfd, 0xea\n"
-    );
+extern "C" u32 func_00354f48(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002bb804((a0 + 0x4u), a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003715dc, 8)
@@ -551,43 +467,28 @@ extern "C" __attribute__((naked)) void func_00379bcc() {
 }
 
 // DECOMP_FUNC(0x00385cbc, 8)
-extern "C" __attribute__((naked)) void script_vm_func_00385cbc() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x27, 0x00, 0xa0, 0xe3, 0x79, 0x46, 0xfc, 0xea\n"
-    );
+extern "C" u32 script_vm_func_00385cbc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return camp_func_002976ac(0x27u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00385cfc, 8)
-extern "C" __attribute__((naked)) void script_vm_func_00385cfc() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x26, 0x00, 0xa0, 0xe3, 0x69, 0x46, 0xfc, 0xea\n"
-    );
+extern "C" u32 script_vm_func_00385cfc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return camp_func_002976ac(0x26u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00385d04, 8)
-extern "C" __attribute__((naked)) void script_vm_func_00385d04() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x28, 0x00, 0xa0, 0xe3, 0x67, 0x46, 0xfc, 0xea\n"
-    );
+extern "C" u32 script_vm_func_00385d04(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return camp_func_002976ac(0x28u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00385d0c, 8)
-extern "C" __attribute__((naked)) void func_00385d0c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x26, 0x00, 0xa0, 0xe3, 0xac, 0xe3, 0xfa, 0xea\n"
-    );
+extern "C" u32 func_00385d0c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_0023ebc8(0x26u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x00385d2c, 8)
-extern "C" __attribute__((naked)) void func_00385d2c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x28, 0x00, 0xa0, 0xe3, 0xa4, 0xe3, 0xfa, 0xea\n"
-    );
+extern "C" u32 func_00385d2c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_0023ebc8(0x28u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003883c0, 8)
@@ -599,11 +500,8 @@ extern "C" __attribute__((naked)) void func_003883c0() {
 }
 
 // DECOMP_FUNC(0x003951ec, 8)
-extern "C" __attribute__((naked)) void shop_func_003951ec() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x0f, 0x00, 0xa0, 0xe3, 0xf8, 0x7d, 0xfc, 0xea\n"
-    );
+extern "C" u32 shop_func_003951ec(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_002b49d8(0xfu, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003986c0, 8)
@@ -623,35 +521,23 @@ extern "C" __attribute__((naked)) void func_00398cbc() {
 }
 
 // DECOMP_FUNC(0x003a0bb0, 8)
-extern "C" __attribute__((naked)) void engine_func_003a0bb0() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x00, 0x00, 0xa0, 0xe3, 0x61, 0x1a, 0xfc, 0xea\n"
-    );
+extern "C" u32 engine_func_003a0bb0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return ui_func_002a7540(0x0u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003bbcc8, 8)
-extern "C" __attribute__((naked)) void script_vm_func_003bbcc8() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x33, 0x00, 0xa0, 0xe3, 0xbd, 0x0b, 0xfa, 0xea\n"
-    );
+extern "C" u32 script_vm_func_003bbcc8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_0023ebc8(0x33u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003bbd14, 8)
-extern "C" __attribute__((naked)) void script_vm_func_003bbd14() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x33, 0x00, 0xa0, 0xe3, 0x63, 0x6e, 0xfb, 0xea\n"
-    );
+extern "C" u32 script_vm_func_003bbd14(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return camp_func_002976ac(0x33u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003bbd1c, 8)
-extern "C" __attribute__((naked)) void func_003bbd1c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x33, 0x00, 0xa0, 0xe3, 0x15, 0xa3, 0xfb, 0xea\n"
-    );
+extern "C" u32 func_003bbd1c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return script_vm_func_002a497c(0x33u, a1, a2, a3);
 }
 
 // DECOMP_FUNC(0x003c1d40, 8)
@@ -671,19 +557,13 @@ extern "C" __attribute__((naked)) void script_vm_func_003c2538() {
 }
 
 // DECOMP_FUNC(0x003c3034, 8)
-extern "C" __attribute__((naked)) void func_003c3034() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x20, 0xa0, 0xe3, 0x5e, 0xf4, 0xfb, 0xea\n"
-    );
+extern "C" u32 func_003c3034(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_002c01b8(a0, a1, 0x1u, a3);
 }
 
 // DECOMP_FUNC(0x003c303c, 8)
-extern "C" __attribute__((naked)) void func_003c303c() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x03, 0x20, 0xa0, 0xe3, 0x5c, 0xf4, 0xfb, 0xea\n"
-    );
+extern "C" u32 func_003c303c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_002c01b8(a0, a1, 0x3u, a3);
 }
 
 // DECOMP_FUNC(0x003c3210, 8)
@@ -711,27 +591,18 @@ extern "C" __attribute__((naked)) void func_003d664c() {
 }
 
 // DECOMP_FUNC(0x003e5184, 8)
-extern "C" __attribute__((naked)) void func_003e5184() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x01, 0x30, 0xa0, 0xe3, 0x79, 0xfd, 0xff, 0xea\n"
-    );
+extern "C" u32 func_003e5184(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_003e4774(a0, a1, a2, 0x1u);
 }
 
 // DECOMP_FUNC(0x003e8b20, 8)
-extern "C" __attribute__((naked)) void func_003e8b20() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x03, 0x30, 0xa0, 0xe3, 0x90, 0xff, 0xff, 0xea\n"
-    );
+extern "C" u32 func_003e8b20(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_003e896c(a0, a1, a2, 0x3u);
 }
 
 // DECOMP_FUNC(0x003e8b28, 8)
-extern "C" __attribute__((naked)) void func_003e8b28() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x03, 0x30, 0xa0, 0xe3, 0x56, 0xff, 0xff, 0xea\n"
-    );
+extern "C" u32 func_003e8b28(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_003e888c(a0, a1, a2, 0x3u);
 }
 
 // DECOMP_FUNC(0x003fb4ec, 8)
