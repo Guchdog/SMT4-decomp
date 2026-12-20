@@ -137,7 +137,7 @@ def render_lifted_subset_with_spans(
                 re.MULTILINE,
             )
             new_text = pat_bare.sub("", new_text)
-        emit_decls = [decls_by_sym[k] for k in sorted(decls_by_sym) if k not in local_defs]
+        emit_decls = [decls_by_sym[k] for k in sorted(decls_by_sym) if k not in local_defs or k in lifted_names]
         if emit_decls:
             decl_block = "\n".join(emit_decls) + "\n\n"
             inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))

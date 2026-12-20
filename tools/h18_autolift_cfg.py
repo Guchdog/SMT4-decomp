@@ -730,7 +730,7 @@ def lift_function_cfg(
                 stmts.append(f"{{ u32 _a = {a_expr}; _cfg_wr32(_a, s[{di*2}]); _cfg_wr32(_a + 4u, s[{di*2+1}]); }}")
         elif base_op in ("vmov", "vmov.f32") and len(ops) == 2:
             uses_vfp = True
-            d0 = ins.reg_name(ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            d0 = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             if ops[1].type == ARM_OP_FP:
                 bits = struct.unpack("<I", struct.pack("<f", ops[1].fp))[0]
                 si = _sreg_idx(d0)
@@ -738,7 +738,7 @@ def lift_function_cfg(
                     return None, f"unsupported_vmov_fp:{ins.op_str}"
                 stmts.append(f"s[{si}] = 0x{bits:x}u;")
             elif ops[1].type == ARM_OP_REG:
-                d1 = ins.reg_name(ops[1].reg)
+                d1 = _reg_name(ins, ops[1].reg)
                 si0, si1 = _sreg_idx(d0), _sreg_idx(d1)
                 if si0 is not None and si1 is not None:
                     stmts.append(f"s[{si0}] = s[{si1}];")
