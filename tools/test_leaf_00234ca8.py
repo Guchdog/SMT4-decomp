@@ -99,11 +99,23 @@ def compile_candidate() -> bytes:
 
 def compile_candidate_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
-        raise RuntimeError(f"Mutant {name}: expected 1 match for {old!r}")
+    marker = f"// DECOMP_FUNC(0x{FUNC_ADDR:08x},"
+    marker_pos = text.find(marker)
+    if marker_pos == -1:
+        raise RuntimeError(f"missing marker {marker!r}")
+    prev_marker = text.rfind("// DECOMP_FUNC(", 0, marker_pos)
+    start = prev_marker if prev_marker != -1 else 0
+    end = text.find("// DECOMP_FUNC(", marker_pos + len(marker))
+    region = text[start:] if end == -1 else text[start:end]
+    if region.count(old) == 1:
+        mutated = text[:start] + region.replace(old, new, 1) + ("" if end == -1 else text[end:])
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
+        raise RuntimeError(f"Mutant {name}: expected 1 match for {old!r} in {marker}")
     mutant_src = OUT_DIR / f"aoc_mutant_{name}.cpp"
     mutant_obj = OUT_DIR / f"aoc_mutant_{name}.o"
-    mutant_src.write_text(text.replace(old, new, 1), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     res = compile_tu_armv6k(mutant_src, mutant_obj, ROOT)
     if res.returncode != 0:
         raise RuntimeError(f"Mutant {name} compilation failed:\n{res.stderr}")

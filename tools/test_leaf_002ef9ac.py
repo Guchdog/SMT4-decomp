@@ -157,11 +157,24 @@ def compile_candidate() -> bytes:
 
 def compile_candidate_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
+    start = text.rfind("// DECOMP_FUNC(0x002ef9ac,")
+    if start >= 0:
+        nxt = text.find("// DECOMP_FUNC(", start + 1)
+        end = nxt if nxt >= 0 else len(text)
+        region = text[start:end]
+        if region.count(old) == 1:
+            mutated = text[:start] + region.replace(old, new, 1) + text[end:]
+        elif text.count(old) == 1:
+            mutated = text.replace(old, new, 1)
+        else:
+            raise RuntimeError(f"Mutant {name}: expected 1 match for {old!r}")
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
         raise RuntimeError(f"Mutant {name}: expected 1 match for {old!r}")
     mutant_src = OUT_DIR / f"save_load_mutant_{name}.cpp"
     mutant_obj = OUT_DIR / f"save_load_mutant_{name}.o"
-    mutant_src.write_text(text.replace(old, new, 1), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     result = compile_tu_armv6k(mutant_src, mutant_obj, ROOT)
     if result.returncode != 0:
         raise RuntimeError(f"Mutant {name} compilation failed: {result.stderr}")

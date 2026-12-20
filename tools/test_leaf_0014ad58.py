@@ -157,10 +157,25 @@ def compile_candidate() -> bytes:
 
 def compile_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
-        raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
+    marker = "namespace func_0014ad58_detail {"
+    marker_pos = text.find(marker)
+    if marker_pos == -1:
+        raise RuntimeError(f"missing marker {marker!r}")
+    end = text.find("}  // namespace func_0014ad58_detail", marker_pos + len(marker))
+    body = text[marker_pos:] if end == -1 else text[marker_pos:end]
+    prev_marker = text.rfind("// DECOMP_FUNC(", 0, marker_pos)
+    start = prev_marker if prev_marker != -1 else 0
+    region = text[start:] if end == -1 else text[start:end]
+    if body.count(old) == 1:
+        mutated = text[:marker_pos] + body.replace(old, new, 1) + ("" if end == -1 else text[end:])
+    elif region.count(old) == 1:
+        mutated = text[:start] + region.replace(old, new, 1) + ("" if end == -1 else text[end:])
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
+        raise RuntimeError(f"mutation anchor {old!r} occurs {body.count(old)}x body / {region.count(old)}x region / {text.count(old)}x global")
     mutant_src = OUT_DIR / f"mutant_{name}.cpp"
-    mutant_src.write_text(text.replace(old, new), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     obj_file = OUT_DIR / f"mutant_{name}.o"
     res = compile_tu_armv6k(mutant_src, obj_file, ROOT)
     if res.returncode != 0:

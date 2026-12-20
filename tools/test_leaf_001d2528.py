@@ -205,10 +205,23 @@ def compile_candidate_mutant(
     name: str, old: str, new: str
 ) -> tuple[bytes, dict[int, bytes]]:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
+    start = text.rfind("// DECOMP_FUNC(0x001d2528,")
+    if start >= 0:
+        nxt = text.find("// DECOMP_FUNC(", start + 30)
+        end = nxt if nxt >= 0 else len(text)
+        region = text[start:end]
+        if region.count(old) == 1:
+            mutated = text[:start] + region.replace(old, new, 1) + text[end:]
+        elif text.count(old) == 1:
+            mutated = text.replace(old, new, 1)
+        else:
+            raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
         raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
     mutant_src = OUT_DIR / f"mutant_{name}.cpp"
-    mutant_src.write_text(text.replace(old, new), encoding="utf-8")
+    mutant_src.write_text(mutated, encoding="utf-8")
     obj_file = OUT_DIR / f"mutant_{name}.o"
     result = compile_tu_armv6k(mutant_src, obj_file, ROOT)
     if result.returncode != 0:

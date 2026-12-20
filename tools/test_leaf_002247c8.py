@@ -220,10 +220,23 @@ def compile_candidate_baseline() -> bytes:
 
 def compile_candidate_mutant(name: str, old: str, new: str) -> bytes:
     text = SOURCE.read_text(encoding="utf-8")
-    if text.count(old) != 1:
+    start = text.rfind("// DECOMP_FUNC(0x002247c8,")
+    if start >= 0:
+        nxt = text.find("// DECOMP_FUNC(", start + 30)
+        end = nxt if nxt >= 0 else len(text)
+        region = text[start:end]
+        if region.count(old) == 1:
+            mutated = text[:start] + region.replace(old, new, 1) + text[end:]
+        elif text.count(old) == 1:
+            mutated = text.replace(old, new, 1)
+        else:
+            raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
+    elif text.count(old) == 1:
+        mutated = text.replace(old, new, 1)
+    else:
         raise RuntimeError(f"mutation anchor {old!r} occurs {text.count(old)} times")
     mutant = OUT_DIR / f"mutant_{name}.cpp"
-    mutant.write_text(text.replace(old, new), encoding="utf-8")
+    mutant.write_text(mutated, encoding="utf-8")
     return compile_candidate(mutant, OUT_DIR / f"mutant_{name}.o")
 
 
