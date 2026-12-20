@@ -238,6 +238,46 @@ of the batch before promotion; honest stub/domain/null-pointer limitations; and
 truthful ledger labels (never calling differing bytes `matching`, and no fake
 single completion percentage).
 
+### Full-C++ de-nakeding strategy (8,328 naked functions)
+
+Beyond the `non_matching` queue, the codebase holds **`8,328` `__attribute__((naked))`
+functions** (`2,294,012` B / `2.24` MB across `153` `src/` files):
+
+- `578` functions `<=16` B and `2,471` functions `17..64` B (`3,049` `<=64` B, `36.6%` of count)
+- `1,853` functions `65..128` B (`4,902` `<=128` B, `58.9%` of count)
+- `2,585` functions `129..512` B
+- `841` functions `>512` B (`1.35` MB, **`59.0%` of total bytes**)
+- `2,633` pure leaves (zero external calls)
+
+Use these **4 pillars** to convert naked asm to readable, verified C++ without
+wasting boilerplate or LLM quota:
+
+1. **In-place `src/` conversion**
+   - Do **not** duplicate `8,328` functions into `experiments/`; replace
+     `__attribute__((naked))` blocks directly inside their owning `src/` files
+     one TU at a time and verify against pinned `extracted/exefs/code.bin`.
+   - Keep exact ledger labels truthful: mark any byte-differing converted
+     function `non_matching` in `config/functions.csv` until promoted (never
+     label differing bytes `matching`).
+
+2. **One generic TU verifier (`tools/h18_verify_tu.py --src <file>`)**
+   - Build a single reusable per-TU verifier on top of
+     `tools/h18_batch_support.py` instead of creating `153` copy-pasted
+     `tools/h18_*_experiment.py` runners.
+
+3. **Deterministic Python + Capstone auto-lifter for trivial `<=64–128` B patterns**
+   - Handle constant returns, `[r0+off]` getters/setters, global loads/stores,
+     and single-call tail wrappers deterministically with Python + Capstone.
+   - Immediately verify every auto-lifted function in Unicorn with callee-save
+     ABI checks (`r4..r11`, `d8..d11`, `sp`) and executable negative controls,
+     reserving LLM context for non-trivial code.
+
+4. **Reserve LLM swarm agents for the heavy `10%` (`841` funcs `>512` B = `59.0%` of bytes) and complex logic**
+   - Focus agent effort on state machines, structs, jump tables, VFP math, and
+     indirect `BLX` dispatch, grouped by subsystem sharing `include/` headers.
+   - All existing quality, honesty, independent-review, and offline-first gates
+     apply unchanged to every de-nakeded TU.
+
 ## Handoff, independent review and promotion
 
 Use [`templates/agent-handoff.json`](templates/agent-handoff.json) for one handoff

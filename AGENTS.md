@@ -71,6 +71,14 @@ multi-task chains for minor script or hash-pin updates.
   subsystem sharing struct headers and stub maps. Preserve every quality gate
   (differential/boundary/random cases, ABI checks, executable negative controls,
   independent review, honest limits, truthful ledger labels, offline-first gate).
+- **De-nakeding (`8,328` naked funcs / `2.24` MB across `153` `src/` files)**:
+  convert `__attribute__((naked))` blocks in-place in `src/` (not duplicated in
+  `experiments/`), verify per-TU via one generic verifier (`tools/h18_verify_tu.py
+  --src <file>`) on `tools/h18_batch_support.py`, use a deterministic Python +
+  Capstone auto-lifter for trivial `<=64–128` B patterns, and reserve LLM swarm
+  agents for the heavy `>512` B (`841` funcs = `59%` of bytes) and complex logic.
+  Preserve all quality/honesty gates and truthful `matching` vs `non_matching`
+  ledger labels.
 
 ## Agentic execution
 
