@@ -470,23 +470,17 @@ extern "C" __attribute__((naked)) void func_002197d8() {
 }
 
 // DECOMP_FUNC(0x0022c198, 52)
-extern "C" __attribute__((naked)) void func_0022c198() {
-    asm volatile(
-        "cmp r1, #8\n"
-        "movlo r0, #0x10\n"
-        "blo .Lbatch15b_22c1c8\n"
-        "cmp r1, #0x400\n"
-        "addhs r0, r1, #0x300\n"
-        "addhs r0, r0, #0xff\n"
-        "lsrhs r0, r0, #0xa\n"
-        "lslhs r0, r0, #0xa\n"
-        "bhs .Lbatch15b_22c1c8\n"
-        "cmp r1, r0, lsl #1\n"
-        "lsllo r0, r0, #1\n"
-        "movhs r0, r1\n"
-        ".Lbatch15b_22c1c8:\n"
-        "bx lr\n"
-    );
+extern "C" u32 func_0022c198(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a1 < 0x8u) ? (0x10u) : (a0);
+    if (a1 < 0x8u) return t0;
+    u32 t1 = (a1 >= 0x400u) ? ((a1 + 0x300u)) : (t0);
+    u32 t2 = (a1 >= 0x400u) ? ((t1 + 0xffu)) : (t1);
+    u32 t3 = (a1 >= 0x400u) ? ((t2 >> 0xau)) : (t2);
+    u32 t4 = (a1 >= 0x400u) ? ((t3 << 0xau)) : (t3);
+    if (a1 >= 0x400u) return t4;
+    u32 t5 = (a1 < (t4 << 0x1u)) ? ((t4 << 0x1u)) : (t4);
+    u32 t6 = (a1 >= (t4 << 0x1u)) ? (a1) : (t5);
+    return t6;
 }
 
 // DECOMP_FUNC(0x00238308, 52)

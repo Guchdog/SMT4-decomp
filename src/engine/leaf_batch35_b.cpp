@@ -1,5 +1,8 @@
 #include "types.h"
 
+extern "C" u32 func_002bbd40(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002bbd40
+
+
 // Batch 35 B: exact ARM/Thumb encodings; terminal unconditional returns with bounded literal tails.
 
 // DECOMP_FUNC(0x00100bec, 8)
@@ -34,47 +37,43 @@ extern "C" __attribute__((naked)) void func_00379dec() {
 }
 
 // DECOMP_FUNC(0x00343c3c, 40)
-extern "C" __attribute__((naked)) void func_00343c3c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0, 0xe03d, 0xebfd, 0x11ba, 0xe1d0, 0x1004, 0xe081\n"
-        ".hword 0x0801, 0xe351, 0x1004, 0xa59f, 0x11ba, 0xe1c0, 0x8010, 0xe8bd\n"
-        // 4 bytes of bounded trailing literal data
-        ".hword 0xffff, 0x0000\n"
-    );
+extern "C" u32 func_00343c3c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_002bbd40(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u16*>((t0 + 0x1au)));
+    u32 t2 = (t1 + a0);
+    u32 t3 = (static_cast<s32>(t2) >= static_cast<s32>(0x10000u)) ? (static_cast<u32>(*reinterpret_cast<const u32*>(0x343c60u))) : (t2);
+    *reinterpret_cast<u16*>((t0 + 0x1au)) = static_cast<u16>(t3);
+    return t0;
 }
 
 // DECOMP_FUNC(0x00343c64, 40)
-extern "C" __attribute__((naked)) void func_00343c64() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0, 0xe033, 0xebfd, 0x11b6, 0xe1d0, 0x1004, 0xe081\n"
-        ".hword 0x0801, 0xe351, 0x1004, 0xa59f, 0x11b6, 0xe1c0, 0x8010, 0xe8bd\n"
-        // 4 bytes of bounded trailing literal data
-        ".hword 0xffff, 0x0000\n"
-    );
+extern "C" u32 func_00343c64(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_002bbd40(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u16*>((t0 + 0x16u)));
+    u32 t2 = (t1 + a0);
+    u32 t3 = (static_cast<s32>(t2) >= static_cast<s32>(0x10000u)) ? (static_cast<u32>(*reinterpret_cast<const u32*>(0x343c88u))) : (t2);
+    *reinterpret_cast<u16*>((t0 + 0x16u)) = static_cast<u16>(t3);
+    return t0;
 }
 
 // DECOMP_FUNC(0x00343cac, 40)
-extern "C" __attribute__((naked)) void func_00343cac() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0, 0xe021, 0xebfd, 0x11b4, 0xe1d0, 0x1004, 0xe081\n"
-        ".hword 0x0801, 0xe351, 0x1004, 0xa59f, 0x11b4, 0xe1c0, 0x8010, 0xe8bd\n"
-        // 4 bytes of bounded trailing literal data
-        ".hword 0xffff, 0x0000\n"
-    );
+extern "C" u32 func_00343cac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_002bbd40(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u16*>((t0 + 0x14u)));
+    u32 t2 = (t1 + a0);
+    u32 t3 = (static_cast<s32>(t2) >= static_cast<s32>(0x10000u)) ? (static_cast<u32>(*reinterpret_cast<const u32*>(0x343cd0u))) : (t2);
+    *reinterpret_cast<u16*>((t0 + 0x14u)) = static_cast<u16>(t3);
+    return t0;
 }
 
 // DECOMP_FUNC(0x00343dd8, 40)
-extern "C" __attribute__((naked)) void func_00343dd8() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0, 0xdfd6, 0xebfd, 0x11b8, 0xe1d0, 0x1004, 0xe081\n"
-        ".hword 0x0801, 0xe351, 0x1004, 0xa59f, 0x11b8, 0xe1c0, 0x8010, 0xe8bd\n"
-        // 4 bytes of bounded trailing literal data
-        ".hword 0xffff, 0x0000\n"
-    );
+extern "C" u32 func_00343dd8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = func_002bbd40(a0, a1, a2, a3);
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u16*>((t0 + 0x18u)));
+    u32 t2 = (t1 + a0);
+    u32 t3 = (static_cast<s32>(t2) >= static_cast<s32>(0x10000u)) ? (static_cast<u32>(*reinterpret_cast<const u32*>(0x343dfcu))) : (t2);
+    *reinterpret_cast<u16*>((t0 + 0x18u)) = static_cast<u16>(t3);
+    return t0;
 }
 
 // DECOMP_FUNC(0x00396260, 56)

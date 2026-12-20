@@ -413,6 +413,8 @@ class GenericVerifierVM:
         self.writes: list[tuple[int, int, int]] = []
         self.calls: list[tuple[str, int]] = []
         self.active = False
+        self.fault_pages: set[int] = set()
+        self._current_fb: int = 0
 
         def on_write(_u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
             if not self.active or (STACK_ADDR <= addr < STACK_ADDR + STACK_SIZE):
@@ -428,11 +430,39 @@ class GenericVerifierVM:
                 self.calls.append((name, u.reg_read(A.UC_ARM_REG_R0)))
                 u.reg_write(A.UC_ARM_REG_R0, WORK_BASE + 0x70000)
 
+        def on_unmapped(
+            u: unicorn.Uc, access: int, addr: int, _size: int, _value: int, _ud: Any
+        ) -> bool:
+            if not self.active:
+                return False
+            # Never auto-map NULL page or executable fetch faults.
+            if access in (unicorn.UC_MEM_FETCH_UNMAPPED, unicorn.UC_MEM_FETCH_PROT):
+                return False
+            page = addr & ~0xFFF
+            if page < 0x00001000 or page >= 0xFFFF0000 or len(self.fault_pages) >= 32:
+                return False
+            # Only map valid 3DS data/RW/heap/IO-adjacent pages (never arbitrary low code/NULL).
+            if page in self.fault_pages:
+                return False
+            try:
+                u.mem_map(page, 0x1000)
+            except unicorn.UcError:
+                return False
+            self.fault_pages.add(page)
+            seed = ((page >> 12) * 131 + self._current_fb) & 0xFF
+            u.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
+            return True
+
         uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_write)
         uc.hook_add(unicorn.UC_HOOK_CODE, on_code)
+        uc.hook_add(
+            unicorn.UC_HOOK_MEM_READ_UNMAPPED | unicorn.UC_HOOK_MEM_WRITE_UNMAPPED,
+            on_unmapped,
+        )
 
     def seed_state(self, fill_byte: int) -> None:
         uc = self.uc
+        self._current_fb = fill_byte
         pattern = bytes(((k * 37 + fill_byte) & 0xFF) for k in range(0x1000))
         uc.mem_write(WORK_BASE, pattern * 0x80)
         uc.mem_write(WORK_BASE + 0x50000, struct.pack("<I", WORK_BASE + 0x70000))
@@ -441,6 +471,10 @@ class GenericVerifierVM:
             if ga + 4 <= self.code_end:
                 ptr_val = WORK_BASE + 0x1000 + (i % 64) * 0x1000
                 uc.mem_write(ga, struct.pack("<I", ptr_val))
+        # Re-seed any fault-mapped pages identically for both original & candidate runs.
+        for page in self.fault_pages:
+            seed = ((page >> 12) * 131 + fill_byte) & 0xFF
+            uc.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
 
     def run_func(
         self, entry: int, r0: int, r1: int, r2: int, r3: int, fb: int, s0_bits: int
@@ -520,6 +554,35 @@ def build_cases(num_cases: int, seed: int) -> list[tuple[int, int, int, int, int
     return cases
 
 
+def build_pointer_cases(num_cases: int, seed: int) -> list[tuple[int, int, int, int, int, int]]:
+    """Build valid pointer-seeded cases with distinct scratch struct buffers inside WORK_BASE."""
+    rng = random.Random(seed ^ 0x5A5A)
+    fixed = [
+        (WORK_BASE + 0x50000, WORK_BASE + 0x60000, WORK_BASE + 0x64000, WORK_BASE + 0x68000, 0x11, 0x3F800000),
+        (WORK_BASE + 0x51000, WORK_BASE + 0x61000, WORK_BASE + 0x65000, WORK_BASE + 0x69000, 0x55, 0x40000000),
+        (WORK_BASE + 0x52000, WORK_BASE + 0x62000, WORK_BASE + 0x66000, WORK_BASE + 0x6A000, 0xAA, 0xBF000000),
+        (WORK_BASE + 0x53000, WORK_BASE + 0x63000, WORK_BASE + 0x67000, WORK_BASE + 0x6B000, 0xFF, 0x41200000),
+    ]
+    cases = list(fixed[: max(1, num_cases)])
+    while len(cases) < num_cases:
+        cases.append(
+            (
+                WORK_BASE + 0x50000 + rng.randrange(0, 0x4000, 0x100),
+                WORK_BASE + 0x60000 + rng.randrange(0, 0x2000, 0x100),
+                WORK_BASE + 0x64000 + rng.randrange(0, 0x2000, 0x100),
+                WORK_BASE + 0x68000 + rng.randrange(0, 0x2000, 0x100),
+                rng.randint(1, 0xFE),
+                struct.unpack("<I", struct.pack("<f", rng.uniform(-10.0, 10.0)))[0],
+            )
+        )
+    return cases
+
+
+def _is_null_page_uc_error(exc: unicorn.UcError) -> bool:
+    msg = str(exc)
+    return "UC_ERR_READ_UNMAPPED" in msg or "UC_ERR_WRITE_UNMAPPED" in msg
+
+
 def verify_tu(
     src_path: Path,
     output_dir: Path,
@@ -584,14 +647,29 @@ def verify_tu(
         func_ok = True
         abi_ok = True
         reason = "ok"
-        for r0, r1, r2, r3, fb, s0b in base_cases:
+        fixture_kind = "generic"
+        orig_null_fault = False
+        case_tuples = [
+            (
+                (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,
+                (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1,
+                (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2,
+                (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3,
+                fb,
+                s0b,
+            )
+            for r0, r1, r2, r3, fb, s0b in base_cases
+        ]
+        for a0, a1, a2, a3, fb, s0b in case_tuples:
             total_cases += 1
-            a0 = (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0
-            a1 = (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1
-            a2 = (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2
-            a3 = (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3
             try:
                 orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+            except unicorn.UcError as exc:
+                func_ok = False
+                orig_null_fault = _is_null_page_uc_error(exc)
+                reason = f"uc_error:{exc}"
+                break
+            try:
                 cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
             except unicorn.UcError as exc:
                 func_ok = False
@@ -607,6 +685,34 @@ def verify_tu(
                 reason = "semantic_diff_under_generic_fixture"
                 break
 
+        # If the *original* itself faulted on an unmapped data address (e.g. NULL page r0=0
+        # for a non-null `this` pointer), retry with valid pointer-seeded buffers and record
+        # fixture_kind="pointer_seeded" honestly. Never trigger for candidate-only faults.
+        if not func_ok and orig_null_fault:
+            ptr_cases = build_pointer_cases(max(4, num_cases), seed)
+            func_ok = True
+            abi_ok = True
+            reason = "ok"
+            fixture_kind = "pointer_seeded"
+            for a0, a1, a2, a3, fb, s0b in ptr_cases:
+                total_cases += 1
+                try:
+                    orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                    cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                except unicorn.UcError as exc:
+                    func_ok = False
+                    reason = f"uc_error:{exc}"
+                    break
+                if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                    abi_ok = False
+                    func_ok = False
+                    reason = "abi_mismatch"
+                    break
+                if not states_equal(orig_res, cand_res, ret_kind):
+                    func_ok = False
+                    reason = "semantic_diff_under_pointer_fixture"
+                    break
+
         rec = {
             "address": hex(addr),
             "name": name,
@@ -614,11 +720,13 @@ def verify_tu(
             "cand_size": cand_sz,
             "exact_bytes_match": exact_match,
             "abi_ok": abi_ok,
+            "fixture_kind": fixture_kind,
             "status": "verified" if func_ok else "deferred",
             "reason": reason,
         }
         per_function.append(rec)
         if func_ok:
+            ent["fixture_kind"] = fixture_kind
             verified_entries.append(ent)
 
     # Automatic executable negative controls over verified functions.
@@ -680,13 +788,24 @@ def verify_tu(
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
+                    ctrl_cases = (
+                        build_pointer_cases(max(4, num_cases), seed)
+                        if ent.get("fixture_kind") == "pointer_seeded"
+                        else [
+                            (
+                                (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,
+                                (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1,
+                                (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2,
+                                (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3,
+                                fb,
+                                s0b,
+                            )
+                            for r0, r1, r2, r3, fb, s0b in base_cases
+                        ]
+                    )
                     detected = False
                     try:
-                        for r0, r1, r2, r3, fb, s0b in base_cases:
-                            a0 = (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0
-                            a1 = (WORK_BASE + 0x60000) if (len(ptr_params) > 1 and ptr_params[1]) else r1
-                            a2 = (WORK_BASE + 0x64000) if (len(ptr_params) > 2 and ptr_params[2]) else r2
-                            a3 = (WORK_BASE + 0x68000) if (len(ptr_params) > 3 and ptr_params[3]) else r3
+                        for a0, a1, a2, a3, fb, s0b in ctrl_cases:
                             o = m_vm.run_func(ent["address"], a0, a1, a2, a3, fb, s0b)
                             c = m_vm.run_func(m_entry, a0, a1, a2, a3, fb, s0b)
                             if not states_equal(o, c, ent["ret_kind"]):

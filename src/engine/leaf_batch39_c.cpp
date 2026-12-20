@@ -1,5 +1,9 @@
 #include "types.h"
 
+extern "C" u32 script_vm_func_001db500(u32 a0, u32 a1, u32 a2, u32 a3); // 0x001db500
+extern "C" u32 ui_func_001db988(u32 a0, u32 a1, u32 a2, u32 a3); // 0x001db988
+
+
 // Batch 39 C: 100 disjoint TODO functions, preserved byte-for-byte.
 
 // DECOMP_FUNC(0x002bb988, 64)
@@ -98,19 +102,11 @@ extern "C" __attribute__((naked)) void engine_func_0023eb7c() {
 };
 
 // DECOMP_FUNC(0x0029f088, 68)
-extern "C" __attribute__((naked)) void camp_func_0029f088() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x5001, 0xe1a0\n"
-        ".hword 0x0080, 0xe080, 0x102c, 0xe59f\n"
-        ".hword 0x6002, 0xe1a0, 0x7003, 0xe1a0\n"
-        ".hword 0x4280, 0xe081, 0x1060, 0xe3a0\n"
-        ".hword 0x0004, 0xe1a0, 0xf113, 0xebfc\n"
-        ".hword 0x3007, 0xe1a0, 0x2006, 0xe1a0\n"
-        ".hword 0x1005, 0xe1a0, 0x0004, 0xe1a0\n"
-        ".hword 0x41f0, 0xe8bd, 0xf22f, 0xeafc\n"
-        ".hword 0xef48, 0x004d\n"
-    );
+extern "C" u32 camp_func_0029f088(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 + (a0 << 0x1u));
+    u32 t1 = (0x4def48u + (t0 << 0x5u));
+    u32 t2 = script_vm_func_001db500(t1, 0x60u, a2, a3);
+    return ui_func_001db988(t1, a1, a2, a3);
 };
 
 // DECOMP_FUNC(0x002a58ec, 68)

@@ -284,18 +284,11 @@ void Status_DrawUp(void* arg) {
 
 
 // DECOMP_FUNC(0x001ddaf8, 36)
-__attribute__((naked)) s8 Status_GetField1E64() {
-    // Preserve the null-to-zero signed-byte read and the split offset literal.
-    asm volatile(
-        "ldr r0, [pc, #0x14]\n"
-        "ldr r1, [r0, #4]\n"
-        "mov r0, #0\n"
-        "cmp r1, #0\n"
-        "ldrne r0, [pc, #8]\n"
-        "ldrsbne r0, [r0, r1]\n"
-        "bx lr\n"
-        ".word 0x0044E140\n"
-        ".word 0x1E64\n");
+extern "C" u32 Status_GetField1E64(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44e140u + 0x4u)));
+    u32 t1 = (t0 != 0x0u) ? (static_cast<u32>(*reinterpret_cast<const u32*>(0x1ddb18u))) : (0x0u);
+    u32 t2 = (t0 != 0x0u) ? (static_cast<u32>(*reinterpret_cast<const s8*>((t1 + t0)))) : (t1);
+    return t2;
 }
 
 // DECOMP_FUNC(0x001ddb1c, 36)
@@ -326,16 +319,12 @@ void Status_SetActiveDemonId(u16 demon_id) {
 }
 
 // DECOMP_FUNC(0x0022e694, 32)
-__attribute__((naked)) void Status_SetFlag1E65(u8) {
-    asm volatile(
-        "ldr r1, [pc, #0x14]\n"
-        "ldr r1, [r1, #4]\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, #0x1E00\n"
-        "addne r1, r1, #0x65\n"
-        "strbne r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0044E140\n");
+extern "C" u32 Status_SetFlag1E65(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44e140u + 0x4u)));
+    u32 t1 = (t0 != 0x0u) ? ((t0 + 0x1e00u)) : (t0);
+    u32 t2 = (t0 != 0x0u) ? ((t1 + 0x65u)) : (t1);
+    if (t0 != 0x0u) { *reinterpret_cast<u8*>(t2) = static_cast<u8>(a0); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x0022e6b4, 24)
@@ -347,29 +336,21 @@ bool Status_IsActive() {
 }
 
 // DECOMP_FUNC(0x0026abc0, 32)
-__attribute__((naked)) void Status_SetMode1E71(u8) {
-    asm volatile(
-        "ldr r1, [pc, #0x14]\n"
-        "ldr r1, [r1, #4]\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, #0x1E00\n"
-        "addne r1, r1, #0x71\n"
-        "strbne r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0044E140\n");
+extern "C" u32 Status_SetMode1E71(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44e140u + 0x4u)));
+    u32 t1 = (t0 != 0x0u) ? ((t0 + 0x1e00u)) : (t0);
+    u32 t2 = (t0 != 0x0u) ? ((t1 + 0x71u)) : (t1);
+    if (t0 != 0x0u) { *reinterpret_cast<u8*>(t2) = static_cast<u8>(a0); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x0026b810, 32)
-__attribute__((naked)) void Status_SetMode1EB9(u8) {
-    asm volatile(
-        "ldr r1, [pc, #0x14]\n"
-        "ldr r1, [r1, #4]\n"
-        "cmp r1, #0\n"
-        "addne r1, r1, #0x1E00\n"
-        "addne r1, r1, #0xB9\n"
-        "strbne r0, [r1]\n"
-        "bx lr\n"
-        ".word 0x0044E140\n");
+extern "C" u32 Status_SetMode1EB9(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44e140u + 0x4u)));
+    u32 t1 = (t0 != 0x0u) ? ((t0 + 0x1e00u)) : (t0);
+    u32 t2 = (t0 != 0x0u) ? ((t1 + 0xb9u)) : (t1);
+    if (t0 != 0x0u) { *reinterpret_cast<u8*>(t2) = static_cast<u8>(a0); }
+    return a0;
 }
 
 // DECOMP_FUNC(0x0026c8a8, 24)
@@ -998,15 +979,11 @@ const u16* Status_GetSelectedActorPtr() {
 }
 
 // DECOMP_FUNC(0x0029b0e0, 28)
-__attribute__((naked)) s8 Status_GetSubState() {
-    asm volatile(
-        "ldr r0, [pc, #0x10]\n"
-        "ldr r0, [r0, #4]\n"
-        "cmp r0, #0\n"
-        "addne r0, r0, #0x1200\n"
-        "ldrsbne r0, [r0, #0xEC]\n"
-        "bx lr\n"
-        ".word 0x0044E140\n");
+extern "C" u32 Status_GetSubState(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x44e140u + 0x4u)));
+    u32 t1 = (t0 != 0x0u) ? ((t0 + 0x1200u)) : (t0);
+    u32 t2 = (t0 != 0x0u) ? (static_cast<u32>(*reinterpret_cast<const s8*>((t1 + 0xecu)))) : (t1);
+    return t2;
 }
 
 // ============================================================================

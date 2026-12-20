@@ -35,8 +35,16 @@ extern "C" __attribute__((naked)) void func_001dd7b8() {
 }
 
 // DECOMP_FUNC(0x00227dc4, 48)
-extern "C" __attribute__((naked)) void func_00227dc4() {
-    asm volatile("sub r0, r0, #4\ncmp r0, #0x32\nmovlo r0, #0\nmovhs r0, #1\nsub r1, r1, #4\ncmp r1, #0x32\nmovlo r1, #0\nmovhs r1, #1\ncmp r0, r1\nmoveq r0, #1\nmovne r0, #0\nbx lr\n");
+extern "C" u32 func_00227dc4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 - 0x4u);
+    u32 t1 = (t0 < 0x32u) ? (0x0u) : (t0);
+    u32 t2 = (t0 >= 0x32u) ? (0x1u) : (t1);
+    u32 t3 = (a1 - 0x4u);
+    u32 t4 = (t3 < 0x32u) ? (0x0u) : (t3);
+    u32 t5 = (t3 >= 0x32u) ? (0x1u) : (t4);
+    u32 t6 = (t2 == t5) ? (0x1u) : (t2);
+    u32 t7 = (t2 != t5) ? (0x0u) : (t6);
+    return t7;
 }
 
 // DECOMP_FUNC(0x002a260c, 48)
@@ -125,6 +133,15 @@ extern "C" __attribute__((naked)) void func_001a0870() {
 }
 
 // DECOMP_FUNC(0x0023d5ac, 56)
-extern "C" __attribute__((naked)) void camp_func_0023d5ac() {
-    asm volatile("cmp r0, #0\nmovne r0, #0x100\ncmp r1, #0\nmovne r1, #0x200\ncmp r2, #0\norr r0, r0, r1\nmovne r1, #0x400\nmoveq r1, #0\ncmp r3, #0\norr r0, r0, r1\nmovne r1, #0x800\nmoveq r1, #0\norr r0, r0, r1\nbx lr\n");
+extern "C" u32 camp_func_0023d5ac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 != 0x0u) ? (0x100u) : (a0);
+    u32 t1 = (a1 != 0x0u) ? (0x200u) : (a1);
+    u32 t2 = (t0 | t1);
+    u32 t3 = (a2 != 0x0u) ? (0x400u) : (t1);
+    u32 t4 = (a2 == 0x0u) ? (0x0u) : (t3);
+    u32 t5 = (t2 | t4);
+    u32 t6 = (a3 != 0x0u) ? (0x800u) : (t4);
+    u32 t7 = (a3 == 0x0u) ? (0x0u) : (t6);
+    u32 t8 = (t5 | t7);
+    return t8;
 }

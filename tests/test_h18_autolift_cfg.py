@@ -1,0 +1,125 @@
+"""Unit tests for the deterministic ARM32 -> C++ CFG lifter (tools/h18_autolift_cfg.py)."""
+from __future__ import annotations
+
+import struct
+import sys
+from pathlib import Path
+
+from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.h18_autolift_cfg import CODE_BASE, lift_function_cfg
+
+
+def _make_md() -> Cs:
+    md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    md.detail = True
+    return md
+
+
+def _pad_image(words: list[int], addr: int = 0x00100000) -> bytes:
+    buf = bytearray(max(0x2000, (addr - CODE_BASE) + len(words) * 4 + 0x100))
+    struct.pack_into(f"<{len(words)}I", buf, addr - CODE_BASE, *words)
+    return bytes(buf)
+
+
+def test_lift_backward_loop() -> None:
+    # mov r1, #0; L: adds r1, r1, #1; cmp r1, r0; bne L; mov r0, r1; bx lr
+    words = [
+        0xE3A01000,  # mov r1, #0
+        0xE2911001,  # adds r1, r1, #1
+        0xE1510000,  # cmp r1, r0
+        0x1AFFFFFC,  # bne -8 (0x100004)
+        0xE1A00001,  # mov r0, r1
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "L_00100004:;" in res["c_code"]
+    assert "goto L_00100004;" in res["c_code"]
+    assert "return r0;" in res["c_code"]
+
+
+def test_lift_if_else_and_flags() -> None:
+    # cmp r0, #0; beq +4 (skip mov); mov r0, #1; b +0 (end); mov r0, #2; bx lr
+    words = [
+        0xE3500000,  # cmp r0, #0
+        0x0A000001,  # beq 0x100010
+        0xE3A00001,  # mov r0, #1
+        0xEA000000,  # b 0x100014
+        0xE3A00002,  # mov r0, #2
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "if (Z) { goto L_00100010; }" in res["c_code"]
+    assert "goto L_00100014;" in res["c_code"]
+
+
+def test_lift_indirect_blx_and_literal_pool() -> None:
+    # ldr r12, [pc, #4]; blx r12; bx lr; .word 0x00441234
+    words = [
+        0xE59FC004,  # ldr r12, [pc, #4] -> 0x10000c
+        0xE12FFF3C,  # blx r12
+        0xE12FFF1E,  # bx lr
+        0x00441234,  # literal pool word
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "0x441234u" in res["c_code"]
+    assert "reinterpret_cast<u32(*)(u32,u32,u32,u32)>(r12)(r0, r1, r2, r3);" in res["c_code"]
+
+
+def test_lift_ldrd_strd() -> None:
+    # ldrd r2, r3, [r0]; strd r2, r3, [r1]; bx lr
+    words = [
+        0xE1C020D0,  # ldrd r2, r3, [r0]
+        0xE1C120F0,  # strd r2, r3, [r1]
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "r2 = _cfg_rd32(_a); r3 = _cfg_rd32(_a + 4u);" in res["c_code"]
+    assert "_cfg_wr32(_a, r2); _cfg_wr32(_a + 4u, r3);" in res["c_code"]
+
+
+def test_skip_svc_cleanly() -> None:
+    # svc #0x1f; bx lr
+    words = [0xEF00001F, 0xE12FFF1E]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is None
+    assert reason.startswith("unsupported_sys:svc")
+
+
+def test_lift_2op_shift_and_has_loops() -> None:
+    # lsr r0, r0, #2 (alias encoded with 3 ops or 2); lsl r0, #1; bx lr
+    # Using classic ARM encodings: lsr r0, r0, #2; bx lr
+    words = [
+        0xE1A00120,  # lsr r0, r0, #2 (Capstone emits 3 ops: r0, r0, #2)
+        0xE1A00080,  # lsl r0, r0, #1
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert res["has_loops"] is False
+    assert ">>" in res["c_code"]
+    assert "<<" in res["c_code"]
+
+
+def test_lift_vldmia_vstmia_vcvt() -> None:
+    # vldmia r0, {s0, s1}; vcvt.f32.s32 s2, s0; vstmia r1, {s2}; bx lr
+    words = [
+        0xEC900A02,  # vldmia r0, {s0, s1}
+        0xEEB81AC0,  # vcvt.f32.s32 s2, s0
+        0xEC811A01,  # vstmia r1, {s2}
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert res["uses_vfp"] is True
+    assert "s[0] = _cfg_rd32(_b + 0u);" in res["c_code"]
+    assert "static_cast<float>(static_cast<s32>(s[0]))" in res["c_code"]
+    assert "_cfg_wr32(_b + 0u, s[2]);" in res["c_code"]

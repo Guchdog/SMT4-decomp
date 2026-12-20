@@ -1,5 +1,13 @@
 #include "types.h"
 
+extern "C" u32 engine_func_001292a8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x001292a8
+extern "C" u32 engine_func_002bb7b0(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002bb7b0
+extern "C" u32 func_0011bebc(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0011bebc
+extern "C" u32 func_0011cbf4(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0011cbf4
+extern "C" u32 func_0011cc00(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0011cc00
+extern "C" u32 func_00128e50(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00128e50
+
+
 extern "C" void AsdGxCommandList_func_0010deec();
 extern "C" void AsdGxCommandList_func_002c5d90();
 extern "C" void AsdTMTexTable_func_002c5b04();
@@ -48,7 +56,6 @@ extern "C" void engine_func_00111630();
 extern "C" void engine_func_00128450();
 extern "C" void engine_func_00128d44();
 extern "C" void engine_func_00129138();
-extern "C" void engine_func_001292a8();
 extern "C" void engine_func_0012a1b8();
 extern "C" void engine_func_001303bc();
 extern "C" void engine_func_00130438();
@@ -100,7 +107,6 @@ extern "C" void engine_func_002bb2f0();
 extern "C" void engine_func_002bb360();
 extern "C" void engine_func_002bb648();
 extern "C" void engine_func_002bb6b8();
-extern "C" void engine_func_002bb7b0();
 extern "C" void engine_func_002bbb2c();
 extern "C" void engine_func_002bc300();
 extern "C" void engine_func_002bc9d8();
@@ -131,11 +137,7 @@ extern "C" void func_0010f524();
 extern "C" void func_0011001c();
 extern "C" void func_00110030();
 extern "C" void func_00110744();
-extern "C" void func_0011bebc();
 extern "C" void func_0011c7e0();
-extern "C" void func_0011cbf4();
-extern "C" void func_0011cc00();
-extern "C" void func_00128e50();
 extern "C" void func_00139230();
 extern "C" void func_0013924c();
 extern "C" void func_00139f20();
@@ -1059,43 +1061,20 @@ extern "C" __attribute__((naked)) void nn_sdk_func_0010fdc0() {
 }
 
 // DECOMP_FUNC(0x0010fe58, 128)
-extern "C" __attribute__((naked)) void func_0010fe58() {
-    asm volatile(
-        "push {r4, lr}\n"
-        ".word 0xe59f4058\n"
-        "ldrb r0, [r4]\n"
-        "cmp r0, #0\n"
-        "beq .L_0010feb8\n"
-        "mov r0, #0\n"
-        "strb r0, [r4]\n"
-        ".word 0xe59f2044\n"
-        ".word 0xe59f1044\n"
-        ".word 0xe59f0044\n"
-        "bl func_0011bebc\n"
-        "bl engine_func_002bb7b0\n"
-        "bl func_00128e50\n"
-        ".word 0xe59f0038\n"
-        "bl func_0011cc00\n"
-        ".word 0xe59f0034\n"
-        "bl func_0011cbf4\n"
-        "ldrb r0, [r4, #3]\n"
-        "cmp r0, #0\n"
-        "bne .L_0010feb4\n"
-        ".word 0xe59f0024\n"
-        "mov r1, #0\n"
-        "bl engine_func_001292a8\n"
-        ".L_0010feb4:\n"
-        "mov r0, #0\n"
-        ".L_0010feb8:\n"
-        "pop {r4, pc}\n"
-        ".word 0x0044e7c0\n"
-        ".word 0x00128e84\n"
-        ".word 0x0012939c\n"
-        ".word 0x00128fa8\n"
-        ".word 0x004e6f14\n"
-        ".word 0x004e8568\n"
-        ".word 0x004e6f64\n"
-    );
+extern "C" u32 func_0010fe58(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>(0x44e7c0u));
+    if (t0 == 0x0u) return t0;
+    *reinterpret_cast<u8*>(0x44e7c0u) = static_cast<u8>(0x0u);
+    u32 t1 = func_0011bebc(0x128fa8u, 0x12939cu, 0x128e84u, a3);
+    u32 t2 = engine_func_002bb7b0(t1, 0u, 0u, 0u);
+    u32 t3 = func_00128e50(t2, 0u, 0u, 0u);
+    u32 t4 = func_0011cc00(0x4e6f14u, 0u, 0u, 0u);
+    u32 t5 = func_0011cbf4(0x4e8568u, 0u, 0u, 0u);
+    u32 t6 = static_cast<u32>(*reinterpret_cast<const u8*>((0x44e7c0u + 0x3u)));
+    if (t6 == 0x0u) {
+        u32 t7 = engine_func_001292a8(0x4e6f64u, 0x0u, 0u, 0u);
+    }
+    return 0x0u;
 }
 
 // DECOMP_FUNC(0x0011b5e8, 192)
@@ -9804,17 +9783,11 @@ extern "C" u32 engine_func_00152b0c(engine_152b0c::ActionRecord* action) {
 }
 
 // DECOMP_FUNC(0x00152f5c, 32)
-extern "C" __attribute__((naked)) void camp_func_00152f5c() {
-    asm volatile(
-        ".word 0xe59f100c\n"
-        "ldr r2, [r1, #8]\n"
-        "bic r0, r2, r0\n"
-        "str r0, [r1, #8]\n"
-        "bx lr\n"
-        ".word 0x00464af0\n"
-        ".word 0xe3500000\n"
-        ".word 0x012fff1e\n"
-    );
+extern "C" u32 camp_func_00152f5c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>((0x464af0u + 0x8u)));
+    u32 t1 = (t0 & ~(a0));
+    *reinterpret_cast<u32*>((0x464af0u + 0x8u)) = static_cast<u32>(t1);
+    return t1;
 }
 
 // DECOMP_FUNC(0x00153268, 56)

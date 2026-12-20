@@ -36,6 +36,7 @@ from tools.h18_autolift_trivial import (
     load_function_names,
     scan_file,
 )
+from tools.h18_autolift_cfg import CFG_HELPERS_BLOCK, scan_file as scan_file_cfg
 
 
 def _slug_for_src(src_path: Path) -> str:
@@ -47,9 +48,17 @@ def _slug_for_src(src_path: Path) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "_", stem).strip("_")
 
 
-def render_lifted_subset(orig_text: str, matched: list[dict[str, Any]], keep_addrs: set[int]) -> tuple[str, int]:
+def render_lifted_subset(
+    orig_text: str,
+    matched: list[dict[str, Any]],
+    keep_addrs: set[int],
+    *,
+    helpers_block: str | None = None,
+) -> tuple[str, int]:
     """Return `(new_text, decls_added)` applying only matched blocks in `keep_addrs`."""
-    new_text, decls_added, _spans = render_lifted_subset_with_spans(orig_text, matched, keep_addrs)
+    new_text, decls_added, _spans = render_lifted_subset_with_spans(
+        orig_text, matched, keep_addrs, helpers_block=helpers_block
+    )
     return new_text, decls_added
 
 
@@ -69,7 +78,11 @@ def _compute_decomp_spans(text: str, addrs: set[int]) -> list[tuple[int, int, in
 
 
 def render_lifted_subset_with_spans(
-    orig_text: str, matched: list[dict[str, Any]], keep_addrs: set[int]
+    orig_text: str,
+    matched: list[dict[str, Any]],
+    keep_addrs: set[int],
+    *,
+    helpers_block: str | None = None,
 ) -> tuple[str, int, list[tuple[int, int, int]]]:
     """Return `(new_text, decls_added, [(start_line, end_line, addr), ...])` (1-based inclusive).
 
@@ -130,6 +143,11 @@ def render_lifted_subset_with_spans(
             inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
             ins_pos = inc_matches[-1].end() if inc_matches else 0
             new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
+
+    if helpers_block and "H18_CFG_HELPERS_H" not in new_text:
+        inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
+        ins_pos = inc_matches[-1].end() if inc_matches else 0
+        new_text = new_text[:ins_pos] + "\n" + helpers_block.rstrip("\n") + "\n\n" + new_text[ins_pos:]
 
     spans = _compute_decomp_spans(new_text, keep_addrs)
     return new_text, len(emit_decls), spans
@@ -201,6 +219,7 @@ def sweep_file(
     seed: int = 18,
     cases: int = 4,
     mutants: int = 5,
+    lifter: str = "trivial",
     apply: bool = False,
     overwrite: bool = False,
     verifier_fn=_run_verifier,
@@ -219,7 +238,13 @@ def sweep_file(
     orig_bytes = src_path.read_bytes()
     # Normalize CRLF -> LF identically to scan_file() (Path.read_text) so offsets match.
     orig_text = src_path.read_text(encoding="utf-8")
-    total_naked, matched = scan_file(src_path, md, image, func_names)
+    if lifter == "cfg":
+        md.detail = True
+        total_naked, matched = scan_file_cfg(src_path, md, image, func_names)
+        helpers_block: str | None = CFG_HELPERS_BLOCK
+    else:
+        total_naked, matched = scan_file(src_path, md, image, func_names)
+        helpers_block = None
     lifted_addrs = [m["addr"] for m in matched]
 
     rel_src = str(src_path).replace("\\", "/")
@@ -256,7 +281,9 @@ def sweep_file(
     rc = 1
     tail = ""
     while keep_set:
-        full_text, _, spans = render_lifted_subset_with_spans(orig_text, matched, keep_set)
+        full_text, _, spans = render_lifted_subset_with_spans(
+            orig_text, matched, keep_set, helpers_block=helpers_block
+        )
         src_path.write_text(full_text, encoding="utf-8")
         rc, report, tail = verifier_fn(
             src_path,
@@ -319,7 +346,9 @@ def sweep_file(
             final_report = report
             final_rc = rc
         else:
-            subset_text, _ = render_lifted_subset(orig_text, matched, verified_set)
+            subset_text, _ = render_lifted_subset(
+                orig_text, matched, verified_set, helpers_block=helpers_block
+            )
             src_path.write_text(subset_text, encoding="utf-8")
             final_rc, final_report, tail = verifier_fn(
                 src_path,
@@ -397,6 +426,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--seed", type=int, default=18)
     parser.add_argument("--cases", type=int, default=4)
     parser.add_argument("--mutants", type=int, default=5)
+    parser.add_argument("--lifter", choices=("trivial", "cfg"), default="trivial")
     parser.add_argument("--apply", action="store_true", help="Apply in-place changes with auto-revert safety")
     parser.add_argument("--overwrite", action="store_true")
     args = parser.parse_args(argv)
@@ -423,6 +453,7 @@ def main(argv: list[str] | None = None) -> int:
             seed=args.seed,
             cases=args.cases,
             mutants=args.mutants,
+            lifter=args.lifter,
             apply=args.apply,
             overwrite=args.overwrite,
         )

@@ -1,0 +1,1065 @@
+#!/usr/bin/env python3
+"""Deterministic ARM32 -> C++ CFG lifter (Auto-Lifter v3) for H18 de-nakeding.
+
+Translates non-SVC / non-coproc / non-jump-table ARMv6K `naked` functions
+(up to `--max-size`, default 1024 B) into self-contained, compilable C++
+using explicit register state (`r0..r12, lr, sp`), exact CPSR flags (`N,Z,C,V`),
+structured `L_00xxxxxx:` CFG labels + `goto` (supporting both forward branches
+and backward loops), direct/indirect calls, `ldm`/`stm`/`push`/`pop`,
+`ldrd`/`strd`/`smull`/`umull`, and VFP `f32`/`f64` operations.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import re
+import struct
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any
+
+from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+from capstone.arm import (
+    ARM_CC_AL,
+    ARM_CC_EQ,
+    ARM_CC_GE,
+    ARM_CC_GT,
+    ARM_CC_HI,
+    ARM_CC_HS,
+    ARM_CC_INVALID,
+    ARM_CC_LE,
+    ARM_CC_LO,
+    ARM_CC_LS,
+    ARM_CC_LT,
+    ARM_CC_MI,
+    ARM_CC_NE,
+    ARM_CC_PL,
+    ARM_CC_VC,
+    ARM_CC_VS,
+    ARM_OP_FP,
+    ARM_OP_IMM,
+    ARM_OP_MEM,
+    ARM_OP_REG,
+    ARM_SFT_ASR,
+    ARM_SFT_ASR_REG,
+    ARM_SFT_INVALID,
+    ARM_SFT_LSL,
+    ARM_SFT_LSL_REG,
+    ARM_SFT_LSR,
+    ARM_SFT_LSR_REG,
+    ARM_SFT_ROR,
+    ARM_SFT_ROR_REG,
+    ARM_SFT_RRX,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from tools.h18_batch_support import CODE_BASE, DEFAULT_IMAGE, load_pinned_image
+
+DEFAULT_FUNCTIONS_CSV = ROOT / "config/functions.csv"
+
+CFG_HELPERS_BLOCK = """#ifndef H18_CFG_HELPERS_H
+#define H18_CFG_HELPERS_H
+#include <cstdint>
+static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); return f; }
+static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
+static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
+static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
+static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
+static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
+static inline u32 _cfg_rd16s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s16*>(a))); }
+static inline u32 _cfg_rd32(u32 a) { return *reinterpret_cast<volatile const u32*>(a); }
+static inline void _cfg_wr8(u32 a, u32 v) { *reinterpret_cast<volatile u8*>(a) = static_cast<u8>(v); }
+static inline void _cfg_wr16(u32 a, u32 v) { *reinterpret_cast<volatile u16*>(a) = static_cast<u16>(v); }
+static inline void _cfg_wr32(u32 a, u32 v) { *reinterpret_cast<volatile u32*>(a) = v; }
+static inline u32 _cfg_ror32(u32 v, u32 s) { s &= 31u; return s ? ((v >> s) | (v << (32u - s))) : v; }
+static inline u32 _cfg_asr32(u32 v, u32 s) { return static_cast<u32>(static_cast<s32>(v) >> (s & 31u)); }
+static inline u32 _cfg_add_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u64 wide = static_cast<u64>(a) + static_cast<u64>(b);
+    u32 r = static_cast<u32>(wide);
+    N = (r >> 31) != 0; Z = (r == 0); C = (wide >> 32) != 0;
+    V = (((~(a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline u32 _cfg_sub_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u32 r = a - b;
+    N = (r >> 31) != 0; Z = (r == 0); C = (a >= b);
+    V = ((((a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline void _cfg_logic_f(u32 r, bool& N, bool& Z) { N = (r >> 31) != 0; Z = (r == 0); }
+static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(v)) : 32u; }
+static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
+static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
+static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
+    float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
+    if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
+    else if (a == b) { N = false; Z = true; C = true; V = false; }
+    else if (a < b) { N = true; Z = false; C = false; V = false; }
+    else { N = false; Z = false; C = true; V = false; }
+}
+#endif
+"""
+
+_CC_EXPR: dict[int, str] = {
+    ARM_CC_EQ: "Z",
+    ARM_CC_NE: "!Z",
+    ARM_CC_HS: "C",
+    ARM_CC_LO: "!C",
+    ARM_CC_MI: "N",
+    ARM_CC_PL: "!N",
+    ARM_CC_VS: "V",
+    ARM_CC_VC: "!V",
+    ARM_CC_HI: "C && !Z",
+    ARM_CC_LS: "!C || Z",
+    ARM_CC_GE: "N == V",
+    ARM_CC_LT: "N != V",
+    ARM_CC_GT: "!Z && (N == V)",
+    ARM_CC_LE: "Z || (N != V)",
+}
+
+_CC_SUFFIXES = (
+    "eq", "ne", "cs", "hs", "cc", "lo", "mi", "pl", "vs", "vc", "hi", "ls", "ge", "lt", "gt", "le", "al",
+)
+
+_SKIP_MNEM_PREFIXES = (
+    "svc", "swi", "mrc", "mcr", "cdp", "ldc", "stc", "mrs", "msr", "tbb", "tbh", "cps", "bkpt", "wfi", "wfe",
+)
+
+_GPR_NAMES = {f"r{i}" for i in range(13)} | {"sp", "lr", "pc", "sb", "sl", "fp", "ip"}
+_GPR_ALIAS = {"sb": "r9", "sl": "r10", "fp": "r11", "ip": "r12"}
+_DECOMP_RE = re.compile(r"//\s*DECOMP_FUNC\(\s*(0x[0-9a-fA-F]+)\s*,\s*(\d+)\s*\)")
+
+
+def load_function_names(csv_path: Path = DEFAULT_FUNCTIONS_CSV) -> tuple[dict[int, str], dict[int, int]]:
+    names: dict[int, str] = {}
+    sizes: dict[int, int] = {}
+    with csv_path.open(encoding="utf-8") as fh:
+        for row in csv.DictReader(fh):
+            addr = int(row["address"], 16)
+            names[addr] = row["name"]
+            sizes[addr] = int(row["size"])
+    return names, sizes
+
+
+def _reg_name(ins: Any, reg_id: int) -> str:
+    nm = ins.reg_name(reg_id)
+    return _GPR_ALIAS.get(nm, nm)
+
+
+def _sreg_idx(name: str) -> int | None:
+    if name.startswith("s") and name[1:].isdigit():
+        return int(name[1:])
+    return None
+
+
+def _dreg_idx(name: str) -> int | None:
+    if name.startswith("d") and name[1:].isdigit():
+        return int(name[1:])
+    return None
+
+
+def _base_mnem(mnem: str, cc: int) -> str:
+    if cc in _CC_EXPR:
+        for suf in _CC_SUFFIXES:
+            if mnem.endswith(suf) and len(mnem) > len(suf):
+                return mnem[: -len(suf)]
+    return mnem
+
+
+def _read_u32(image: bytes, va: int) -> int | None:
+    off = va - CODE_BASE
+    if 0 <= off and off + 4 <= len(image):
+        return struct.unpack_from("<I", image, off)[0]
+    return None
+
+
+def _read_u64(image: bytes, va: int) -> int | None:
+    off = va - CODE_BASE
+    if 0 <= off and off + 8 <= len(image):
+        return struct.unpack_from("<Q", image, off)[0]
+    return None
+
+
+def _shift_expr(ins: Any, expr: str, op: Any) -> str | None:
+    st = op.shift.type
+    sv = op.shift.value
+    if st == ARM_SFT_INVALID:
+        return expr
+    if st == ARM_SFT_LSL:
+        return f"({expr} << {sv}u)"
+    if st == ARM_SFT_LSR:
+        return f"({expr} >> {sv}u)" if sv < 32 else "0u"
+    if st == ARM_SFT_ASR:
+        return f"_cfg_asr32({expr}, {sv}u)"
+    if st == ARM_SFT_ROR:
+        return f"_cfg_ror32({expr}, {sv}u)"
+    if st == ARM_SFT_RRX:
+        return f"((C ? 0x80000000u : 0u) | ({expr} >> 1u))"
+    if st == ARM_SFT_LSL_REG:
+        rn = _reg_name(ins, sv)
+        return f"(({rn} >= 32u) ? 0u : ({expr} << ({rn} & 31u)))"
+    if st == ARM_SFT_LSR_REG:
+        rn = _reg_name(ins, sv)
+        return f"(({rn} >= 32u) ? 0u : ({expr} >> ({rn} & 31u)))"
+    if st == ARM_SFT_ASR_REG:
+        rn = _reg_name(ins, sv)
+        return f"_cfg_asr32({expr}, ({rn} >= 32u ? 31u : {rn}))"
+    if st == ARM_SFT_ROR_REG:
+        rn = _reg_name(ins, sv)
+        return f"_cfg_ror32({expr}, {rn})"
+    return None
+
+
+def _op_val(ins: Any, op: Any) -> str | None:
+    if op.type == ARM_OP_IMM:
+        return f"0x{op.imm & 0xFFFFFFFF:x}u"
+    if op.type == ARM_OP_REG:
+        rn = _reg_name(ins, op.reg)
+        if rn == "pc":
+            base = f"0x{(ins.address + 8) & 0xFFFFFFFF:x}u"
+        elif rn in _GPR_NAMES:
+            base = rn
+        else:
+            return None
+        return _shift_expr(ins, base, op)
+    return None
+
+
+def _mem_addr(ins: Any, op: Any, post_op: Any | None = None) -> tuple[str, str | None, str | None] | None:
+    """Return `(addr_expr, writeback_base_reg, writeback_expr)` or None."""
+    if op.type != ARM_OP_MEM:
+        return None
+    base_reg = _reg_name(ins, op.mem.base)
+    if base_reg == "pc":
+        base_expr = f"0x{(ins.address + 8) & 0xFFFFFFFF:x}u"
+    elif base_reg in _GPR_NAMES:
+        base_expr = base_reg
+    else:
+        return None
+    sign = "-" if op.subtracted else "+"
+    if op.mem.index != 0:
+        idx_reg = _reg_name(ins, op.mem.index)
+        if idx_reg not in _GPR_NAMES:
+            return None
+        idx_expr = idx_reg
+        if op.shift.type == ARM_SFT_LSL:
+            idx_expr = f"({idx_reg} << {op.shift.value}u)"
+        elif op.shift.type == ARM_SFT_LSR:
+            idx_expr = f"({idx_reg} >> {op.shift.value}u)"
+        elif op.shift.type == ARM_SFT_ASR:
+            idx_expr = f"_cfg_asr32({idx_reg}, {op.shift.value}u)"
+        offset_expr = idx_expr
+    elif op.mem.disp != 0:
+        disp = op.mem.disp
+        if disp < 0:
+            sign = "-"
+            disp = -disp
+        offset_expr = f"0x{disp:x}u"
+    else:
+        offset_expr = None
+
+    if post_op is not None:
+        p_val = _op_val(ins, post_op)
+        if p_val is None:
+            return None
+        p_sign = "-" if post_op.subtracted else "+"
+        return (base_expr, base_reg, f"({base_expr} {p_sign} {p_val})")
+
+    full = f"({base_expr} {sign} {offset_expr})" if offset_expr else base_expr
+    if ins.writeback and offset_expr:
+        return (full, base_reg, full)
+    return (full, None, None)
+
+
+def lift_function_cfg(
+    addr: int,
+    size: int,
+    image: bytes,
+    md: Cs,
+    func_names: dict[int, str],
+    *,
+    max_size: int = 1024,
+    fn_name_override: str | None = None,
+    emit_marker: bool = True,
+) -> tuple[dict[str, Any] | None, str]:
+    """Lift one ARMv6K function into self-contained C++ with CFG `goto` labels.
+
+    Returns `(result_dict, "")` on success or `(None, blocker_reason)` on skip.
+    """
+    if size <= 0 or size > max_size:
+        return None, f"size_out_of_range:{size}"
+    off = addr - CODE_BASE
+    if off < 0 or off + size > len(image):
+        return None, "out_of_image"
+    code = image[off : off + size]
+
+    # Stop before trailing literal pools: collect instructions up to the last
+    # reachable code address implied by literal pool references.
+    raw_insns = list(md.disasm(code, addr))
+    if not raw_insns:
+        return None, "disasm_empty"
+
+    pool_min = addr + size
+    for ins in raw_insns:
+        if ins.address >= pool_min:
+            break
+        if ins.mnemonic.startswith(("ldr", "vldr")) and "[pc" in ins.op_str:
+            for op in ins.operands:
+                if op.type == ARM_OP_MEM and _reg_name(ins, op.mem.base) == "pc":
+                    t_va = ins.address + 8 + op.mem.disp
+                    if addr < t_va < pool_min:
+                        pool_min = t_va
+    insns = [ins for ins in raw_insns if ins.address < pool_min]
+    if not insns:
+        return None, "no_code_insns"
+
+    # Reject unsupported system/coproc/jump-table instructions up front.
+    branch_targets: set[int] = set()
+    for ins in insns:
+        m = ins.mnemonic
+        if m.startswith(_SKIP_MNEM_PREFIXES):
+            return None, f"unsupported_sys:{m}"
+        if m == "ldr" and ins.op_str.startswith("pc, ["):
+            return None, "jump_table_ldr_pc"
+        if m == "add" and ins.op_str.startswith("pc,"):
+            return None, "jump_table_add_pc"
+        if _base_mnem(m, ins.cc) == "b":
+            if ins.operands and ins.operands[0].type == ARM_OP_IMM:
+                tgt = ins.operands[0].imm & 0xFFFFFFFF
+                if addr <= tgt < pool_min:
+                    branch_targets.add(tgt)
+
+    uses_flags = False
+    uses_vfp = False
+    uses_sp = False
+    has_backward_branch = False
+    sp_frame_bytes = 256
+    extern_decls: dict[str, str] = {}
+    body_lines: list[str] = []
+    fn_name = fn_name_override or func_names.get(addr, f"func_{addr:08x}")
+
+    for ins in insns:
+        if ins.address in branch_targets:
+            body_lines.append(f"L_{ins.address:08x}:;")
+        mnem = ins.mnemonic
+        cc = ins.cc
+        bm = _base_mnem(mnem, cc)
+        ops = ins.operands
+        stmts: list[str] = []
+
+        # Strip 's' flag-update suffix for arithmetic/logic decoding.
+        sets_flags = False
+        base_op = bm
+        if bm in (
+            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls",
+        ):
+            sets_flags = True
+            base_op = bm[:-1]
+            uses_flags = True
+
+        # --- Branches & returns ---
+        if base_op == "b" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
+            tgt = ops[0].imm & 0xFFFFFFFF
+            if addr <= tgt < pool_min:
+                if tgt <= ins.address:
+                    has_backward_branch = True
+                stmts.append(f"goto L_{tgt:08x};")
+            else:
+                cname = func_names.get(tgt, f"func_{tgt:08x}")
+                if cname != fn_name:
+                    extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
+                stmts.append(f"return {cname}(r0, r1, r2, r3);")
+        elif base_op == "bl" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
+            tgt = ops[0].imm & 0xFFFFFFFF
+            cname = func_names.get(tgt, f"func_{tgt:08x}")
+            if cname != fn_name:
+                extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
+            stmts.append(f"r0 = {cname}(r0, r1, r2, r3);")
+        elif base_op == "blx" and len(ops) == 1:
+            if ops[0].type == ARM_OP_IMM:
+                tgt = ops[0].imm & 0xFFFFFFFF
+                cname = func_names.get(tgt, f"func_{tgt:08x}")
+                if cname != fn_name:
+                    extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
+                stmts.append(f"r0 = {cname}(r0, r1, r2, r3);")
+            elif ops[0].type == ARM_OP_REG:
+                rn = _reg_name(ins, ops[0].reg)
+                if rn not in _GPR_NAMES:
+                    return None, f"unsupported_blx:{ins.op_str}"
+                stmts.append(f"r0 = reinterpret_cast<u32(*)(u32,u32,u32,u32)>({rn})(r0, r1, r2, r3);")
+            else:
+                return None, f"unsupported_blx:{ins.op_str}"
+        elif base_op == "bx" and len(ops) == 1 and ops[0].type == ARM_OP_REG:
+            rn = _reg_name(ins, ops[0].reg)
+            if rn == "lr":
+                stmts.append("return r0;")
+            elif rn in _GPR_NAMES:
+                stmts.append(f"return reinterpret_cast<u32(*)(u32,u32,u32,u32)>({rn})(r0, r1, r2, r3);")
+            else:
+                return None, f"unsupported_bx:{rn}"
+        elif base_op == "nop":
+            stmts.append("/* nop */")
+
+        # --- Compare / test ---
+        elif base_op in ("cmp", "cmn", "tst", "teq") and len(ops) == 2:
+            a = _op_val(ins, ops[0])
+            b = _op_val(ins, ops[1])
+            if a is None or b is None:
+                return None, f"unsupported_cmp:{mnem}"
+            uses_flags = True
+            if base_op == "cmp":
+                stmts.append(f"(void)_cfg_sub_f({a}, {b}, N, Z, C, V);")
+            elif base_op == "cmn":
+                stmts.append(f"(void)_cfg_add_f({a}, {b}, N, Z, C, V);")
+            elif base_op == "tst":
+                stmts.append(f"_cfg_logic_f(({a}) & ({b}), N, Z);")
+            else:
+                stmts.append(f"_cfg_logic_f(({a}) ^ ({b}), N, Z);")
+
+        # --- MOV / MVN / unary ---
+        elif base_op in ("mov", "mvn", "clz", "rev", "rev16", "uxtb", "uxth", "sxtb", "sxth") and len(ops) == 2:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            src = _op_val(ins, ops[1])
+            if dst not in _GPR_NAMES or src is None:
+                return None, f"unsupported_unary:{mnem}"
+            if dst == "sp":
+                uses_sp = True
+            if base_op == "mov":
+                expr = src
+            elif base_op == "mvn":
+                expr = f"(~({src}))"
+            elif base_op == "clz":
+                expr = f"_cfg_clz32({src})"
+            elif base_op == "rev":
+                expr = f"_cfg_rev32({src})"
+            elif base_op == "rev16":
+                expr = f"_cfg_rev16({src})"
+            elif base_op == "uxtb":
+                expr = f"(({src}) & 0xFFu)"
+            elif base_op == "uxth":
+                expr = f"(({src}) & 0xFFFFu)"
+            elif base_op == "sxtb":
+                expr = f"static_cast<u32>(static_cast<s32>(static_cast<s8>({src})))"
+            else:
+                expr = f"static_cast<u32>(static_cast<s32>(static_cast<s16>({src})))"
+            if dst == "pc":
+                stmts.append(f"return {expr};")
+            elif sets_flags:
+                stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
+            else:
+                stmts.append(f"{dst} = {expr};")
+
+        # --- Shifts (standalone lsl/lsr/asr/ror) ---
+        elif base_op in ("lsl", "lsr", "asr", "ror") and len(ops) in (2, 3):
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            if len(ops) == 2:
+                a = dst
+                b = _op_val(ins, ops[1])
+            else:
+                a = _op_val(ins, ops[1])
+                b = _op_val(ins, ops[2])
+            if dst not in _GPR_NAMES or a is None or b is None:
+                return None, f"unsupported_shift:{mnem}"
+            if base_op == "lsl":
+                expr = f"(({b}) >= 32u ? 0u : (({a}) << (({b}) & 31u)))"
+            elif base_op == "lsr":
+                expr = f"(({b}) >= 32u ? 0u : (({a}) >> (({b}) & 31u)))"
+            elif base_op == "asr":
+                expr = f"_cfg_asr32({a}, ({b}) >= 32u ? 31u : ({b}))"
+            else:
+                expr = f"_cfg_ror32({a}, {b})"
+            if sets_flags:
+                stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
+            else:
+                stmts.append(f"{dst} = {expr};")
+
+        # --- Binary ALU ---
+        elif base_op in ("add", "sub", "rsb", "adc", "sbc", "rsc", "and", "orr", "eor", "bic", "mul") and len(ops) in (2, 3):
+            if len(ops) == 2:
+                dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+                a = dst
+                b = _op_val(ins, ops[1])
+            else:
+                dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+                a = _op_val(ins, ops[1])
+                b = _op_val(ins, ops[2])
+            if dst not in _GPR_NAMES or a is None or b is None:
+                return None, f"unsupported_alu:{mnem}"
+            if dst == "sp":
+                uses_sp = True
+                if base_op == "sub" and ops[-1].type == ARM_OP_IMM:
+                    sp_frame_bytes = max(sp_frame_bytes, ops[-1].imm + 128)
+            if base_op == "add":
+                stmt = f"{dst} = _cfg_add_f({a}, {b}, N, Z, C, V);" if sets_flags else f"{dst} = ({a}) + ({b});"
+            elif base_op == "sub":
+                stmt = f"{dst} = _cfg_sub_f({a}, {b}, N, Z, C, V);" if sets_flags else f"{dst} = ({a}) - ({b});"
+            elif base_op == "rsb":
+                stmt = f"{dst} = _cfg_sub_f({b}, {a}, N, Z, C, V);" if sets_flags else f"{dst} = ({b}) - ({a});"
+            elif base_op == "adc":
+                uses_flags = True
+                stmt = f"{dst} = ({a}) + ({b}) + (C ? 1u : 0u);"
+            elif base_op == "sbc":
+                uses_flags = True
+                stmt = f"{dst} = ({a}) - ({b}) - (C ? 0u : 1u);"
+            elif base_op == "rsc":
+                uses_flags = True
+                stmt = f"{dst} = ({b}) - ({a}) - (C ? 0u : 1u);"
+            elif base_op == "and":
+                stmt = f"{dst} = ({a}) & ({b});" + (" _cfg_logic_f(" + dst + ", N, Z);" if sets_flags else "")
+            elif base_op == "orr":
+                stmt = f"{dst} = ({a}) | ({b});" + (" _cfg_logic_f(" + dst + ", N, Z);" if sets_flags else "")
+            elif base_op == "eor":
+                stmt = f"{dst} = ({a}) ^ ({b});" + (" _cfg_logic_f(" + dst + ", N, Z);" if sets_flags else "")
+            elif base_op == "bic":
+                stmt = f"{dst} = ({a}) & ~({b});" + (" _cfg_logic_f(" + dst + ", N, Z);" if sets_flags else "")
+            else:
+                stmt = f"{dst} = ({a}) * ({b});" + (" _cfg_logic_f(" + dst + ", N, Z);" if sets_flags else "")
+            if dst == "pc":
+                return None, "alu_write_pc"
+            stmts.append(stmt)
+
+        # --- Multiply-accumulate / 64-bit mul ---
+        elif base_op in ("mla", "mls") and len(ops) == 4:
+            dst = _reg_name(ins, ops[0].reg)
+            rn, rm, ra = (_reg_name(ins, ops[i].reg) for i in (1, 2, 3))
+            if any(r not in _GPR_NAMES for r in (dst, rn, rm, ra)):
+                return None, f"unsupported_mla:{mnem}"
+            op_ch = "+" if base_op == "mla" else "-"
+            stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
+        elif base_op in ("smull", "umull", "smlal", "umlal") and len(ops) == 4:
+            lo, hi, rn, rm = (_reg_name(ins, ops[i].reg) for i in range(4))
+            if any(r not in _GPR_NAMES for r in (lo, hi, rn, rm)):
+                return None, f"unsupported_mul64:{mnem}"
+            if base_op in ("smull", "smlal"):
+                prod = f"static_cast<u64>(static_cast<s64>(static_cast<s32>({rn})) * static_cast<s64>(static_cast<s32>({rm})))"
+            else:
+                prod = f"(static_cast<u64>({rn}) * static_cast<u64>({rm}))"
+            if base_op in ("smlal", "umlal"):
+                prod = f"((static_cast<u64>({hi}) << 32) | static_cast<u64>({lo})) + {prod}"
+            stmts.append(f"{{ u64 _p = {prod}; {lo} = static_cast<u32>(_p); {hi} = static_cast<u32>(_p >> 32); }}")
+
+        # --- Bitfield ops ---
+        elif base_op in ("ubfx", "sbfx", "bfi") and len(ops) == 4:
+            dst = _reg_name(ins, ops[0].reg)
+            src = _reg_name(ins, ops[1].reg)
+            lsb = ops[2].imm
+            w = ops[3].imm
+            mask = (1 << w) - 1
+            if dst not in _GPR_NAMES or src not in _GPR_NAMES:
+                return None, f"unsupported_bf:{mnem}"
+            if base_op == "ubfx":
+                stmts.append(f"{dst} = ({src} >> {lsb}u) & 0x{mask:x}u;")
+            elif base_op == "sbfx":
+                stmts.append(f"{dst} = _cfg_sbfx({src}, {lsb}u, {w}u);")
+            else:
+                stmts.append(f"{dst} = ({dst} & ~0x{(mask << lsb) & 0xFFFFFFFF:x}u) | (({src} & 0x{mask:x}u) << {lsb}u);")
+        elif base_op == "bfc" and len(ops) == 3:
+            dst = _reg_name(ins, ops[0].reg)
+            lsb = ops[1].imm
+            w = ops[2].imm
+            mask = ((1 << w) - 1) << lsb
+            stmts.append(f"{dst} &= ~0x{mask & 0xFFFFFFFF:x}u;")
+
+        # --- Single loads / stores ---
+        elif base_op in ("ldr", "ldrb", "ldrh", "ldrsb", "ldrsh") and len(ops) >= 2:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            if dst not in _GPR_NAMES:
+                return None, f"unsupported_ldr:{mnem}"
+            if dst == "pc":
+                return None, "ldr_pc"
+            # Fold PC-relative literal pool constant directly from code.bin!
+            if ops[1].type == ARM_OP_MEM and _reg_name(ins, ops[1].mem.base) == "pc" and ops[1].mem.index == 0 and base_op == "ldr":
+                t_va = ins.address + 8 + ops[1].mem.disp
+                val = _read_u32(image, t_va)
+                if val is not None:
+                    stmts.append(f"{dst} = 0x{val:x}u;")
+                else:
+                    return None, f"pool_oob:0x{t_va:x}"
+            else:
+                post = ops[2] if len(ops) >= 3 else None
+                ma = _mem_addr(ins, ops[1], post_op=post)
+                if ma is None:
+                    return None, f"unsupported_ldr_mem:{ins.op_str}"
+                a_expr, wb_reg, wb_expr = ma
+                if wb_reg == "sp" or (ops[1].type == ARM_OP_MEM and _reg_name(ins, ops[1].mem.base) == "sp"):
+                    uses_sp = True
+                rd_fn = {"ldr": "_cfg_rd32", "ldrb": "_cfg_rd8", "ldrh": "_cfg_rd16", "ldrsb": "_cfg_rd8s", "ldrsh": "_cfg_rd16s"}[base_op]
+                stmts.append(f"{dst} = {rd_fn}({a_expr});")
+                if wb_reg and wb_expr and wb_reg != dst:
+                    stmts.append(f"{wb_reg} = {wb_expr};")
+        elif base_op in ("str", "strb", "strh") and len(ops) >= 2:
+            src = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            if src not in _GPR_NAMES:
+                return None, f"unsupported_str:{mnem}"
+            post = ops[2] if len(ops) >= 3 else None
+            ma = _mem_addr(ins, ops[1], post_op=post)
+            if ma is None:
+                return None, f"unsupported_str_mem:{ins.op_str}"
+            a_expr, wb_reg, wb_expr = ma
+            if wb_reg == "sp" or (ops[1].type == ARM_OP_MEM and _reg_name(ins, ops[1].mem.base) == "sp"):
+                uses_sp = True
+            wr_fn = {"str": "_cfg_wr32", "strb": "_cfg_wr8", "strh": "_cfg_wr16"}[base_op]
+            stmts.append(f"{wr_fn}({a_expr}, {src});")
+            if wb_reg and wb_expr:
+                stmts.append(f"{wb_reg} = {wb_expr};")
+
+        # --- Dual loads / stores (`ldrd`/`strd`) ---
+        elif base_op in ("ldrd", "strd") and len(ops) >= 3:
+            r_lo = _reg_name(ins, ops[0].reg)
+            r_hi = _reg_name(ins, ops[1].reg)
+            post = ops[3] if len(ops) >= 4 else None
+            ma = _mem_addr(ins, ops[2], post_op=post)
+            if ma is None or r_lo not in _GPR_NAMES or r_hi not in _GPR_NAMES:
+                return None, f"unsupported_dmem:{mnem}"
+            a_expr, wb_reg, wb_expr = ma
+            if wb_reg == "sp" or _reg_name(ins, ops[2].mem.base) == "sp":
+                uses_sp = True
+            if base_op == "ldrd":
+                stmts.append(f"{{ u32 _a = {a_expr}; {r_lo} = _cfg_rd32(_a); {r_hi} = _cfg_rd32(_a + 4u); }}")
+            else:
+                stmts.append(f"{{ u32 _a = {a_expr}; _cfg_wr32(_a, {r_lo}); _cfg_wr32(_a + 4u, {r_hi}); }}")
+            if wb_reg and wb_expr:
+                stmts.append(f"{wb_reg} = {wb_expr};")
+
+        # --- Push / Pop / LDM / STM ---
+        elif base_op == "push" and len(ops) >= 1:
+            uses_sp = True
+            regs = [_reg_name(ins, o.reg) for o in ops if o.type == ARM_OP_REG]
+            n = len(regs)
+            sp_frame_bytes = max(sp_frame_bytes, n * 4 + 256)
+            stmts.append(f"sp -= {n * 4}u;")
+            for i, r in enumerate(regs):
+                if r not in _GPR_NAMES:
+                    return None, f"unsupported_push_reg:{r}"
+                stmts.append(f"_cfg_wr32(sp + {i * 4}u, {r});")
+        elif base_op == "pop" and len(ops) >= 1:
+            uses_sp = True
+            regs = [_reg_name(ins, o.reg) for o in ops if o.type == ARM_OP_REG]
+            ret_after = False
+            for i, r in enumerate(regs):
+                if r == "pc":
+                    ret_after = True
+                elif r in _GPR_NAMES:
+                    stmts.append(f"{r} = _cfg_rd32(sp + {i * 4}u);")
+                else:
+                    return None, f"unsupported_pop_reg:{r}"
+            stmts.append(f"sp += {len(regs) * 4}u;")
+            if ret_after:
+                stmts.append("return r0;")
+        elif base_op in ("ldm", "ldmia", "ldmib", "ldmdb", "ldmda", "stm", "stmia", "stmib", "stmdb", "stmda") and len(ops) >= 2:
+            base_r = _reg_name(ins, ops[0].reg)
+            regs = [_reg_name(ins, o.reg) for o in ops[1:] if o.type == ARM_OP_REG]
+            if base_r not in _GPR_NAMES or any(r not in _GPR_NAMES for r in regs):
+                return None, f"unsupported_ldm_stm:{mnem}"
+            if base_r == "sp":
+                uses_sp = True
+            n = len(regs)
+            is_load = base_op.startswith("ldm")
+            if base_op.endswith("ia") or base_op in ("ldm", "stm"):
+                start_off, wb_delta = 0, n * 4
+            elif base_op.endswith("ib"):
+                start_off, wb_delta = 4, n * 4
+            elif base_op.endswith("db"):
+                start_off, wb_delta = -n * 4, -n * 4
+            else:
+                start_off, wb_delta = -(n - 1) * 4, -n * 4
+            ret_after = False
+            stmts.append(f"{{ u32 _b = {base_r};")
+            for i, r in enumerate(regs):
+                off_i = start_off + i * 4
+                addr_e = f"_b + {off_i}u" if off_i >= 0 else f"_b - {-off_i}u"
+                if is_load:
+                    if r == "pc":
+                        ret_after = True
+                    else:
+                        stmts.append(f"{r} = _cfg_rd32({addr_e});")
+                else:
+                    stmts.append(f"_cfg_wr32({addr_e}, {r});")
+            if ins.writeback:
+                stmts.append(f"{base_r} = _b {'+' if wb_delta >= 0 else '-'} {abs(wb_delta)}u;")
+            stmts.append("}")
+            if ret_after:
+                stmts.append("return r0;")
+
+        # --- VFP baseline ---
+        elif base_op == "vldr" and len(ops) == 2:
+            uses_vfp = True
+            dn = ins.reg_name(ops[0].reg)
+            si, di = _sreg_idx(dn), _dreg_idx(dn)
+            if si is None and di is None:
+                return None, f"unsupported_vldr_reg:{dn}"
+            if ops[1].type == ARM_OP_MEM and _reg_name(ins, ops[1].mem.base) == "pc":
+                t_va = ins.address + 8 + ops[1].mem.disp
+                if si is not None:
+                    val = _read_u32(image, t_va)
+                    if val is None:
+                        return None, f"vpool_oob:0x{t_va:x}"
+                    stmts.append(f"s[{si}] = 0x{val:x}u;")
+                else:
+                    val = _read_u64(image, t_va)
+                    if val is None:
+                        return None, f"vpool_oob:0x{t_va:x}"
+                    stmts.append(f"s[{di*2}] = 0x{val & 0xFFFFFFFF:x}u; s[{di*2+1}] = 0x{(val >> 32) & 0xFFFFFFFF:x}u;")
+            else:
+                ma = _mem_addr(ins, ops[1])
+                if ma is None:
+                    return None, f"unsupported_vldr_mem:{ins.op_str}"
+                a_expr, _, _ = ma
+                if si is not None:
+                    stmts.append(f"s[{si}] = _cfg_rd32({a_expr});")
+                else:
+                    stmts.append(f"{{ u32 _a = {a_expr}; s[{di*2}] = _cfg_rd32(_a); s[{di*2+1}] = _cfg_rd32(_a + 4u); }}")
+        elif base_op == "vstr" and len(ops) == 2:
+            uses_vfp = True
+            sn = ins.reg_name(ops[0].reg)
+            si, di = _sreg_idx(sn), _dreg_idx(sn)
+            ma = _mem_addr(ins, ops[1])
+            if ma is None or (si is None and di is None):
+                return None, f"unsupported_vstr:{ins.op_str}"
+            a_expr, _, _ = ma
+            if si is not None:
+                stmts.append(f"_cfg_wr32({a_expr}, s[{si}]);")
+            else:
+                stmts.append(f"{{ u32 _a = {a_expr}; _cfg_wr32(_a, s[{di*2}]); _cfg_wr32(_a + 4u, s[{di*2+1}]); }}")
+        elif base_op in ("vmov", "vmov.f32") and len(ops) == 2:
+            uses_vfp = True
+            d0 = ins.reg_name(ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            if ops[1].type == ARM_OP_FP:
+                bits = struct.unpack("<I", struct.pack("<f", ops[1].fp))[0]
+                si = _sreg_idx(d0)
+                if si is None:
+                    return None, f"unsupported_vmov_fp:{ins.op_str}"
+                stmts.append(f"s[{si}] = 0x{bits:x}u;")
+            elif ops[1].type == ARM_OP_REG:
+                d1 = ins.reg_name(ops[1].reg)
+                si0, si1 = _sreg_idx(d0), _sreg_idx(d1)
+                if si0 is not None and si1 is not None:
+                    stmts.append(f"s[{si0}] = s[{si1}];")
+                elif si0 is not None and d1 in _GPR_NAMES:
+                    stmts.append(f"s[{si0}] = {d1};")
+                elif d0 in _GPR_NAMES and si1 is not None:
+                    stmts.append(f"{d0} = s[{si1}];")
+                else:
+                    return None, f"unsupported_vmov:{ins.op_str}"
+            else:
+                return None, f"unsupported_vmov:{ins.op_str}"
+        elif base_op in ("vadd.f32", "vsub.f32", "vmul.f32", "vdiv.f32") and len(ops) == 3:
+            uses_vfp = True
+            d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
+            if d0 is None or d1 is None or d2 is None:
+                return None, f"unsupported_vfp_bin:{mnem}"
+            op_ch = {"vadd.f32": "+", "vsub.f32": "-", "vmul.f32": "*", "vdiv.f32": "/"}[base_op]
+            stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d1}]) {op_ch} _cfg_f32(s[{d2}]));")
+        elif base_op in ("vneg.f32", "vabs.f32") and len(ops) == 2:
+            uses_vfp = True
+            d0, d1 = _sreg_idx(ins.reg_name(ops[0].reg)), _sreg_idx(ins.reg_name(ops[1].reg))
+            if d0 is None or d1 is None:
+                return None, f"unsupported_vfp_un:{mnem}"
+            expr = f"(-_cfg_f32(s[{d1}]))" if base_op == "vneg.f32" else f"__builtin_fabsf(_cfg_f32(s[{d1}]))"
+            stmts.append(f"s[{d0}] = _cfg_u32({expr});")
+        elif base_op in ("vcmp.f32", "vcmpe.f32") and len(ops) == 2:
+            uses_vfp = True
+            uses_flags = True
+            d0 = _sreg_idx(ins.reg_name(ops[0].reg))
+            if d0 is None:
+                return None, f"unsupported_vcmp:{ins.op_str}"
+            if ops[1].type == ARM_OP_FP:
+                b_expr = f"0x{struct.unpack('<I', struct.pack('<f', ops[1].fp))[0]:x}u"
+            else:
+                d1 = _sreg_idx(ins.reg_name(ops[1].reg))
+                if d1 is None:
+                    return None, f"unsupported_vcmp:{ins.op_str}"
+                b_expr = f"s[{d1}]"
+            stmts.append(f"_cfg_vcmp_f(s[{d0}], {b_expr}, N, Z, C, V);")
+        elif base_op == "vmrs":
+            uses_vfp = True
+            uses_flags = True
+            stmts.append("/* vmrs apsr_nzcv, fpscr */")
+        elif base_op in ("vpush", "vpop"):
+            uses_vfp = True
+            uses_sp = True
+            sregs = [_sreg_idx(ins.reg_name(o.reg)) for o in ops if o.type == ARM_OP_REG]
+            dregs = [_dreg_idx(ins.reg_name(o.reg)) for o in ops if o.type == ARM_OP_REG]
+            if all(x is not None for x in sregs):
+                n = len(sregs)
+                if base_op == "vpush":
+                    stmts.append(f"sp -= {n * 4}u;")
+                    for i, si in enumerate(sregs):
+                        stmts.append(f"_cfg_wr32(sp + {i * 4}u, s[{si}]);")
+                else:
+                    for i, si in enumerate(sregs):
+                        stmts.append(f"s[{si}] = _cfg_rd32(sp + {i * 4}u);")
+                    stmts.append(f"sp += {n * 4}u;")
+            elif all(x is not None for x in dregs):
+                n = len(dregs)
+                if base_op == "vpush":
+                    stmts.append(f"sp -= {n * 8}u;")
+                    for i, di in enumerate(dregs):
+                        stmts.append(f"_cfg_wr32(sp + {i * 8}u, s[{di*2}]); _cfg_wr32(sp + {i * 8 + 4}u, s[{di*2+1}]);")
+                else:
+                    for i, di in enumerate(dregs):
+                        stmts.append(f"s[{di*2}] = _cfg_rd32(sp + {i * 8}u); s[{di*2+1}] = _cfg_rd32(sp + {i * 8 + 4}u);")
+                    stmts.append(f"sp += {n * 8}u;")
+            else:
+                return None, f"unsupported_{base_op}:{ins.op_str}"
+        elif base_op in ("vldm", "vldmia", "vldmdb", "vstm", "vstmia", "vstmdb") and len(ops) >= 2:
+            uses_vfp = True
+            base_r = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            if base_r not in _GPR_NAMES:
+                return None, f"unsupported_{base_op}:{ins.op_str}"
+            if base_r == "sp":
+                uses_sp = True
+            sregs = [_sreg_idx(ins.reg_name(o.reg)) for o in ops[1:] if o.type == ARM_OP_REG]
+            dregs = [_dreg_idx(ins.reg_name(o.reg)) for o in ops[1:] if o.type == ARM_OP_REG]
+            is_load = base_op.startswith("vldm")
+            is_db = base_op.endswith("db")
+            if sregs and all(x is not None for x in sregs):
+                n = len(sregs)
+                start_off = -n * 4 if is_db else 0
+                wb_delta = -n * 4 if is_db else n * 4
+                stmts.append(f"{{ u32 _b = {base_r};")
+                for i, si in enumerate(sregs):
+                    off_i = start_off + i * 4
+                    addr_e = f"_b + {off_i}u" if off_i >= 0 else f"_b - {-off_i}u"
+                    if is_load:
+                        stmts.append(f"s[{si}] = _cfg_rd32({addr_e});")
+                    else:
+                        stmts.append(f"_cfg_wr32({addr_e}, s[{si}]);")
+                if ins.writeback:
+                    stmts.append(f"{base_r} = _b {'+' if wb_delta >= 0 else '-'} {abs(wb_delta)}u;")
+                stmts.append("}")
+            elif dregs and all(x is not None for x in dregs):
+                n = len(dregs)
+                start_off = -n * 8 if is_db else 0
+                wb_delta = -n * 8 if is_db else n * 8
+                stmts.append(f"{{ u32 _b = {base_r};")
+                for i, di in enumerate(dregs):
+                    off_i = start_off + i * 8
+                    addr_e = f"_b + {off_i}u" if off_i >= 0 else f"_b - {-off_i}u"
+                    if is_load:
+                        stmts.append(f"s[{di*2}] = _cfg_rd32({addr_e}); s[{di*2+1}] = _cfg_rd32(({addr_e}) + 4u);")
+                    else:
+                        stmts.append(f"_cfg_wr32({addr_e}, s[{di*2}]); _cfg_wr32(({addr_e}) + 4u, s[{di*2+1}]);")
+                if ins.writeback:
+                    stmts.append(f"{base_r} = _b {'+' if wb_delta >= 0 else '-'} {abs(wb_delta)}u;")
+                stmts.append("}")
+            else:
+                return None, f"unsupported_{base_op}:{ins.op_str}"
+        elif base_op in (
+            "vcvt.f32.s32",
+            "vcvt.f32.u32",
+            "vcvt.s32.f32",
+            "vcvt.u32.f32",
+            "vcvtr.s32.f32",
+            "vcvtr.u32.f32",
+            "vcvt.f32.f64",
+            "vcvt.f64.f32",
+        ) and len(ops) == 2:
+            uses_vfp = True
+            d0_nm = ins.reg_name(ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            d1_nm = ins.reg_name(ops[1].reg) if ops[1].type == ARM_OP_REG else ""
+            if base_op == "vcvt.f32.f64":
+                si0, di1 = _sreg_idx(d0_nm), _dreg_idx(d1_nm)
+                if si0 is None or di1 is None:
+                    return None, f"unsupported_vcvt:{ins.op_str}"
+                stmts.append(
+                    f"s[{si0}] = _cfg_u32(static_cast<float>(_cfg_f64((static_cast<u64>(s[{di1*2+1}]) << 32) | s[{di1*2}])));"
+                )
+            elif base_op == "vcvt.f64.f32":
+                di0, si1 = _dreg_idx(d0_nm), _sreg_idx(d1_nm)
+                if di0 is None or si1 is None:
+                    return None, f"unsupported_vcvt:{ins.op_str}"
+                stmts.append(
+                    f"{{ u64 _d = _cfg_u64(static_cast<double>(_cfg_f32(s[{si1}]))); s[{di0*2}] = static_cast<u32>(_d); s[{di0*2+1}] = static_cast<u32>(_d >> 32); }}"
+                )
+            else:
+                si0, si1 = _sreg_idx(d0_nm), _sreg_idx(d1_nm)
+                if si0 is None or si1 is None:
+                    return None, f"unsupported_vcvt:{ins.op_str}"
+                if base_op == "vcvt.f32.s32":
+                    stmts.append(f"s[{si0}] = _cfg_u32(static_cast<float>(static_cast<s32>(s[{si1}])));")
+                elif base_op == "vcvt.f32.u32":
+                    stmts.append(f"s[{si0}] = _cfg_u32(static_cast<float>(s[{si1}]));")
+                elif base_op in ("vcvt.s32.f32", "vcvtr.s32.f32"):
+                    stmts.append(f"s[{si0}] = static_cast<u32>(static_cast<s32>(_cfg_f32(s[{si1}])));")
+                else:
+                    stmts.append(f"s[{si0}] = static_cast<u32>(_cfg_f32(s[{si1}]));")
+        else:
+            return None, f"unsupported_mnem:{base_op}"
+
+        if cc in _CC_EXPR:
+            uses_flags = True
+            joined = " ".join(stmts)
+            body_lines.append(f"    if ({_CC_EXPR[cc]}) {{ {joined} }}")
+        else:
+            for st in stmts:
+                body_lines.append(f"    {st}")
+
+    # Emit clean self-contained function.
+    header = (
+        [f"// DECOMP_FUNC(0x{addr:08x}, {size})"] if emit_marker else []
+    ) + [
+        f'extern "C" u32 {fn_name}(u32 a0, u32 a1, u32 a2, u32 a3) {{',
+        "    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;",
+        "    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;",
+    ]
+    if uses_sp:
+        header.append(f"    alignas(8) u8 sp_buf[{sp_frame_bytes}];")
+        header.append(f"    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + {sp_frame_bytes}));")
+    if uses_flags:
+        header.append("    bool N = false, Z = false, C = false, V = false;")
+    if uses_vfp:
+        header.append("    u32 s[32] = {};")
+    # Silence unused register warnings in clean builds.
+    header.append("    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;")
+    body_lines.append("    return r0;")
+    body_lines.append("}")
+    c_code = "\n".join(header + body_lines) + "\n"
+    return {
+        "addr": addr,
+        "size": size,
+        "name": fn_name,
+        "c_code": c_code,
+        "extern_decls": list(extern_decls.values()),
+        "uses_vfp": uses_vfp,
+        "uses_sp": uses_sp,
+        "has_loops": has_backward_branch,
+        "branch_targets": len(branch_targets),
+    }, ""
+
+
+def scan_file(
+    path: Path,
+    md: Cs,
+    image: bytes,
+    func_names: dict[int, str],
+    *,
+    max_size: int = 1024,
+) -> tuple[int, list[dict[str, Any]]]:
+    """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
+    from tools.h18_autolift_trivial import find_naked_blocks
+
+    md.detail = True
+    text = path.read_text(encoding="utf-8", errors="ignore")
+    blocks = find_naked_blocks(text)
+    matched: list[dict[str, Any]] = []
+    for b in blocks:
+        res, _reason = lift_function_cfg(
+            b["addr"],
+            b["size"],
+            image,
+            md,
+            func_names,
+            max_size=max_size,
+            fn_name_override=b["name"],
+            emit_marker=False,
+        )
+        if res is not None:
+            matched.append({**b, "pattern": "cfg_v3", "c_code": res["c_code"].rstrip("\n"), "extern_decls": res["extern_decls"]})
+    return len(blocks), matched
+
+
+def scan_all(
+    image: bytes,
+    func_names: dict[int, str],
+    func_sizes: dict[int, int],
+    *,
+    max_size: int = 1024,
+) -> dict[str, Any]:
+    md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    md.detail = True
+    seen: set[int] = set()
+    total_naked = 0
+    lifted = 0
+    lifted_bytes = 0
+    total_bytes = 0
+    skip_reasons: Counter[str] = Counter()
+    top_files: list[dict[str, Any]] = []
+
+    for sf in sorted((ROOT / "src").rglob("*.cpp")):
+        txt = sf.read_text(encoding="utf-8")
+        if "naked" not in txt:
+            continue
+        matches = list(_DECOMP_RE.finditer(txt))
+        f_tot = 0
+        f_ok = 0
+        for idx, m in enumerate(matches):
+            addr = int(m.group(1), 16)
+            if addr in seen:
+                continue
+            start = m.end()
+            end = matches[idx + 1].start() if idx + 1 < len(matches) else len(txt)
+            if not re.search(r"\b__attribute__\s*\(\(\s*naked\s*\)\)", txt[start : min(end, start + 260)]):
+                continue
+            seen.add(addr)
+            sz = func_sizes.get(addr, int(m.group(2)))
+            total_naked += 1
+            total_bytes += sz
+            f_tot += 1
+            res, reason = lift_function_cfg(addr, sz, image, md, func_names, max_size=max_size)
+            if res is not None:
+                lifted += 1
+                lifted_bytes += sz
+                f_ok += 1
+            else:
+                skip_reasons[reason.split(":", 1)[0] + (":" + reason.split(":", 1)[1] if reason.startswith(("unsupported_mnem", "unsupported_sys")) else "")] += 1
+        if f_ok > 0:
+            top_files.append({"file": str(sf.relative_to(ROOT)).replace("\\", "/"), "liftable": f_ok, "total_naked": f_tot})
+
+    top_files.sort(key=lambda x: (-x["liftable"], x["file"]))
+    return {
+        "total_naked": total_naked,
+        "total_naked_bytes": total_bytes,
+        "liftable_v3": lifted,
+        "liftable_v3_bytes": lifted_bytes,
+        "liftable_pct_count": round(100.0 * lifted / max(1, total_naked), 2),
+        "liftable_pct_bytes": round(100.0 * lifted_bytes / max(1, total_bytes), 2),
+        "max_size": max_size,
+        "top_skip_reasons": [{"reason": k, "count": v} for k, v in skip_reasons.most_common(25)],
+        "top_files": top_files[:25],
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--scan-all", action="store_true")
+    parser.add_argument("--max-size", type=int, default=1024)
+    parser.add_argument("--output", type=Path, default=None)
+    parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
+    args = parser.parse_args()
+
+    image = load_pinned_image(args.image)
+    func_names, func_sizes = load_function_names()
+    if args.scan_all:
+        report = scan_all(image, func_names, func_sizes, max_size=args.max_size)
+        text = json.dumps(report, indent=2) + "\n"
+        if args.output:
+            args.output.parent.mkdir(parents=True, exist_ok=True)
+            args.output.write_text(text, encoding="utf-8")
+        print(
+            json.dumps(
+                {
+                    "total_naked": report["total_naked"],
+                    "liftable_v3": report["liftable_v3"],
+                    "liftable_pct_count": report["liftable_pct_count"],
+                    "liftable_v3_bytes": report["liftable_v3_bytes"],
+                    "liftable_pct_bytes": report["liftable_pct_bytes"],
+                    "top_skip_reasons": report["top_skip_reasons"][:10],
+                },
+                indent=2,
+            )
+        )
+        return 0
+    parser.error("pass --scan-all")
+    return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

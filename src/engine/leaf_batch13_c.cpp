@@ -30,8 +30,10 @@ extern "C" __attribute__((naked)) void func_003e8ba0() {
 }
 
 // DECOMP_FUNC(0x0012638c, 92)
-extern "C" __attribute__((naked)) void script_vm_func_0012638c() {
-    asm volatile("ldr r1, [pc, #0x10]\nmov r0, #0\nldrb r2, [r1, #0x15]\ncmp r2, #0\nldrne r0, [r1, #4]\nbx lr\n.word 0x004e3154\nstr r4, [sp, #-4]!\nldr r3, [r1, #0x68]\nmov r4, #2\nstr r0, [r1, #0x44]\nmov ip, #0\nstrb r4, [r1]\nstrb ip, [r1, #0x76]\nstr r2, [r1, #0x4c]!\norr r0, r3, #1\nstr r0, [r1, #0x1c]\npop {r4}\nbx lr\nldrh r0, [r0, #0x20]\nldrh r1, [r1, #0x20]\nsub r0, r0, r1\nbx lr\n");
+extern "C" u32 script_vm_func_0012638c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u8*>((0x4e3154u + 0x15u)));
+    u32 t1 = (t0 != 0x0u) ? (static_cast<u32>(*reinterpret_cast<const u32*>((0x4e3154u + 0x4u)))) : (0x0u);
+    return t1;
 }
 
 // DECOMP_FUNC(0x002b6410, 92)
@@ -125,8 +127,8 @@ extern "C" __attribute__((naked)) void camp_func_002992d8() {
 }
 
 // DECOMP_FUNC(0x0035ae44, 100)
-extern "C" __attribute__((naked)) void func_0035ae44() {
-    asm volatile("bx lr\nldrh r3, [r0, #0xa]\nadd r2, r3, r1\nadd r1, r1, r3\nldr ip, [r2]\nldr r1, [r1, #4]\ncmp ip, #0\naddne r3, r3, ip\nstreq r1, [r0]\nstrne r1, [r3, #4]\nldr r1, [r2, #4]\ncmp r1, #0\nldreq r1, [r2]\nstreq r1, [r0, #4]\nbeq .L_0035ae44_0035ae8c\nldrh ip, [r0, #0xa]\nldr r3, [r2]\nstr r3, [r1, ip]\n.L_0035ae44_0035ae8c:\nmov r1, #0\nstr r1, [r2]\nstr r1, [r2, #4]\nldrh r1, [r0, #8]\nsub r1, r1, #1\nstrh r1, [r0, #8]\nbx lr\n");
+extern "C" void func_0035ae44() {
+    
 }
 
 // DECOMP_FUNC(0x003e0fec, 100)

@@ -39,20 +39,8 @@ pop {r4, pc}
     );
 }
 // DECOMP_FUNC(0x001524e8, 36)
-extern "C" __attribute__((naked)) void script_vm_func_001524e8() {
-    asm volatile(
-        R"batch16(
-mov r0, r0
-bx lr
-mrc p15, #0, r0, c13, c0, #3
-add r0, r0, #0x5c
-bx lr
-mov r2, r0
-ldr r0, [r1]
-bx r2
-bx lr
-        )batch16"
-    );
+extern "C" u32 script_vm_func_001524e8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return a0;
 }
 // DECOMP_FUNC(0x00379ba0, 40)
 extern "C" __attribute__((naked)) void func_00379ba0() {

@@ -1,5 +1,10 @@
 #include "types.h"
 
+extern "C" u32 func_00157f68(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00157f68
+extern "C" u32 func_00158110(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00158110
+extern "C" u32 func_0015814c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0015814c
+
+
 // DECOMP_FUNC(0x00376954, 52)
 extern "C" __attribute__((naked)) void func_00376954() {
     asm volatile("push {r4, lr}\nsub sp, sp, #8\nstrb r3, [sp, #4]\nadd r3, sp, #4\nstr r3, [sp]\nldr r3, [r0]\nldr r4, [sp, #0x10]\nldr ip, [r3, #0x10]\nmov r3, r4\nblx ip\nadd sp, sp, #8\nand r0, r0, #0xff\npop {r4, pc}\n");
@@ -26,18 +31,18 @@ extern "C" __attribute__((naked)) void func_00147994() {
 }
 
 // DECOMP_FUNC(0x00157f44, 60)
-extern "C" __attribute__((naked)) void func_00157f44() {
-    asm volatile("mov r2, #0\nb .L_00157f44_00157f68\n.L_00157f44_00157f4c:\ntst r1, #1\nbeq .L_00157f44_00157f60\nadd r3, r0, r2, lsl #5\nadd r3, r3, #0x1800\nvstr s0, [r3, #0x2f0]\n.L_00157f44_00157f60:\nadd r2, r2, #1\nlsr r1, r1, #1\n.L_00157f44_00157f68:\nldr r3, [r0, #0xd4]\ncmp r3, r2\nbls .L_00157f44_00157f7c\ncmp r1, #0\nbne .L_00157f44_00157f4c\n.L_00157f44_00157f7c:\nbx lr\n");
+extern "C" u32 func_00157f44(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_00157f68(a0, a1, 0x0u, a3);
 }
 
 // DECOMP_FUNC(0x001580ec, 60)
-extern "C" __attribute__((naked)) void func_001580ec() {
-    asm volatile("mov r2, #0\nb .L_001580ec_00158110\n.L_001580ec_001580f4:\ntst r1, #1\nbeq .L_001580ec_00158108\nadd r3, r0, r2, lsl #5\nadd r3, r3, #0x1800\nvstr s0, [r3, #0x2ec]\n.L_001580ec_00158108:\nadd r2, r2, #1\nlsr r1, r1, #1\n.L_001580ec_00158110:\nldr r3, [r0, #0xd4]\ncmp r3, r2\nbls .L_001580ec_00158124\ncmp r1, #0\nbne .L_001580ec_001580f4\n.L_001580ec_00158124:\nbx lr\n");
+extern "C" u32 func_001580ec(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_00158110(a0, a1, 0x0u, a3);
 }
 
 // DECOMP_FUNC(0x00158128, 60)
-extern "C" __attribute__((naked)) void func_00158128() {
-    asm volatile("mov r2, #0\nb .L_00158128_0015814c\n.L_00158128_00158130:\ntst r1, #1\nbeq .L_00158128_00158144\nadd r3, r0, r2, lsl #5\nadd r3, r3, #0x1800\nvstr s0, [r3, #0x2f4]\n.L_00158128_00158144:\nadd r2, r2, #1\nlsr r1, r1, #1\n.L_00158128_0015814c:\nldr r3, [r0, #0xd4]\ncmp r3, r2\nbls .L_00158128_00158160\ncmp r1, #0\nbne .L_00158128_00158130\n.L_00158128_00158160:\nbx lr\n");
+extern "C" u32 func_00158128(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return func_0015814c(a0, a1, 0x0u, a3);
 }
 
 // DECOMP_FUNC(0x0023d51c, 60)
@@ -61,8 +66,20 @@ extern "C" __attribute__((naked)) void func_00377310() {
 }
 
 // DECOMP_FUNC(0x003b3524, 60)
-extern "C" __attribute__((naked)) void func_003b3524() {
-    asm volatile("cmp r2, #0x14\nmvnlo r0, #0\nblo .L_003b3524_003b355c\nldr r2, [r1]\nstr r2, [r0, #0xc]\nldr r2, [r1, #4]\nstr r2, [r0, #0x10]\nldr r2, [r1, #8]\nstr r2, [r0, #0x14]\nldr r2, [r1, #0xc]\nstr r2, [r0, #0x18]\nldr r1, [r1, #0x10]\nstr r1, [r0, #0x1c]\nmov r0, #0x14\n.L_003b3524_003b355c:\nbx lr\n");
+extern "C" u32 func_003b3524(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a2 < 0x14u) ? ((~(0x0u))) : (a0);
+    if (a2 < 0x14u) return t0;
+    u32 t1 = static_cast<u32>(*reinterpret_cast<const u32*>(a1));
+    *reinterpret_cast<u32*>((t0 + 0xcu)) = static_cast<u32>(t1);
+    u32 t2 = static_cast<u32>(*reinterpret_cast<const u32*>((a1 + 0x4u)));
+    *reinterpret_cast<u32*>((t0 + 0x10u)) = static_cast<u32>(t2);
+    u32 t3 = static_cast<u32>(*reinterpret_cast<const u32*>((a1 + 0x8u)));
+    *reinterpret_cast<u32*>((t0 + 0x14u)) = static_cast<u32>(t3);
+    u32 t4 = static_cast<u32>(*reinterpret_cast<const u32*>((a1 + 0xcu)));
+    *reinterpret_cast<u32*>((t0 + 0x18u)) = static_cast<u32>(t4);
+    u32 t5 = static_cast<u32>(*reinterpret_cast<const u32*>((a1 + 0x10u)));
+    *reinterpret_cast<u32*>((t0 + 0x1cu)) = static_cast<u32>(t5);
+    return 0x14u;
 }
 
 // DECOMP_FUNC(0x0022cac4, 64)

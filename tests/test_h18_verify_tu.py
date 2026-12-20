@@ -22,6 +22,20 @@ def test_help() -> None:
         assert flag in proc.stdout
 
 
+def test_pointer_cases_are_distinct_and_mapped() -> None:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.h18_verify_tu import WORK_BASE, WORK_SIZE, build_pointer_cases
+
+    cases = build_pointer_cases(4, 18)
+    assert len(cases) == 4
+    for a0, a1, a2, a3, fb, _s0 in cases:
+        for ptr in (a0, a1, a2, a3):
+            assert WORK_BASE <= ptr < WORK_BASE + WORK_SIZE
+        assert len({a0, a1, a2, a3}) == 4
+        assert 0 <= fb <= 0xFF
+
+
 def test_verify_battle_hud_reset_batch(tmp_path: Path) -> None:
     out_dir = tmp_path / "hud_reset"
     proc = subprocess.run(

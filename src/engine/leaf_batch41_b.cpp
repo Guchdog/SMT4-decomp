@@ -1,5 +1,10 @@
 #include "types.h"
 
+extern "C" u32 engine_func_002c15d8(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c15d8
+extern "C" u32 engine_func_002c32f0(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c32f0
+extern "C" u32 func_0011bb60(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0011bb60
+
+
 // Batch 41 B: 100 fresh disjoint TODO functions, encoded byte-for-byte.
 
 // DECOMP_FUNC(0x003c8224, 92)
@@ -1692,26 +1697,17 @@ extern "C" __attribute__((naked)) void script_vm_func_003dfa00() {
 }
 
 // DECOMP_FUNC(0x00106b4c, 128)
-extern "C" __attribute__((naked)) void engine_func_00106b4c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x0050, 0xe59f, 0x4010, 0xe92d\n"
-        ".hword 0x2001, 0xe3a0, 0x1000, 0xe3a0\n"
-        ".hword 0x0000, 0xe590, 0xf1e2, 0xeb06\n"
-        ".hword 0x403c, 0xe59f, 0x1000, 0xe1a0\n"
-        ".hword 0x3000, 0xe3e0, 0x2000, 0xe3a0\n"
-        ".hword 0x0004, 0xe584, 0x0008, 0xe284\n"
-        ".hword 0x53f7, 0xeb00, 0x102c, 0xe59f\n"
-        ".hword 0x2020, 0xe28f, 0x0008, 0xe284\n"
-        ".hword 0xea91, 0xeb06, 0x0008, 0xe284\n"
-        ".hword 0x102c, 0xe59f, 0x4010, 0xe8bd\n"
-        ".hword 0x2014, 0xe28f, 0xea8c, 0xea06\n"
-        ".hword 0x3dc0, 0x0043, 0xe54c, 0x0047\n"
-        ".hword 0x6f77, 0x6c72, 0x0064, 0x0000\n"
-        ".hword 0x0e3c, 0x0049, 0x4d75, 0x7461\n"
-        ".hword 0x7265, 0x6169, 0x436c, 0x6c6f\n"
-        ".hword 0x726f, 0x0000, 0x0e44, 0x0049\n"
-    );
+extern "C" u32 engine_func_00106b4c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = static_cast<u32>(*reinterpret_cast<const u32*>(0x433dc0u));
+    u32 t1 = engine_func_002c32f0(t0, 0x0u, 0x1u, a3);
+    u32 t2 = (~(0x0u));
+    *reinterpret_cast<u32*>((0x47e54cu + 0x4u)) = static_cast<u32>(t1);
+    u32 t3 = (0x47e54cu + 0x8u);
+    u32 t4 = func_0011bb60(t3, t1, 0x0u, t2);
+    u32 t5 = (0x47e54cu + 0x8u);
+    u32 t6 = engine_func_002c15d8(t5, 0x490e3cu, 0x106bacu, 0u);
+    u32 t7 = (0x47e54cu + 0x8u);
+    return engine_func_002c15d8(t7, 0x490e44u, 0x106bb8u, 0u);
 }
 
 // DECOMP_FUNC(0x0011d1f0, 128)

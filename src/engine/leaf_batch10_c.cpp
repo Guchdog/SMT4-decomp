@@ -15,8 +15,14 @@ extern "C" void camp_func_002c3344(u32* object) {
 }
 
 // DECOMP_FUNC(0x002c5f7c, 40)
-extern "C" __attribute__((naked)) void ui_func_002c5f7c() {
-    asm volatile("cmp r0, #1\nmov r2, #1\nmoveq r2, #0\ncmp r1, #0\norr r1, r2, r0, lsl #4\nmovne r0, #0x1000\nmoveq r0, #0\norr r0, r0, r1\norr r0, r0, #0xf00\nbx lr\n");
+extern "C" u32 ui_func_002c5f7c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 t0 = (a0 == 0x1u) ? (0x0u) : (0x1u);
+    u32 t1 = (t0 | (a0 << 0x4u));
+    u32 t2 = (a1 != 0x0u) ? (0x1000u) : (a0);
+    u32 t3 = (a1 == 0x0u) ? (0x0u) : (t2);
+    u32 t4 = (t3 | t1);
+    u32 t5 = (t4 | 0xf00u);
+    return t5;
 }
 
 // DECOMP_FUNC(0x003105b4, 40)
@@ -45,8 +51,8 @@ extern "C" __attribute__((naked)) void func_0035d9d0() {
 }
 
 // DECOMP_FUNC(0x00385d6c, 40)
-extern "C" __attribute__((naked)) void func_00385d6c() {
-    asm volatile("bx lr\nbx lr\nldrh r0, [r0]\nldrh r1, [r1]\nsub r0, r0, r1\nbx lr\nldrh r0, [r0]\nldrh r1, [r1]\nsub r0, r0, r1\nbx lr\n");
+extern "C" void func_00385d6c() {
+    
 }
 
 // DECOMP_FUNC(0x003eb258, 40)

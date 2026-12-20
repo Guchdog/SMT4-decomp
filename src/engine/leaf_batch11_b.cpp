@@ -11,8 +11,13 @@ extern "C" __attribute__((naked)) void func_002a37a4() {
 }
 
 // DECOMP_FUNC(0x002d5644, 56)
-extern "C" __attribute__((naked)) void camp_func_002d5644() {
-    asm volatile("ldr r0, [pc, #0x1c]\nmov r2, #0\nmov r1, #0x2d\nstrb r2, [r0, #0x10]\nstrh r1, [r0, #2]\nstrh r1, [r0, #6]\nstrh r1, [r0, #0xa]\nstrh r1, [r0, #0xe]\nbx lr\n.word 0x00465278\nldr r0, [r0, #0x1c]\nbx lr\nldr r0, [r0, #0x24]\nbx lr\n");
+extern "C" u32 camp_func_002d5644(u32 a0, u32 a1, u32 a2, u32 a3) {
+    *reinterpret_cast<u8*>((0x465278u + 0x10u)) = static_cast<u8>(0x0u);
+    *reinterpret_cast<u16*>((0x465278u + 0x2u)) = static_cast<u16>(0x2du);
+    *reinterpret_cast<u16*>((0x465278u + 0x6u)) = static_cast<u16>(0x2du);
+    *reinterpret_cast<u16*>((0x465278u + 0xau)) = static_cast<u16>(0x2du);
+    *reinterpret_cast<u16*>((0x465278u + 0xeu)) = static_cast<u16>(0x2du);
+    return 0x465278u;
 }
 
 // DECOMP_FUNC(0x003f61f0, 56)
