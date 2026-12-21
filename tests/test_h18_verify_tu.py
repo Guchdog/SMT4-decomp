@@ -36,6 +36,18 @@ def test_pointer_cases_are_distinct_and_mapped() -> None:
         assert 0 <= fb <= 0xFF
 
 
+def test_states_equal_checks_sp_frame_token_and_rejects_real_diff() -> None:
+    if str(ROOT) not in sys.path:
+        sys.path.insert(0, str(ROOT))
+    from tools.h18_verify_tu import states_equal
+
+    a = {"byte_map": [], "calls": [("foo", "<sp_frame>")], "ret": 0, "s0": 0}
+    b = {"byte_map": [], "calls": [("foo", "<sp_frame>")], "ret": 0, "s0": 0}
+    c = {"byte_map": [], "calls": [("foo", 0x20050000)], "ret": 0, "s0": 0}
+    assert states_equal(a, b, "int") is True
+    assert states_equal(a, c, "int") is False
+
+
 def test_verify_battle_hud_reset_batch(tmp_path: Path) -> None:
     out_dir = tmp_path / "hud_reset"
     proc = subprocess.run(

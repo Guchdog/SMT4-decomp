@@ -427,7 +427,12 @@ class GenericVerifierVM:
                 return
             name = self.stub_map.get(addr)
             if name is not None:
-                self.calls.append((name, u.reg_read(A.UC_ARM_REG_R0)))
+                r0 = u.reg_read(A.UC_ARM_REG_R0)
+                # Normalize local stack-frame pointer args to a symbolic token so C prologue
+                # offset differences (e.g. `sp_buf[N]` vs original `SP_INIT - k`) don't cause
+                # false diffs while every non-stack pointer arg is still compared verbatim.
+                arg0: int | str = "<sp_frame>" if (SP_INIT - 0x4000 <= r0 <= SP_INIT) else r0
+                self.calls.append((name, arg0))
                 u.reg_write(A.UC_ARM_REG_R0, WORK_BASE + 0x70000)
 
         def on_unmapped(
@@ -471,6 +476,9 @@ class GenericVerifierVM:
             if ga + 4 <= self.code_end:
                 ptr_val = WORK_BASE + 0x1000 + (i % 64) * 0x1000
                 uc.mem_write(ga, struct.pack("<I", ptr_val))
+        # Zero the local stack window identically for both original & candidate so
+        # uninitialized out-params inside `sp_buf[N]` match deterministically.
+        uc.mem_write(SP_INIT - 0x4000, b"\x00" * 0x4000)
         # Re-seed any fault-mapped pages identically for both original & candidate runs.
         for page in self.fault_pages:
             seed = ((page >> 12) * 131 + fill_byte) & 0xFF
@@ -498,7 +506,7 @@ class GenericVerifierVM:
 
         self.active = True
         try:
-            uc.emu_start(entry, RETURN_ADDR, count=10000)
+            uc.emu_start(entry, RETURN_ADDR, timeout=200_000, count=10_000)
         finally:
             self.active = False
 

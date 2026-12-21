@@ -123,3 +123,21 @@ def test_lift_vldmia_vstmia_vcvt() -> None:
     assert "s[0] = _cfg_rd32(_b + 0u);" in res["c_code"]
     assert "static_cast<float>(static_cast<s32>(s[0]))" in res["c_code"]
     assert "_cfg_wr32(_b + 0u, s[2]);" in res["c_code"]
+
+
+def test_lift_vmla_vmls_and_conditional_vfp() -> None:
+    # vmla.f32 s0, s1, s2; vmls.f32 s0, s1, s2; vmovgt.f32 s0, s1; vmov.f64 d0, d1; bx lr
+    words = [
+        0xEE000A81,  # vmla.f32 s0, s1, s2
+        0xEE000AC1,  # vmls.f32 s0, s1, s2
+        0xCEB00A60,  # vmovgt.f32 s0, s1
+        0xEEB00B41,  # vmov.f64 d0, d1
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert res["uses_vfp"] is True
+    assert "+ (_cfg_f32(s[1]) * _cfg_f32(s[2]))" in res["c_code"]
+    assert "- (_cfg_f32(s[1]) * _cfg_f32(s[2]))" in res["c_code"]
+    assert "if (!Z && (N == V)) { s[0] = s[1]; }" in res["c_code"]
+    assert "s[0] = s[2]; s[1] = s[3];" in res["c_code"]

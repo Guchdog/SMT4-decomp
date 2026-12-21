@@ -77,6 +77,10 @@ static inline u32 _cfg_rd32(u32 a) { return *reinterpret_cast<volatile const u32
 static inline void _cfg_wr8(u32 a, u32 v) { *reinterpret_cast<volatile u8*>(a) = static_cast<u8>(v); }
 static inline void _cfg_wr16(u32 a, u32 v) { *reinterpret_cast<volatile u16*>(a) = static_cast<u16>(v); }
 static inline void _cfg_wr32(u32 a, u32 v) { *reinterpret_cast<volatile u32*>(a) = v; }
+static inline void _cfg_zero_sp(u8* p, u32 n) {
+    volatile u32* w = reinterpret_cast<volatile u32*>(p);
+    for (u32 i = 0; i < (n >> 2); ++i) w[i] = 0u;
+}
 static inline u32 _cfg_ror32(u32 v, u32 s) { s &= 31u; return s ? ((v >> s) | (v << (32u - s))) : v; }
 static inline u32 _cfg_asr32(u32 v, u32 s) { return static_cast<u32>(static_cast<s32>(v) >> (s & 31u)); }
 static inline u32 _cfg_add_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
@@ -167,9 +171,10 @@ def _dreg_idx(name: str) -> int | None:
 
 def _base_mnem(mnem: str, cc: int) -> str:
     if cc in _CC_EXPR:
+        head, dot, tail = mnem.partition(".")
         for suf in _CC_SUFFIXES:
-            if mnem.endswith(suf) and len(mnem) > len(suf):
-                return mnem[: -len(suf)]
+            if head.endswith(suf) and len(head) > len(suf):
+                return head[: -len(suf)] + dot + tail
     return mnem
 
 
@@ -285,7 +290,7 @@ def lift_function_cfg(
     md: Cs,
     func_names: dict[int, str],
     *,
-    max_size: int = 1024,
+    max_size: int = 2048,
     fn_name_override: str | None = None,
     emit_marker: bool = True,
 ) -> tuple[dict[str, Any] | None, str]:
@@ -373,22 +378,34 @@ def lift_function_cfg(
                 stmts.append(f"goto L_{tgt:08x};")
             else:
                 cname = func_names.get(tgt, f"func_{tgt:08x}")
-                if cname != fn_name:
-                    extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
-                stmts.append(f"return {cname}(r0, r1, r2, r3);")
+                call_alias = f"__h18_call_{tgt:08x}"
+                extern_decls[call_alias] = (
+                    f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{tgt:08x}'
+                )
+                stmts.append(f"return {call_alias}(r0, r1, r2, r3);")
         elif base_op == "bl" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
             tgt = ops[0].imm & 0xFFFFFFFF
             cname = func_names.get(tgt, f"func_{tgt:08x}")
-            if cname != fn_name:
-                extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
-            stmts.append(f"r0 = {cname}(r0, r1, r2, r3);")
+            if tgt == addr:
+                stmts.append(f"r0 = __h18_lift_{addr:08x}(r0, r1, r2, r3);")
+            else:
+                call_alias = f"__h18_call_{tgt:08x}"
+                extern_decls[call_alias] = (
+                    f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{tgt:08x}'
+                )
+                stmts.append(f"r0 = {call_alias}(r0, r1, r2, r3);")
         elif base_op == "blx" and len(ops) == 1:
             if ops[0].type == ARM_OP_IMM:
                 tgt = ops[0].imm & 0xFFFFFFFF
                 cname = func_names.get(tgt, f"func_{tgt:08x}")
-                if cname != fn_name:
-                    extern_decls[cname] = f'extern "C" u32 {cname}(u32 a0, u32 a1, u32 a2, u32 a3); // 0x{tgt:08x}'
-                stmts.append(f"r0 = {cname}(r0, r1, r2, r3);")
+                if tgt == addr:
+                    stmts.append(f"r0 = __h18_lift_{addr:08x}(r0, r1, r2, r3);")
+                else:
+                    call_alias = f"__h18_call_{tgt:08x}"
+                    extern_decls[call_alias] = (
+                        f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{tgt:08x}'
+                    )
+                    stmts.append(f"r0 = {call_alias}(r0, r1, r2, r3);")
             elif ops[0].type == ARM_OP_REG:
                 rn = _reg_name(ins, ops[0].reg)
                 if rn not in _GPR_NAMES:
@@ -544,6 +561,13 @@ def lift_function_cfg(
             if base_op in ("smlal", "umlal"):
                 prod = f"((static_cast<u64>({hi}) << 32) | static_cast<u64>({lo})) + {prod}"
             stmts.append(f"{{ u64 _p = {prod}; {lo} = static_cast<u32>(_p); {hi} = static_cast<u32>(_p >> 32); }}")
+        elif base_op in ("smulbb", "smulbt", "smultb", "smultt") and len(ops) == 3:
+            dst, rn, rm = (_reg_name(ins, ops[i].reg) for i in range(3))
+            if any(r not in _GPR_NAMES for r in (dst, rn, rm)):
+                return None, f"unsupported_smul:{mnem}"
+            a_half = f"static_cast<s32>(static_cast<s16>({rn} >> 16))" if base_op[4] == "t" else f"static_cast<s32>(static_cast<s16>({rn}))"
+            b_half = f"static_cast<s32>(static_cast<s16>({rm} >> 16))" if base_op[5] == "t" else f"static_cast<s32>(static_cast<s16>({rm}))"
+            stmts.append(f"{dst} = static_cast<u32>(({a_half}) * ({b_half}));")
 
         # --- Bitfield ops ---
         elif base_op in ("ubfx", "sbfx", "bfi") and len(ops) == 4:
@@ -728,20 +752,30 @@ def lift_function_cfg(
                 stmts.append(f"_cfg_wr32({a_expr}, s[{si}]);")
             else:
                 stmts.append(f"{{ u32 _a = {a_expr}; _cfg_wr32(_a, s[{di*2}]); _cfg_wr32(_a + 4u, s[{di*2+1}]); }}")
-        elif base_op in ("vmov", "vmov.f32") and len(ops) == 2:
+        elif base_op in ("vmov", "vmov.f32", "vmov.f64") and len(ops) == 2:
             uses_vfp = True
             d0 = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             if ops[1].type == ARM_OP_FP:
-                bits = struct.unpack("<I", struct.pack("<f", ops[1].fp))[0]
                 si = _sreg_idx(d0)
-                if si is None:
+                di = _dreg_idx(d0)
+                if si is not None:
+                    bits = struct.unpack("<I", struct.pack("<f", ops[1].fp))[0]
+                    stmts.append(f"s[{si}] = 0x{bits:x}u;")
+                elif di is not None:
+                    bits = struct.unpack("<Q", struct.pack("<d", ops[1].fp))[0]
+                    stmts.append(
+                        f"s[{di*2}] = 0x{bits & 0xFFFFFFFF:x}u; s[{di*2+1}] = 0x{(bits >> 32) & 0xFFFFFFFF:x}u;"
+                    )
+                else:
                     return None, f"unsupported_vmov_fp:{ins.op_str}"
-                stmts.append(f"s[{si}] = 0x{bits:x}u;")
             elif ops[1].type == ARM_OP_REG:
                 d1 = _reg_name(ins, ops[1].reg)
                 si0, si1 = _sreg_idx(d0), _sreg_idx(d1)
+                di0, di1 = _dreg_idx(d0), _dreg_idx(d1)
                 if si0 is not None and si1 is not None:
                     stmts.append(f"s[{si0}] = s[{si1}];")
+                elif di0 is not None and di1 is not None:
+                    stmts.append(f"s[{di0*2}] = s[{di1*2}]; s[{di0*2+1}] = s[{di1*2+1}];")
                 elif si0 is not None and d1 in _GPR_NAMES:
                     stmts.append(f"s[{si0}] = {d1};")
                 elif d0 in _GPR_NAMES and si1 is not None:
@@ -750,6 +784,17 @@ def lift_function_cfg(
                     return None, f"unsupported_vmov:{ins.op_str}"
             else:
                 return None, f"unsupported_vmov:{ins.op_str}"
+        elif base_op == "vmov" and len(ops) == 3:
+            uses_vfp = True
+            names3 = [_reg_name(ins, o.reg) if o.type == ARM_OP_REG else "" for o in ops]
+            di0 = _dreg_idx(names3[0])
+            di2 = _dreg_idx(names3[2])
+            if di0 is not None and names3[1] in _GPR_NAMES and names3[2] in _GPR_NAMES:
+                stmts.append(f"s[{di0*2}] = {names3[1]}; s[{di0*2+1}] = {names3[2]};")
+            elif di2 is not None and names3[0] in _GPR_NAMES and names3[1] in _GPR_NAMES:
+                stmts.append(f"{names3[0]} = s[{di2*2}]; {names3[1]} = s[{di2*2+1}];")
+            else:
+                return None, f"unsupported_vmov3:{ins.op_str}"
         elif base_op in ("vadd.f32", "vsub.f32", "vmul.f32", "vdiv.f32") and len(ops) == 3:
             uses_vfp = True
             d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
@@ -757,12 +802,30 @@ def lift_function_cfg(
                 return None, f"unsupported_vfp_bin:{mnem}"
             op_ch = {"vadd.f32": "+", "vsub.f32": "-", "vmul.f32": "*", "vdiv.f32": "/"}[base_op]
             stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d1}]) {op_ch} _cfg_f32(s[{d2}]));")
-        elif base_op in ("vneg.f32", "vabs.f32") and len(ops) == 2:
+        elif base_op in ("vmla.f32", "vmls.f32", "vnmla.f32", "vnmls.f32") and len(ops) == 3:
+            uses_vfp = True
+            d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
+            if d0 is None or d1 is None or d2 is None:
+                return None, f"unsupported_vfp_mac:{mnem}"
+            if base_op == "vmla.f32":
+                stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d0}]) + (_cfg_f32(s[{d1}]) * _cfg_f32(s[{d2}])));")
+            elif base_op == "vmls.f32":
+                stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d0}]) - (_cfg_f32(s[{d1}]) * _cfg_f32(s[{d2}])));")
+            elif base_op == "vnmla.f32":
+                stmts.append(f"s[{d0}] = _cfg_u32((-_cfg_f32(s[{d0}])) - (_cfg_f32(s[{d1}]) * _cfg_f32(s[{d2}])));")
+            else:
+                stmts.append(f"s[{d0}] = _cfg_u32((-_cfg_f32(s[{d0}])) + (_cfg_f32(s[{d1}]) * _cfg_f32(s[{d2}])));")
+        elif base_op in ("vneg.f32", "vabs.f32", "vsqrt.f32") and len(ops) == 2:
             uses_vfp = True
             d0, d1 = _sreg_idx(ins.reg_name(ops[0].reg)), _sreg_idx(ins.reg_name(ops[1].reg))
             if d0 is None or d1 is None:
                 return None, f"unsupported_vfp_un:{mnem}"
-            expr = f"(-_cfg_f32(s[{d1}]))" if base_op == "vneg.f32" else f"__builtin_fabsf(_cfg_f32(s[{d1}]))"
+            if base_op == "vneg.f32":
+                expr = f"(-_cfg_f32(s[{d1}]))"
+            elif base_op == "vabs.f32":
+                expr = f"__builtin_fabsf(_cfg_f32(s[{d1}]))"
+            else:
+                expr = f"__builtin_sqrtf(_cfg_f32(s[{d1}]))"
             stmts.append(f"s[{d0}] = _cfg_u32({expr});")
         elif base_op in ("vcmp.f32", "vcmpe.f32") and len(ops) == 2:
             uses_vfp = True
@@ -902,16 +965,21 @@ def lift_function_cfg(
             for st in stmts:
                 body_lines.append(f"    {st}")
 
-    # Emit clean self-contained function.
+    # Emit clean self-contained function using __asm__ alias so existing header/caller
+    # declarations never collide while the ELF symbol remains identical.
+    lift_alias = f"__h18_lift_{addr:08x}"
     header = (
         [f"// DECOMP_FUNC(0x{addr:08x}, {size})"] if emit_marker else []
     ) + [
-        f'extern "C" u32 {fn_name}(u32 a0, u32 a1, u32 a2, u32 a3) {{',
+        f'extern "C" u32 {lift_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{fn_name}");',
+        f'extern "C" u32 {lift_alias}(u32 a0, u32 a1, u32 a2, u32 a3) {{',
         "    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;",
         "    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;",
     ]
     if uses_sp:
+        sp_frame_bytes = (sp_frame_bytes + 7) & ~7
         header.append(f"    alignas(8) u8 sp_buf[{sp_frame_bytes}];")
+        header.append(f"    _cfg_zero_sp(sp_buf, {sp_frame_bytes}u);")
         header.append(f"    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + {sp_frame_bytes}));")
     if uses_flags:
         header.append("    bool N = false, Z = false, C = false, V = false;")
@@ -941,7 +1009,7 @@ def scan_file(
     image: bytes,
     func_names: dict[int, str],
     *,
-    max_size: int = 1024,
+    max_size: int = 2048,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
     from tools.h18_autolift_trivial import find_naked_blocks
@@ -971,7 +1039,7 @@ def scan_all(
     func_names: dict[int, str],
     func_sizes: dict[int, int],
     *,
-    max_size: int = 1024,
+    max_size: int = 2048,
 ) -> dict[str, Any]:
     md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
     md.detail = True
@@ -1023,14 +1091,14 @@ def scan_all(
         "liftable_pct_bytes": round(100.0 * lifted_bytes / max(1, total_bytes), 2),
         "max_size": max_size,
         "top_skip_reasons": [{"reason": k, "count": v} for k, v in skip_reasons.most_common(25)],
-        "top_files": top_files[:25],
+        "top_files": top_files[:60],
     }
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-all", action="store_true")
-    parser.add_argument("--max-size", type=int, default=1024)
+    parser.add_argument("--max-size", type=int, default=2048)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     args = parser.parse_args()

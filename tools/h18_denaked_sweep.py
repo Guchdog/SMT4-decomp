@@ -102,31 +102,12 @@ def render_lifted_subset_with_spans(
             if ms:
                 decls_by_sym.setdefault(ms.group(1), d)
 
-    # Strip pre-existing colliding forward decls for newly lifted self-symbols.
-    # Use [ \t]* (not \s*) before optional trailing comment so we never eat the next line!
-    lifted_names = {m["name"] for m in subset}
-    for sym in sorted(lifted_names):
-        pat_ext = re.compile(
-            rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
-            re.MULTILINE,
-        )
-        new_text = pat_ext.sub("", new_text)
-        pat_bare = re.compile(
-            rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
-            re.MULTILINE,
-        )
-        new_text = pat_bare.sub("", new_text)
-
-    emit_decls: list[str] = []
-    if decls_by_sym:
-        local_defs = set(
-            re.findall(
-                r'^(?:extern\s+"C"\s+)?(?:__attribute__\(\(naked\)\)\s+)?(?:u32|s32|void|f32|bool|u16|u8|s16|s8)\s+(\w+)\s*\([^)]*\)\s*\{',
-                new_text,
-                re.MULTILINE,
-            )
-        )
-        for sym in sorted(decls_by_sym):
+    # Strip pre-existing colliding forward decls for newly lifted self-symbols
+    # ONLY for trivial lifter (cfg lifter uses __h18_lift_/__h18_call_ __asm__ aliases
+    # that never collide with existing header or caller declarations).
+    if not helpers_block:
+        lifted_names = {m["name"] for m in subset}
+        for sym in sorted(lifted_names):
             pat_ext = re.compile(
                 rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
                 re.MULTILINE,
@@ -137,6 +118,30 @@ def render_lifted_subset_with_spans(
                 re.MULTILINE,
             )
             new_text = pat_bare.sub("", new_text)
+    else:
+        lifted_names = set()
+
+    emit_decls: list[str] = []
+    if decls_by_sym:
+        local_defs = set(
+            re.findall(
+                r'^(?:extern\s+"C"\s+)?(?:__attribute__\(\(naked\)\)\s+)?(?:u32|s32|void|f32|bool|u16|u8|s16|s8)\s+(\w+)\s*\([^)]*\)\s*\{',
+                new_text,
+                re.MULTILINE,
+            )
+        )
+        if not helpers_block:
+            for sym in sorted(decls_by_sym):
+                pat_ext = re.compile(
+                    rf'^[ \t]*extern\s+"C"\s+[^;{{}}\n]+\b{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                    re.MULTILINE,
+                )
+                new_text = pat_ext.sub("", new_text)
+                pat_bare = re.compile(
+                    rf'^[ \t]*(?:void|u32|s32|f32|bool|u16|u8|s16|s8)\s+{re.escape(sym)}\s*\([^;\n]*\);[ \t]*(?://[^\n]*)?\r?\n?',
+                    re.MULTILINE,
+                )
+                new_text = pat_bare.sub("", new_text)
         emit_decls = [decls_by_sym[k] for k in sorted(decls_by_sym) if k not in local_defs or k in lifted_names]
         if emit_decls:
             decl_block = "\n".join(emit_decls) + "\n\n"
