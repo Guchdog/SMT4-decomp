@@ -720,8 +720,22 @@ extern "C" u32 __h18_lift_0023aff0(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00245e2c, 76)
-extern "C" __attribute__((naked)) void script_vm_func_00245e2c() {
-    asm volatile("mov r1, r0\ncmp r1, #0xc\nmov r0, #0\nldrlo pc, [pc, r1, lsl #2]\nbx lr\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e3c\n.word 0x00245e70\n.word 0x00245e70\n.word 0x00245e70\n.word 0x00245e70\n.word 0x00245e70\nmvn r0, #2\nbx lr\n");
+extern "C" u32 __h18_lift_00245e2c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00245e2c");
+extern "C" u32 __h18_lift_00245e2c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = r0;
+    (void)_cfg_sub_f(r1, 0xcu, N, Z, C, V);
+    r0 = 0x0u;
+    if (!C) { switch (r1) { case 0u: goto L_00245e3c; case 1u: goto L_00245e3c; case 2u: goto L_00245e3c; case 3u: goto L_00245e3c; case 4u: goto L_00245e3c; case 5u: goto L_00245e3c; case 6u: goto L_00245e3c; case 7u: goto L_00245e70; case 8u: goto L_00245e70; case 9u: goto L_00245e70; case 10u: goto L_00245e70; case 11u: goto L_00245e70; default: break; } }
+L_00245e3c:;
+    return r0;
+L_00245e70:;
+    r0 = (~(0x2u));
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00286700, 76)

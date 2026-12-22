@@ -496,8 +496,30 @@ extern "C" uint8_t* battle_func_002af854(uint8_t* object, uint32_t index, uint32
 }
 
 // DECOMP_FUNC(0x0035b324, 64)
-extern "C" __attribute__((naked)) void func_0035b324() {
-    asm volatile("ldr r3, [r0, #0x18]\nldr r2, [r1]\ncmp r3, #0\nmovgt r1, #5\nstrbgt r1, [r2, #8]\nbgt 1f\nmov ip, #0\nstrb ip, [r2, #8]\nldr r1, [r1]\nmov r3, #0x2d\nstrh r3, [r1, #0xa]\n1:\nldr r1, [r0, #0x10]\nadd r1, r1, #1\nstr r1, [r0, #0x10]\nmov r0, #0\nbx lr\n");
+extern "C" u32 __h18_lift_0035b324(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0035b324");
+extern "C" u32 __h18_lift_0035b324(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r3 = _cfg_rd32((r0 + 0x18u));
+    r2 = _cfg_rd32(r1);
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (!Z && (N == V)) { r1 = 0x5u; }
+    if (!Z && (N == V)) { _cfg_wr8((r2 + 0x8u), r1); }
+    if (!Z && (N == V)) { goto L_0035b350; }
+    r12 = 0x0u;
+    _cfg_wr8((r2 + 0x8u), r12);
+    r1 = _cfg_rd32(r1);
+    r3 = 0x2du;
+    _cfg_wr16((r1 + 0xau), r3);
+L_0035b350:;
+    r1 = _cfg_rd32((r0 + 0x10u));
+    r1 = (r1) + (0x1u);
+    _cfg_wr32((r0 + 0x10u), r1);
+    r0 = 0x0u;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00376678, 64)
