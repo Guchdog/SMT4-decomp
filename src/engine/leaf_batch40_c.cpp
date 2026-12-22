@@ -1,5 +1,109 @@
 #include "types.h"
 
+#ifndef H18_CFG_HELPERS_H
+#define H18_CFG_HELPERS_H
+#include <cstdint>
+static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); return f; }
+static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
+static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
+static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
+static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
+static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
+static inline u32 _cfg_rd16s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s16*>(a))); }
+static inline u32 _cfg_rd32(u32 a) { return *reinterpret_cast<volatile const u32*>(a); }
+static inline void _cfg_wr8(u32 a, u32 v) { *reinterpret_cast<volatile u8*>(a) = static_cast<u8>(v); }
+static inline void _cfg_wr16(u32 a, u32 v) { *reinterpret_cast<volatile u16*>(a) = static_cast<u16>(v); }
+static inline void _cfg_wr32(u32 a, u32 v) { *reinterpret_cast<volatile u32*>(a) = v; }
+static inline void _cfg_zero_sp(u8* p, u32 n) {
+    volatile u32* w = reinterpret_cast<volatile u32*>(p);
+    for (u32 i = 0; i < (n >> 2); ++i) w[i] = 0u;
+}
+static inline u32 _cfg_ror32(u32 v, u32 s) { s &= 31u; return s ? ((v >> s) | (v << (32u - s))) : v; }
+static inline u32 _cfg_asr32(u32 v, u32 s) { return static_cast<u32>(static_cast<s32>(v) >> (s & 31u)); }
+static inline u32 _cfg_add_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u64 wide = static_cast<u64>(a) + static_cast<u64>(b);
+    u32 r = static_cast<u32>(wide);
+    N = (r >> 31) != 0; Z = (r == 0); C = (wide >> 32) != 0;
+    V = (((~(a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline u32 _cfg_sub_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u32 r = a - b;
+    N = (r >> 31) != 0; Z = (r == 0); C = (a >= b);
+    V = ((((a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline void _cfg_logic_f(u32 r, bool& N, bool& Z) { N = (r >> 31) != 0; Z = (r == 0); }
+static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(v)) : 32u; }
+static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
+static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
+static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
+    float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
+    if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
+    else if (a == b) { N = false; Z = true; C = true; V = false; }
+    else if (a < b) { N = true; Z = false; C = false; V = false; }
+    else { N = false; Z = false; C = true; V = false; }
+}
+#endif
+
+
+extern "C" u32 __h18_call_0011b590(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0011b590"); // 0x0011b590
+extern "C" u32 __h18_call_0011b6a8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_0011b6a8"); // 0x0011b6a8
+extern "C" u32 __h18_call_0011d020(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0011d020"); // 0x0011d020
+extern "C" u32 __h18_call_00123674(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_00123674"); // 0x00123674
+extern "C" u32 __h18_call_002358dc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002358dc"); // 0x002358dc
+extern "C" u32 __h18_call_002572dc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002572dc"); // 0x002572dc
+extern "C" u32 __h18_call_0025733c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_0025733c"); // 0x0025733c
+extern "C" u32 __h18_call_00257390(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00257390"); // 0x00257390
+extern "C" u32 __h18_call_0025a318(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_0025a318"); // 0x0025a318
+extern "C" u32 __h18_call_00262b60(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00262b60"); // 0x00262b60
+extern "C" u32 __h18_call_00267fb0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00267fb0"); // 0x00267fb0
+extern "C" u32 __h18_call_0026959c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0026959c"); // 0x0026959c
+extern "C" u32 __h18_call_00276170(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00276170"); // 0x00276170
+extern "C" u32 __h18_call_00289ae8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00289ae8"); // 0x00289ae8
+extern "C" u32 __h18_call_00295e48(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00295e48"); // 0x00295e48
+extern "C" u32 __h18_call_002a5058(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002a5058"); // 0x002a5058
+extern "C" u32 __h18_call_002a7604(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002a7604"); // 0x002a7604
+extern "C" u32 __h18_call_002a7aa0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002a7aa0"); // 0x002a7aa0
+extern "C" u32 __h18_call_002abdb0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002abdb0"); // 0x002abdb0
+extern "C" u32 __h18_call_002b2520(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002b2520"); // 0x002b2520
+extern "C" u32 __h18_call_002b5124(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002b5124"); // 0x002b5124
+extern "C" u32 __h18_call_002b5148(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002b5148"); // 0x002b5148
+extern "C" u32 __h18_call_002b6e44(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002b6e44"); // 0x002b6e44
+extern "C" u32 __h18_call_002bb218(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002bb218"); // 0x002bb218
+extern "C" u32 __h18_call_002bf2b4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_002bf2b4"); // 0x002bf2b4
+extern "C" u32 __h18_call_002bf2cc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002bf2cc"); // 0x002bf2cc
+extern "C" u32 __h18_call_002c00b4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_002c00b4"); // 0x002c00b4
+extern "C" u32 __h18_call_002c0a6c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c0a6c"); // 0x002c0a6c
+extern "C" u32 __h18_call_002c0ac8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c0ac8"); // 0x002c0ac8
+extern "C" u32 __h18_call_002c0ba8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002c0ba8"); // 0x002c0ba8
+extern "C" u32 __h18_call_002c3628(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c3628"); // 0x002c3628
+extern "C" u32 __h18_call_002c36fc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c36fc"); // 0x002c36fc
+extern "C" u32 __h18_call_002c3a24(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c3a24"); // 0x002c3a24
+extern "C" u32 __h18_call_002c3aa8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c3aa8"); // 0x002c3aa8
+extern "C" u32 __h18_call_002c3b00(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c3b00"); // 0x002c3b00
+extern "C" u32 __h18_call_002c4320(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c4320"); // 0x002c4320
+extern "C" u32 __h18_call_002c4360(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4360"); // 0x002c4360
+extern "C" u32 __h18_call_002c45b8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_002c45b8"); // 0x002c45b8
+extern "C" u32 __h18_call_002c58cc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002c58cc"); // 0x002c58cc
+extern "C" u32 __h18_call_002c5918(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c5918"); // 0x002c5918
+extern "C" u32 __h18_call_002c5948(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c5948"); // 0x002c5948
+extern "C" u32 __h18_call_002c6190(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c6190"); // 0x002c6190
+extern "C" u32 __h18_call_002c61b8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c61b8"); // 0x002c61b8
+extern "C" u32 __h18_call_002c61e8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c61e8"); // 0x002c61e8
+extern "C" u32 __h18_call_002c621c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c621c"); // 0x002c621c
+extern "C" u32 __h18_call_002c6240(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c6240"); // 0x002c6240
+extern "C" u32 __h18_call_002c6264(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c6264"); // 0x002c6264
+extern "C" u32 __h18_call_002c68bc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002c68bc"); // 0x002c68bc
+extern "C" u32 __h18_call_002c7420(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c7420"); // 0x002c7420
+extern "C" u32 __h18_call_002d5558(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002d5558"); // 0x002d5558
+extern "C" u32 __h18_call_00380bb0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00380bb0"); // 0x00380bb0
+extern "C" u32 __h18_call_00381324(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00381324"); // 0x00381324
+extern "C" u32 __h18_call_00381464(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00381464"); // 0x00381464
+
+
 extern "C" u32 battle_func_002af854(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002af854
 extern "C" u32 camp_func_002bf030(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002bf030
 extern "C" u32 camp_func_0033504c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x0033504c
@@ -98,29 +202,55 @@ extern "C" u32 script_vm_func_00309e64(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x003408ec, 44)
-extern "C" __attribute__((naked)) void func_003408ec() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x1018, 0xe59f, 0x3008, 0xe3a0\n"
-        ".hword 0x2004, 0xe3a0, 0x0020, 0xe280\n"
-        ".hword 0x17ec, 0xfafe, 0x0004, 0xe1a0\n"
-        ".hword 0x4010, 0xe8bd, 0x00a6, 0xea01\n"
-        ".hword 0x6b84, 0x0037\n"
-    );
+extern "C" u32 __h18_lift_003408ec(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_003408ec");
+extern "C" u32 __h18_lift_003408ec(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r1 = 0x376b84u;
+    r3 = 0x8u;
+    r2 = 0x4u;
+    r0 = (r0) + (0x20u);
+    r0 = __h18_call_002c68bc(r0, r1, r2, r3);
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_00380bb0(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00347554, 44)
-extern "C" __attribute__((naked)) void func_00347554() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x3004, 0xe3a0, 0x1014, 0xe59f\n"
-        ".hword 0x2003, 0xe1a0, 0x0020, 0xe280\n"
-        ".hword 0xfcd2, 0xfafd, 0x0004, 0xe1a0\n"
-        ".hword 0x4010, 0xe8bd, 0xe58c, 0xea00\n"
-        ".hword 0x6b84, 0x0037\n"
-    );
+extern "C" u32 __h18_lift_00347554(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00347554");
+extern "C" u32 __h18_lift_00347554(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r3 = 0x4u;
+    r1 = 0x376b84u;
+    r2 = r3;
+    r0 = (r0) + (0x20u);
+    r0 = __h18_call_002c68bc(r0, r1, r2, r3);
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_00380bb0(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002c39f4, 48)
@@ -137,29 +267,47 @@ extern "C" __attribute__((naked)) void engine_func_002c39f4() {
 }
 
 // DECOMP_FUNC(0x002c5918, 48)
-extern "C" __attribute__((naked)) void camp_func_002c5918() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x1024, 0xe59f, 0x2014, 0xe591\n"
-        ".hword 0x0000, 0xe1d2, 0x0014, 0xe581\n"
-        ".hword 0x0002, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0x0001, 0xe5c1, 0xfa79, 0xeaff\n"
-        ".hword 0x0001, 0xe3a0, 0x0001, 0xe5c1\n"
-        ".hword 0xfa76, 0xeaff, 0xe2a8, 0x0043\n"
-    );
+extern "C" u32 __h18_lift_002c5918(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c5918");
+extern "C" u32 __h18_lift_002c5918(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = 0x43e2a8u;
+    r2 = _cfg_rd32((r1 + 0x14u));
+    r0 = (r2) & ~(r0); _cfg_logic_f(r0, N, Z);
+    _cfg_wr32((r1 + 0x14u), r0);
+    if (Z) { goto L_002c5938; }
+    r0 = 0x0u;
+    _cfg_wr8((r1 + 0x1u), r0);
+    return __h18_call_002c4320(r0, r1, r2, r3);
+L_002c5938:;
+    r0 = 0x1u;
+    _cfg_wr8((r1 + 0x1u), r0);
+    return __h18_call_002c4320(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002c5948, 48)
-extern "C" __attribute__((naked)) void ui_func_002c5948() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x1024, 0xe59f, 0x2010, 0xe591\n"
-        ".hword 0x0000, 0xe1d2, 0x0010, 0xe581\n"
-        ".hword 0x0002, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0x0000, 0xe5c1, 0xf764, 0xeaff\n"
-        ".hword 0x0001, 0xe3a0, 0x0000, 0xe5c1\n"
-        ".hword 0xf761, 0xeaff, 0xe2a8, 0x0043\n"
-    );
+extern "C" u32 __h18_lift_002c5948(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c5948");
+extern "C" u32 __h18_lift_002c5948(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = 0x43e2a8u;
+    r2 = _cfg_rd32((r1 + 0x10u));
+    r0 = (r2) & ~(r0); _cfg_logic_f(r0, N, Z);
+    _cfg_wr32((r1 + 0x10u), r0);
+    if (Z) { goto L_002c5968; }
+    r0 = 0x0u;
+    _cfg_wr8(r1, r0);
+    return __h18_call_002c36fc(r0, r1, r2, r3);
+L_002c5968:;
+    r0 = 0x1u;
+    _cfg_wr8(r1, r0);
+    return __h18_call_002c36fc(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002c5a6c, 48)
@@ -175,16 +323,25 @@ extern "C" u32 script_vm_func_002c5a6c(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002c6c10, 48)
-extern "C" __attribute__((naked)) void ui_func_002c6c10() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x2000, 0xe3b0, 0x3120, 0xe071\n"
-        ".hword 0xfd91, 0x3aff, 0x32a0, 0xe071\n"
-        ".hword 0xfd86, 0x3aff, 0x3420, 0xe071\n"
-        ".hword 0xfd7b, 0x3aff, 0x3620, 0xe071\n"
-        ".hword 0xfd6c, 0x3aff, 0x3820, 0xe071\n"
-        ".hword 0xfd5e, 0x3aff, 0xfd53, 0xeaff\n"
-    );
+extern "C" u32 __h18_lift_002c6c10(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c6c10");
+extern "C" u32 __h18_lift_002c6c10(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r2 = 0x0u; _cfg_logic_f(r2, N, Z);
+    r3 = _cfg_sub_f((r0 >> 2u), r1, N, Z, C, V);
+    if (!C) { return __h18_call_002c6264(r0, r1, r2, r3); }
+    r3 = _cfg_sub_f((r0 >> 5u), r1, N, Z, C, V);
+    if (!C) { return __h18_call_002c6240(r0, r1, r2, r3); }
+    r3 = _cfg_sub_f((r0 >> 8u), r1, N, Z, C, V);
+    if (!C) { return __h18_call_002c621c(r0, r1, r2, r3); }
+    r3 = _cfg_sub_f((r0 >> 12u), r1, N, Z, C, V);
+    if (!C) { return __h18_call_002c61e8(r0, r1, r2, r3); }
+    r3 = _cfg_sub_f((r0 >> 16u), r1, N, Z, C, V);
+    if (!C) { return __h18_call_002c61b8(r0, r1, r2, r3); }
+    return __h18_call_002c6190(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002db938, 48)
@@ -251,16 +408,31 @@ extern "C" __attribute__((naked)) void func_00379b70() {
 }
 
 // DECOMP_FUNC(0x0038146c, 48)
-extern "C" __attribute__((naked)) void func_0038146c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x2020, 0xe59f\n"
-        ".hword 0x1004, 0xe590, 0x4000, 0xe1a0\n"
-        ".hword 0x2000, 0xe580, 0x0000, 0xe351\n"
-        ".hword 0xffa6, 0x1bff, 0x0004, 0xe1a0\n"
-        ".hword 0xfff4, 0xebff, 0x4010, 0xe8bd\n"
-        ".hword 0xc421, 0xeafc, 0x1d58, 0x0042\n"
-    );
+extern "C" u32 __h18_lift_0038146c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0038146c");
+extern "C" u32 __h18_lift_0038146c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r2 = 0x421d58u;
+    r1 = _cfg_rd32((r0 + 0x4u));
+    r4 = r0;
+    _cfg_wr32(r0, r2);
+    (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_00381324(r0, r1, r2, r3); }
+    r0 = r4;
+    r0 = __h18_call_00381464(r0, r1, r2, r3);
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002b2520(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x003ae25c, 48)
@@ -338,17 +510,33 @@ extern "C" __attribute__((naked)) void func_002e8228() {
 }
 
 // DECOMP_FUNC(0x002f341c, 52)
-extern "C" __attribute__((naked)) void engine_func_002f341c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x0140, 0xe590, 0x0000, 0xe350\n"
-        ".hword 0x8fc2, 0x1bfd, 0x0144, 0xe594\n"
-        ".hword 0x0000, 0xe350, 0x8fd4, 0x1bfd\n"
-        ".hword 0x013c, 0xe594, 0x8fa5, 0xebfd\n"
-        ".hword 0x0004, 0xe1a0, 0x4010, 0xe8bd\n"
-        ".hword 0x43c3, 0xeaff\n"
-    );
+extern "C" u32 __h18_lift_002f341c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002f341c");
+extern "C" u32 __h18_lift_002f341c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r0 = _cfg_rd32((r0 + 0x140u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_0025733c(r0, r1, r2, r3); }
+    r0 = _cfg_rd32((r4 + 0x144u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_00257390(r0, r1, r2, r3); }
+    r0 = _cfg_rd32((r4 + 0x13cu));
+    r0 = __h18_call_002572dc(r0, r1, r2, r3);
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002c4360(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00360320, 52)
@@ -407,17 +595,34 @@ extern "C" u32 func_003af2e4(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x003f674c, 56)
-extern "C" __attribute__((naked)) void nn_sdk_func_003f674c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x5001, 0xe1a0, 0x1018, 0xe59f\n"
-        ".hword 0x0000, 0xe3a0, 0x0000, 0xe1a0\n"
-        ".hword 0x0010, 0xe59f, 0x40f0, 0xe1c0\n"
-        ".hword 0x4070, 0xe8bd, 0x0008, 0xe59f\n"
-        ".hword 0x34e1, 0xeafb, 0x00ca, 0x0400\n"
-        ".hword 0xe978, 0x0044, 0x4674, 0x004d\n"
-    );
+extern "C" u32 __h18_lift_003f674c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("nn_sdk_func_003f674c");
+extern "C" u32 __h18_lift_003f674c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r4 = r0;
+    r5 = r1;
+    r1 = 0x40000cau;
+    r0 = 0x0u;
+    r0 = r0;
+    r0 = 0x44e978u;
+    { u32 _a = r0; _cfg_wr32(_a, r4); _cfg_wr32(_a + 4u, r5); }
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    r0 = 0x4d4674u;
+    return __h18_call_002c3b00(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002dfe30, 60)
@@ -433,18 +638,39 @@ extern "C" u32 script_vm_func_002dfe30(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002e12d0, 60)
-extern "C" __attribute__((naked)) void engine_func_002e12d0() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x5000, 0xe590, 0x0020, 0xe595\n"
-        ".hword 0x0000, 0xe350, 0x8c1d, 0x1bff\n"
-        ".hword 0x0008, 0xe595, 0x8c1b, 0xebff\n"
-        ".hword 0x0000, 0xe594, 0x8c19, 0xebff\n"
-        ".hword 0x000c, 0xe594, 0x7dda, 0xebff\n"
-        ".hword 0x0004, 0xe1a0, 0x4070, 0xe8bd\n"
-        ".hword 0x8c14, 0xeaff\n"
-    );
+extern "C" u32 __h18_lift_002e12d0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002e12d0");
+extern "C" u32 __h18_lift_002e12d0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r4 = r0;
+    r5 = _cfg_rd32(r0);
+    r0 = _cfg_rd32((r5 + 0x20u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_002c4360(r0, r1, r2, r3); }
+    r0 = _cfg_rd32((r5 + 0x8u));
+    r0 = __h18_call_002c4360(r0, r1, r2, r3);
+    r0 = _cfg_rd32(r4);
+    r0 = __h18_call_002c4360(r0, r1, r2, r3);
+    r0 = _cfg_rd32((r4 + 0xcu));
+    r0 = __h18_call_002c0a6c(r0, r1, r2, r3);
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002c4360(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002e30dc, 60)
@@ -584,19 +810,40 @@ extern "C" __attribute__((naked)) void engine_func_002d1674() {
 }
 
 // DECOMP_FUNC(0x002de3d8, 68)
-extern "C" __attribute__((naked)) void func_002de3d8() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x8b02, 0xed2d, 0x004c, 0xe590\n"
-        ".hword 0x8a0a, 0xed9f, 0x0000, 0xe350\n"
-        ".hword 0x0003, 0x0a00, 0x2c68, 0xebfe\n"
-        ".hword 0x0a48, 0xeeb0, 0x0004, 0xe1a0\n"
-        ".hword 0xa406, 0xebff, 0x0a48, 0xeeb0\n"
-        ".hword 0x8b02, 0xecbd, 0x0004, 0xe1a0\n"
-        ".hword 0x4010, 0xe8bd, 0x26e5, 0xeafe\n"
-        ".hword 0x0000, 0x3f80\n"
-    );
+extern "C" u32 __h18_lift_002de3d8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002de3d8");
+extern "C" u32 __h18_lift_002de3d8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, s[16]); _cfg_wr32(sp + 4u, s[17]);
+    r0 = _cfg_rd32((r0 + 0x4cu));
+    s[16] = 0x3f800000u;
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002de404; }
+    r0 = __h18_call_0026959c(r0, r1, r2, r3);
+    s[0] = s[16];
+    r0 = r4;
+    r0 = __h18_call_002c7420(r0, r1, r2, r3);
+L_002de404:;
+    s[0] = s[16];
+    s[16] = _cfg_rd32(sp + 0u); s[17] = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_00267fb0(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00315ccc, 68)
@@ -632,19 +879,37 @@ extern "C" __attribute__((naked)) void func_00321a60() {
 }
 
 // DECOMP_FUNC(0x00324d6c, 68)
-extern "C" __attribute__((naked)) void ui_func_00324d6c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x0001, 0xe3a0, 0x82f2, 0xebfe\n"
-        ".hword 0x0001, 0xe3a0, 0x82e4, 0xebfe\n"
-        ".hword 0x0001, 0xe3a0, 0x82cf, 0xebfe\n"
-        ".hword 0x0004, 0xe1a0, 0x6f4c, 0xebfe\n"
-        ".hword 0x4000, 0xe1a0, 0x0008, 0xe590\n"
-        ".hword 0x0000, 0xe350, 0x7d6e, 0x1bfe\n"
-        ".hword 0x0004, 0xe1a0, 0x4010, 0xe8bd\n"
-        ".hword 0x7d6b, 0xeafe\n"
-    );
+extern "C" u32 __h18_lift_00324d6c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00324d6c");
+extern "C" u32 __h18_lift_00324d6c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r0 = 0x1u;
+    r0 = __h18_call_002c5948(r0, r1, r2, r3);
+    r0 = 0x1u;
+    r0 = __h18_call_002c5918(r0, r1, r2, r3);
+    r0 = 0x1u;
+    r0 = __h18_call_002c58cc(r0, r1, r2, r3);
+    r0 = r4;
+    r0 = __h18_call_002c0ac8(r0, r1, r2, r3);
+    r4 = r0;
+    r0 = _cfg_rd32((r0 + 0x8u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_002c4360(r0, r1, r2, r3); }
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002c4360(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00328108, 68)
@@ -664,83 +929,181 @@ extern "C" __attribute__((naked)) void func_00328108() {
 }
 
 // DECOMP_FUNC(0x00380aa4, 68)
-extern "C" __attribute__((naked)) void func_00380aa4() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0xe9d8, 0xebfc\n"
-        ".hword 0x4000, 0xe1a0, 0x1006, 0xe3a0\n"
-        ".hword 0xd1a1, 0xebfc, 0x1184, 0xe594\n"
-        ".hword 0x100c, 0xe580, 0x1030, 0xe3a0\n"
-        ".hword 0x1004, 0xe5c0, 0x1010, 0xe280\n"
-        ".hword 0x0060, 0xe881, 0x1000, 0xe1a0\n"
-        ".hword 0x0004, 0xe1a0, 0x4070, 0xe8bd\n"
-        ".hword 0xd18e, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_00380aa4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00380aa4");
+extern "C" u32 __h18_lift_00380aa4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r5 = r0;
+    r6 = r1;
+    r0 = __h18_call_002bb218(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x6u;
+    r0 = __h18_call_002b5148(r0, r1, r2, r3);
+    r1 = _cfg_rd32((r4 + 0x184u));
+    _cfg_wr32((r0 + 0xcu), r1);
+    r1 = 0x30u;
+    _cfg_wr8((r0 + 0x4u), r1);
+    r1 = (r0) + (0x10u);
+    { u32 _b = r1;
+    _cfg_wr32(_b + 0u, r5);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r1 = r0;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002b5124(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00381040, 68)
-extern "C" __attribute__((naked)) void func_00381040() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x4001, 0xe1a0, 0x0001, 0xe1a0\n"
-        ".hword 0xd221, 0xebfa, 0x0ac0, 0xeefc\n"
-        ".hword 0x1a01, 0xed94, 0x1a40, 0xeeb4\n"
-        ".hword 0xfa10, 0xeef1, 0x0a90, 0xee10\n"
-        ".hword 0x0001, 0x0280, 0x0080, 0xe080\n"
-        ".hword 0x0200, 0xe084, 0x100c, 0xe280\n"
-        ".hword 0x0005, 0xe1a0, 0x4070, 0xe8bd\n"
-        ".hword 0xfc0b, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_00381040(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00381040");
+extern "C" u32 __h18_lift_00381040(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r5 = r0;
+    r4 = r1;
+    r0 = r1;
+    r0 = __h18_call_002358dc(r0, r1, r2, r3);
+    s[1] = static_cast<u32>(_cfg_f32(s[0]));
+    s[2] = _cfg_rd32((r4 + 0x4u));
+    _cfg_vcmp_f(s[2], s[0], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    r0 = s[1];
+    if (Z) { r0 = (r0) + (0x1u); }
+    r0 = (r0) + ((r0 << 1u));
+    r0 = (r4) + ((r0 << 4u));
+    r1 = (r0) + (0xcu);
+    r0 = r5;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002c00b4(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x003946ac, 68)
-extern "C" __attribute__((naked)) void func_003946ac() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x0030, 0xe92d, 0xc001, 0xe3a0\n"
-        ".hword 0xc01a, 0xe5c0, 0x11bc, 0xe1c0\n"
-        ".hword 0x3000, 0xe3a0, 0x301e, 0xe580\n"
-        ".hword 0x3022, 0xe580, 0x3026, 0xe580\n"
-        ".hword 0x302a, 0xe580, 0x4002, 0xe1a0\n"
-        ".hword 0x302e, 0xe580, 0x3032, 0xe580\n"
-        ".hword 0x1004, 0xe1a0, 0x0030, 0xe8bd\n"
-        ".hword 0x2018, 0xe3a0, 0x001e, 0xe280\n"
-        ".hword 0x391b, 0xeafb\n"
-    );
+extern "C" u32 __h18_lift_003946ac(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_003946ac");
+extern "C" u32 __h18_lift_003946ac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x1au), r12);
+    _cfg_wr16((r0 + 0x1cu), r1);
+    r3 = 0x0u;
+    _cfg_wr32((r0 + 0x1eu), r3);
+    _cfg_wr32((r0 + 0x22u), r3);
+    _cfg_wr32((r0 + 0x26u), r3);
+    _cfg_wr32((r0 + 0x2au), r3);
+    r4 = r2;
+    _cfg_wr32((r0 + 0x2eu), r3);
+    _cfg_wr32((r0 + 0x32u), r3);
+    r1 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r2 = 0x18u;
+    r0 = (r0) + (0x1eu);
+    return __h18_call_00262b60(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0011305c, 72)
-extern "C" __attribute__((naked)) void func_0011305c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x1054, 0xe59f, 0x009c, 0xe591\n"
-        ".hword 0x0000, 0xe350, 0xff1e, 0x012f\n"
-        ".hword 0x2011, 0xe5d1, 0x0000, 0xe352\n"
-        ".hword 0xff1e, 0x112f, 0x2001, 0xe3a0\n"
-        ".hword 0x00a0, 0xe581, 0x2012, 0xe5c1\n"
-        ".hword 0x3028, 0xe590, 0xc020, 0xe590\n"
-        ".hword 0x000c, 0xe153, 0xff1e, 0xa12f\n"
-        ".hword 0x2011, 0xe5c1, 0x002c, 0xe590\n"
-        ".hword 0x0c03, 0xe350, 0xff1e, 0x112f\n"
-    );
+extern "C" u32 __h18_lift_0011305c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0011305c");
+extern "C" u32 __h18_lift_0011305c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = 0x4c6290u;
+    r0 = _cfg_rd32((r1 + 0x9cu));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { return r0; }
+    r2 = _cfg_rd8((r1 + 0x11u));
+    (void)_cfg_sub_f(r2, 0x0u, N, Z, C, V);
+    if (!Z) { return r0; }
+    r2 = 0x1u;
+    _cfg_wr32((r1 + 0xa0u), r0);
+    _cfg_wr8((r1 + 0x12u), r2);
+    r3 = _cfg_rd32((r0 + 0x28u));
+    r12 = _cfg_rd32((r0 + 0x20u));
+    (void)_cfg_sub_f(r3, r12, N, Z, C, V);
+    if (N == V) { return r0; }
+    _cfg_wr8((r1 + 0x11u), r2);
+    r0 = _cfg_rd32((r0 + 0x2cu));
+    (void)_cfg_sub_f(r0, 0x300u, N, Z, C, V);
+    if (!Z) { return r0; }
+    return r0;
 }
 
 // DECOMP_FUNC(0x0013ad64, 72)
-extern "C" __attribute__((naked)) void engine_func_0013ad64() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x234d, 0xeb06, 0x0076, 0xe5d4\n"
-        ".hword 0x0002, 0xe350, 0x0006, 0x0a00\n"
-        ".hword 0x1001, 0xe3a0, 0x0004, 0xe1a0\n"
-        ".hword 0x1076, 0xe5c4, 0x2325, 0xeb06\n"
-        ".hword 0x0064, 0xe284, 0x4010, 0xe8bd\n"
-        ".hword 0x2223, 0xea06, 0x1000, 0xe3a0\n"
-        ".hword 0x0004, 0xe1a0, 0x1076, 0xe5c4\n"
-        ".hword 0x4010, 0xe8bd, 0x231d, 0xea06\n"
-    );
+extern "C" u32 __h18_lift_0013ad64(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_0013ad64");
+extern "C" u32 __h18_lift_0013ad64(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r0 = __h18_call_002c3aa8(r0, r1, r2, r3);
+    r0 = _cfg_rd8((r4 + 0x76u));
+    (void)_cfg_sub_f(r0, 0x2u, N, Z, C, V);
+    if (Z) { goto L_0013ad98; }
+    r1 = 0x1u;
+    r0 = r4;
+    _cfg_wr8((r4 + 0x76u), r1);
+    r0 = __h18_call_002c3a24(r0, r1, r2, r3);
+    r0 = (r4) + (0x64u);
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002c3628(r0, r1, r2, r3);
+L_0013ad98:;
+    r1 = 0x0u;
+    r0 = r4;
+    _cfg_wr8((r4 + 0x76u), r1);
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002c3a24(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0013fdec, 72)
@@ -808,35 +1171,79 @@ extern "C" __attribute__((naked)) void engine_func_0030f1ec() {
 }
 
 // DECOMP_FUNC(0x003338b4, 72)
-extern "C" __attribute__((naked)) void script_vm_func_003338b4() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x003c, 0xe59f, 0x4010, 0xe92d\n"
-        ".hword 0x4000, 0xe590, 0x0018, 0xe5d4\n"
-        ".hword 0x0000, 0xe350, 0x0006, 0x0a00\n"
-        ".hword 0x0d5c, 0xebfe, 0x0000, 0xe350\n"
-        ".hword 0x0003, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0x0018, 0xe5c4, 0x0001, 0xe3a0\n"
-        ".hword 0x8957, 0xebfd, 0x0000, 0xe594\n"
-        ".hword 0x4010, 0xe8bd, 0x1000, 0xe3a0\n"
-        ".hword 0x432f, 0xeafe, 0x7a78, 0x0044\n"
-    );
+extern "C" u32 __h18_lift_003338b4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_003338b4");
+extern "C" u32 __h18_lift_003338b4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = 0x447a78u;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = _cfg_rd32(r0);
+    r0 = _cfg_rd8((r4 + 0x18u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_003338e8; }
+    r0 = __h18_call_002b6e44(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_003338e8; }
+    r0 = 0x0u;
+    _cfg_wr8((r4 + 0x18u), r0);
+    r0 = 0x1u;
+    r0 = __h18_call_00295e48(r0, r1, r2, r3);
+L_003338e8:;
+    r0 = _cfg_rd32(r4);
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r1 = 0x0u;
+    return __h18_call_002c45b8(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0037ad18, 72)
-extern "C" __attribute__((naked)) void func_0037ad18() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0x013b, 0xebfd\n"
-        ".hword 0x4000, 0xe1a0, 0x1006, 0xe3a0\n"
-        ".hword 0xe904, 0xebfc, 0x1184, 0xe594\n"
-        ".hword 0x20f4, 0xe285, 0x100c, 0xe580\n"
-        ".hword 0x1011, 0xe3a0, 0x1004, 0xe5c0\n"
-        ".hword 0x1010, 0xe280, 0x0044, 0xe881\n"
-        ".hword 0x1000, 0xe1a0, 0x0004, 0xe1a0\n"
-        ".hword 0x4070, 0xe8bd, 0xe8f0, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_0037ad18(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0037ad18");
+extern "C" u32 __h18_lift_0037ad18(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r5 = r0;
+    r6 = r1;
+    r0 = __h18_call_002bb218(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x6u;
+    r0 = __h18_call_002b5148(r0, r1, r2, r3);
+    r1 = _cfg_rd32((r4 + 0x184u));
+    r2 = (r5) + (0xf4u);
+    _cfg_wr32((r0 + 0xcu), r1);
+    r1 = 0x11u;
+    _cfg_wr8((r0 + 0x4u), r1);
+    r1 = (r0) + (0x10u);
+    { u32 _b = r1;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r1 = r0;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002b5124(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0037aeac, 72)
@@ -853,19 +1260,44 @@ extern "C" u32 func_0037aeac(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00380654, 72)
-extern "C" __attribute__((naked)) void func_00380654() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0xeaec, 0xebfc\n"
-        ".hword 0x4000, 0xe1a0, 0x1006, 0xe3a0\n"
-        ".hword 0xd2b5, 0xebfc, 0x1184, 0xe594\n"
-        ".hword 0x20f4, 0xe285, 0x100c, 0xe580\n"
-        ".hword 0x1026, 0xe3a0, 0x1004, 0xe5c0\n"
-        ".hword 0x1010, 0xe280, 0x0044, 0xe881\n"
-        ".hword 0x1000, 0xe1a0, 0x0004, 0xe1a0\n"
-        ".hword 0x4070, 0xe8bd, 0xd2a1, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_00380654(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00380654");
+extern "C" u32 __h18_lift_00380654(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r5 = r0;
+    r6 = r1;
+    r0 = __h18_call_002bb218(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x6u;
+    r0 = __h18_call_002b5148(r0, r1, r2, r3);
+    r1 = _cfg_rd32((r4 + 0x184u));
+    r2 = (r5) + (0xf4u);
+    _cfg_wr32((r0 + 0xcu), r1);
+    r1 = 0x26u;
+    _cfg_wr8((r0 + 0x4u), r1);
+    r1 = (r0) + (0x10u);
+    { u32 _b = r1;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r1 = r0;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002b5124(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x003807a4, 72)
@@ -916,37 +1348,92 @@ extern "C" __attribute__((naked)) void script_vm_func_00193adc() {
 }
 
 // DECOMP_FUNC(0x002c0a7c, 76)
-extern "C" __attribute__((naked)) void engine_func_002c0a7c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x0024, 0xe590, 0x5000, 0xe3a0\n"
-        ".hword 0x0000, 0xe350, 0x0004, 0x0a00\n"
-        ".hword 0x102c, 0xe594, 0x0010, 0xe311\n"
-        ".hword 0x0001, 0x1a00, 0x0e2e, 0xeb00\n"
-        ".hword 0x5024, 0xe584, 0x0044, 0xe594\n"
-        ".hword 0x0000, 0xe350, 0x0001, 0x0a00\n"
-        ".hword 0x0e29, 0xeb00, 0x5044, 0xe584\n"
-        ".hword 0x0004, 0xe1a0, 0x4070, 0xe8bd\n"
-        ".hword 0x0e25, 0xea00\n"
-    );
+extern "C" u32 __h18_lift_002c0a7c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c0a7c");
+extern "C" u32 __h18_lift_002c0a7c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r4 = r0;
+    r0 = _cfg_rd32((r0 + 0x24u));
+    r5 = 0x0u;
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002c0aa8; }
+    r1 = _cfg_rd32((r4 + 0x2cu));
+    _cfg_logic_f((r1) & (0x10u), N, Z);
+    if (!Z) { goto L_002c0aa8; }
+    r0 = __h18_call_002c4360(r0, r1, r2, r3);
+    _cfg_wr32((r4 + 0x24u), r5);
+L_002c0aa8:;
+    r0 = _cfg_rd32((r4 + 0x44u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002c0abc; }
+    r0 = __h18_call_002c4360(r0, r1, r2, r3);
+    _cfg_wr32((r4 + 0x44u), r5);
+L_002c0abc:;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002c4360(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0037b024, 76)
-extern "C" __attribute__((naked)) void func_0037b024() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0x7002, 0xe1a0\n"
-        ".hword 0x0077, 0xebfd, 0x4000, 0xe1a0\n"
-        ".hword 0x1007, 0xe3a0, 0xe840, 0xebfc\n"
-        ".hword 0x1184, 0xe594, 0x20f4, 0xe285\n"
-        ".hword 0x100c, 0xe580, 0x1013, 0xe3a0\n"
-        ".hword 0x1004, 0xe5c0, 0x1010, 0xe280\n"
-        ".hword 0x00c4, 0xe881, 0x1000, 0xe1a0\n"
-        ".hword 0x0004, 0xe1a0, 0x41f0, 0xe8bd\n"
-        ".hword 0xe82c, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_0037b024(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0037b024");
+extern "C" u32 __h18_lift_0037b024(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[280];
+    _cfg_zero_sp(sp_buf, 280u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 24u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, lr);
+    r5 = r0;
+    r6 = r1;
+    r7 = r2;
+    r0 = __h18_call_002bb218(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x7u;
+    r0 = __h18_call_002b5148(r0, r1, r2, r3);
+    r1 = _cfg_rd32((r4 + 0x184u));
+    r2 = (r5) + (0xf4u);
+    _cfg_wr32((r0 + 0xcu), r1);
+    r1 = 0x13u;
+    _cfg_wr8((r0 + 0x4u), r1);
+    r1 = (r0) + (0x10u);
+    { u32 _b = r1;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r6);
+    _cfg_wr32(_b + 8u, r7);
+    }
+    r1 = r0;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    lr = _cfg_rd32(sp + 20u);
+    sp += 24u;
+    return __h18_call_002b5124(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0016e3e8, 80)
@@ -1018,20 +1505,46 @@ extern "C" __attribute__((naked)) void engine_func_002d186c() {
 }
 
 // DECOMP_FUNC(0x002fe108, 80)
-extern "C" __attribute__((naked)) void ui_func_002fe108() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x0a6d, 0xebff\n"
-        ".hword 0x4000, 0xe1a0, 0x001c, 0xe5d0\n"
-        ".hword 0x5000, 0xe3a0, 0x0000, 0xe350\n"
-        ".hword 0x0002, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0xa535, 0xebfe, 0x501c, 0xe5c4\n"
-        ".hword 0x0018, 0xe594, 0x0000, 0xe350\n"
-        ".hword 0x0001, 0x0a00, 0xa657, 0xebfe\n"
-        ".hword 0x5018, 0xe584, 0xf000, 0xe320\n"
-        ".hword 0x9bc2, 0xebfe, 0x0004, 0xe1a0\n"
-        ".hword 0x4070, 0xe8bd, 0x1881, 0xeaff\n"
-    );
+extern "C" u32 __h18_lift_002fe108(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002fe108");
+extern "C" u32 __h18_lift_002fe108(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r0 = __h18_call_002c0ac8(r0, r1, r2, r3);
+    r4 = r0;
+    r0 = _cfg_rd8((r0 + 0x1cu));
+    r5 = 0x0u;
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002fe130; }
+    r0 = 0x0u;
+    r0 = __h18_call_002a7604(r0, r1, r2, r3);
+    _cfg_wr8((r4 + 0x1cu), r5);
+L_002fe130:;
+    r0 = _cfg_rd32((r4 + 0x18u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002fe144; }
+    r0 = __h18_call_002a7aa0(r0, r1, r2, r3);
+    _cfg_wr32((r4 + 0x18u), r5);
+L_002fe144:;
+    /* nop */
+    r0 = __h18_call_002a5058(r0, r1, r2, r3);
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_002c4360(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00309578, 80)
@@ -1148,20 +1661,52 @@ extern "C" __attribute__((naked)) void engine_func_0035627c() {
 }
 
 // DECOMP_FUNC(0x0037b070, 80)
-extern "C" __attribute__((naked)) void func_0037b070() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x5000, 0xe1a0\n"
-        ".hword 0x6001, 0xe1a0, 0x7002, 0xe1a0\n"
-        ".hword 0x8003, 0xe1a0, 0x0063, 0xebfd\n"
-        ".hword 0x4000, 0xe1a0, 0x1008, 0xe3a0\n"
-        ".hword 0xe82c, 0xebfc, 0x1184, 0xe594\n"
-        ".hword 0x20f4, 0xe285, 0x100c, 0xe580\n"
-        ".hword 0x100d, 0xe3a0, 0x1004, 0xe5c0\n"
-        ".hword 0x1010, 0xe280, 0x01c4, 0xe881\n"
-        ".hword 0x1000, 0xe1a0, 0x0004, 0xe1a0\n"
-        ".hword 0x41f0, 0xe8bd, 0xe818, 0xeafc\n"
-    );
+extern "C" u32 __h18_lift_0037b070(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0037b070");
+extern "C" u32 __h18_lift_0037b070(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[280];
+    _cfg_zero_sp(sp_buf, 280u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 24u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, lr);
+    r5 = r0;
+    r6 = r1;
+    r7 = r2;
+    r8 = r3;
+    r0 = __h18_call_002bb218(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x8u;
+    r0 = __h18_call_002b5148(r0, r1, r2, r3);
+    r1 = _cfg_rd32((r4 + 0x184u));
+    r2 = (r5) + (0xf4u);
+    _cfg_wr32((r0 + 0xcu), r1);
+    r1 = 0xdu;
+    _cfg_wr8((r0 + 0x4u), r1);
+    r1 = (r0) + (0x10u);
+    { u32 _b = r1;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r6);
+    _cfg_wr32(_b + 8u, r7);
+    _cfg_wr32(_b + 12u, r8);
+    }
+    r1 = r0;
+    r0 = r4;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    lr = _cfg_rd32(sp + 20u);
+    sp += 24u;
+    return __h18_call_002b5124(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x003a7470, 80)
@@ -1199,21 +1744,59 @@ extern "C" __attribute__((naked)) void camp_func_003c3164() {
 }
 
 // DECOMP_FUNC(0x00130e18, 84)
-extern "C" __attribute__((naked)) void engine_func_00130e18() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x41f0, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x5f71, 0xe280, 0x6001, 0xe1a0\n"
-        ".hword 0x7002, 0xe1a0, 0x0005, 0xe1a0\n"
-        ".hword 0x4b1c, 0xeb06, 0x01f6, 0xe5d4\n"
-        ".hword 0x0000, 0xe350, 0x0000, 0x1356\n"
-        ".hword 0x0006, 0x0a00, 0x0000, 0xe3a0\n"
-        ".hword 0x01c0, 0xe584, 0x4f6e, 0xe284\n"
-        ".hword 0x0005, 0xe1a0, 0x00c0, 0xe884\n"
-        ".hword 0x41f0, 0xe8bd, 0x4af0, 0xea06\n"
-        ".hword 0x0005, 0xe1a0, 0x41f0, 0xe8bd\n"
-        ".hword 0x4aed, 0xea06\n"
-    );
+extern "C" u32 __h18_lift_00130e18(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00130e18");
+extern "C" u32 __h18_lift_00130e18(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[280];
+    _cfg_zero_sp(sp_buf, 280u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 24u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, lr);
+    r4 = r0;
+    r5 = (r0) + (0x1c4u);
+    r6 = r1;
+    r7 = r2;
+    r0 = r5;
+    r0 = __h18_call_002c3aa8(r0, r1, r2, r3);
+    r0 = _cfg_rd8((r4 + 0x1f6u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { (void)_cfg_sub_f(r6, 0x0u, N, Z, C, V); }
+    if (Z) { goto L_00130e60; }
+    r0 = 0x0u;
+    _cfg_wr32((r4 + 0x1c0u), r0);
+    r4 = (r4) + (0x1b8u);
+    r0 = r5;
+    { u32 _b = r4;
+    _cfg_wr32(_b + 0u, r6);
+    _cfg_wr32(_b + 4u, r7);
+    }
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    lr = _cfg_rd32(sp + 20u);
+    sp += 24u;
+    return __h18_call_002c3a24(r0, r1, r2, r3);
+L_00130e60:;
+    r0 = r5;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    lr = _cfg_rd32(sp + 20u);
+    sp += 24u;
+    return __h18_call_002c3a24(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x0016c938, 84)
@@ -1271,21 +1854,40 @@ extern "C" __attribute__((naked)) void func_00179538() {
 }
 
 // DECOMP_FUNC(0x001f64d4, 84)
-extern "C" __attribute__((naked)) void engine_func_001f64d4() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x0030, 0xe280, 0x1094, 0xe590\n"
-        ".hword 0x0001, 0xe351, 0x0098, 0x0590\n"
-        ".hword 0x0000, 0x0350, 0x0002, 0x1a00\n"
-        ".hword 0x010c, 0xe594, 0x0000, 0xe350\n"
-        ".hword 0x7c15, 0x1b03, 0x0004, 0xe1a0\n"
-        ".hword 0x3795, 0xeb03, 0x0010, 0xe59f\n"
-        ".hword 0x1000, 0xe590, 0x000c, 0xe59f\n"
-        ".hword 0x0000, 0xe590, 0x4010, 0xe8bd\n"
-        ".hword 0xd623, 0xea02, 0x4b84, 0x0046\n"
-        ".hword 0x4b7c, 0x0046\n"
-    );
+extern "C" u32 __h18_lift_001f64d4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_001f64d4");
+extern "C" u32 __h18_lift_001f64d4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r0 = (r0) + (0x30u);
+    r1 = _cfg_rd32((r0 + 0x94u));
+    (void)_cfg_sub_f(r1, 0x1u, N, Z, C, V);
+    if (Z) { r0 = _cfg_rd32((r0 + 0x98u)); }
+    if (Z) { (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V); }
+    if (!Z) { goto L_001f6500; }
+    r0 = _cfg_rd32((r4 + 0x10cu));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = __h18_call_002d5558(r0, r1, r2, r3); }
+L_001f6500:;
+    r0 = r4;
+    r0 = __h18_call_002c4360(r0, r1, r2, r3);
+    r0 = 0x464b84u;
+    r1 = _cfg_rd32(r0);
+    r0 = 0x464b7cu;
+    r0 = _cfg_rd32(r0);
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_002abdb0(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x002d1380, 84)
@@ -1322,21 +1924,42 @@ extern "C" __attribute__((naked)) void engine_func_0035679c() {
 }
 
 // DECOMP_FUNC(0x0039bdf0, 84)
-extern "C" __attribute__((naked)) void script_vm_func_0039bdf0() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x0048, 0xe59f, 0x4010, 0xe92d\n"
-        ".hword 0x0251, 0xe5d0, 0x0000, 0xe350\n"
-        ".hword 0x0007, 0x0a00, 0x1034, 0xe59f\n"
-        ".hword 0x0000, 0xe3a0, 0x0251, 0xe5c1\n"
-        ".hword 0x0016, 0xe3a0, 0x9363, 0xebfc\n"
-        ".hword 0x0000, 0xe350, 0x0002, 0x0a00\n"
-        ".hword 0xf93c, 0xebfa, 0x4010, 0xe8bd\n"
-        ".hword 0x68d0, 0xeafb, 0xf000, 0xe320\n"
-        ".hword 0xb72c, 0xebfb, 0xf000, 0xe320\n"
-        ".hword 0xf000, 0xe320, 0xfff8, 0xeaff\n"
-        ".hword 0xf91c, 0x0049\n"
-    );
+extern "C" u32 __h18_lift_0039bdf0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_0039bdf0");
+extern "C" u32 __h18_lift_0039bdf0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = 0x49f91cu;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r0 = _cfg_rd8((r0 + 0x251u));
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_0039be24; }
+    r1 = 0x49f91cu;
+    r0 = 0x0u;
+    _cfg_wr8((r1 + 0x251u), r0);
+    r0 = 0x16u;
+    r0 = __h18_call_002c0ba8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_0039be2c; }
+    r0 = __h18_call_0025a318(r0, r1, r2, r3);
+L_0039be24:;
+    r4 = _cfg_rd32(sp + 0u);
+    lr = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    return __h18_call_00276170(r0, r1, r2, r3);
+L_0039be2c:;
+    /* nop */
+    r0 = __h18_call_00289ae8(r0, r1, r2, r3);
+    /* nop */
+    /* nop */
+    goto L_0039be24;
+    return r0;
 }
 
 // DECOMP_FUNC(0x003a6640, 84)
@@ -1404,22 +2027,47 @@ extern "C" u32 func_003171a0(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x0010a6a0, 92)
-extern "C" __attribute__((naked)) void battle_func_0010a6a0() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4070, 0xe92d, 0x0002, 0xe350\n"
-        ".hword 0x4044, 0xe59f, 0x000b, 0x0a00\n"
-        ".hword 0x5040, 0xe59f, 0x0005, 0xe1a0\n"
-        ".hword 0xd303, 0xeb06, 0x1001, 0xe3a0\n"
-        ".hword 0x0005, 0xe1a0, 0x63ea, 0xeb00\n"
-        ".hword 0xd2f9, 0xeb06, 0x0004, 0xe1a0\n"
-        ".hword 0x43f4, 0xeb00, 0x01c0, 0xe594\n"
-        ".hword 0x4070, 0xe8bd, 0x43ab, 0xea00\n"
-        ".hword 0xf000, 0xe320, 0x4a4d, 0xeb00\n"
-        ".hword 0xf000, 0xe320, 0xf000, 0xe320\n"
-        ".hword 0xfff5, 0xeaff, 0x3b20, 0x004c\n"
-        ".hword 0x3fff, 0x0000\n"
-    );
+extern "C" u32 __h18_lift_0010a6a0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_0010a6a0");
+extern "C" u32 __h18_lift_0010a6a0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    (void)_cfg_sub_f(r0, 0x2u, N, Z, C, V);
+    r4 = 0x4c3b20u;
+    if (Z) { goto L_0010a6e0; }
+    r5 = 0x3fffu;
+    r0 = r5;
+    r0 = __h18_call_002bf2cc(r0, r1, r2, r3);
+    r1 = 0x1u;
+    r0 = r5;
+    r0 = __h18_call_00123674(r0, r1, r2, r3);
+    r0 = __h18_call_002bf2b4(r0, r1, r2, r3);
+L_0010a6cc:;
+    r0 = r4;
+    r0 = __h18_call_0011b6a8(r0, r1, r2, r3);
+    r0 = _cfg_rd32((r4 + 0x1c0u));
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    lr = _cfg_rd32(sp + 12u);
+    sp += 16u;
+    return __h18_call_0011b590(r0, r1, r2, r3);
+L_0010a6e0:;
+    /* nop */
+    r0 = __h18_call_0011d020(r0, r1, r2, r3);
+    /* nop */
+    /* nop */
+    goto L_0010a6cc;
+    return r0;
 }
 
 // DECOMP_FUNC(0x0015dadc, 92)

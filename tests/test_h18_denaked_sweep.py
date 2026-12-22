@@ -242,3 +242,46 @@ def test_apply_handles_crlf_and_strips_stale_decls(tmp_path: Path) -> None:
     assert "// DECOMP_FUNC(0x0024df10, 4)" in out_txt
 
 
+def test_render_upgrades_stale_cfg_helpers_block() -> None:
+    from tools.h18_denaked_sweep import render_lifted_subset
+
+    stale = (
+        "#include <stdint.h>\n\n"
+        "#ifndef H18_CFG_HELPERS_H\n"
+        "#define H18_CFG_HELPERS_H\n"
+        "#include <cstdint>\n"
+        "#ifdef OLD_FLAG\n"
+        "static inline void old_fn(void) {}\n"
+        "#endif\n"
+        "#endif\n\n"
+        "// DECOMP_FUNC(0x00103dd4, 16)\n"
+        "void old_body() {}\n"
+    )
+    decl_line = 'extern "C" u32 __h18_call_002b2d48(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002b2d48"); // 0x002b2d48'
+    matched = [
+        {
+            "addr": 0x00103DD4,
+            "start": stale.index("void old_body()"),
+            "end": len(stale),
+            "c_code": "void new_body() { _cfg_zero_sp(0, 0); __h18_call_002b2d48(0, 0, 0, 0); }\n",
+            "extern_decls": [decl_line],
+            "name": "fn_a",
+        }
+    ]
+    latest = (
+        "#ifndef H18_CFG_HELPERS_H\n"
+        "#define H18_CFG_HELPERS_H\n"
+        "#include <cstdint>\n"
+        "static inline void _cfg_zero_sp(void *p, unsigned n) { (void)p; (void)n; }\n"
+        "#endif\n"
+    )
+    out, _ = render_lifted_subset(stale, matched, {0x00103DD4}, helpers_block=latest)
+    assert out.count("#ifndef H18_CFG_HELPERS_H") == 1
+    assert "old_fn" not in out
+    assert "_cfg_zero_sp(void *p, unsigned n)" in out
+    assert "void new_body()" in out
+    assert decl_line in out
+    assert out.index(decl_line) > out.index("#endif")
+
+
+

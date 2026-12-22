@@ -121,6 +121,37 @@ def render_lifted_subset_with_spans(
     else:
         lifted_names = set()
 
+    # Upgrade or insert CFG helpers block FIRST so any #include inside it
+    # never causes emit_decls to be placed inside the guard and overwritten.
+    helpers_end_pos: int | None = None
+    if helpers_block:
+        hb = helpers_block.rstrip("\n")
+        if "H18_CFG_HELPERS_H" in new_text:
+            m_start = re.search(r"^[ \t]*#ifndef[ \t]+H18_CFG_HELPERS_H\b[^\n]*\r?\n", new_text, re.MULTILINE)
+            if m_start:
+                # Match the balanced closing #endif for the H18_CFG_HELPERS_H guard.
+                depth = 1
+                end_pos = None
+                for m_dir in re.finditer(r"^[ \t]*#[ \t]*(if|ifdef|ifndef|endif)\b[^\n]*\r?\n?", new_text[m_start.end() :], re.MULTILINE):
+                    tok = m_dir.group(1)
+                    if tok in ("if", "ifdef", "ifndef"):
+                        depth += 1
+                    else:
+                        depth -= 1
+                        if depth == 0:
+                            end_pos = m_start.end() + m_dir.end()
+                            break
+                if end_pos is not None:
+                    rep = hb + "\n"
+                    new_text = new_text[: m_start.start()] + rep + new_text[end_pos:]
+                    helpers_end_pos = m_start.start() + len(rep)
+        else:
+            inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
+            ins_pos = inc_matches[-1].end() if inc_matches else 0
+            rep = "\n" + hb + "\n\n"
+            new_text = new_text[:ins_pos] + rep + new_text[ins_pos:]
+            helpers_end_pos = ins_pos + len(rep)
+
     emit_decls: list[str] = []
     if decls_by_sym:
         local_defs = set(
@@ -145,14 +176,13 @@ def render_lifted_subset_with_spans(
         emit_decls = [decls_by_sym[k] for k in sorted(decls_by_sym) if k not in local_defs or k in lifted_names]
         if emit_decls:
             decl_block = "\n".join(emit_decls) + "\n\n"
-            inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
-            ins_pos = inc_matches[-1].end() if inc_matches else 0
-            new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
-
-    if helpers_block and "H18_CFG_HELPERS_H" not in new_text:
-        inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
-        ins_pos = inc_matches[-1].end() if inc_matches else 0
-        new_text = new_text[:ins_pos] + "\n" + helpers_block.rstrip("\n") + "\n\n" + new_text[ins_pos:]
+            if helpers_end_pos is not None:
+                ins_pos = helpers_end_pos
+                new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
+            else:
+                inc_matches = list(re.finditer(r"^#include[^\n]*\n", new_text, re.MULTILINE))
+                ins_pos = inc_matches[-1].end() if inc_matches else 0
+                new_text = new_text[:ins_pos] + "\n" + decl_block + new_text[ins_pos:]
 
     spans = _compute_decomp_spans(new_text, keep_addrs)
     return new_text, len(emit_decls), spans
