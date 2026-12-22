@@ -170,3 +170,16 @@ def test_lift_ldr_pc_switch_table() -> None:
     assert "case 1u: goto L_00100018;" in res["c_code"]
     assert "L_00100014:;" in res["c_code"]
     assert "L_00100018:;" in res["c_code"]
+
+
+def test_lift_ldrex_strex() -> None:
+    # ldrex r2, [r0]; strex r3, r1, [r0]; bx lr
+    words = [
+        0xE1902F9F,  # ldrex r2, [r0]
+        0xE1803F91,  # strex r3, r1, [r0]
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "r2 = _cfg_rd32(r0);" in res["c_code"]
+    assert "_cfg_wr32(r0, r1); r3 = 0u;" in res["c_code"]

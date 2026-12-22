@@ -290,7 +290,7 @@ def lift_function_cfg(
     md: Cs,
     func_names: dict[int, str],
     *,
-    max_size: int = 4096,
+    max_size: int = 8192,
     fn_name_override: str | None = None,
     emit_marker: bool = True,
 ) -> tuple[dict[str, Any] | None, str]:
@@ -465,7 +465,7 @@ def lift_function_cfg(
                 stmts.append(f"return reinterpret_cast<u32(*)(u32,u32,u32,u32)>({rn})(r0, r1, r2, r3);")
             else:
                 return None, f"unsupported_bx:{rn}"
-        elif base_op in ("nop", "pld", "pldw", "pli"):
+        elif base_op in ("nop", "pld", "pldw", "pli", "clrex"):
             stmts.append("/* nop/hint */")
 
         # --- Compare / test ---
@@ -697,6 +697,23 @@ def lift_function_cfg(
             stmts.append(f"{wr_fn}({a_expr}, {src});")
             if wb_reg and wb_expr:
                 stmts.append(f"{wb_reg} = {wb_expr};")
+
+        # --- Exclusive load/store (single-core / Unicorn model: strex succeeds with 0) ---
+        elif base_op in ("ldrex", "ldrexb", "ldrexh") and len(ops) == 2:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            ma = _mem_addr(ins, ops[1])
+            if dst not in _GPR_NAMES or ma is None:
+                return None, f"unsupported_ldrex:{mnem}"
+            rd_fn = {"ldrex": "_cfg_rd32", "ldrexb": "_cfg_rd8", "ldrexh": "_cfg_rd16"}[base_op]
+            stmts.append(f"{dst} = {rd_fn}({ma[0]});")
+        elif base_op in ("strex", "strexb", "strexh") and len(ops) == 3:
+            res_r = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            src = _reg_name(ins, ops[1].reg) if ops[1].type == ARM_OP_REG else ""
+            ma = _mem_addr(ins, ops[2])
+            if res_r not in _GPR_NAMES or src not in _GPR_NAMES or ma is None:
+                return None, f"unsupported_strex:{mnem}"
+            wr_fn = {"strex": "_cfg_wr32", "strexb": "_cfg_wr8", "strexh": "_cfg_wr16"}[base_op]
+            stmts.append(f"{wr_fn}({ma[0]}, {src}); {res_r} = 0u;")
 
         # --- Dual loads / stores (`ldrd`/`strd`) ---
         elif base_op in ("ldrd", "strd") and len(ops) >= 3:
@@ -1076,7 +1093,7 @@ def scan_file(
     image: bytes,
     func_names: dict[int, str],
     *,
-    max_size: int = 4096,
+    max_size: int = 8192,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
     from tools.h18_autolift_trivial import find_naked_blocks
@@ -1106,7 +1123,7 @@ def scan_all(
     func_names: dict[int, str],
     func_sizes: dict[int, int],
     *,
-    max_size: int = 4096,
+    max_size: int = 8192,
 ) -> dict[str, Any]:
     md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
     md.detail = True
@@ -1165,7 +1182,7 @@ def scan_all(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-all", action="store_true")
-    parser.add_argument("--max-size", type=int, default=4096)
+    parser.add_argument("--max-size", type=int, default=8192)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     args = parser.parse_args()
