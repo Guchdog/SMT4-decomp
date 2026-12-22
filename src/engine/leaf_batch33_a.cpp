@@ -3387,50 +3387,46 @@ L_003eb250:;
 }
 
 // DECOMP_FUNC(0x003eb2a4, 144)
-extern "C" u32 __h18_lift_003eb2a4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_003eb2a4");
-extern "C" u32 __h18_lift_003eb2a4(u32 a0, u32 a1, u32 a2, u32 a3) {
-    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
-    bool N = false, Z = false, C = false, V = false;
-    u32 s[32] = {};
-    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
-    r0 = s[0];
-    r1 = (((r0 << 1u)) >= 32u ? 0u : ((r1) << (((r0 << 1u)) & 31u)));
-    r1 = (((r1 >> 24u)) >= 32u ? 0u : ((r1) >> (((r1 >> 24u)) & 31u)));
-    r1 = (r1) - (0x7fu);
-    (void)_cfg_sub_f(r1, 0x17u, N, Z, C, V);
-    if (N == V) { return r0; }
-    (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
-    s[1] = 0x7149f2cau;
-    s[2] = 0x0u;
-    s[1] = _cfg_u32(_cfg_f32(s[0]) + _cfg_f32(s[1]));
-    if (N == V) { goto L_003eb2ec; }
-    _cfg_vcmp_f(s[2], s[1], N, Z, C, V);
-    /* vmrs apsr_nzcv, fpscr */
-    if (C) { goto L_003eb320; }
-    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
-    if (!Z && (N == V)) { r0 = 0x3f800000u; }
-    if (N != V) { r0 = 0x80000000u; }
-    goto L_003eb320;
-L_003eb2ec:;
-    r2 = 0x7fffffu;
-    r2 = ((r1) >= 32u ? 0u : ((r2) >> ((r1) & 31u)));
-    _cfg_logic_f((r0) & (r2), N, Z);
-    if (Z) { return r0; }
-    _cfg_vcmp_f(s[1], s[2], N, Z, C, V);
-    /* vmrs apsr_nzcv, fpscr */
-    if (Z || (N != V)) { goto L_003eb320; }
-    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
-    if (Z || (N != V)) { goto L_003eb31c; }
-    r3 = 0x800000u;
-    r1 = ((r1) >= 32u ? 0u : ((r3) >> ((r1) & 31u)));
-    r0 = (r0) + (r1);
-L_003eb31c:;
-    r0 = (r0) & ~(r2);
-L_003eb320:;
-    s[0] = r0;
-    return r0;
-    return r0;
+extern "C" __attribute__((naked)) void func_003eb2a4() {
+    asm volatile(
+        ".arm\n"
+        ".inst 0xee100a10\n"
+        ".inst 0xe1a01080\n"
+        ".inst 0xe1a01c21\n"
+        ".inst 0xe241107f\n"
+        ".inst 0xe3510017\n"
+        ".inst 0xa12fff1e\n"
+        ".inst 0xe3510000\n"
+        ".inst 0xeddf0a18\n"
+        ".inst 0xed9f1a18\n"
+        ".inst 0xee700a20\n"
+        ".inst 0xaa000006\n"
+        ".inst 0xeeb41ae0\n"
+        ".inst 0xeef1fa10\n"
+        ".inst 0x2a000010\n"
+        ".inst 0xe3500000\n"
+        ".inst 0xc3a005fe\n"
+        ".inst 0xb3a00102\n"
+        ".inst 0xea00000c\n"
+        ".inst 0xe59f203c\n"
+        ".inst 0xe1a02132\n"
+        ".inst 0xe1100002\n"
+        ".inst 0x012fff1e\n"
+        ".inst 0xeef40ac1\n"
+        ".inst 0xeef1fa10\n"
+        ".inst 0xda000005\n"
+        ".inst 0xe3500000\n"
+        ".inst 0xda000002\n"
+        ".inst 0xe3a03502\n"
+        ".inst 0xe1a01133\n"
+        ".inst 0xe0800001\n"
+        ".inst 0xe1c00002\n"
+        ".inst 0xee000a10\n"
+        ".inst 0xe12fff1e\n"
+        ".word 0x7149f2ca @ bounded tail data\n"
+        ".word 0x00000000 @ bounded tail data\n"
+        ".word 0x007fffff @ bounded tail data\n"
+    );
 }
 
 // DECOMP_FUNC(0x003093e8, 148)

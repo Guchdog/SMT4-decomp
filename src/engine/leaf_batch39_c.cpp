@@ -2062,39 +2062,23 @@ L_002a2464:;
 };
 
 // DECOMP_FUNC(0x002b73a4, 104)
-extern "C" u32 __h18_lift_002b73a4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002b73a4");
-extern "C" u32 __h18_lift_002b73a4(u32 a0, u32 a1, u32 a2, u32 a3) {
-    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
-    bool N = false, Z = false, C = false, V = false;
-    u32 s[32] = {};
-    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
-    s[0] = _cfg_u32(__builtin_fabsf(_cfg_f32(s[0])));
-    r0 = 0x47800000u;
-    r1 = s[0];
-    (void)_cfg_sub_f(r1, r0, N, Z, C, V);
-    if (N == V) { s[1] = 0x47800000u; }
-    if (N != V) { goto L_002b73cc; }
-L_002b73bc:;
-    s[0] = _cfg_u32(_cfg_f32(s[0]) - _cfg_f32(s[1]));
-    r1 = s[0];
-    (void)_cfg_sub_f(r1, r0, N, Z, C, V);
-    if (N == V) { goto L_002b73bc; }
-L_002b73cc:;
-    s[1] = static_cast<u32>(_cfg_f32(s[0]));
-    r1 = 0x407fc0u;
-    r0 = s[1];
-    r0 = ((r0) & 0xFFFFu);
-    s[1] = r0;
-    r0 = (r0) & (0xffu);
-    r0 = (r1) + ((r0 << 4u));
-    s[2] = _cfg_rd32((r0 + 0xcu));
-    s[1] = _cfg_u32(static_cast<float>(s[1]));
-    s[1] = _cfg_u32(_cfg_f32(s[0]) - _cfg_f32(s[1]));
-    s[0] = _cfg_rd32((r0 + 0x4u));
-    s[0] = _cfg_u32(_cfg_f32(s[0]) + (_cfg_f32(s[1]) * _cfg_f32(s[2])));
-    return r0;
-    return r0;
+extern "C" __attribute__((naked)) void ui_func_002b73a4() {
+    asm volatile(
+        ".arm\n"
+        ".hword 0x0ac0, 0xeeb0, 0x0050, 0xe59f\n"
+        ".hword 0x1a10, 0xee10, 0x0000, 0xe151\n"
+        ".hword 0x0a12, 0xaddf, 0x0003, 0xba00\n"
+        ".hword 0x0a60, 0xee30, 0x1a10, 0xee10\n"
+        ".hword 0x0000, 0xe151, 0xfffb, 0xaaff\n"
+        ".hword 0x0ac0, 0xeefc, 0x1030, 0xe59f\n"
+        ".hword 0x0a90, 0xee10, 0x0070, 0xe6ff\n"
+        ".hword 0x0a90, 0xee00, 0x00ff, 0xe200\n"
+        ".hword 0x0200, 0xe081, 0x1a03, 0xed90\n"
+        ".hword 0x0a60, 0xeef8, 0x0a60, 0xee70\n"
+        ".hword 0x0a01, 0xed90, 0x0a81, 0xee00\n"
+        ".hword 0xff1e, 0xe12f, 0x0000, 0x4780\n"
+        ".hword 0x0000, 0x4780, 0x7fc0, 0x0040\n"
+    );
 };
 
 // DECOMP_FUNC(0x0021e354, 108)

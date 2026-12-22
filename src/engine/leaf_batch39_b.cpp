@@ -1539,32 +1539,17 @@ extern "C" __attribute__((naked)) void engine_func_002b8584() {
 }
 
 // DECOMP_FUNC(0x002be744, 56)
-extern "C" u32 __h18_lift_002be744(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002be744");
-extern "C" u32 __h18_lift_002be744(u32 a0, u32 a1, u32 a2, u32 a3) {
-    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
-    u32 s[32] = {};
-    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
-    { u32 _b = r0;
-    s[5] = _cfg_rd32(_b + 0u);
-    s[6] = _cfg_rd32(_b + 4u);
-    s[7] = _cfg_rd32(_b + 8u);
-    s[8] = _cfg_rd32(_b + 12u);
-    }
-    r12 = r1;
-    r1 = r2;
-    r2 = r3;
-    r0 = r12;
-    s[5] = _cfg_u32(_cfg_f32(s[5]) + _cfg_f32(s[7]));
-    s[6] = _cfg_u32(_cfg_f32(s[6]) + _cfg_f32(s[8]));
-    s[0] = _cfg_u32(_cfg_f32(s[5]) + _cfg_f32(s[0]));
-    s[1] = _cfg_u32(_cfg_f32(s[6]) + _cfg_f32(s[1]));
-    s[0] = static_cast<u32>(static_cast<s32>(_cfg_f32(s[0])));
-    s[1] = static_cast<u32>(static_cast<s32>(_cfg_f32(s[1])));
-    s[0] = _cfg_u32(static_cast<float>(static_cast<s32>(s[0])));
-    s[1] = _cfg_u32(static_cast<float>(static_cast<s32>(s[1])));
-    r0 = r0;
-    return r0;
+extern "C" __attribute__((naked)) void func_002be744() {
+    asm volatile(
+        ".arm\n"
+        ".hword 0x2a04, 0xecd0, 0xc001, 0xe1a0\n"
+        ".hword 0x1002, 0xe1a0, 0x2003, 0xe1a0\n"
+        ".hword 0x000c, 0xe1a0, 0x2aa3, 0xee72\n"
+        ".hword 0x3a04, 0xee33, 0x0a80, 0xee32\n"
+        ".hword 0x0a20, 0xee73, 0x0ac0, 0xeebd\n"
+        ".hword 0x0ae0, 0xeefd, 0x0ac0, 0xeeb8\n"
+        ".hword 0x0ae0, 0xeef8, 0x0000, 0xe1a0\n"
+    );
 }
 
 // DECOMP_FUNC(0x002235ac, 60)

@@ -129,8 +129,12 @@ def parse_tu_functions(
         info = addr_to_info.get(addr)
         orig_sz = info[0] if info else marker_sz
         name = info[1] if info else f"func_{addr:08x}"
-        # Extract return kind and pointer parameter flags from definition header.
-        sig_m = re.search(rf"\b([\w\*]+)\s+{re.escape(name)}\s*\(([^)]*)\)", block)
+        # Extract return kind and pointer parameter flags from definition header
+        # (including `__h18_lift_00xxxxxx` `__asm__` wrapper definitions from v3.1).
+        sig_m = re.search(
+            rf"\b([\w\*]+)\s+(?:{re.escape(name)}|__h18_lift_{addr:08x})\s*\(([^)]*)\)",
+            block,
+        )
         ret_kind = "void"
         ptr_params: list[bool] = []
         if sig_m:
@@ -743,8 +747,11 @@ def verify_tu(
         with tempfile.TemporaryDirectory() as tmp:
             tmp_dir = Path(tmp)
             picked = 0
+            total_attempts = 0
+            max_total_attempts = max(18, num_mutants * 3)
+            max_attempts_per_fn = 2
             for ent in verified_entries:
-                if picked >= num_mutants:
+                if picked >= num_mutants or total_attempts >= max_total_attempts:
                     break
                 body = source_text[ent["body_start"] : ent["body_end"]]
                 brace = body.find("{")
@@ -752,10 +759,39 @@ def verify_tu(
                     continue
                 fn_body = body[brace:]
                 mut_candidates: list[tuple[str, str]] = []
+                # Prefer high-signal mutation sites first so nearly every attempt
+                # diverges on try #1 instead of recompiling whole TUs on dead literals:
+                # 1) `return (expr) ^ 1u;` for non-void return statements (including
+                # `__h18_lift_*` CFG wrappers whose `ret_kind` defaults to "void").
+                if ent["ret_kind"] != "float":
+                    for rm in re.finditer(r"return\s+([^;\n]+);", fn_body):
+                        expr = rm.group(1).strip()
+                        if not expr or "void" in expr:
+                            continue
+                        mut_candidates.append(
+                            (
+                                f"mutate_{ent['name']}_ret_xor1",
+                                fn_body[: rm.start()] + f"return ({expr}) ^ 1u;" + fn_body[rm.end() :],
+                            )
+                        )
+                        break
+                # 2) Non-zero numeric literals preferring `_cfg_wr*` / non-boilerplate lines
+                lit_matches: list[tuple[int, re.Match[str]]] = []
                 for m in re.finditer(
                     r"(?<![A-Za-z0-9_])(0x[0-9a-fA-F]{1,4}|[1-9]\d{0,2})(u?)(?![A-Za-z0-9_])",
                     fn_body,
                 ):
+                    ln_start = fn_body.rfind("\n", 0, m.start()) + 1
+                    ln_end = fn_body.find("\n", m.end())
+                    line = fn_body[ln_start : len(fn_body) if ln_end == -1 else ln_end]
+                    if "sp_buf[" in line or "_cfg_zero_sp" in line or "alignas(" in line:
+                        continue
+                    prio = 0 if ("_cfg_wr" in line or "return " in line) else 1
+                    lit_matches.append((prio, m))
+                lit_matches.sort(key=lambda pair: pair[0])
+                for _, m in lit_matches:
+                    if len(mut_candidates) >= max_attempts_per_fn + 1:
+                        break
                     old_tok, suf = m.group(1), m.group(2)
                     val = int(old_tok, 16) if old_tok.startswith("0x") else int(old_tok)
                     new_tok = (hex(val + 1) if old_tok.startswith("0x") else str(val + 1)) + suf
@@ -765,19 +801,12 @@ def verify_tu(
                             fn_body[: m.start()] + new_tok + fn_body[m.end() :],
                         )
                     )
-                if not mut_candidates:
-                    rm = re.search(r"return\s+([^;]+);", fn_body)
-                    if rm:
-                        expr = rm.group(1)
-                        mut_candidates.append(
-                            (
-                                f"mutate_{ent['name']}_ret_xor1",
-                                fn_body[: rm.start()] + f"return ({expr}) ^ 1u;" + fn_body[rm.end() :],
-                            )
-                        )
+                fn_attempts = 0
                 for mname, mut_fn_body in mut_candidates:
-                    if picked >= num_mutants:
+                    if picked >= num_mutants or fn_attempts >= max_attempts_per_fn or total_attempts >= max_total_attempts:
                         break
+                    fn_attempts += 1
+                    total_attempts += 1
                     mut_src = (
                         source_text[: ent["body_start"] + brace]
                         + mut_fn_body
