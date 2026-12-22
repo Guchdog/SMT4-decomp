@@ -430,6 +430,7 @@ class GenericVerifierVM:
         self.fault_pages: set[int] = set()
         self.dirty_pages: dict[int, bytes] = {}
         self._current_fb: int = 0
+        self.global_ptr_mode: bool = False
 
         def on_write(u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
             if not self.active or (STACK_ADDR <= addr < STACK_ADDR + STACK_SIZE):
@@ -535,6 +536,27 @@ class GenericVerifierVM:
         for page in self.fault_pages:
             seed = ((page >> 12) * 131 + fill_byte) & 0xFF
             uc.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
+        if self.global_ptr_mode:
+            # 3rd honest fallback tier: seed 3-level nested scratch pointers and every
+            # 4-byte word of [ga .. ga + 0x40] for referenced .bss globals identically
+            # for both original and candidate runs.
+            for sub_idx in range(8):
+                sb = WORK_BASE + 0x70000 + sub_idx * 0x100
+                uc.mem_write(sb, struct.pack("<I", VTABLE_BASE))
+                uc.mem_write(sb + 4, struct.pack("<II", WORK_BASE + 0x71000, WORK_BASE + 0x71100))
+            for i, ga in enumerate(self.global_addrs):
+                if ga + 0x40 <= self.code_end:
+                    for page in range(ga & ~0xFFF, (ga + 0x3F) & ~0xFFF + 0x1000, 0x1000):
+                        if page not in self.dirty_pages and page not in self.fault_pages:
+                            try:
+                                self.dirty_pages[page] = bytes(uc.mem_read(page, 0x1000))
+                            except unicorn.UcError:
+                                pass
+                    slot_ptrs = b"".join(
+                        struct.pack("<I", WORK_BASE + 0x70000 + (((i + k) % 8) * 0x100))
+                        for k in range(0x40 // 4)
+                    )
+                    uc.mem_write(ga, slot_ptrs)
 
     def run_func(
         self, entry: int, r0: int, r1: int, r2: int, r3: int, fb: int, s0_bits: int
@@ -754,10 +776,17 @@ def verify_tu(
             abi_ok = True
             reason = "ok"
             fixture_kind = "pointer_seeded"
+            orig_ptr_null_fault = False
             for a0, a1, a2, a3, fb, s0b in ptr_cases:
                 total_cases += 1
                 try:
                     orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                except unicorn.UcError as exc:
+                    func_ok = False
+                    orig_ptr_null_fault = _is_null_page_uc_error(exc)
+                    reason = f"uc_error:{exc}"
+                    break
+                try:
                     cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
                 except unicorn.UcError as exc:
                     func_ok = False
@@ -772,6 +801,37 @@ def verify_tu(
                     func_ok = False
                     reason = "semantic_diff_under_pointer_fixture"
                     break
+
+            # 3rd honest fallback tier: if the *original* itself still faults at <0x1000
+            # under pointer_seeded mode, retry with seeded .bss global pointer blocks
+            # (`[ga..ga+0x40]`) + 3-level nested scratch pointers identically for both runs.
+            if not func_ok and orig_ptr_null_fault:
+                func_ok = True
+                abi_ok = True
+                reason = "ok"
+                fixture_kind = "global_ptr_seeded"
+                vm.global_ptr_mode = True
+                try:
+                    for a0, a1, a2, a3, fb, s0b in ptr_cases:
+                        total_cases += 1
+                        try:
+                            orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                            cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                        except unicorn.UcError as exc:
+                            func_ok = False
+                            reason = f"uc_error:{exc}"
+                            break
+                        if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                            abi_ok = False
+                            func_ok = False
+                            reason = "abi_mismatch"
+                            break
+                        if not states_equal(orig_res, cand_res, ret_kind):
+                            func_ok = False
+                            reason = "semantic_diff_under_global_ptr_fixture"
+                            break
+                finally:
+                    vm.global_ptr_mode = False
 
         rec = {
             "address": hex(addr),
@@ -871,11 +931,12 @@ def verify_tu(
                     if ent["name"] not in m_compiled["sym_map"]:
                         continue
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
+                    m_vm.global_ptr_mode = ent.get("fixture_kind") == "global_ptr_seeded"
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (
                         build_pointer_cases(max(4, num_cases), seed)
-                        if ent.get("fixture_kind") == "pointer_seeded"
+                        if ent.get("fixture_kind") in ("pointer_seeded", "global_ptr_seeded")
                         else [
                             (
                                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,
