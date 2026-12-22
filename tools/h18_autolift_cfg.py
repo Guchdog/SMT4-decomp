@@ -290,7 +290,7 @@ def lift_function_cfg(
     md: Cs,
     func_names: dict[int, str],
     *,
-    max_size: int = 2048,
+    max_size: int = 4096,
     fn_name_override: str | None = None,
     emit_marker: bool = True,
 ) -> tuple[dict[str, Any] | None, str]:
@@ -317,7 +317,7 @@ def lift_function_cfg(
             break
         if ins.mnemonic.startswith(("ldr", "vldr")) and "[pc" in ins.op_str:
             for op in ins.operands:
-                if op.type == ARM_OP_MEM and _reg_name(ins, op.mem.base) == "pc":
+                if op.type == ARM_OP_MEM and _reg_name(ins, op.mem.base) == "pc" and op.mem.index == 0:
                     t_va = ins.address + 8 + op.mem.disp
                     if addr < t_va < pool_min:
                         pool_min = t_va
@@ -325,21 +325,60 @@ def lift_function_cfg(
     if not insns:
         return None, "no_code_insns"
 
-    # Reject unsupported system/coproc/jump-table instructions up front.
+    # Pre-pass: detect switch tables (`ldr<cc> pc, [pc, rX, lsl #2]`), collect their
+    # branch targets and table word addresses so table data is never decoded as code.
     branch_targets: set[int] = set()
+    switch_tables: dict[int, tuple[str, list[int]]] = {}
+    table_data_addrs: set[int] = set()
     for ins in insns:
+        if ins.address in table_data_addrs:
+            continue
         m = ins.mnemonic
+        bm_pre = _base_mnem(m, ins.cc)
         if m.startswith(_SKIP_MNEM_PREFIXES):
             return None, f"unsupported_sys:{m}"
+        if bm_pre == "ldr" and len(ins.operands) >= 2 and ins.operands[0].type == ARM_OP_REG:
+            if _reg_name(ins, ins.operands[0].reg) == "pc":
+                op1 = ins.operands[1]
+                if (
+                    op1.type == ARM_OP_MEM
+                    and _reg_name(ins, op1.mem.base) == "pc"
+                    and op1.mem.index != 0
+                    and op1.shift.type == ARM_SFT_LSL
+                    and op1.shift.value == 2
+                    and not op1.subtracted
+                ):
+                    idx_reg = _reg_name(ins, op1.mem.index)
+                    t_base = ins.address + 8
+                    entries: list[int] = []
+                    for k in range(256):
+                        w_va = t_base + k * 4
+                        if w_va >= pool_min:
+                            break
+                        tgt = _read_u32(image, w_va)
+                        if tgt is None or (tgt & 3) != 0 or not (addr <= tgt < pool_min):
+                            break
+                        # Stop if we hit already-identified case targets.
+                        if entries and w_va in set(entries):
+                            break
+                        entries.append(tgt)
+                        table_data_addrs.add(w_va)
+                    if entries and idx_reg in _GPR_NAMES:
+                        switch_tables[ins.address] = (idx_reg, entries)
+                        branch_targets.update(entries)
+                        continue
+                    return None, "jump_table_ldr_pc"
         if m == "ldr" and ins.op_str.startswith("pc, ["):
             return None, "jump_table_ldr_pc"
         if m == "add" and ins.op_str.startswith("pc,"):
             return None, "jump_table_add_pc"
-        if _base_mnem(m, ins.cc) == "b":
+        if bm_pre == "b":
             if ins.operands and ins.operands[0].type == ARM_OP_IMM:
                 tgt = ins.operands[0].imm & 0xFFFFFFFF
                 if addr <= tgt < pool_min:
                     branch_targets.add(tgt)
+
+    insns = [ins for ins in insns if ins.address not in table_data_addrs]
 
     uses_flags = False
     uses_vfp = False
@@ -363,14 +402,19 @@ def lift_function_cfg(
         sets_flags = False
         base_op = bm
         if bm in (
-            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls",
+            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls", "sbcs",
         ):
             sets_flags = True
             base_op = bm[:-1]
             uses_flags = True
 
+        # --- Switch table (`ldr<cc> pc, [pc, rX, lsl #2]`) ---
+        if ins.address in switch_tables:
+            idx_reg, entries = switch_tables[ins.address]
+            cases_sql = " ".join(f"case {k}u: goto L_{t:08x};" for k, t in enumerate(entries))
+            stmts.append(f"switch ({idx_reg}) {{ {cases_sql} default: break; }}")
         # --- Branches & returns ---
-        if base_op == "b" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
+        elif base_op == "b" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
             tgt = ops[0].imm & 0xFFFFFFFF
             if addr <= tgt < pool_min:
                 if tgt <= ins.address:
@@ -421,8 +465,8 @@ def lift_function_cfg(
                 stmts.append(f"return reinterpret_cast<u32(*)(u32,u32,u32,u32)>({rn})(r0, r1, r2, r3);")
             else:
                 return None, f"unsupported_bx:{rn}"
-        elif base_op == "nop":
-            stmts.append("/* nop */")
+        elif base_op in ("nop", "pld", "pldw", "pli"):
+            stmts.append("/* nop/hint */")
 
         # --- Compare / test ---
         elif base_op in ("cmp", "cmn", "tst", "teq") and len(ops) == 2:
@@ -524,7 +568,10 @@ def lift_function_cfg(
                 stmt = f"{dst} = ({a}) + ({b}) + (C ? 1u : 0u);"
             elif base_op == "sbc":
                 uses_flags = True
-                stmt = f"{dst} = ({a}) - ({b}) - (C ? 0u : 1u);"
+                if sets_flags:
+                    stmt = f"{{ u32 _sa = ({a}), _sb = ({b}), _sc = C ? 0u : 1u; u64 _sw = static_cast<u64>(_sa) - static_cast<u64>(_sb) - static_cast<u64>(_sc); {dst} = static_cast<u32>(_sw); N = ({dst} >> 31) != 0; Z = ({dst} == 0); C = (_sw >> 32) == 0; V = ((((_sa ^ _sb) & (_sa ^ {dst})) >> 31) != 0); }}"
+                else:
+                    stmt = f"{dst} = ({a}) - ({b}) - (C ? 0u : 1u);"
             elif base_op == "rsc":
                 uses_flags = True
                 stmt = f"{dst} = ({b}) - ({a}) - (C ? 0u : 1u);"
@@ -568,6 +615,23 @@ def lift_function_cfg(
             a_half = f"static_cast<s32>(static_cast<s16>({rn} >> 16))" if base_op[4] == "t" else f"static_cast<s32>(static_cast<s16>({rn}))"
             b_half = f"static_cast<s32>(static_cast<s16>({rm} >> 16))" if base_op[5] == "t" else f"static_cast<s32>(static_cast<s16>({rm}))"
             stmts.append(f"{dst} = static_cast<u32>(({a_half}) * ({b_half}));")
+        elif base_op in ("smlabb", "smlabt", "smlatb", "smlatt") and len(ops) == 4:
+            dst, rn, rm, ra = (_reg_name(ins, ops[i].reg) for i in range(4))
+            if any(r not in _GPR_NAMES for r in (dst, rn, rm, ra)):
+                return None, f"unsupported_smlax:{mnem}"
+            a_half = f"static_cast<s32>(static_cast<s16>({rn} >> 16))" if base_op[4] == "t" else f"static_cast<s32>(static_cast<s16>({rn}))"
+            b_half = f"static_cast<s32>(static_cast<s16>({rm} >> 16))" if base_op[5] == "t" else f"static_cast<s32>(static_cast<s16>({rm}))"
+            stmts.append(f"{dst} = {ra} + static_cast<u32>(({a_half}) * ({b_half}));")
+        elif base_op == "usat" and len(ops) == 3:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            sat_bits = ops[1].imm if ops[1].type == ARM_OP_IMM else -1
+            src = _op_val(ins, ops[2])
+            if dst not in _GPR_NAMES or sat_bits < 0 or sat_bits > 31 or src is None:
+                return None, f"unsupported_usat:{mnem}"
+            sat_max = (1 << sat_bits) - 1
+            stmts.append(
+                f"{{ s32 _sv = static_cast<s32>({src}); {dst} = _sv < 0 ? 0u : (static_cast<u32>(_sv) > 0x{sat_max:x}u ? 0x{sat_max:x}u : static_cast<u32>(_sv)); }}"
+            )
 
         # --- Bitfield ops ---
         elif base_op in ("ubfx", "sbfx", "bfi") and len(ops) == 4:
@@ -795,13 +859,16 @@ def lift_function_cfg(
                 stmts.append(f"{names3[0]} = s[{di2*2}]; {names3[1]} = s[{di2*2+1}];")
             else:
                 return None, f"unsupported_vmov3:{ins.op_str}"
-        elif base_op in ("vadd.f32", "vsub.f32", "vmul.f32", "vdiv.f32") and len(ops) == 3:
+        elif base_op in ("vadd.f32", "vsub.f32", "vmul.f32", "vdiv.f32", "vnmul.f32") and len(ops) == 3:
             uses_vfp = True
             d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
             if d0 is None or d1 is None or d2 is None:
                 return None, f"unsupported_vfp_bin:{mnem}"
-            op_ch = {"vadd.f32": "+", "vsub.f32": "-", "vmul.f32": "*", "vdiv.f32": "/"}[base_op]
-            stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d1}]) {op_ch} _cfg_f32(s[{d2}]));")
+            if base_op == "vnmul.f32":
+                stmts.append(f"s[{d0}] = _cfg_u32(-(_cfg_f32(s[{d1}]) * _cfg_f32(s[{d2}])));")
+            else:
+                op_ch = {"vadd.f32": "+", "vsub.f32": "-", "vmul.f32": "*", "vdiv.f32": "/"}[base_op]
+                stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d1}]) {op_ch} _cfg_f32(s[{d2}]));")
         elif base_op in ("vmla.f32", "vmls.f32", "vnmla.f32", "vnmls.f32") and len(ops) == 3:
             uses_vfp = True
             d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
@@ -1009,7 +1076,7 @@ def scan_file(
     image: bytes,
     func_names: dict[int, str],
     *,
-    max_size: int = 2048,
+    max_size: int = 4096,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
     from tools.h18_autolift_trivial import find_naked_blocks
@@ -1039,7 +1106,7 @@ def scan_all(
     func_names: dict[int, str],
     func_sizes: dict[int, int],
     *,
-    max_size: int = 2048,
+    max_size: int = 4096,
 ) -> dict[str, Any]:
     md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
     md.detail = True
@@ -1098,7 +1165,7 @@ def scan_all(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-all", action="store_true")
-    parser.add_argument("--max-size", type=int, default=2048)
+    parser.add_argument("--max-size", type=int, default=4096)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     args = parser.parse_args()

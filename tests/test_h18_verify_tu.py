@@ -119,3 +119,28 @@ def test_addr_filter_and_overwrite_guard(tmp_path: Path) -> None:
         check=False,
     )
     assert second.returncode != 0
+
+
+def test_seed_state_resets_dirty_bss_pages() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM, INJECT_ADDR
+
+    # Minimal ARM snippet at CODE_BASE:
+    #   strb r1, [r0]   ; e5c01000
+    #   bx lr           ; e12fff1e
+    code = struct.pack("<II", 0xE5C01000, 0xE12FFF1E)
+    compiled = {
+        "text_bytes": b"",
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {},
+    }
+    vm = GenericVerifierVM(code, compiled, [], set())
+    bss_addr = 0x0049FB6D
+    assert vm.uc.mem_read(bss_addr, 1)[0] == 0
+    vm.run_func(CODE_BASE, bss_addr, 1, 0, 0, 0x11, 0)
+    assert vm.uc.mem_read(bss_addr, 1)[0] == 1
+    assert (bss_addr & ~0xFFF) in vm.dirty_pages
+    vm.seed_state(0x11)
+    assert vm.uc.mem_read(bss_addr, 1)[0] == 0
+    assert not vm.dirty_pages

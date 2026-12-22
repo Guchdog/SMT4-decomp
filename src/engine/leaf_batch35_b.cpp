@@ -4127,25 +4127,89 @@ L_003bd4f4:;
 }
 
 // DECOMP_FUNC(0x0035eccc, 264)
-extern "C" __attribute__((naked)) void func_0035eccc() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x0000, 0xe1a0, 0x0000, 0xe350, 0x0000, 0x03e0, 0x4004, 0xe52d, 0x0039, 0x0a00\n"
-        ".hword 0x10b0, 0xe1d0, 0x2000, 0xe3a0, 0x0000, 0xe351, 0xc0dc, 0x159f, 0x41cc, 0x118c\n"
-        ".hword 0x0032, 0x0a00, 0x1071, 0xe6ff, 0x3030, 0xe241, 0x0009, 0xe353, 0x3a0f, 0x8241\n"
-        ".hword 0x3ef1, 0x8243, 0x0009, 0x8353, 0x0027, 0x9a00, 0x3a02, 0xe241, 0x3070, 0xe243\n"
-        ".hword 0x0009, 0xe353, 0x3d82, 0x8241, 0x0009, 0x8353, 0x0021, 0x9a00, 0x3a02, 0xe241\n"
-        ".hword 0x3e16, 0xe243, 0x000b, 0xe353, 0x3a02, 0x8241, 0x3e17, 0x8243, 0x000b, 0x8353\n"
-        ".hword 0x001a, 0x9a00, 0x3a02, 0xe241, 0x3e46, 0xe243, 0x0013, 0xe353, 0x3b09, 0x8241\n"
-        ".hword 0x3074, 0x8243, 0x0013, 0x8353, 0x0013, 0x9a00, 0x3b09, 0xe241, 0x3088, 0xe243\n"
-        ".hword 0x0013, 0xe353, 0x3c27, 0x8241, 0x3076, 0x8243, 0x0009, 0x8353, 0x000c, 0x9a00\n"
-        ".hword 0x3d9e, 0xe241, 0x0009, 0xe353, 0x3c27, 0x8241, 0x308a, 0x8243, 0x0009, 0x8353\n"
-        ".hword 0x0006, 0x9a00, 0x00b2, 0xe351, 0x00b3, 0x1351, 0x0003, 0x0a00, 0x00b9, 0xe351\n"
-        ".hword 0x000c, 0x1151, 0x0004, 0x1151, 0x0000, 0x1a00, 0x2001, 0xe282, 0x10b2, 0xe1f0\n"
-        ".hword 0x0000, 0xe351, 0xffcc, 0x1aff, 0x0002, 0xe1a0, 0x4004, 0xe49d, 0xff1e, 0xe12f\n"
-        // 4 bytes of bounded trailing literal data
-        ".hword 0x24ea, 0x0000\n"
-    );
+extern "C" u32 __h18_lift_0035eccc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0035eccc");
+extern "C" u32 __h18_lift_0035eccc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[256];
+    _cfg_zero_sp(sp_buf, 256u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 256));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = r0;
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { r0 = (~(0x0u)); }
+    _cfg_wr32((sp - 0x4u), r4);
+    sp = (sp - 0x4u);
+    if (Z) { goto L_0035edc8; }
+    r1 = _cfg_rd16(r0);
+    r2 = 0x0u;
+    (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
+    if (!Z) { r12 = 0x24eau; }
+    if (!Z) { r4 = (r12) | (_cfg_asr32(r12, 3u)); }
+    if (Z) { goto L_0035edc4; }
+L_0035ecf8:;
+    r1 = ((r1) & 0xFFFFu);
+    r3 = (r1) - (0x30u);
+    (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0xf000u); }
+    if (C && !Z) { r3 = (r3) - (0xf10u); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    r3 = (r1) - (0x2000u);
+    r3 = (r3) - (0x70u);
+    (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0x2080u); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    r3 = (r1) - (0x2000u);
+    r3 = (r3) - (0x160u);
+    (void)_cfg_sub_f(r3, 0xbu, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0x2000u); }
+    if (C && !Z) { r3 = (r3) - (0x170u); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0xbu, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    r3 = (r1) - (0x2000u);
+    r3 = (r3) - (0x460u);
+    (void)_cfg_sub_f(r3, 0x13u, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0x2400u); }
+    if (C && !Z) { r3 = (r3) - (0x74u); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0x13u, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    r3 = (r1) - (0x2400u);
+    r3 = (r3) - (0x88u);
+    (void)_cfg_sub_f(r3, 0x13u, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0x2700u); }
+    if (C && !Z) { r3 = (r3) - (0x76u); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    r3 = (r1) - (0x2780u);
+    (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V);
+    if (C && !Z) { r3 = (r1) - (0x2700u); }
+    if (C && !Z) { r3 = (r3) - (0x8au); }
+    if (C && !Z) { (void)_cfg_sub_f(r3, 0x9u, N, Z, C, V); }
+    if (!C || Z) { goto L_0035edb4; }
+    (void)_cfg_sub_f(r1, 0xb2u, N, Z, C, V);
+    if (!Z) { (void)_cfg_sub_f(r1, 0xb3u, N, Z, C, V); }
+    if (Z) { goto L_0035edb4; }
+    (void)_cfg_sub_f(r1, 0xb9u, N, Z, C, V);
+    if (!Z) { (void)_cfg_sub_f(r1, r12, N, Z, C, V); }
+    if (!Z) { (void)_cfg_sub_f(r1, r4, N, Z, C, V); }
+    if (!Z) { goto L_0035edb8; }
+L_0035edb4:;
+    r2 = (r2) + (0x1u);
+L_0035edb8:;
+    r1 = _cfg_rd16((r0 + 0x2u));
+    r0 = (r0 + 0x2u);
+    (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
+    if (!Z) { goto L_0035ecf8; }
+L_0035edc4:;
+    r0 = r2;
+L_0035edc8:;
+    r4 = _cfg_rd32(sp + 0u);
+    sp += 4u;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x002ffc8c, 264)

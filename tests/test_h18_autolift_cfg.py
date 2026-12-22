@@ -141,3 +141,32 @@ def test_lift_vmla_vmls_and_conditional_vfp() -> None:
     assert "- (_cfg_f32(s[1]) * _cfg_f32(s[2]))" in res["c_code"]
     assert "if (!Z && (N == V)) { s[0] = s[1]; }" in res["c_code"]
     assert "s[0] = s[2]; s[1] = s[3];" in res["c_code"]
+
+
+def test_lift_ldr_pc_switch_table() -> None:
+    # 0x100000: cmp r0, #2
+    # 0x100004: ldrlo pc, [pc, r0, lsl #2]  -> table at 0x10000c
+    # 0x100008: b 0x10001c (default)
+    # 0x10000c: .word 0x100014 (case 0)
+    # 0x100010: .word 0x100018 (case 1)
+    # 0x100014: mov r0, #10; bx lr
+    # 0x100018: mov r0, #20; bx lr
+    # 0x10001c: mov r0, #99; bx lr
+    words = [
+        0xE3500002,  # cmp r0, #2
+        0x379FF100,  # ldrlo pc, [pc, r0, lsl #2]
+        0xEA000003,  # b 0x10001c
+        0x00100014,  # case 0
+        0x00100018,  # case 1
+        0xE3A0000A,  # mov r0, #10
+        0xE3A00014,  # mov r0, #20
+        0xE3A00063,  # mov r0, #99
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "switch (r0)" in res["c_code"]
+    assert "case 0u: goto L_00100014;" in res["c_code"]
+    assert "case 1u: goto L_00100018;" in res["c_code"]
+    assert "L_00100014:;" in res["c_code"]
+    assert "L_00100018:;" in res["c_code"]

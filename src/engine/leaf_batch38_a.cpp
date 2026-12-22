@@ -48,6 +48,9 @@ static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C
 }
 #endif
 
+extern "C" u32 __h18_call_002b2d48(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002b2d48"); // 0x002b2d48
+
+
 extern "C" u32 __h18_call_002bd610(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002bd610"); // 0x002bd610
 
 
@@ -369,12 +372,15 @@ extern "C" __attribute__((naked)) void camp_func_0026f474() {
 }
 
 // DECOMP_FUNC(0x0027fbbc, 12)
-extern "C" __attribute__((naked)) void ui_func_0027fbbc() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0x08, 0x00, 0x90, 0xe5, 0x08, 0x00, 0x90, 0xe5\n"
-        ".byte 0x5f, 0xcc, 0x00, 0xea\n"
-    );
+extern "C" u32 __h18_lift_0027fbbc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_0027fbbc");
+extern "C" u32 __h18_lift_0027fbbc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = _cfg_rd32((r0 + 0x8u));
+    r0 = _cfg_rd32((r0 + 0x8u));
+    return __h18_call_002b2d48(r0, r1, r2, r3);
+    return r0;
 }
 
 // DECOMP_FUNC(0x00287298, 12)

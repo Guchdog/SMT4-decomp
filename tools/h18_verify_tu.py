@@ -60,6 +60,9 @@ DATA_SEC_ADDR = 0x01820000
 DATA_SEC_SIZE = 0x00020000
 BSS_SEC_ADDR = 0x01840000
 BSS_SEC_SIZE = 0x00020000
+VTABLE_BASE = 0x0F000000
+VTABLE_STUB_BASE = 0x0F001000
+VTABLE_SIZE = 0x00001000
 
 _DECOMP_MARKER_RE = re.compile(r"//\s*DECOMP_FUNC\(\s*(0x[0-9a-fA-F]+)\s*,\s*(\d+)\s*\)")
 _HEX_SUFFIX_RE = re.compile(r"_(00[0-9a-fA-F]{6})$")
@@ -405,6 +408,13 @@ class GenericVerifierVM:
 
         uc.mem_map(BSS_SEC_ADDR, BSS_SEC_SIZE)
         uc.mem_map(STACK_ADDR, STACK_SIZE)
+        uc.mem_map(VTABLE_BASE, VTABLE_SIZE)
+        uc.mem_map(VTABLE_STUB_BASE, VTABLE_SIZE)
+        vtable_entries = b"".join(
+            struct.pack("<I", VTABLE_STUB_BASE + i * 4) for i in range(VTABLE_SIZE // 4)
+        )
+        uc.mem_write(VTABLE_BASE, vtable_entries)
+        uc.mem_write(VTABLE_STUB_BASE, BX_LR_ARM * (VTABLE_SIZE // 4))
 
         self.stub_map: dict[int, str] = compiled["stub_map"]
         for addr in self.stub_map:
@@ -418,11 +428,27 @@ class GenericVerifierVM:
         self.calls: list[tuple[str, int]] = []
         self.active = False
         self.fault_pages: set[int] = set()
+        self.dirty_pages: dict[int, bytes] = {}
         self._current_fb: int = 0
 
-        def on_write(_u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
+        def on_write(u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
             if not self.active or (STACK_ADDR <= addr < STACK_ADDR + STACK_SIZE):
                 return
+            # Snapshot original bytes before any non-WORK/non-STACK/non-fault page is mutated
+            # so `seed_state()` restores `.bss`/`.data` identically between `orig` and `cand`.
+            first_page = addr & ~0xFFF
+            last_page = (addr + max(size, 1) - 1) & ~0xFFF
+            for page in (first_page, last_page) if last_page != first_page else (first_page,):
+                if (
+                    page not in self.dirty_pages
+                    and page not in self.fault_pages
+                    and not (WORK_BASE <= page < WORK_BASE + WORK_SIZE)
+                    and not (STACK_ADDR <= page < STACK_ADDR + STACK_SIZE)
+                ):
+                    try:
+                        self.dirty_pages[page] = bytes(u.mem_read(page, 0x1000))
+                    except unicorn.UcError:
+                        pass
             mask = (1 << (size * 8)) - 1
             self.writes.append((addr, size, value & mask))
 
@@ -430,6 +456,9 @@ class GenericVerifierVM:
             if not self.active:
                 return
             name = self.stub_map.get(addr)
+            if name is None and VTABLE_STUB_BASE <= addr < VTABLE_STUB_BASE + VTABLE_SIZE:
+                slot = (addr - VTABLE_STUB_BASE) // 4
+                name = f"vcall:{slot}"
             if name is not None:
                 r0 = u.reg_read(A.UC_ARM_REG_R0)
                 # Normalize local stack-frame pointer args to a symbolic token so C prologue
@@ -472,10 +501,29 @@ class GenericVerifierVM:
     def seed_state(self, fill_byte: int) -> None:
         uc = self.uc
         self._current_fb = fill_byte
+        # Restore any `.bss`/`.data`/code-adjacent pages dirtied by the prior run BEFORE
+        # re-seeding WORK_BASE, global_addrs, and fault_pages so orig & cand see identical RAM.
+        if self.dirty_pages:
+            for page, orig_bytes in self.dirty_pages.items():
+                uc.mem_write(page, orig_bytes)
+            self.dirty_pages.clear()
         pattern = bytes(((k * 37 + fill_byte) & 0xFF) for k in range(0x1000))
         uc.mem_write(WORK_BASE, pattern * 0x80)
-        uc.mem_write(WORK_BASE + 0x50000, struct.pack("<I", WORK_BASE + 0x70000))
         uc.mem_write(WORK_BASE + 0x70000, pattern)
+        # Seed deterministic vtable ptr (+0x00) and nested sub-struct pointers (+0x04..+0xFC)
+        # in alternating scratch struct buffers so virtual calls and 2-level pointer reads stay
+        # valid identically for both original and candidate runs while keeping the other buffers
+        # filled with varied scalar bytes.
+        for base_off in range(0x50000, 0x6C000, 0x1000):
+            uc.mem_write(WORK_BASE + base_off, struct.pack("<I", VTABLE_BASE))
+        for sub_idx in range(8):
+            uc.mem_write(WORK_BASE + 0x70000 + sub_idx * 0x100, struct.pack("<I", VTABLE_BASE))
+        nested_ptrs = b"".join(
+            struct.pack("<I", WORK_BASE + 0x70000 + ((i % 8) * 0x100))
+            for i in range(1, 0x100 // 4)
+        )
+        for base_off in (0x50000, 0x52000, 0x60000, 0x64000, 0x68000):
+            uc.mem_write(WORK_BASE + base_off + 4, nested_ptrs)
         for i, ga in enumerate(self.global_addrs):
             if ga + 4 <= self.code_end:
                 ptr_val = WORK_BASE + 0x1000 + (i % 64) * 0x1000
