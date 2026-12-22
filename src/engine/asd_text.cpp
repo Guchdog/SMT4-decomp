@@ -1,6 +1,68 @@
 #include "engine/asd_text.h"
 #include "engine/asd_symbols.h"
 
+#ifndef H18_CFG_HELPERS_H
+#define H18_CFG_HELPERS_H
+#include <cstdint>
+static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); return f; }
+static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
+static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
+static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
+static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
+static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
+static inline u32 _cfg_rd16s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s16*>(a))); }
+static inline u32 _cfg_rd32(u32 a) { return *reinterpret_cast<volatile const u32*>(a); }
+static inline void _cfg_wr8(u32 a, u32 v) { *reinterpret_cast<volatile u8*>(a) = static_cast<u8>(v); }
+static inline void _cfg_wr16(u32 a, u32 v) { *reinterpret_cast<volatile u16*>(a) = static_cast<u16>(v); }
+static inline void _cfg_wr32(u32 a, u32 v) { *reinterpret_cast<volatile u32*>(a) = v; }
+static inline void _cfg_zero_sp(u8* p, u32 n) {
+    volatile u32* w = reinterpret_cast<volatile u32*>(p);
+    for (u32 i = 0; i < (n >> 2); ++i) w[i] = 0u;
+}
+static inline u32 _cfg_ror32(u32 v, u32 s) { s &= 31u; return s ? ((v >> s) | (v << (32u - s))) : v; }
+static inline u32 _cfg_asr32(u32 v, u32 s) { return static_cast<u32>(static_cast<s32>(v) >> (s & 31u)); }
+static inline u32 _cfg_add_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u64 wide = static_cast<u64>(a) + static_cast<u64>(b);
+    u32 r = static_cast<u32>(wide);
+    N = (r >> 31) != 0; Z = (r == 0); C = (wide >> 32) != 0;
+    V = (((~(a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline u32 _cfg_sub_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u32 r = a - b;
+    N = (r >> 31) != 0; Z = (r == 0); C = (a >= b);
+    V = ((((a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline void _cfg_logic_f(u32 r, bool& N, bool& Z) { N = (r >> 31) != 0; Z = (r == 0); }
+static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(v)) : 32u; }
+static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
+static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
+static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
+    float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
+    if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
+    else if (a == b) { N = false; Z = true; C = true; V = false; }
+    else if (a < b) { N = true; Z = false; C = false; V = false; }
+    else { N = false; Z = false; C = true; V = false; }
+}
+#endif
+
+
+extern "C" u32 __h18_call_00259d88(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00259d88"); // 0x00259d88
+extern "C" u32 __h18_call_00262b60(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00262b60"); // 0x00262b60
+extern "C" u32 __h18_call_00296ef8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00296ef8"); // 0x00296ef8
+extern "C" u32 __h18_call_00296f18(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00296f18"); // 0x00296f18
+extern "C" u32 __h18_call_002b2814(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdList_func_002b2814"); // 0x002b2814
+extern "C" u32 __h18_call_002bf41c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("battle_func_002bf41c"); // 0x002bf41c
+extern "C" u32 __h18_call_002c0ac8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002c0ac8"); // 0x002c0ac8
+extern "C" u32 __h18_call_002c4460(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4460"); // 0x002c4460
+extern "C" u32 __h18_call_002c4b84(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4b84"); // 0x002c4b84
+extern "C" u32 __h18_call_002c5978(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c5978"); // 0x002c5978
+extern "C" u32 __h18_call_002d567c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002d567c"); // 0x002d567c
+
+
 // ---------------------------------------------------------------------------
 // Observed call targets (addresses are the branch targets in code.bin)
 // ---------------------------------------------------------------------------
@@ -908,53 +970,67 @@ __attribute__((naked)) void* message_func_002c4c2c()
 // ---------------------------------------------------------------------------
 
 //
-__attribute__((naked)) u32 AsdListBox_func_002272d0(void*, const char*)
-{
-    asm volatile(
-        ".word 0xe92d40f8\n" // push {r3, r4, r5, r6, r7, lr}
-        ".word 0xe1a07001\n" // mov r7, r1
-        ".word 0xe1a06000\n" // mov r6, r0
-        ".word 0xeb0265f9\n" // bl 0x002c0ac8: AsdRef_Get
-        ".word 0xe1a04000\n" // mov r4, r0
-        ".word 0xe59f1084\n" // ldr r1, [pc, #0x84] (line 0x3f3)
-        ".word 0xe59f0084\n" // ldr r0, [pc, #0x84] (file path pointer)
-        ".word 0xe1a00000\n" // mov r0, r0
-        ".word 0xe3a00001\n" // mov r0, #1
-        ".word 0xe3a01c01\n" // mov r1, #0x100
-        ".word 0xe58d0000\n" // str r0, [sp]
-        ".word 0xe3a03e22\n" // mov r3, #0x220
-        ".word 0xe3a02000\n" // mov r2, #0
-        ".word 0xe1a00001\n" // mov r0, r1
-        ".word 0xeb02761d\n" // bl 0x002c4b84: AsdMem_Alloc
-        ".word 0xe1a05000\n" // mov r5, r0
-        ".word 0xe3a02c01\n" // mov r2, #0x100
-        ".word 0xe1a01007\n" // mov r1, r7
-        ".word 0xe2800006\n" // add r0, r0, #6
-        ".word 0xeb00ee0f\n" // bl 0x00262b60: AsdString_Copy
-        ".word 0xe3a00000\n" // mov r0, #0
-        ".word 0xe5c50004\n" // strb r0, [r5, #4]
-        ".word 0xe5940070\n" // ldr r0, [r4, #0x70]
-        ".word 0xe59f2044\n" // ldr r2, [pc, #0x44] (callback)
-        ".word 0xe1a01005\n" // mov r1, r5
-        ".word 0xe5850000\n" // str r0, [r5]
-        ".word 0xe5940070\n" // ldr r0, [r4, #0x70]
-        ".word 0xe2800001\n" // add r0, r0, #1
-        ".word 0xe5840070\n" // str r0, [r4, #0x70]
-        ".word 0xe1a00004\n" // mov r0, r4
-        ".word 0xeb022d31\n" // bl 0x002b2814: AsdList append
-        ".word 0xe1a00006\n" // mov r0, r6
-        ".word 0xeb00ca8c\n" // bl 0x00259d88: AsdListBox_Relayout
-        ".word 0xe284000c\n" // add r0, r4, #0xc
-        ".word 0xeb02b8c7\n" // bl 0x002d567c: AsdListBox_AdvanceCounter
-        ".word 0xe284000c\n" // add r0, r4, #0xc
-        ".word 0xe590001c\n" // ldr r0, [r0, #0x1c]
-        ".word 0xe584006c\n" // str r0, [r4, #0x6c]
-        ".word 0xe5950000\n" // ldr r0, [r5]
-        ".word 0xe8bd80f8\n" // pop {r3, r4, r5, r6, r7, pc}
-        ".word 0x000003f3\n" // original source line
-        ".word 0x00409bb0\n" // c:\\SMT4\\XRD686\\AsdSDK\\Source\\Util\\AsdListBox.cpp
-        ".word 0x002e117c\n" // list callback
-    );
+extern "C" u32 __h18_lift_002272d0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdListBox_func_002272d0");
+extern "C" u32 __h18_lift_002272d0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[280];
+    _cfg_zero_sp(sp_buf, 280u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 24u;
+    _cfg_wr32(sp + 0u, r3);
+    _cfg_wr32(sp + 4u, r4);
+    _cfg_wr32(sp + 8u, r5);
+    _cfg_wr32(sp + 12u, r6);
+    _cfg_wr32(sp + 16u, r7);
+    _cfg_wr32(sp + 20u, lr);
+    r7 = r1;
+    r6 = r0;
+    r0 = __h18_call_002c0ac8(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = 0x3f3u;
+    r0 = 0x409bb0u;
+    r0 = r0;
+    r0 = 0x1u;
+    r1 = 0x100u;
+    _cfg_wr32(sp, r0);
+    r3 = 0x220u;
+    r2 = 0x0u;
+    r0 = r1;
+    r0 = __h18_call_002c4b84(r0, r1, r2, r3);
+    r5 = r0;
+    r2 = 0x100u;
+    r1 = r7;
+    r0 = (r0) + (0x6u);
+    r0 = __h18_call_00262b60(r0, r1, r2, r3);
+    r0 = 0x0u;
+    _cfg_wr8((r5 + 0x4u), r0);
+    r0 = _cfg_rd32((r4 + 0x70u));
+    r2 = 0x2e117cu;
+    r1 = r5;
+    _cfg_wr32(r5, r0);
+    r0 = _cfg_rd32((r4 + 0x70u));
+    r0 = (r0) + (0x1u);
+    _cfg_wr32((r4 + 0x70u), r0);
+    r0 = r4;
+    r0 = __h18_call_002b2814(r0, r1, r2, r3);
+    r0 = r6;
+    r0 = __h18_call_00259d88(r0, r1, r2, r3);
+    r0 = (r4) + (0xcu);
+    r0 = __h18_call_002d567c(r0, r1, r2, r3);
+    r0 = (r4) + (0xcu);
+    r0 = _cfg_rd32((r0 + 0x1cu));
+    _cfg_wr32((r4 + 0x6cu), r0);
+    r0 = _cfg_rd32(r5);
+    r3 = _cfg_rd32(sp + 0u);
+    r4 = _cfg_rd32(sp + 4u);
+    r5 = _cfg_rd32(sp + 8u);
+    r6 = _cfg_rd32(sp + 12u);
+    r7 = _cfg_rd32(sp + 16u);
+    sp += 24u;
+    return r0;
+    return r0;
 }
 
 [[maybe_unused]] static void AsdListBox_func_0025c550_Decompiled(
@@ -1108,85 +1184,109 @@ __attribute__((naked)) void AsdListBox_func_0025c550(
 
 
 //
-__attribute__((naked)) void* AsdListBox_func_00263408(void*, const char*, s32,
-                                                       s32, u32)
-{
-    asm volatile(
-        ".word 0xe92d43f0\n" // push {r4, r5, r6, r7, r8, sb, lr}
-        ".word 0xe24dd00c\n" // sub sp, sp, #0xc
-        ".word 0xe1a08001\n" // mov r8, r1
-        ".word 0xe1a09000\n" // mov sb, r0
-        ".word 0xe59f0100\n"
-        ".word 0xe59d5028\n" // fifth argument: flag
-        ".word 0xe1a06002\n" // mov r6, r2
-        ".word 0xe1a07003\n" // mov r7, r3
-        ".word 0xe3a01fbb\n"
-        ".word 0xe1a00000\n"
-        ".word 0xe3a00001\n" // allocation flag
-        ".word 0xe3a01c01\n" // allocation class 0x100
-        ".word 0xe58d0000\n" // fifth allocator argument = 1
-        ".word 0xe3a03f63\n" // allocation size 0x18c
-        ".word 0xe3a02000\n"
-        ".word 0xe1a00001\n"
-        ".word 0xeb0185cd\n" // AsdMem_Alloc (0x002c4b84)
-        ".word 0xe1b04000\n" // movs r4, r0
-        ".word 0x0a000030\n" // beq 0x00263518
-        ".word 0xe59f10cc\n" // callback 0x001fe590
-        ".word 0xe59f00c4\n" // callback 0x001ff3a8
-        ".word 0xe28dc004\n"
-        ".word 0xe58d1000\n"
-        ".word 0xe88c0011\n" // stack args: callbacks and widget
-        ".word 0xe3a03000\n"
-        ".word 0xe59f00b8\n" // "AsdListBox"
-        ".word 0xe1a02003\n"
-        ".word 0xe1a01008\n"
-        ".word 0xeb01893e\n" // AsdTask_CreateCalc (0x002c5978)
-        ".word 0xe1a08000\n" // preserve created UI object
-        ".word 0xe1a00009\n"
-        ".word 0xeb016fe4\n" // AsdUi_IsRegistered (0x002bf41c)
-        ".word 0xe3500000\n"
-        ".word 0x0a000002\n" // skip attach when not registered
-        ".word 0xe1a01008\n"
-        ".word 0xe1a00009\n"
-        ".word 0xeb0183f0\n" // AsdProc_Attach (0x002c4460)
-        ".word 0xee017a10\n" // vmov s2, r7
-        ".word 0xee006a90\n" // vmov s1, r6
-        ".word 0xe5942038\n"
-        ".word 0xed9f0a20\n" // literal 128.0f
-        ".word 0xe5c4503c\n" // byte flag
-        ".word 0xed840a14\n" // field_50 = 128.0f
-        ".word 0xeeb81ac1\n" // convert width to float
-        ".word 0xeef80ae0\n" // convert height to float
-        ".word 0xed840a15\n" // field_54 = 128.0f
-        ".word 0xe2843048\n"
-        ".word 0xe3a0000d\n"
-        ".word 0xe3a0100a\n"
-        ".word 0xe3822004\n" // set widget flag bit 2
-        ".word 0xecc30a02\n" // store width/height at +0x48/+0x4c
-        ".word 0xe584005c\n"
-        ".word 0xe5841058\n"
-        ".word 0xe5842038\n"
-        ".word 0xe3a02000\n"
-        ".word 0xe284000c\n"
-        ".word 0xe5841068\n"
-        ".word 0xeb00ce89\n" // AsdLayout_Setup (0x00296f18)
-        ".word 0xe3a00020\n"
-        ".word 0xe1a03000\n"
-        ".word 0xe58d0000\n"
-        ".word 0xe3a02005\n"
-        ".word 0xe3a01006\n"
-        ".word 0xe284000c\n"
-        ".word 0xeb00ce7a\n" // AsdLayout_SetupSlots (0x00296ef8)
-        ".word 0xe3a00000\n"
-        ".word 0xe5840034\n" // clear field_34
-        ".word 0xe1a00008\n" // return created UI object
-        ".word 0xe28dd00c\n"
-        ".word 0xe8bd83f0\n"
-        ".word 0x00409bb0\n"
-        ".word 0x001ff3a8\n"
-        ".word 0x001fe590\n"
-        ".word 0x00409be4\n"
-        ".word 0x43000000\n"); // literals: source metadata, "AsdListBox", 128.0f
+extern "C" u32 __h18_lift_00263408(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdListBox_func_00263408");
+extern "C" u32 __h18_lift_00263408(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[288];
+    _cfg_zero_sp(sp_buf, 288u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 288));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 28u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, r9);
+    _cfg_wr32(sp + 24u, lr);
+    sp = (sp) - (0xcu);
+    r8 = r1;
+    r9 = r0;
+    r0 = 0x409bb0u;
+    r5 = _cfg_rd32((sp + 0x28u));
+    r6 = r2;
+    r7 = r3;
+    r1 = 0x2ecu;
+    r0 = r0;
+    r0 = 0x1u;
+    r1 = 0x100u;
+    _cfg_wr32(sp, r0);
+    r3 = 0x18cu;
+    r2 = 0x0u;
+    r0 = r1;
+    r0 = __h18_call_002c4b84(r0, r1, r2, r3);
+    r4 = r0; _cfg_logic_f(r4, N, Z);
+    if (Z) { goto L_00263518; }
+    r1 = 0x1fe590u;
+    r0 = 0x1ff3a8u;
+    r12 = (sp) + (0x4u);
+    _cfg_wr32(sp, r1);
+    { u32 _b = r12;
+    _cfg_wr32(_b + 0u, r0);
+    _cfg_wr32(_b + 4u, r4);
+    }
+    r3 = 0x0u;
+    r0 = 0x409be4u;
+    r2 = r3;
+    r1 = r8;
+    r0 = __h18_call_002c5978(r0, r1, r2, r3);
+    r8 = r0;
+    r0 = r9;
+    r0 = __h18_call_002bf41c(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_0026349c; }
+    r1 = r8;
+    r0 = r9;
+    r0 = __h18_call_002c4460(r0, r1, r2, r3);
+L_0026349c:;
+    s[2] = r7;
+    s[1] = r6;
+    r2 = _cfg_rd32((r4 + 0x38u));
+    s[0] = 0x43000000u;
+    _cfg_wr8((r4 + 0x3cu), r5);
+    _cfg_wr32((r4 + 0x50u), s[0]);
+    s[2] = _cfg_u32(static_cast<float>(static_cast<s32>(s[2])));
+    s[1] = _cfg_u32(static_cast<float>(static_cast<s32>(s[1])));
+    _cfg_wr32((r4 + 0x54u), s[0]);
+    r3 = (r4) + (0x48u);
+    r0 = 0xdu;
+    r1 = 0xau;
+    r2 = (r2) | (0x4u);
+    { u32 _b = r3;
+    _cfg_wr32(_b + 0u, s[1]);
+    _cfg_wr32(_b + 4u, s[2]);
+    }
+    _cfg_wr32((r4 + 0x5cu), r0);
+    _cfg_wr32((r4 + 0x58u), r1);
+    _cfg_wr32((r4 + 0x38u), r2);
+    r2 = 0x0u;
+    r0 = (r4) + (0xcu);
+    _cfg_wr32((r4 + 0x68u), r1);
+    r0 = __h18_call_00296f18(r0, r1, r2, r3);
+    r0 = 0x20u;
+    r3 = r0;
+    _cfg_wr32(sp, r0);
+    r2 = 0x5u;
+    r1 = 0x6u;
+    r0 = (r4) + (0xcu);
+    r0 = __h18_call_00296ef8(r0, r1, r2, r3);
+    r0 = 0x0u;
+    _cfg_wr32((r4 + 0x34u), r0);
+    r0 = r8;
+L_00263518:;
+    sp = (sp) + (0xcu);
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    r9 = _cfg_rd32(sp + 20u);
+    sp += 28u;
+    return r0;
+    return r0;
 }
 
 } // namespace smt4::ui
