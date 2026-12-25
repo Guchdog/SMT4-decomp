@@ -144,3 +144,30 @@ def test_seed_state_resets_dirty_bss_pages() -> None:
     vm.seed_state(0x11)
     assert vm.uc.mem_read(bss_addr, 1)[0] == 0
     assert not vm.dirty_pages
+
+
+def test_tls_base_and_svc_hook_logging() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM, TLS_BASE
+
+    # ARM snippet at CODE_BASE:
+    #   mrc p15, #0, r1, c13, c0, #3  ; ee1d1f70
+    #   str r0, [r1, #0x80]           ; e5810080
+    #   svc #0x32                     ; ef000032
+    #   bx lr                         ; e12fff1e
+    code = struct.pack("<IIII", 0xEE1D1F70, 0xE5810080, 0xEF000032, 0xE12FFF1E)
+    compiled = {
+        "text_bytes": b"",
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {},
+    }
+    vm = GenericVerifierVM(code, compiled, [], set())
+    st = vm.run_func(CODE_BASE, 0x1234, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    assert st["calls"] == [("svc:0x32", 0x1234)]
+    assert struct.unpack("<I", vm.uc.mem_read(TLS_BASE + 0x80, 4))[0] == 0x1234
+    assert dict(st["byte_map"]).get(TLS_BASE + 0x80) == 0x34
+    vm.seed_state(0x11)
+    assert struct.unpack("<I", vm.uc.mem_read(TLS_BASE + 0x80, 4))[0] == 0

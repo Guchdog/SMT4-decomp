@@ -63,6 +63,8 @@ BSS_SEC_SIZE = 0x00020000
 VTABLE_BASE = 0x0F000000
 VTABLE_STUB_BASE = 0x0F001000
 VTABLE_SIZE = 0x00001000
+TLS_BASE = 0x0F010000
+TLS_SIZE = 0x00001000
 
 _DECOMP_MARKER_RE = re.compile(r"//\s*DECOMP_FUNC\(\s*(0x[0-9a-fA-F]+)\s*,\s*(\d+)\s*\)")
 _HEX_SUFFIX_RE = re.compile(r"_(00[0-9a-fA-F]{6})$")
@@ -415,6 +417,7 @@ class GenericVerifierVM:
         )
         uc.mem_write(VTABLE_BASE, vtable_entries)
         uc.mem_write(VTABLE_STUB_BASE, BX_LR_ARM * (VTABLE_SIZE // 4))
+        uc.mem_map(TLS_BASE, TLS_SIZE)
 
         self.stub_map: dict[int, str] = compiled["stub_map"]
         for addr in self.stub_map:
@@ -492,8 +495,23 @@ class GenericVerifierVM:
             u.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
             return True
 
+        def on_intr(u: unicorn.Uc, intno: int, _ud: Any) -> None:
+            if not self.active or intno != 2:
+                return
+            # ARM SWI/SVC: `pc` already points past the SVC word when Unicorn invokes UC_HOOK_INTR.
+            pc = u.reg_read(A.UC_ARM_REG_PC)
+            try:
+                insn = struct.unpack("<I", u.mem_read(pc - 4, 4))[0]
+                imm = insn & 0x00FFFFFF
+            except (unicorn.UcError, struct.error):
+                imm = 0
+            r0 = u.reg_read(A.UC_ARM_REG_R0)
+            self.calls.append((f"svc:0x{imm:02x}", r0))
+            u.reg_write(A.UC_ARM_REG_R0, 0)
+
         uc.hook_add(unicorn.UC_HOOK_MEM_WRITE, on_write)
         uc.hook_add(unicorn.UC_HOOK_CODE, on_code)
+        uc.hook_add(unicorn.UC_HOOK_INTR, on_intr)
         uc.hook_add(
             unicorn.UC_HOOK_MEM_READ_UNMAPPED | unicorn.UC_HOOK_MEM_WRITE_UNMAPPED,
             on_unmapped,
@@ -532,6 +550,10 @@ class GenericVerifierVM:
         # Zero the local stack window identically for both original & candidate so
         # uninitialized out-params inside `sp_buf[N]` match deterministically.
         uc.mem_write(SP_INIT - 0x4000, b"\x00" * 0x4000)
+        # Reset the 3DS thread-local storage (CP15 c13, c0, 3) page identically for both runs
+        # so IPC command buffer writes at `[tls + 0x80]` are compared deterministically.
+        uc.mem_write(TLS_BASE, b"\x00" * TLS_SIZE)
+        uc.reg_write(A.UC_ARM_REG_C13_C0_3, TLS_BASE)
         # Re-seed any fault-mapped pages identically for both original & candidate runs.
         for page in self.fault_pages:
             seed = ((page >> 12) * 131 + fill_byte) & 0xFF
