@@ -1356,24 +1356,48 @@ def lift_function_cfg(
             for st in stmts:
                 body_lines.append(f"    {st}")
 
+    # Detect incoming AAPCS stack arguments: any load from `[sp...]` before the
+    # entry block decrements `sp` (`push`/`vpush`/`sub sp`).
+    reads_incoming_sp = False
+    for _ins in insns[:16]:
+        _bm = _base_mnem(_ins.mnemonic, _ins.cc)
+        if _bm in ("push", "vpush", "b", "bl", "blx", "bx", "pop", "vpop"):
+            break
+        if _bm == "sub" and _ins.op_str.startswith("sp,"):
+            break
+        if _bm in ("ldr", "ldrb", "ldrh", "ldrsb", "ldrsh", "ldrd", "vldr", "ldm", "ldmia", "vldm", "vldmia"):
+            if "[sp" in _ins.op_str or re.match(r"^sp\s*,", _ins.op_str.strip()):
+                reads_incoming_sp = True
+                break
+
     # Emit clean self-contained function using __asm__ alias so existing header/caller
     # declarations never collide while the ELF symbol remains identical.
     lift_alias = f"__h18_lift_{addr:08x}"
+    sig_params = (
+        "u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7"
+        if reads_incoming_sp
+        else "u32 a0, u32 a1, u32 a2, u32 a3"
+    )
     header = (
         [f"// DECOMP_FUNC(0x{addr:08x}, {size})"] if emit_marker else []
     ) + [
-        f'extern "C" u32 {lift_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{fn_name}");',
-        f'extern "C" u32 {lift_alias}(u32 a0, u32 a1, u32 a2, u32 a3) {{',
+        f'extern "C" u32 {lift_alias}({sig_params}) __asm__("{fn_name}");',
+        f'extern "C" u32 {lift_alias}({sig_params}) {{',
         "    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;",
         "    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;",
     ]
+    if reads_incoming_sp:
+        uses_sp = True
     if not uses_sp and re.search(r"\bsp\b", "\n".join(body_lines)):
         uses_sp = True
     if uses_sp:
         sp_frame_bytes = (sp_frame_bytes + 7) & ~7
-        header.append(f"    alignas(8) u8 sp_buf[{sp_frame_bytes}];")
-        header.append(f"    _cfg_zero_sp(sp_buf, {sp_frame_bytes}u);")
+        total_sp_buf = sp_frame_bytes + (16 if reads_incoming_sp else 0)
+        header.append(f"    alignas(8) u8 sp_buf[{total_sp_buf}];")
+        header.append(f"    _cfg_zero_sp(sp_buf, {total_sp_buf}u);")
         header.append(f"    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + {sp_frame_bytes}));")
+        if reads_incoming_sp:
+            header.append("    _cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);")
     if uses_flags:
         header.append("    bool N = false, Z = false, C = false, V = false;")
     if uses_vfp:

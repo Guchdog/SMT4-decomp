@@ -447,3 +447,19 @@ def test_lift_reg_shift_masks_to_byte() -> None:
     code = res["c_code"]
     assert "(((r4 & 0xFFu) >= 32u) ? 0u : (r1 << (r4 & 31u)))" in code
     assert "((r4) & 0xFFu) >= 32u ? 31u : ((r4) & 0xFFu)" in code
+
+
+def test_lift_incoming_stack_args_sp_headroom() -> None:
+    # Matches 10_b:0x00396298: `vldmia sp, {s0, s1, s2}; ...; bx lr`
+    # Must widen signature to 8 args (a4..a7 = caller [sp+0..12]), add +16B headroom above `sp`,
+    # and seed [sp+0..12] so reading caller stack args is never out-of-bounds!
+    words = [
+        0xEC9D0A03,  # vldmia sp, {s0, s1, s2}
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "u32 a4, u32 a5, u32 a6, u32 a7" in code
+    assert "alignas(8) u8 sp_buf[272];" in code
+    assert "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);" in code
