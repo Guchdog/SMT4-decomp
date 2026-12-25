@@ -234,3 +234,14 @@ def test_lift_svc_ipc_wrapper() -> None:
     assert res is not None, reason
     assert "_cfg_get_tls()" in res["c_code"]
     assert 'asm volatile("svc #0x32"' in res["c_code"]
+
+
+def test_lift_thumb_blx_imm_uses_interworking_ptr() -> None:
+    # 0x100000: blx #0x10000a (Thumb target with bit 1 set)
+    words = [
+        0xFA000001,  # blx #0x10000c
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x0010000du)" in res["c_code"]

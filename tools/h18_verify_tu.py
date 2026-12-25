@@ -434,6 +434,9 @@ class GenericVerifierVM:
         self.dirty_pages: dict[int, bytes] = {}
         self._current_fb: int = 0
         self.global_ptr_mode: bool = False
+        self.icall_mode: bool = False
+        self.icall_count: int = 0
+        self._icall_resume: int | None = None
 
         def on_write(u: unicorn.Uc, _access: int, addr: int, size: int, value: int, _ud: Any) -> None:
             if not self.active or (STACK_ADDR <= addr < STACK_ADDR + STACK_SIZE):
@@ -477,8 +480,29 @@ class GenericVerifierVM:
         ) -> bool:
             if not self.active:
                 return False
-            # Never auto-map NULL page or executable fetch faults.
-            if access in (unicorn.UC_MEM_FETCH_UNMAPPED, unicorn.UC_MEM_FETCH_PROT):
+            # Never auto-map NULL page or executable fetch faults. In pointer_seeded /
+            # global_ptr_seeded modes, intercept non-NULL indirect code fetches (e.g.
+            # callback fields or multi-level vtable slots) strictly by logging
+            # `("icall:0x...", r0)` and returning `r0 = 0` to `lr` (capped at 32 icalls).
+            if access == unicorn.UC_MEM_FETCH_UNMAPPED:
+                if (
+                    self.icall_mode
+                    and self.icall_count < 32
+                    and 0x00001000 <= addr < 0xFFFF0000
+                ):
+                    lr = u.reg_read(A.UC_ARM_REG_LR)
+                    lr_pc = lr & ~1
+                    if 0x00001000 <= lr_pc < 0xFFFF0000 and lr_pc != addr:
+                        r0 = u.reg_read(A.UC_ARM_REG_R0)
+                        arg0: int | str = "<sp_frame>" if (SP_INIT - 0x4000 <= r0 <= SP_INIT) else r0
+                        self.calls.append((f"icall:0x{addr:08x}", arg0))
+                        self.icall_count += 1
+                        u.reg_write(A.UC_ARM_REG_R0, 0)
+                        self._icall_resume = lr
+                        u.emu_stop()
+                        return False
+                return False
+            if access == unicorn.UC_MEM_FETCH_PROT:
                 return False
             page = addr & ~0xFFF
             if page < 0x00001000 or page >= 0xFFFF0000 or len(self.fault_pages) >= 32:
@@ -513,7 +537,9 @@ class GenericVerifierVM:
         uc.hook_add(unicorn.UC_HOOK_CODE, on_code)
         uc.hook_add(unicorn.UC_HOOK_INTR, on_intr)
         uc.hook_add(
-            unicorn.UC_HOOK_MEM_READ_UNMAPPED | unicorn.UC_HOOK_MEM_WRITE_UNMAPPED,
+            unicorn.UC_HOOK_MEM_READ_UNMAPPED
+            | unicorn.UC_HOOK_MEM_WRITE_UNMAPPED
+            | unicorn.UC_HOOK_MEM_FETCH_UNMAPPED,
             on_unmapped,
         )
 
@@ -587,6 +613,7 @@ class GenericVerifierVM:
         self.seed_state(fb)
         self.writes = []
         self.calls = []
+        self.icall_count = 0
 
         for reg, val in zip(CALLEE_REGS, CALLEE_SENTINELS):
             uc.reg_write(reg, val)
@@ -602,7 +629,17 @@ class GenericVerifierVM:
 
         self.active = True
         try:
-            uc.emu_start(entry, RETURN_ADDR, timeout=200_000, count=10_000)
+            cur_entry = entry
+            for _ in range(33):
+                self._icall_resume = None
+                try:
+                    uc.emu_start(cur_entry, RETURN_ADDR, timeout=200_000, count=10_000)
+                except unicorn.UcError:
+                    if self._icall_resume is None:
+                        raise
+                if self._icall_resume is None:
+                    break
+                cur_entry = self._icall_resume
         finally:
             self.active = False
 
@@ -753,6 +790,7 @@ def verify_tu(
         reason = "ok"
         fixture_kind = "generic"
         orig_null_fault = False
+        vm.icall_mode = False
         case_tuples = [
             (
                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,
@@ -799,6 +837,7 @@ def verify_tu(
             reason = "ok"
             fixture_kind = "pointer_seeded"
             orig_ptr_null_fault = False
+            vm.icall_mode = True
             for a0, a1, a2, a3, fb, s0b in ptr_cases:
                 total_cases += 1
                 try:
@@ -954,6 +993,7 @@ def verify_tu(
                         continue
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
                     m_vm.global_ptr_mode = ent.get("fixture_kind") == "global_ptr_seeded"
+                    m_vm.icall_mode = ent.get("fixture_kind") in ("pointer_seeded", "global_ptr_seeded")
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (

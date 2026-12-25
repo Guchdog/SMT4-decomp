@@ -357,7 +357,11 @@ def lift_function_cfg(
     # branch targets and table word addresses so table data is never decoded as code.
     branch_targets: set[int] = set()
     switch_tables: dict[int, tuple[str, list[int]]] = {}
+    add_pc_tables: dict[int, tuple[str, list[tuple[int, int]], bool]] = {}
     table_data_addrs: set[int] = set()
+    pc_sub_base: dict[str, int] = {}
+    tbl_ldr_info: dict[str, tuple[str, str]] = {}
+    recent_lr_call = False
     for ins in insns:
         if ins.address in table_data_addrs:
             continue
@@ -374,6 +378,84 @@ def lift_function_cfg(
             if _base_mnem(m, ins.cc) == "svc" and ins.operands and ins.operands[0].type == ARM_OP_IMM:
                 continue
             return None, f"unsupported_sys:{m}"
+        # Track RVCT PIC table dispatch pattern:
+        #   sub <base>, pc, #<imm>
+        #   ldr <off>, [<base>, <idx>, lsl #2]
+        #   [add lr, pc, #4]
+        #   add pc, <off>, <base>   (or add pc, <base>, <off>)
+        if (
+            bm_pre == "sub"
+            and len(ins.operands) == 3
+            and ins.operands[0].type == ARM_OP_REG
+            and ins.operands[1].type == ARM_OP_REG
+            and _reg_name(ins, ins.operands[1].reg) == "pc"
+            and ins.operands[2].type == ARM_OP_IMM
+        ):
+            base_r = _reg_name(ins, ins.operands[0].reg)
+            pc_sub_base[base_r] = (ins.address + 8) - ins.operands[2].imm
+        elif (
+            bm_pre == "ldr"
+            and len(ins.operands) == 2
+            and ins.operands[0].type == ARM_OP_REG
+            and ins.operands[1].type == ARM_OP_MEM
+            and ins.operands[1].mem.index != 0
+            and ins.operands[1].shift.type == ARM_SFT_LSL
+            and ins.operands[1].shift.value == 2
+        ):
+            off_r = _reg_name(ins, ins.operands[0].reg)
+            base_r = _reg_name(ins, ins.operands[1].mem.base)
+            idx_r = _reg_name(ins, ins.operands[1].mem.index)
+            if base_r in pc_sub_base and idx_r in _GPR_NAMES:
+                tbl_ldr_info[off_r] = (base_r, idx_r)
+        elif (
+            bm_pre == "add"
+            and len(ins.operands) == 3
+            and ins.operands[0].type == ARM_OP_REG
+            and _reg_name(ins, ins.operands[0].reg) == "lr"
+            and ins.operands[1].type == ARM_OP_REG
+            and _reg_name(ins, ins.operands[1].reg) == "pc"
+            and ins.operands[2].type == ARM_OP_IMM
+            and ins.operands[2].imm in (4, 0)
+        ):
+            recent_lr_call = True
+        elif (
+            bm_pre == "add"
+            and len(ins.operands) == 3
+            and ins.operands[0].type == ARM_OP_REG
+            and _reg_name(ins, ins.operands[0].reg) == "pc"
+            and ins.operands[1].type == ARM_OP_REG
+            and ins.operands[2].type == ARM_OP_REG
+        ):
+            r1 = _reg_name(ins, ins.operands[1].reg)
+            r2 = _reg_name(ins, ins.operands[2].reg)
+            matched_pic: tuple[str, str] | None = None
+            if r1 in tbl_ldr_info and tbl_ldr_info[r1][0] == r2:
+                matched_pic = tbl_ldr_info[r1]
+            elif r2 in tbl_ldr_info and tbl_ldr_info[r2][0] == r1:
+                matched_pic = tbl_ldr_info[r2]
+            if matched_pic is not None:
+                base_r, idx_r = matched_pic
+                t_base = pc_sub_base[base_r]
+                entries_pic: list[tuple[int, int]] = []
+                for k in range(64):
+                    w_val = _read_u32(image, t_base + k * 4)
+                    if w_val is None:
+                        break
+                    if w_val == 0:
+                        continue
+                    if (w_val & 3) != 0 or w_val >= 0x10000:
+                        break
+                    tgt_va = t_base + w_val
+                    if not (CODE_BASE <= tgt_va < CODE_BASE + len(image)):
+                        break
+                    entries_pic.append((k, tgt_va))
+                    if addr <= tgt_va < pool_min:
+                        branch_targets.add(tgt_va)
+                if entries_pic:
+                    add_pc_tables[ins.address] = (idx_r, entries_pic, recent_lr_call)
+                    recent_lr_call = False
+                    continue
+            return None, "jump_table_add_pc"
         if bm_pre == "ldr" and len(ins.operands) >= 2 and ins.operands[0].type == ARM_OP_REG:
             if _reg_name(ins, ins.operands[0].reg) == "pc":
                 op1 = ins.operands[1]
@@ -453,6 +535,24 @@ def lift_function_cfg(
                 f"case {k}u: goto L_{t:08x};" for k, t in enumerate(entries) if t in emitted_addrs
             )
             stmts.append(f"switch ({idx_reg}) {{ {cases_sql} default: break; }}")
+        # --- RVCT PIC dispatch table (`add pc, off, base`) ---
+        elif ins.address in add_pc_tables:
+            idx_reg, entries_pic, is_call = add_pc_tables[ins.address]
+            case_parts: list[str] = []
+            for k, t in entries_pic:
+                if t in emitted_addrs:
+                    case_parts.append(f"case {k}u: goto L_{t:08x};")
+                else:
+                    cname = func_names.get(t, f"func_{t:08x}")
+                    call_alias = f"__h18_call_{t:08x}"
+                    extern_decls[call_alias] = (
+                        f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{t:08x}'
+                    )
+                    if is_call:
+                        case_parts.append(f"case {k}u: r0 = {call_alias}(r0, r1, r2, r3); break;")
+                    else:
+                        case_parts.append(f"case {k}u: return {call_alias}(r0, r1, r2, r3);")
+            stmts.append(f"switch ({idx_reg}) {{ {' '.join(case_parts)} default: break; }}")
         # --- 3DS TLS register read (`mrc p15, #0, rX, c13, c0, #3`) ---
         elif base_op == "mrc":
             mt = re.match(r"^p15,\s*#?0,\s*(\w+),\s*c13,\s*c0,\s*#?3$", ins.op_str.strip())
@@ -478,6 +578,10 @@ def lift_function_cfg(
                 if tgt <= ins.address:
                     has_backward_branch = True
                 stmts.append(f"goto L_{tgt:08x};")
+            elif (tgt & 3) != 0:
+                stmts.append(
+                    f"return reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x{(tgt | 1):08x}u)(r0, r1, r2, r3);"
+                )
             else:
                 cname = func_names.get(tgt, f"func_{tgt:08x}")
                 call_alias = f"__h18_call_{tgt:08x}"
@@ -490,6 +594,10 @@ def lift_function_cfg(
             cname = func_names.get(tgt, f"func_{tgt:08x}")
             if tgt == addr:
                 stmts.append(f"r0 = __h18_lift_{addr:08x}(r0, r1, r2, r3);")
+            elif (tgt & 3) != 0:
+                stmts.append(
+                    f"r0 = reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x{(tgt | 1):08x}u)(r0, r1, r2, r3);"
+                )
             else:
                 call_alias = f"__h18_call_{tgt:08x}"
                 extern_decls[call_alias] = (
@@ -503,11 +611,11 @@ def lift_function_cfg(
                 if tgt == addr:
                     stmts.append(f"r0 = __h18_lift_{addr:08x}(r0, r1, r2, r3);")
                 else:
-                    call_alias = f"__h18_call_{tgt:08x}"
-                    extern_decls[call_alias] = (
-                        f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{tgt:08x}'
+                    # Immediate ARM `blx #tgt` always targets Thumb code (2-byte aligned);
+                    # emit indirect interworking call with bit 0 set so R_ARM_CALL never fails.
+                    stmts.append(
+                        f"r0 = reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x{(tgt | 1):08x}u)(r0, r1, r2, r3);"
                     )
-                    stmts.append(f"r0 = {call_alias}(r0, r1, r2, r3);")
             elif ops[0].type == ARM_OP_REG:
                 rn = _reg_name(ins, ops[0].reg)
                 if rn not in _GPR_NAMES:

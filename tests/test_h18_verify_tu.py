@@ -171,3 +171,41 @@ def test_tls_base_and_svc_hook_logging() -> None:
     assert dict(st["byte_map"]).get(TLS_BASE + 0x80) == 0x34
     vm.seed_state(0x11)
     assert struct.unpack("<I", vm.uc.mem_read(TLS_BASE + 0x80, 4))[0] == 0
+
+
+def test_icall_fetch_unmapped_hook_pointer_seeded_only() -> None:
+    import struct
+    import pytest
+    import unicorn
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM
+
+    # ARM snippet at CODE_BASE:
+    #   push {lr}     ; e52de004
+    #   blx r1        ; e12fff31
+    #   pop {pc}      ; e49df004
+    code = struct.pack("<III", 0xE52DE004, 0xE12FFF31, 0xE49DF004)
+    compiled = {
+        "text_bytes": b"",
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {},
+    }
+    vm = GenericVerifierVM(code, compiled, [], set())
+    unmapped_target = 0x2468ACE0
+
+    # Generic mode (icall_mode=False) MUST still raise UC_ERR_FETCH_UNMAPPED.
+    with pytest.raises(unicorn.UcError):
+        vm.run_func(CODE_BASE, 0x55AA, unmapped_target, 0, 0, 0x11, 0)
+
+    # pointer_seeded / global_ptr_seeded mode logs ("icall:0x...", r0) and returns r0=0 to lr.
+    vm.icall_mode = True
+    st = vm.run_func(CODE_BASE, 0x55AA, unmapped_target, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    assert st["calls"] == [(f"icall:0x{unmapped_target:08x}", 0x55AA)]
+
+    # NULL (<0x1000) and >=0xFFFF0000 fetches MUST still fault even in icall_mode.
+    with pytest.raises(unicorn.UcError):
+        vm.run_func(CODE_BASE, 0x55AA, 0x00000010, 0, 0, 0x11, 0)
+    with pytest.raises(unicorn.UcError):
+        vm.run_func(CODE_BASE, 0x55AA, 0xFFFF1000, 0, 0, 0x11, 0)
