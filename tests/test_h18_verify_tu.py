@@ -308,3 +308,29 @@ def test_global_ptr_mode_seeds_large_struct_offsets() -> None:
     assert st["abi_ok"] is True
     assert st["ret"] == VTABLE_BASE
     assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x50000, 4))[0] == VTABLE_BASE
+
+
+def test_budget30k_fallback_completes_long_loop() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM
+
+    # Loop r0 times (2 insns/iter): r0 = 7000 -> ~14,002 insns (exceeds 10k, fits in 30k).
+    #   subs r0, r0, #1 ; e2500001
+    #   bne  .-4        ; 1afffffd
+    #   bx   lr         ; e12fff1e
+    code = struct.pack("<III", 0xE2500001, 0x1AFFFFFD, 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+    assert vm.max_insns == 10_000
+    assert vm.emu_timeout_us == 200_000
+
+    st_10k = vm.run_func(CODE_BASE, 7000, 0, 0, 0, 0x11, 0)
+    assert st_10k["abi_ok"] is False
+    assert st_10k["budget_exceeded"] is True
+
+    vm.max_insns = 30_000
+    vm.emu_timeout_us = 400_000
+    st_30k = vm.run_func(CODE_BASE, 7000, 0, 0, 0, 0x11, 0)
+    assert st_30k["abi_ok"] is True
+    assert st_30k["budget_exceeded"] is False
+    assert st_30k["ret"] == 0

@@ -419,3 +419,16 @@ def test_lift_unaligned_thumb_add_pc_table_and_fallthrough() -> None:
     assert res is not None, reason
     assert "reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x0010000du)" in res["c_code"]
     assert "__h18_call_0010000c" not in res["c_code"]
+
+
+def test_lift_ldr_preindex_writeback_dst_equals_index() -> None:
+    # Matches 22_c:0x0031cd78: `ldr r1, [r0, r1, lsl #3]!` (dst `r1` == index `r1`)
+    # Must capture `_a` and `_wb` BEFORE writing `r1`, otherwise `r0` gets updated with the loaded value!
+    words = [
+        0xE7B01181,  # ldr r1, [r0, r1, lsl #3]!
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "{ u32 _a = (r0 + (r1 << 3u)); u32 _wb = (r0 + (r1 << 3u)); r1 = _cfg_rd32(_a); r0 = _wb; }" in code

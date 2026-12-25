@@ -436,6 +436,8 @@ class GenericVerifierVM:
         self.global_ptr_mode: bool = False
         self.icall_mode: bool = False
         self.small_stub_ret: int | None = None
+        self.max_insns: int = 10_000
+        self.emu_timeout_us: int = 200_000
         self.icall_count: int = 0
         self._icall_resume: int | None = None
 
@@ -647,7 +649,12 @@ class GenericVerifierVM:
             for _ in range(33):
                 self._icall_resume = None
                 try:
-                    uc.emu_start(cur_entry, RETURN_ADDR, timeout=200_000, count=10_000)
+                    uc.emu_start(
+                        cur_entry,
+                        RETURN_ADDR,
+                        timeout=self.emu_timeout_us,
+                        count=self.max_insns,
+                    )
                 except unicorn.UcError:
                     if self._icall_resume is None:
                         raise
@@ -921,7 +928,59 @@ def verify_tu(
                 finally:
                     vm.global_ptr_mode = False
 
-        # 4th honest fallback tier: if a function exceeded the instruction budget while
+        # 4th honest fallback tier: if a function exceeded the 10k instruction budget,
+        # retry once with a larger 30k budget (keeping default pointer stub returns intact)
+        # identically for both runs before falling back to small_stub_ret=3.
+        if not func_ok and reason == "emu_budget_exceeded":
+            retry_cases = (
+                build_pointer_cases(max(4, num_cases), seed)
+                if fixture_kind in ("pointer_seeded", "global_ptr_seeded")
+                else case_tuples
+            )
+            prior_kind = fixture_kind
+            b30_ok = True
+            b30_abi_ok = True
+            b30_reason = "ok"
+            vm.max_insns = 30_000
+            vm.emu_timeout_us = 400_000
+            vm.global_ptr_mode = prior_kind == "global_ptr_seeded"
+            try:
+                for a0, a1, a2, a3, fb, s0b in retry_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        b30_ok = False
+                        b30_reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        b30_abi_ok = False
+                        b30_ok = False
+                        b30_reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        b30_ok = False
+                        b30_reason = "semantic_diff_under_budget30k"
+                        break
+            finally:
+                vm.max_insns = 10_000
+                vm.emu_timeout_us = 200_000
+                vm.global_ptr_mode = False
+            if b30_ok:
+                func_ok = True
+                abi_ok = b30_abi_ok
+                reason = "ok"
+                fixture_kind = f"{prior_kind}+budget30k"
+            else:
+                abi_ok = b30_abi_ok
+                reason = b30_reason
+
+        # 5th honest fallback tier: if a function exceeded the instruction budget while
         # looping over a stub return value (default `WORK_BASE + 0x70000` = 537M iterations),
         # retry with a small deterministic count return (`3`) identically for both runs.
         if not func_ok and reason == "emu_budget_exceeded" and vm.calls:
@@ -1063,10 +1122,12 @@ def verify_tu(
                         continue
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
                     fk = ent.get("fixture_kind", "generic")
-                    base_fk = fk.replace("+small_stub_ret", "")
+                    base_fk = fk.replace("+small_stub_ret", "").replace("+budget30k", "")
                     m_vm.global_ptr_mode = base_fk == "global_ptr_seeded"
                     m_vm.icall_mode = base_fk in ("pointer_seeded", "global_ptr_seeded")
                     m_vm.small_stub_ret = 3 if fk.endswith("+small_stub_ret") else None
+                    m_vm.max_insns = 30_000 if fk.endswith("+budget30k") else 10_000
+                    m_vm.emu_timeout_us = 400_000 if fk.endswith("+budget30k") else 200_000
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (

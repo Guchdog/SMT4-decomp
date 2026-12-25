@@ -976,9 +976,14 @@ def lift_function_cfg(
                 if wb_reg == "sp" or (ops[1].type == ARM_OP_MEM and _reg_name(ins, ops[1].mem.base) == "sp"):
                     uses_sp = True
                 rd_fn = {"ldr": "_cfg_rd32", "ldrb": "_cfg_rd8", "ldrh": "_cfg_rd16", "ldrsb": "_cfg_rd8s", "ldrsh": "_cfg_rd16s"}[base_op]
-                stmts.append(f"{dst} = {rd_fn}({a_expr});")
                 if wb_reg and wb_expr and wb_reg != dst:
-                    stmts.append(f"{wb_reg} = {wb_expr};")
+                    # Capture address & writeback using pre-load register values so
+                    # `ldr r1, [r0, r1, lsl #3]!` never clobbers `r1` before updating `r0`.
+                    stmts.append(
+                        f"{{ u32 _a = {a_expr}; u32 _wb = {wb_expr}; {dst} = {rd_fn}(_a); {wb_reg} = _wb; }}"
+                    )
+                else:
+                    stmts.append(f"{dst} = {rd_fn}({a_expr});")
         elif base_op in ("str", "strb", "strh") and len(ops) >= 2:
             src = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             if src not in _GPR_NAMES:
@@ -1024,11 +1029,16 @@ def lift_function_cfg(
             if wb_reg == "sp" or _reg_name(ins, ops[2].mem.base) == "sp":
                 uses_sp = True
             if base_op == "ldrd":
-                stmts.append(f"{{ u32 _a = {a_expr}; {r_lo} = _cfg_rd32(_a); {r_hi} = _cfg_rd32(_a + 4u); }}")
+                if wb_reg and wb_expr:
+                    stmts.append(
+                        f"{{ u32 _a = {a_expr}; u32 _wb = {wb_expr}; {r_lo} = _cfg_rd32(_a); {r_hi} = _cfg_rd32(_a + 4u); {wb_reg} = _wb; }}"
+                    )
+                else:
+                    stmts.append(f"{{ u32 _a = {a_expr}; {r_lo} = _cfg_rd32(_a); {r_hi} = _cfg_rd32(_a + 4u); }}")
             else:
                 stmts.append(f"{{ u32 _a = {a_expr}; _cfg_wr32(_a, {r_lo}); _cfg_wr32(_a + 4u, {r_hi}); }}")
-            if wb_reg and wb_expr:
-                stmts.append(f"{wb_reg} = {wb_expr};")
+                if wb_reg and wb_expr:
+                    stmts.append(f"{wb_reg} = {wb_expr};")
 
         # --- Push / Pop / LDM / STM ---
         elif base_op == "push" and len(ops) >= 1:
