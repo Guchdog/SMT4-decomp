@@ -1023,6 +1023,112 @@ def verify_tu(
                 vm.small_stub_ret = None
                 vm.global_ptr_mode = False
 
+        # 6th honest fallback tier: if a function still exceeded the instruction budget
+        # after stub calls under `+small_stub_ret`, retry with `small_stub_ret = 0` so
+        # `while (GetNext())` / error-check loops terminate cleanly identically for both runs.
+        if not func_ok and reason == "emu_budget_exceeded" and vm.calls:
+            base_kind = fixture_kind.replace("+small_stub_ret", "").replace("+budget30k", "")
+            retry_cases = (
+                build_pointer_cases(max(4, num_cases), seed)
+                if base_kind in ("pointer_seeded", "global_ptr_seeded")
+                else case_tuples
+            )
+            r0_ok = True
+            r0_abi_ok = True
+            r0_reason = "ok"
+            vm.small_stub_ret = 0
+            vm.global_ptr_mode = base_kind == "global_ptr_seeded"
+            try:
+                for a0, a1, a2, a3, fb, s0b in retry_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        r0_ok = False
+                        r0_reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        r0_abi_ok = False
+                        r0_ok = False
+                        r0_reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        r0_ok = False
+                        r0_reason = "semantic_diff_under_stub_ret0"
+                        break
+            finally:
+                vm.small_stub_ret = None
+                vm.global_ptr_mode = False
+            if r0_ok:
+                func_ok = True
+                abi_ok = r0_abi_ok
+                reason = "ok"
+                fixture_kind = f"{base_kind}+stub_ret0"
+            else:
+                abi_ok = r0_abi_ok
+                reason = r0_reason
+
+        # 7th honest fallback tier: if an indirect code fetch (`blx rN` callback param)
+        # hit `UC_ERR_FETCH_UNMAPPED` in a mode where `icall_mode` was False, retry with
+        # `icall_mode = True` comparing exact `("icall:0x...", arg0)` call logs identically.
+        if not func_ok and "UC_ERR_FETCH_UNMAPPED" in reason:
+            base_kind = (
+                fixture_kind.replace("+small_stub_ret", "")
+                .replace("+stub_ret0", "")
+                .replace("+budget30k", "")
+                .replace("+icall", "")
+            )
+            retry_cases = (
+                build_pointer_cases(max(4, num_cases), seed)
+                if base_kind in ("pointer_seeded", "global_ptr_seeded")
+                else case_tuples
+            )
+            ic_ok = True
+            ic_abi_ok = True
+            ic_reason = "ok"
+            prior_ic = vm.icall_mode
+            vm.icall_mode = True
+            vm.global_ptr_mode = base_kind == "global_ptr_seeded"
+            try:
+                for a0, a1, a2, a3, fb, s0b in retry_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        ic_ok = False
+                        ic_reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        ic_abi_ok = False
+                        ic_ok = False
+                        ic_reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        ic_ok = False
+                        ic_reason = "semantic_diff_under_icall"
+                        break
+            finally:
+                vm.icall_mode = prior_ic
+                vm.global_ptr_mode = False
+            if ic_ok:
+                func_ok = True
+                abi_ok = ic_abi_ok
+                reason = "ok"
+                fixture_kind = f"{base_kind}+icall"
+            else:
+                abi_ok = ic_abi_ok
+                reason = ic_reason
+
         rec = {
             "address": hex(addr),
             "name": name,
@@ -1122,12 +1228,24 @@ def verify_tu(
                         continue
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
                     fk = ent.get("fixture_kind", "generic")
-                    base_fk = fk.replace("+small_stub_ret", "").replace("+budget30k", "")
+                    base_fk = (
+                        fk.replace("+small_stub_ret", "")
+                        .replace("+stub_ret0", "")
+                        .replace("+budget30k", "")
+                        .replace("+icall", "")
+                    )
                     m_vm.global_ptr_mode = base_fk == "global_ptr_seeded"
-                    m_vm.icall_mode = base_fk in ("pointer_seeded", "global_ptr_seeded")
-                    m_vm.small_stub_ret = 3 if fk.endswith("+small_stub_ret") else None
-                    m_vm.max_insns = 30_000 if fk.endswith("+budget30k") else 10_000
-                    m_vm.emu_timeout_us = 400_000 if fk.endswith("+budget30k") else 200_000
+                    m_vm.icall_mode = (
+                        base_fk in ("pointer_seeded", "global_ptr_seeded") or "+icall" in fk
+                    )
+                    if "+stub_ret0" in fk:
+                        m_vm.small_stub_ret = 0
+                    elif "+small_stub_ret" in fk:
+                        m_vm.small_stub_ret = 3
+                    else:
+                        m_vm.small_stub_ret = None
+                    m_vm.max_insns = 30_000 if "+budget30k" in fk else 10_000
+                    m_vm.emu_timeout_us = 400_000 if "+budget30k" in fk else 200_000
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (

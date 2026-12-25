@@ -334,3 +334,59 @@ def test_budget30k_fallback_completes_long_loop() -> None:
     assert st_30k["abi_ok"] is True
     assert st_30k["budget_exceeded"] is False
     assert st_30k["ret"] == 0
+
+
+def test_stub_ret0_terminates_while_getnext_loop() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM
+
+    # while (GetNext() != 0) {} -> with default WORK_BASE+0x70000 or small_stub_ret=3 loops forever;
+    # with small_stub_ret=0 terminates immediately!
+    stub_addr = 0x00440000
+    stub_code = struct.pack("<I", 0xE12FFF1E)  # bx lr
+    compiled = {
+        "text_bytes": stub_code,
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {stub_addr: "GetNext"},
+    }
+    code = struct.pack(
+        "<IIIIIIII",
+        0xE92D4010,  # push {r4, lr}
+        0xE59F4010,  # ldr r4, [pc, #0x10] -> stub_addr
+        0xE12FFF34,  # loop: blx r4
+        0xE3500000,  # cmp r0, #0
+        0x1AFFFFFC,  # bne loop
+        0xE8BD8010,  # pop {r4, pc}
+        0xE12FFF1E,  # padding
+        stub_addr,
+    )
+    vm = GenericVerifierVM(code, compiled, [], set())
+    vm.uc.mem_write(stub_addr, stub_code)
+
+    vm.small_stub_ret = 3
+    st_3 = vm.run_func(CODE_BASE, 0, 0, 0, 0, 0x11, 0)
+    assert st_3["budget_exceeded"] is True
+
+    vm.small_stub_ret = 0
+    st_0 = vm.run_func(CODE_BASE, 0, 0, 0, 0, 0x11, 0)
+    assert st_0["abi_ok"] is True
+    assert st_0["budget_exceeded"] is False
+    assert st_0["ret"] == 0
+    assert st_0["calls"] == [("GetNext", 0)]
+
+
+def test_icall_generic_callback_param_logging() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM
+
+    # Matches 15_c:0x15f714 callback-param call (`blx r2`) under generic fixture with `icall_mode=True`.
+    code = struct.pack("<III", 0xE52DE004, 0xE12FFF32, 0xE49DF004)  # push {lr}; blx r2; pop {pc}
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+    cb = 0x12345678
+    vm.icall_mode = True
+    st = vm.run_func(CODE_BASE, 0x42, 0, cb, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    assert st["calls"] == [(f"icall:0x{cb:08x}", 0x42)]
