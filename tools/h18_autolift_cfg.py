@@ -69,6 +69,16 @@ static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); retu
 static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
 static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
 static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
 static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
@@ -321,6 +331,24 @@ def lift_function_cfg(
                     t_va = ins.address + 8 + op.mem.disp
                     if addr < t_va < pool_min:
                         pool_min = t_va
+        # Also stop before inline ASCII literal pools (e.g. "SMT4\\..." / "MT4\\" = 0x5c34544d)
+        # referenced by `adr rX, #imm` or `add rX, pc, #imm`.
+        elif (
+            ins.mnemonic in ("adr", "add")
+            and len(ins.operands) >= 2
+            and ins.operands[-1].type == ARM_OP_IMM
+            and (
+                ins.mnemonic == "adr"
+                or (len(ins.operands) == 3 and ins.operands[1].type == ARM_OP_REG and _reg_name(ins, ins.operands[1].reg) == "pc")
+            )
+        ):
+            t_va = ins.address + 8 + ins.operands[-1].imm
+            if addr < t_va < pool_min:
+                raw_w = _read_u32(image, t_va)
+                if raw_w is not None:
+                    bs = struct.pack("<I", raw_w)
+                    if raw_w == 0x5C34544D or all(32 <= b < 127 or b == 0 for b in bs):
+                        pool_min = t_va
     insns = [ins for ins in raw_insns if ins.address < pool_min]
     if not insns:
         return None, "no_code_insns"
@@ -336,6 +364,15 @@ def lift_function_cfg(
         m = ins.mnemonic
         bm_pre = _base_mnem(m, ins.cc)
         if m.startswith(_SKIP_MNEM_PREFIXES):
+            # Allow ARMv6K/3DS TLS pointer read: `mrc p15, #0, rX, c13, c0, #3`
+            if (
+                m.startswith("mrc")
+                and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c13,\s*c0,\s*#?3$", ins.op_str.strip())
+            ):
+                continue
+            # Allow ARM32/3DS CTR-SDK supervisor calls (`svc #0xNN`, including conditional `svc<cc>`).
+            if _base_mnem(m, ins.cc) == "svc" and ins.operands and ins.operands[0].type == ARM_OP_IMM:
+                continue
             return None, f"unsupported_sys:{m}"
         if bm_pre == "ldr" and len(ins.operands) >= 2 and ins.operands[0].type == ARM_OP_REG:
             if _reg_name(ins, ins.operands[0].reg) == "pc":
@@ -379,6 +416,7 @@ def lift_function_cfg(
                     branch_targets.add(tgt)
 
     insns = [ins for ins in insns if ins.address not in table_data_addrs]
+    emitted_addrs: set[int] = {ins.address for ins in insns}
 
     uses_flags = False
     uses_vfp = False
@@ -411,12 +449,32 @@ def lift_function_cfg(
         # --- Switch table (`ldr<cc> pc, [pc, rX, lsl #2]`) ---
         if ins.address in switch_tables:
             idx_reg, entries = switch_tables[ins.address]
-            cases_sql = " ".join(f"case {k}u: goto L_{t:08x};" for k, t in enumerate(entries))
+            cases_sql = " ".join(
+                f"case {k}u: goto L_{t:08x};" for k, t in enumerate(entries) if t in emitted_addrs
+            )
             stmts.append(f"switch ({idx_reg}) {{ {cases_sql} default: break; }}")
+        # --- 3DS TLS register read (`mrc p15, #0, rX, c13, c0, #3`) ---
+        elif base_op == "mrc":
+            mt = re.match(r"^p15,\s*#?0,\s*(\w+),\s*c13,\s*c0,\s*#?3$", ins.op_str.strip())
+            if not mt:
+                return None, f"unsupported_sys:{mnem}"
+            dst = _GPR_ALIAS.get(mt.group(1), mt.group(1))
+            if dst not in _GPR_NAMES:
+                return None, f"unsupported_mrc_dst:{dst}"
+            stmts.append(f"{dst} = _cfg_get_tls();")
+        # --- 3DS CTR-SDK supervisor call (`svc #0xNN`, incl. conditional `svc<cc>`) ---
+        elif base_op == "svc" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
+            imm = ops[0].imm & 0x00FFFFFF
+            stmts.append(
+                f'{{ register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; '
+                f'register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; '
+                f'asm volatile("svc #0x{imm:x}" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); '
+                f'r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }}'
+            )
         # --- Branches & returns ---
         elif base_op == "b" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
             tgt = ops[0].imm & 0xFFFFFFFF
-            if addr <= tgt < pool_min:
+            if tgt in emitted_addrs:
                 if tgt <= ins.address:
                     has_backward_branch = True
                 stmts.append(f"goto L_{tgt:08x};")
@@ -909,7 +967,7 @@ def lift_function_cfg(
             elif base_op == "vabs.f32":
                 expr = f"__builtin_fabsf(_cfg_f32(s[{d1}]))"
             else:
-                expr = f"__builtin_sqrtf(_cfg_f32(s[{d1}]))"
+                expr = f"_cfg_sqrtf(_cfg_f32(s[{d1}]))"
             stmts.append(f"s[{d0}] = _cfg_u32({expr});")
         elif base_op in ("vcmp.f32", "vcmpe.f32") and len(ops) == 2:
             uses_vfp = True
@@ -1071,7 +1129,27 @@ def lift_function_cfg(
         header.append("    u32 s[32] = {};")
     # Silence unused register warnings in clean builds.
     header.append("    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;")
-    body_lines.append("    return r0;")
+    # If the final instruction does not unconditionally terminate (fallthrough stub
+    # like `mov r0, r0` or `cmp r0, #0; bxeq lr`), emit a tail-call to `addr + size`
+    # when there is no trailing literal pool blocking fallthrough.
+    last_ins = insns[-1]
+    last_bm = _base_mnem(last_ins.mnemonic, last_ins.cc)
+    uncond = last_ins.cc in (ARM_CC_AL, ARM_CC_INVALID)
+    is_term = uncond and (
+        last_bm in ("b", "bx")
+        or (last_bm in ("pop", "ldm", "ldmia", "ldmib", "ldmdb", "ldmda") and "pc" in last_ins.op_str)
+        or (last_bm in ("mov", "ldr") and last_ins.op_str.startswith("pc,"))
+    )
+    ft_va = addr + size
+    if not is_term and pool_min == ft_va and last_ins.address + 4 == ft_va and (ft_va - CODE_BASE) < len(image):
+        cname = func_names.get(ft_va, f"func_{ft_va:08x}")
+        call_alias = f"__h18_call_{ft_va:08x}"
+        extern_decls[call_alias] = (
+            f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{ft_va:08x}'
+        )
+        body_lines.append(f"    return {call_alias}(r0, r1, r2, r3);")
+    else:
+        body_lines.append("    return r0;")
     body_lines.append("}")
     c_code = "\n".join(header + body_lines) + "\n"
     return {

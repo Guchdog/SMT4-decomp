@@ -87,11 +87,11 @@ def test_lift_ldrd_strd() -> None:
 
 
 def test_skip_svc_cleanly() -> None:
-    # svc #0x1f; bx lr
-    words = [0xEF00001F, 0xE12FFF1E]
+    # Non-TLS coproc instruction `mcr p15, #0, r0, c7, c10, #4` (DSB) is still skipped cleanly.
+    words = [0xEE070F9A, 0xE12FFF1E]
     res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
     assert res is None
-    assert reason.startswith("unsupported_sys:svc")
+    assert reason.startswith("unsupported_sys:mcr")
 
 
 def test_lift_2op_shift_and_has_loops() -> None:
@@ -183,3 +183,54 @@ def test_lift_ldrex_strex() -> None:
     assert res is not None, reason
     assert "r2 = _cfg_rd32(r0);" in res["c_code"]
     assert "_cfg_wr32(r0, r1); r3 = 0u;" in res["c_code"]
+
+
+def test_lift_vsqrt_and_tls_mrc() -> None:
+    # vsqrt.f32 s0, s1; mrc p15, #0, r0, c13, c0, #3; bx lr
+    words = [
+        0xEEB10AC0,  # vsqrt.f32 s0, s1
+        0xEE1D0F70,  # mrc p15, #0, r0, c13, c0, #3
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "_cfg_sqrtf(" in res["c_code"]
+    assert "r0 = _cfg_get_tls();" in res["c_code"]
+
+
+def test_lift_fallthrough_stub() -> None:
+    # 0x100000: cmp r0, #0; bxeq lr (falls through into 0x100008!)
+    words = [
+        0xE3500000,  # cmp r0, #0
+        0x012FFF1E,  # bxeq lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "return __h18_call_00100008(r0, r1, r2, r3);" in res["c_code"]
+    assert any("__h18_call_00100008" in d for d in res["extern_decls"])
+
+
+def test_lift_stops_before_inline_ascii_pool() -> None:
+    # 0x100000: add r0, pc, #0 (points to 0x100008 "MT4\\"); bx lr; .ascii "MT4\\"
+    words = [
+        0xE28F0000,  # add r0, pc, #0 -> 0x100008
+        0xE12FFF1E,  # bx lr
+        0x5C34544D,  # "MT4\\" (would decode as ldcpl without pool_min guard)
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "return r0;" in res["c_code"]
+
+
+def test_lift_svc_ipc_wrapper() -> None:
+    # mrc p15, #0, r1, c13, c0, #3; str r0, [r1, #0x80]; svc #0x32; bx lr
+    words = [
+        0xEE1D1F70,  # mrc p15, #0, r1, c13, c0, #3
+        0xE5810080,  # str r0, [r1, #0x80]
+        0xEF000032,  # svc #0x32
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "_cfg_get_tls()" in res["c_code"]
+    assert 'asm volatile("svc #0x32"' in res["c_code"]
