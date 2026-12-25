@@ -505,6 +505,10 @@ L_001a1924:;
     __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
     return r0;
 }
+
+void Result_DrawUp(void* p) {
+    __h18_lift_001a15b0(static_cast<u32>(reinterpret_cast<uintptr_t>(p)), 0, 0, 0);
+}
 #if 0
 // Partial semantic draft retained for reconstruction; not compiled.
 [[maybe_unused]] static void Result_DrawUp_Draft(void* task_ctx) {
