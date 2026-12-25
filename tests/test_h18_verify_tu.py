@@ -281,3 +281,30 @@ def test_budget_exceeded_small_span_and_small_stub_ret() -> None:
     assert st2["budget_exceeded"] is False
     assert st2["ret"] == 3
     assert st2["calls"] == [("Tbb_GetRowCount", 0x123)]
+
+
+def test_global_ptr_mode_seeds_large_struct_offsets() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM, VTABLE_BASE, WORK_BASE
+
+    # Read *(u32*)(*(u32*)(r0 + 0x15dc) + 0x00) and return it; matches 19_c:0x00139fd8 pattern.
+    #   add r1, r0, #0x1400  ; e2801b05
+    #   ldr r1, [r1, #0x1dc] ; e59111dc
+    #   ldr r0, [r1]         ; e5910000
+    #   bx lr                ; e12fff1e
+    code = struct.pack("<IIII", 0xE2801B05, 0xE59111DC, 0xE5910000, 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+
+    # Default mode leaves +0x15dc as pseudorandom scalar bytes (NOT a scratch pointer).
+    vm.seed_state(0x11)
+    raw_word = struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x50000 + 0x15DC, 4))[0]
+    assert not (WORK_BASE + 0x70000 <= raw_word < WORK_BASE + 0x71000)
+
+    # global_ptr_mode seeds +0x15dc with a valid scratch struct whose +0x00 is VTABLE_BASE,
+    # while keeping VTABLE_BASE intact at each 0x1000 page's +0x00.
+    vm.global_ptr_mode = True
+    st = vm.run_func(CODE_BASE, WORK_BASE + 0x50000, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == VTABLE_BASE
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x50000, 4))[0] == VTABLE_BASE

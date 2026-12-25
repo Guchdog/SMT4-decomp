@@ -591,9 +591,17 @@ class GenericVerifierVM:
         for page in self.fault_pages:
             uc.mem_write(page, b"\x00" * 0x1000)
         if self.global_ptr_mode:
-            # 3rd honest fallback tier: seed 3-level nested scratch pointers and every
-            # 4-byte word of [ga .. ga + 0x40] for referenced .bss globals identically
-            # for both original and candidate runs.
+            # 3rd honest fallback tier: seed 3-level nested scratch pointers, full
+            # WORK_BASE+0x50000..0x6C000 pointer table (preserving VTABLE_BASE at each
+            # 0x1000 page's +0x00), and every 4-byte word of [ga .. ga + 0x40] for
+            # referenced .bss globals identically for both original and candidate runs.
+            page_ptrs = b"".join(
+                struct.pack("<I", WORK_BASE + 0x70000 + ((k % 8) * 0x100))
+                for k in range(1, 0x1000 // 4)
+            )
+            for base_off in range(0x50000, 0x6C000, 0x1000):
+                uc.mem_write(WORK_BASE + base_off, struct.pack("<I", VTABLE_BASE))
+                uc.mem_write(WORK_BASE + base_off + 4, page_ptrs)
             for sub_idx in range(8):
                 sb = WORK_BASE + 0x70000 + sub_idx * 0x100
                 uc.mem_write(sb, struct.pack("<I", VTABLE_BASE))

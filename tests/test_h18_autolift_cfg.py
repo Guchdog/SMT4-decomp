@@ -406,3 +406,16 @@ def test_lift_vpush_d8_sp_offset() -> None:
     assert "sp -= 8u;" in code
     assert "sp += 8u;" in code
     assert "r0 = _cfg_rd32((sp + 0x18u));" in code
+
+
+def test_lift_unaligned_thumb_add_pc_table_and_fallthrough() -> None:
+    # Verify unaligned Thumb interworking emits `reinterpret_cast<...>(addr | 1u)(...)`
+    # and never emits a direct `__h18_call_*` declaration that triggers R_ARM_CALL errors.
+    words = [
+        0xFA000001,  # blx #0x10000c
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x0010000du)" in res["c_code"]
+    assert "__h18_call_0010000c" not in res["c_code"]

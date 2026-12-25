@@ -625,6 +625,12 @@ def lift_function_cfg(
             for k, t in entries_pic:
                 if t in emitted_addrs:
                     case_parts.append(f"case {k}u: goto L_{t:08x};")
+                elif (t & 3) != 0:
+                    call_expr = f"reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x{(t | 1):08x}u)(r0, r1, r2, r3)"
+                    if is_call:
+                        case_parts.append(f"case {k}u: r0 = {call_expr}; break;")
+                    else:
+                        case_parts.append(f"case {k}u: return {call_expr};")
                 else:
                     cname = func_names.get(t, f"func_{t:08x}")
                     call_alias = f"__h18_call_{t:08x}"
@@ -1351,6 +1357,8 @@ def lift_function_cfg(
         "    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;",
         "    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;",
     ]
+    if not uses_sp and re.search(r"\bsp\b", "\n".join(body_lines)):
+        uses_sp = True
     if uses_sp:
         sp_frame_bytes = (sp_frame_bytes + 7) & ~7
         header.append(f"    alignas(8) u8 sp_buf[{sp_frame_bytes}];")
@@ -1396,12 +1404,17 @@ def lift_function_cfg(
     )
     ft_va = addr + size
     if not is_term and pool_min == ft_va and last_ins.address + 4 == ft_va and (ft_va - CODE_BASE) < len(image):
-        cname = func_names.get(ft_va, f"func_{ft_va:08x}")
-        call_alias = f"__h18_call_{ft_va:08x}"
-        extern_decls[call_alias] = (
-            f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{ft_va:08x}'
-        )
-        body_lines.append(f"    return {call_alias}(r0, r1, r2, r3);")
+        if (ft_va & 3) != 0:
+            body_lines.append(
+                f"    return reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x{(ft_va | 1):08x}u)(r0, r1, r2, r3);"
+            )
+        else:
+            cname = func_names.get(ft_va, f"func_{ft_va:08x}")
+            call_alias = f"__h18_call_{ft_va:08x}"
+            extern_decls[call_alias] = (
+                f'extern "C" u32 {call_alias}(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("{cname}"); // 0x{ft_va:08x}'
+            )
+            body_lines.append(f"    return {call_alias}(r0, r1, r2, r3);")
     else:
         if uses_vfp and (
             bool(re.search(r"\bs\[0\]\s*=", "\n".join(body_lines)))
