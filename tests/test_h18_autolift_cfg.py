@@ -286,3 +286,59 @@ def test_lift_uhadd8_uqsub8_uxtab_rrx() -> None:
     assert "r3 = _cfg_uqsub8(r0, r2);" in res["c_code"]
     assert "r0 = (r3) + ((r1) & 0xFFu);" in res["c_code"]
     assert "r0 = (C ? 0x80000000u : 0u) | ((r0) >> 1u);" in res["c_code"]
+
+
+def test_lift_mcr_dmb_barrier() -> None:
+    # mcr p15, #0, r1, c7, c10, #5 (ARMv6K DMB); bx lr
+    words = [
+        0xEE071FBA,  # mcr p15, #0, r1, c7, c10, #5
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "__sync_synchronize();" in res["c_code"]
+
+
+def test_lift_uqadd8_and_uadd8() -> None:
+    # uqadd8 r0, r1, r2; uadd8 r3, r0, r2; bx lr
+    words = [
+        0xE6610F92,  # uqadd8 r0, r1, r2
+        0xE6513F92,  # uadd8 r3, r1, r2
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "r0 = _cfg_uqadd8(r1, r2);" in res["c_code"]
+    assert "r3 = _cfg_uadd8(r1, r2);" in res["c_code"]
+
+
+def test_lift_add_pc_branch_table() -> None:
+    # 0x100000: add pc, pc, ip, lsl #2
+    # 0x100004: mov r0, r0 (nop)
+    # 0x100008: b 0x100010 (case 0)
+    # 0x10000c: b 0x100014 (case 1)
+    # 0x100010: mov r0, #1; bx lr
+    # 0x100014: mov r0, #2; bx lr
+    words = [
+        0xE08FF10C,  # add pc, pc, ip, lsl #2
+        0xE1A00000,  # mov r0, r0
+        0xEA000000,  # b 0x100010
+        0xEA000000,  # b 0x100014
+        0xE3A00001,  # mov r0, #1
+        0xE3A00002,  # mov r0, #2
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "switch (r12)" in res["c_code"]
+    assert "case 0u: goto L_00100010;" in res["c_code"]
+    assert "case 1u: goto L_00100014;" in res["c_code"]
+
+
+def test_skip_thumb_push_lr_func() -> None:
+    # Thumb `push {r4, lr}` (0xB510) at entry
+    buf = bytearray(0x2000)
+    struct.pack_into("<HH", buf, 0, 0xB510, 0xBD10)
+    res, reason = lift_function_cfg(0x00100000, 4, bytes(buf), _make_md(), {})
+    assert res is None
+    assert reason == "thumb_func"

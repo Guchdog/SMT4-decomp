@@ -128,6 +128,22 @@ static inline u32 _cfg_uqsub8(u32 a, u32 b) {
     }
     return r;
 }
+static inline u32 _cfg_uqadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = ((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu);
+        r |= ((s > 255u ? 255u : s) << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) & 0xFFu;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
 static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
     float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
     if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
@@ -331,6 +347,9 @@ def lift_function_cfg(
     if off < 0 or off + size > len(image):
         return None, "out_of_image"
     code = image[off : off + size]
+    # Detect mis-decoded Thumb functions (e.g. `push {..., lr}` halfword 0xB5xx at entry).
+    if size >= 2 and (struct.unpack_from("<H", code, 0)[0] & 0xFF00) == 0xB500:
+        return None, "thumb_func"
 
     # Stop before trailing literal pools: collect instructions up to the last
     # reachable code address implied by literal pool references.
@@ -391,6 +410,12 @@ def lift_function_cfg(
                 and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c13,\s*c0,\s*#?3$", ins.op_str.strip())
             ):
                 continue
+            # Allow ARMv6K DMB: `mcr p15, #0, rN, c7, c10, #5`
+            if (
+                m.startswith("mcr")
+                and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?5$", ins.op_str.strip())
+            ):
+                continue
             # Allow ARM32/3DS CTR-SDK supervisor calls (`svc #0xNN`, including conditional `svc<cc>`).
             if _base_mnem(m, ins.cc) == "svc" and ins.operands and ins.operands[0].type == ARM_OP_IMM:
                 continue
@@ -400,12 +425,12 @@ def lift_function_cfg(
                 continue
             return None, f"unsupported_sys:{m}"
         # Track RVCT PIC table dispatch pattern:
-        #   sub <base>, pc, #<imm>
+        #   sub/add <base>, pc, #<imm>
         #   ldr <off>, [<base>, <idx>, lsl #2]
         #   [add lr, pc, #4]
         #   add pc, <off>, <base>   (or add pc, <base>, <off>)
         if (
-            bm_pre == "sub"
+            bm_pre in ("sub", "add")
             and len(ins.operands) == 3
             and ins.operands[0].type == ARM_OP_REG
             and ins.operands[1].type == ARM_OP_REG
@@ -413,7 +438,9 @@ def lift_function_cfg(
             and ins.operands[2].type == ARM_OP_IMM
         ):
             base_r = _reg_name(ins, ins.operands[0].reg)
-            pc_sub_base[base_r] = (ins.address + 8) - ins.operands[2].imm
+            if base_r != "lr":
+                delta = -ins.operands[2].imm if bm_pre == "sub" else ins.operands[2].imm
+                pc_sub_base[base_r] = (ins.address + 8) + delta
         elif (
             bm_pre == "ldr"
             and len(ins.operands) == 2
@@ -476,6 +503,40 @@ def lift_function_cfg(
                     add_pc_tables[ins.address] = (idx_r, entries_pic, recent_lr_call)
                     recent_lr_call = False
                     continue
+            # Also handle ARM branch-table dispatch: `add pc, pc, <idx>, lsl #2`
+            if (
+                r1 == "pc"
+                and r2 in _GPR_NAMES
+                and ins.operands[2].shift.type == ARM_SFT_LSL
+                and ins.operands[2].shift.value == 2
+            ):
+                t_base = ins.address + 8
+                entries_b: list[tuple[int, int]] = []
+                func_end = addr + size
+                for k in range(64):
+                    slot_va = t_base + k * 4
+                    if slot_va >= func_end:
+                        break
+                    w_val = _read_u32(image, slot_va)
+                    if w_val is None:
+                        break
+                    # Must be an unconditional `b` (0xEAxxxxxx) or `nop`/`mov r0, r0` (0xE1A00000).
+                    if (w_val & 0xFF000000) == 0xEA000000:
+                        imm24 = w_val & 0x00FFFFFF
+                        if imm24 & 0x00800000:
+                            imm24 -= 0x01000000
+                        tgt_va = (slot_va + 8 + (imm24 << 2)) & 0xFFFFFFFF
+                        entries_b.append((k, tgt_va))
+                        if addr <= tgt_va < pool_min:
+                            branch_targets.add(tgt_va)
+                    elif w_val == 0xE1A00000:
+                        continue
+                    else:
+                        break
+                if entries_b:
+                    add_pc_tables[ins.address] = (r2, entries_b, recent_lr_call)
+                    recent_lr_call = False
+                    continue
             return None, "jump_table_add_pc"
         if bm_pre == "ldr" and len(ins.operands) >= 2 and ins.operands[0].type == ARM_OP_REG:
             if _reg_name(ins, ins.operands[0].reg) == "pc":
@@ -491,12 +552,13 @@ def lift_function_cfg(
                     idx_reg = _reg_name(ins, op1.mem.index)
                     t_base = ins.address + 8
                     entries: list[int] = []
+                    func_end = addr + size
                     for k in range(256):
                         w_va = t_base + k * 4
-                        if w_va >= pool_min:
+                        if w_va >= func_end:
                             break
                         tgt = _read_u32(image, w_va)
-                        if tgt is None or (tgt & 3) != 0 or not (addr <= tgt < pool_min):
+                        if tgt is None or (tgt & 3) != 0 or not (addr <= tgt < func_end):
                             break
                         # Stop if we hit already-identified case targets.
                         if entries and w_va in set(entries):
@@ -505,7 +567,7 @@ def lift_function_cfg(
                         table_data_addrs.add(w_va)
                     if entries and idx_reg in _GPR_NAMES:
                         switch_tables[ins.address] = (idx_reg, entries)
-                        branch_targets.update(entries)
+                        branch_targets.update(t for t in entries if t < pool_min)
                         continue
                     return None, "jump_table_ldr_pc"
         if m == "ldr" and ins.op_str.startswith("pc, ["):
@@ -583,6 +645,11 @@ def lift_function_cfg(
             if dst not in _GPR_NAMES:
                 return None, f"unsupported_mrc_dst:{dst}"
             stmts.append(f"{dst} = _cfg_get_tls();")
+        # --- ARMv6K Data Memory Barrier (`mcr p15, #0, rN, c7, c10, #5`) ---
+        elif base_op == "mcr":
+            if not re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?5$", ins.op_str.strip()):
+                return None, f"unsupported_sys:{mnem}"
+            stmts.append("__sync_synchronize();")
         # --- 3DS CTR-SDK supervisor call (`svc #0xNN`, incl. conditional `svc<cc>`) ---
         elif base_op == "svc" and len(ops) == 1 and ops[0].type == ARM_OP_IMM:
             imm = ops[0].imm & 0x00FFFFFF
@@ -794,7 +861,7 @@ def lift_function_cfg(
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm}); _cfg_logic_f({dst}, N, Z);")
             else:
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
-        elif base_op in ("uhadd8", "uqsub8", "uxtab") and len(ops) == 3:
+        elif base_op in ("uhadd8", "uqsub8", "uqadd8", "uadd8", "uxtab") and len(ops) == 3:
             dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             rn = _op_val(ins, ops[1])
             rm = _op_val(ins, ops[2])
@@ -804,6 +871,10 @@ def lift_function_cfg(
                 stmts.append(f"{dst} = _cfg_uhadd8({rn}, {rm});")
             elif base_op == "uqsub8":
                 stmts.append(f"{dst} = _cfg_uqsub8({rn}, {rm});")
+            elif base_op == "uqadd8":
+                stmts.append(f"{dst} = _cfg_uqadd8({rn}, {rm});")
+            elif base_op == "uadd8":
+                stmts.append(f"{dst} = _cfg_uadd8({rn}, {rm});")
             else:
                 stmts.append(f"{dst} = ({rn}) + (({rm}) & 0xFFu);")
         elif base_op in ("smull", "umull", "smlal", "umlal") and len(ops) == 4:
