@@ -7,6 +7,16 @@ static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); retu
 static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
 static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
 static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
 static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
@@ -66,16 +76,20 @@ L_0037b380:;
 }
 
 // DECOMP_FUNC(0x00138f44, 24)
-extern "C" __attribute__((naked)) void ui_func_00138f44() {
-    asm volatile(
-        "mov r1, #1\n"
-        ".L_ui_func_00138f44_00138f48:\n"
-        "ldrex r2, [r0]\n"
-        "strex r3, r1, [r0]\n"
-        "cmp r3, #0\n"
-        "bne .L_ui_func_00138f44_00138f48\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_00138f44(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00138f44");
+extern "C" u32 __h18_lift_00138f44(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = 0x1u;
+L_00138f48:;
+    r2 = _cfg_rd32(r0);
+    _cfg_wr32(r0, r1); r3 = 0u;
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (!Z) { goto L_00138f48; }
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00235ddc, 24)

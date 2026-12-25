@@ -8,6 +8,16 @@ static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); retu
 static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
 static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
 static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
 static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
@@ -48,6 +58,21 @@ static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C
     else { N = false; Z = false; C = true; V = false; }
 }
 #endif
+
+extern "C" u32 __h18_call_00100238(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("crt_func_00100238"); // 0x00100238
+extern "C" u32 __h18_call_001182c0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_001182c0"); // 0x001182c0
+extern "C" u32 __h18_call_002bc2c4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002bc2c4"); // 0x002bc2c4
+extern "C" u32 __h18_call_002bda00(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002bda00"); // 0x002bda00
+extern "C" u32 __h18_call_002bda10(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002bda10"); // 0x002bda10
+extern "C" u32 __h18_call_002bda1c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdText_func_002bda1c"); // 0x002bda1c
+extern "C" u32 __h18_call_002c32f8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c32f8"); // 0x002c32f8
+extern "C" u32 __h18_call_002c3344(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c3344"); // 0x002c3344
+extern "C" u32 __h18_call_002c4b30(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4b30"); // 0x002c4b30
+extern "C" u32 __h18_call_002c4b84(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4b84"); // 0x002c4b84
+extern "C" u32 __h18_call_002c4c00(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c4c00"); // 0x002c4c00
+extern "C" u32 __h18_call_002c54f0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c54f0"); // 0x002c54f0
+extern "C" u32 __h18_call_002c5978(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c5978"); // 0x002c5978
+
 
 
 extern "C" u32 __h18_call_00259d88(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_00259d88"); // 0x00259d88
@@ -158,47 +183,44 @@ void AsdText_SetCodeField30(u32 val) {
 // ---------------------------------------------------------------------------
 
 //
-__attribute__((naked)) void AsdFont_func_0010a588(s32)
-{
-    asm volatile(
-        "push {r3, r4, r5, lr}\n"
-        "mov r4, r0\n"
-        "add r1, pc, #0x44\n"
-        "mov r0, #2\n"
-        ".word 0xfaffd726\n"
-        "ldr r5, [pc, #0x40]\n"
-        "mov r0, #0x2c\n"
-        "ldr r1, [pc, #0x3c]\n"
-        "str r4, [r5, #4]\n"
-        "mul r4, r4, r0\n"
-        "add r0, pc, #0x34\n"
-        "mov r0, r0\n"
-        "mov r0, #1\n"
-        "mov r1, #0x100\n"
-        "str r0, [sp]\n"
-        "mov r3, r4\n"
-        "mov r2, #0\n"
-        "mov r0, r1\n"
-        ".word 0xeb06ebc6\n"
-        "str r0, [r5]\n"
-        "pop {r3, r4, r5, pc}\n"
-        ".word 0x53494a53\n" // "SJIS"
-        ".word 0x00000000\n"
-        ".word 0x00464a70\n" // g_AsdFontManager
-        ".word 0x00000269\n"
-        ".word 0x535c3a63\n" // AsdFont.cpp source path
-        ".word 0x5c34544d\n"
-        ".word 0x36445258\n"
-        ".word 0x415c3638\n"
-        ".word 0x44536473\n"
-        ".word 0x6f535c4b\n"
-        ".word 0x65637275\n"
-        ".word 0x7866475c\n"
-        ".word 0x6e6f465c\n"
-        ".word 0x73415c74\n"
-        ".word 0x6e6f4664\n"
-        ".word 0x70632e74\n"
-        ".word 0x00000070\n");
+extern "C" u32 __h18_lift_0010a588(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdFont_func_0010a588");
+extern "C" u32 __h18_lift_0010a588(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r3);
+    _cfg_wr32(sp + 4u, r4);
+    _cfg_wr32(sp + 8u, r5);
+    _cfg_wr32(sp + 12u, lr);
+    r4 = r0;
+    r1 = (0x10a598u) + (0x44u);
+    r0 = 0x2u;
+    r0 = __h18_call_00100238(r0, r1, r2, r3);
+    r5 = 0x464a70u;
+    r0 = 0x2cu;
+    r1 = 0x269u;
+    _cfg_wr32((r5 + 0x4u), r4);
+    r4 = (r4) * (r0);
+    r0 = (0x10a5b8u) + (0x34u);
+    r0 = r0;
+    r0 = 0x1u;
+    r1 = 0x100u;
+    _cfg_wr32(sp, r0);
+    r3 = r4;
+    r2 = 0x0u;
+    r0 = r1;
+    r0 = __h18_call_002c54f0(r0, r1, r2, r3);
+    _cfg_wr32(r5, r0);
+    r3 = _cfg_rd32(sp + 0u);
+    r4 = _cfg_rd32(sp + 4u);
+    r5 = _cfg_rd32(sp + 8u);
+    sp += 16u;
+    return r0;
+    return r0;
 }
 
 [[maybe_unused]] static int AsdFont_func_002c4710_Decompiled(
@@ -831,136 +853,128 @@ namespace smt4::ui {
 // ---------------------------------------------------------------------------
 
 //
-__attribute__((naked)) void* message_func_002c4c2c()
-{
-    asm volatile(
-        ".word 0xe92d4070\n" // push {r4, r5, r6, lr}
-        ".word 0xe3a01f51\n"
-        ".word 0xe28f0f5f\n" // file-path address
-        ".word 0xed2d8b02\n" // vpush {d8}
-        ".word 0xe24dd020\n" // 0x20-byte local argument area
-        ".word 0xe1a00000\n"
-        ".word 0xe59f519c\n" // allocation size literal 0xa3c
-        ".word 0xe3a06001\n"
-        ".word 0xe3a01c01\n"
-        ".word 0xe1a03005\n"
-        ".word 0xe3a02000\n"
-        ".word 0xe1a00001\n"
-        ".word 0xe58d6000\n"
-        ".word 0xebffffc7\n" // AsdMem_Alloc (0x002c4b84)
-        ".word 0xe1a04000\n" // preserve Message pointer
-        ".word 0xe1a01005\n"
-        ".word 0xebffffaf\n" // AsdMem_Zero (0x002c4b30)
-        ".word 0xe3a01014\n"
-        ".word 0xe5c41a11\n" // field_a11 = 0x14
-        ".word 0xebffdd91\n" // AsdText_ResetGlobals (0x002bc2c4)
-        ".word 0xe3a00000\n"
-        ".word 0xebffe365\n" // AsdScriptText_Create (0x002bda1c)
-        ".word 0xe59f1160\n" // color literal 0x320202ff
-        ".word 0xe5840004\n" // store text object
-        ".word 0xebffe35f\n" // AsdScriptText_SetColor (0x002bda10)
-        ".word 0xed9f8a56\n" // zero float literal
-        ".word 0xe5940004\n"
-        ".word 0xe3e02000\n"
-        ".word 0xeeb00a48\n"
-        ".word 0xe3a01003\n"
-        ".word 0xebf94d85\n" // AsdScriptText_SetPlacement (0x001182c0)
-        ".word 0xeeb00a48\n"
-        ".word 0xe5940004\n"
-        ".word 0xe59f213c\n" // channel color literal 0x646464ff
-        ".word 0xe3a01000\n"
-        ".word 0xebffe350\n" // AsdScriptText_SetChannels (0x002bda00)
-        ".word 0xe3a05000\n"
-        ".word 0xe5c45008\n"
-        ".word 0xe5c45034\n"
-        ".word 0xe5c45035\n"
-        ".word 0xe5c46a26\n" // field_a26 = 1
-        ".word 0xe5c45032\n"
-        ".word 0xe5c4507d\n"
-        ".word 0xe5c4507e\n"
-        ".word 0xe3e01001\n"
-        ".word 0xe5c45033\n"
-        ".word 0xe59f210c\n" // calc callback 0x00114374
-        ".word 0xe5841a38\n" // field_a38 = -2
-        ".word 0xe58d4008\n" // task user context
-        ".word 0xe88d0024\n" // task callback and zero argument
-        ".word 0xe1a03005\n"
-        ".word 0xe1a02005\n"
-        ".word 0xe3a01002\n"
-        ".word 0xe28f00f4\n" // "MESS_C"
-        ".word 0xeb00031b\n" // AsdTask_CreateCalc (0x002c5978)
-        ".word 0xe5840000\n" // store UI object
-        ".word 0xe59f60f0\n" // draw callback 0x00116954
-        ".word 0xe3a03000\n"
-        ".word 0xe58d000c\n"
-        ".word 0xe1a02003\n"
-        ".word 0xe3a01081\n"
-        ".word 0xe28f00e0\n" // "MESS_U LEFT"
-        ".word 0xe58d4008\n"
-        ".word 0xe58d5004\n"
-        ".word 0xe58d6000\n"
-        ".word 0xebffffb2\n" // AsdTask_CreateDraw (0x002c4c00)
-        ".word 0xe5941000\n"
-        ".word 0xe3a03000\n"
-        ".word 0xe1a02003\n"
-        ".word 0xe58d100c\n"
-        ".word 0xe3a010df\n"
-        ".word 0xe28f00c4\n" // "MESS_U RIGHT"
-        ".word 0xe58d4008\n"
-        ".word 0xe58d5004\n"
-        ".word 0xe58d6000\n"
-        ".word 0xebffffa8\n" // AsdTask_CreateDraw (0x002c4c00)
-        ".word 0xe28400a4\n"
-        ".word 0xebfff977\n" // UiSpriteGroup_Init (0x002c3344)
-        ".word 0xe59f10b8\n" // final table pointer 0x00403ea0
-        ".word 0xe3a00e31\n"
-        ".word 0xe3a02054\n"
-        ".word 0xe2413054\n"
-        ".word 0xe58d3004\n"
-        ".word 0xe58d1014\n"
-        ".word 0xe3a0c048\n"
-        ".word 0xe2433048\n"
-        ".word 0xe58d2008\n"
-        ".word 0xe58d0018\n"
-        ".word 0xe3a02078\n"
-        ".word 0xe2431078\n"
-        ".word 0xe28400a4\n"
-        ".word 0xe58d500c\n"
-        ".word 0xe58d5010\n"
-        ".word 0xe58dc000\n"
-        ".word 0xebfff953\n" // UiSpriteGroup_BindTable (0x002c32f8)
-        ".word 0xe28dd020\n"
-        ".word 0xe1a00004\n" // return Message pointer
-        ".word 0xecbd8b02\n" // vpop {d8}
-        ".word 0xe8bd8070\n" // pop {r4, r5, r6, pc}
-        ".word 0x535c3a63\n" // "c:\\SMT4\\XRD686\\sdds4\\program\\font\\message.cpp"
-        ".word 0x5c34544d\n"
-        ".word 0x36445258\n"
-        ".word 0x735c3638\n"
-        ".word 0x34736464\n"
-        ".word 0x6f72705c\n"
-        ".word 0x6d617267\n"
-        ".word 0x6e6f665c\n"
-        ".word 0x656d5c74\n"
-        ".word 0x67617373\n"
-        ".word 0x70632e65\n"
-        ".word 0x00000070\n"
-        ".word 0x00000a3c\n"
-        ".word 0x320202ff\n"
-        ".word 0x00000000\n"
-        ".word 0x646464ff\n"
-        ".word 0x00114374\n"
-        ".word 0x5353454d\n" // "MESS_C"
-        ".word 0x0000435f\n"
-        ".word 0x00116954\n"
-        ".word 0x5353454d\n" // "MESS_U LEFT"
-        ".word 0x4c20555f\n"
-        ".word 0x00544645\n"
-        ".word 0x5353454d\n" // "MESS_U RIGHT"
-        ".word 0x5220555f\n"
-        ".word 0x54484749\n"
-        ".word 0x00000000\n"
-        ".word 0x00403ea0\n");
+extern "C" u32 __h18_lift_002c4c2c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("message_func_002c4c2c");
+extern "C" u32 __h18_lift_002c4c2c(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[272];
+    _cfg_zero_sp(sp_buf, 272u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
+    u32 s[32] = {};
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 16u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, lr);
+    r1 = 0x144u;
+    r0 = (0x2c4c3cu) + (0x17cu);
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, s[16]); _cfg_wr32(sp + 4u, s[17]);
+    sp = (sp) - (0x20u);
+    r0 = r0;
+    r5 = 0xa3cu;
+    r6 = 0x1u;
+    r1 = 0x100u;
+    r3 = r5;
+    r2 = 0x0u;
+    r0 = r1;
+    _cfg_wr32(sp, r6);
+    r0 = __h18_call_002c4b84(r0, r1, r2, r3);
+    r4 = r0;
+    r1 = r5;
+    r0 = __h18_call_002c4b30(r0, r1, r2, r3);
+    r1 = 0x14u;
+    _cfg_wr8((r4 + 0xa11u), r1);
+    r0 = __h18_call_002bc2c4(r0, r1, r2, r3);
+    r0 = 0x0u;
+    r0 = __h18_call_002bda1c(r0, r1, r2, r3);
+    r1 = 0x320202ffu;
+    _cfg_wr32((r4 + 0x4u), r0);
+    r0 = __h18_call_002bda10(r0, r1, r2, r3);
+    s[16] = 0x0u;
+    r0 = _cfg_rd32((r4 + 0x4u));
+    r2 = (~(0x0u));
+    s[0] = s[16];
+    r1 = 0x3u;
+    r0 = __h18_call_001182c0(r0, r1, r2, r3);
+    s[0] = s[16];
+    r0 = _cfg_rd32((r4 + 0x4u));
+    r2 = 0x646464ffu;
+    r1 = 0x0u;
+    r0 = __h18_call_002bda00(r0, r1, r2, r3);
+    r5 = 0x0u;
+    _cfg_wr8((r4 + 0x8u), r5);
+    _cfg_wr8((r4 + 0x34u), r5);
+    _cfg_wr8((r4 + 0x35u), r5);
+    _cfg_wr8((r4 + 0xa26u), r6);
+    _cfg_wr8((r4 + 0x32u), r5);
+    _cfg_wr8((r4 + 0x7du), r5);
+    _cfg_wr8((r4 + 0x7eu), r5);
+    r1 = (~(0x1u));
+    _cfg_wr8((r4 + 0x33u), r5);
+    r2 = 0x114374u;
+    _cfg_wr32((r4 + 0xa38u), r1);
+    _cfg_wr32((sp + 0x8u), r4);
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r5);
+    }
+    r3 = r5;
+    r2 = r5;
+    r1 = 0x2u;
+    r0 = (0x2c4d08u) + (0xf4u);
+    r0 = __h18_call_002c5978(r0, r1, r2, r3);
+    _cfg_wr32(r4, r0);
+    r6 = 0x116954u;
+    r3 = 0x0u;
+    _cfg_wr32((sp + 0xcu), r0);
+    r2 = r3;
+    r1 = 0x81u;
+    r0 = (0x2c4d28u) + (0xe0u);
+    _cfg_wr32((sp + 0x8u), r4);
+    _cfg_wr32((sp + 0x4u), r5);
+    _cfg_wr32(sp, r6);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    r1 = _cfg_rd32(r4);
+    r3 = 0x0u;
+    r2 = r3;
+    _cfg_wr32((sp + 0xcu), r1);
+    r1 = 0xdfu;
+    r0 = (0x2c4d50u) + (0xc4u);
+    _cfg_wr32((sp + 0x8u), r4);
+    _cfg_wr32((sp + 0x4u), r5);
+    _cfg_wr32(sp, r6);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    r0 = (r4) + (0xa4u);
+    r0 = __h18_call_002c3344(r0, r1, r2, r3);
+    r1 = 0x403ea0u;
+    r0 = 0x310u;
+    r2 = 0x54u;
+    r3 = (r1) - (0x54u);
+    _cfg_wr32((sp + 0x4u), r3);
+    _cfg_wr32((sp + 0x14u), r1);
+    r12 = 0x48u;
+    r3 = (r3) - (0x48u);
+    _cfg_wr32((sp + 0x8u), r2);
+    _cfg_wr32((sp + 0x18u), r0);
+    r2 = 0x78u;
+    r1 = (r3) - (0x78u);
+    r0 = (r4) + (0xa4u);
+    _cfg_wr32((sp + 0xcu), r5);
+    _cfg_wr32((sp + 0x10u), r5);
+    _cfg_wr32(sp, r12);
+    r0 = __h18_call_002c32f8(r0, r1, r2, r3);
+    sp = (sp) + (0x20u);
+    r0 = r4;
+    s[16] = _cfg_rd32(sp + 0u); s[17] = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    sp += 16u;
+    return r0;
+    return r0;
 }
 // DECOMP_FUNC(0x002272d0, 172)
 

@@ -7,6 +7,16 @@ static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); retu
 static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
 static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
 static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
 static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
@@ -473,8 +483,21 @@ extern "C" __attribute__((naked)) void engine_func_0025c0f0() {
 }
 
 // DECOMP_FUNC(0x00287d54, 32)
-extern "C" __attribute__((naked)) void engine_func_00287d54() {
-    asm volatile("vsub.f32 s3, s3, s0\nvsub.f32 s0, s4, s1\nvsub.f32 s1, s5, s2\nvmul.f32 s2, s3, s3\nvmla.f32 s2, s0, s0\nvmla.f32 s2, s1, s1\nvsqrt.f32 s0, s2\nbx lr\n");
+extern "C" u32 __h18_lift_00287d54(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00287d54");
+extern "C" u32 __h18_lift_00287d54(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    u32 s[32] = {};
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    s[3] = _cfg_u32(_cfg_f32(s[3]) - _cfg_f32(s[0]));
+    s[0] = _cfg_u32(_cfg_f32(s[4]) - _cfg_f32(s[1]));
+    s[1] = _cfg_u32(_cfg_f32(s[5]) - _cfg_f32(s[2]));
+    s[2] = _cfg_u32(_cfg_f32(s[3]) * _cfg_f32(s[3]));
+    s[2] = _cfg_u32(_cfg_f32(s[2]) + (_cfg_f32(s[0]) * _cfg_f32(s[0])));
+    s[2] = _cfg_u32(_cfg_f32(s[2]) + (_cfg_f32(s[1]) * _cfg_f32(s[1])));
+    s[0] = _cfg_u32(_cfg_sqrtf(_cfg_f32(s[2])));
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00296ef8, 32)

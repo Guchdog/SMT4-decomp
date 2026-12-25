@@ -1124,12 +1124,15 @@ extern "C" u32 __h18_lift_002bfff8(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x001012fc, 12)
-extern "C" __attribute__((naked)) void crt_func_001012fc() {
-    asm volatile(
-        ".thumb\n"
-        ".thumb_func\n"
-        ".byte 0x00, 0x00, 0xa0, 0xe1, 0x03, 0x00, 0x00, 0xef, 0x1e, 0xff, 0x2f, 0xe1\n"
-    );
+extern "C" u32 __h18_lift_001012fc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("crt_func_001012fc");
+extern "C" u32 __h18_lift_001012fc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = r0;
+    { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x3" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x0010f474, 12)
