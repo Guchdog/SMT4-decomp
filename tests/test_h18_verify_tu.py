@@ -209,3 +209,75 @@ def test_icall_fetch_unmapped_hook_pointer_seeded_only() -> None:
         vm.run_func(CODE_BASE, 0x55AA, 0x00000010, 0, 0, 0x11, 0)
     with pytest.raises(unicorn.UcError):
         vm.run_func(CODE_BASE, 0x55AA, 0xFFFF1000, 0, 0, 0x11, 0)
+
+
+def test_fault_pages_are_zero_filled_for_linked_lists() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM
+
+    # Exact linked-list length loop pattern (`12_a:0x246a74`):
+    #   mov r1, r0; mov r0, #0; cmp r1, #0; beq done
+    #   loop: ldr r1, [r1, #0xac]; add r0, r0, #1; cmp r1, #0; bne loop
+    #   done: bx lr
+    code = struct.pack(
+        "<IIIIIIIII",
+        0xE1A01000,  # mov r1, r0
+        0xE3A00000,  # mov r0, #0
+        0xE3510000,  # cmp r1, #0
+        0x0A000003,  # beq done
+        0xE59110AC,  # ldr r1, [r1, #0xac]
+        0xE2800001,  # add r0, r0, #1
+        0xE3510000,  # cmp r1, #0
+        0x1AFFFFFB,  # bne loop
+        0xE12FFF1E,  # bx lr
+    )
+    compiled = {
+        "text_bytes": b"",
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {},
+    }
+    vm = GenericVerifierVM(code, compiled, [], set())
+    head_ptr = 0x33445000
+    st = vm.run_func(CODE_BASE, head_ptr, 0, 0, 0, 0x5A, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 1
+    assert head_ptr in vm.fault_pages
+    assert bytes(vm.uc.mem_read(head_ptr, 0x1000)) == b"\x00" * 0x1000
+
+
+def test_budget_exceeded_small_span_and_small_stub_ret() -> None:
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM, build_pointer_cases
+
+    # Case 0 provides a realistic small [begin, end) span (`r1 = r0 + 0x40`).
+    cases = build_pointer_cases(4, 18)
+    assert cases[0][1] - cases[0][0] == 0x40
+
+    # Infinite loop hits count=10_000 budget cap and reports `budget_exceeded=True`.
+    loop_code = struct.pack("<I", 0xEAFFFFFE)  # b .
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(loop_code, empty, [], set())
+    st = vm.run_func(CODE_BASE, 0, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is False
+    assert st["budget_exceeded"] is True
+
+    # `small_stub_ret = 3` makes intercepted stub calls return 3 instead of WORK_BASE + 0x70000.
+    stub_addr = 0x00440000
+    stub_code = struct.pack("<I", 0xE12FFF1E)  # bx lr
+    compiled = {
+        "text_bytes": stub_code,
+        "rodata_bytes": b"",
+        "data_bytes": b"",
+        "stub_map": {stub_addr: "Tbb_GetRowCount"},
+    }
+    # At CODE_BASE: ldr ip, [pc, #0]; bx ip; .word stub_addr
+    code = struct.pack("<III", 0xE59FC000, 0xE12FFF1C, stub_addr)
+    vm2 = GenericVerifierVM(code, compiled, [], set())
+    vm2.uc.mem_write(stub_addr, stub_code)
+    vm2.small_stub_ret = 3
+    st2 = vm2.run_func(CODE_BASE, 0x123, 0, 0, 0, 0x11, 0)
+    assert st2["abi_ok"] is True
+    assert st2["budget_exceeded"] is False
+    assert st2["ret"] == 3
+    assert st2["calls"] == [("Tbb_GetRowCount", 0x123)]

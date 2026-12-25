@@ -435,6 +435,7 @@ class GenericVerifierVM:
         self._current_fb: int = 0
         self.global_ptr_mode: bool = False
         self.icall_mode: bool = False
+        self.small_stub_ret: int | None = None
         self.icall_count: int = 0
         self._icall_resume: int | None = None
 
@@ -473,7 +474,10 @@ class GenericVerifierVM:
                 # false diffs while every non-stack pointer arg is still compared verbatim.
                 arg0: int | str = "<sp_frame>" if (SP_INIT - 0x4000 <= r0 <= SP_INIT) else r0
                 self.calls.append((name, arg0))
-                u.reg_write(A.UC_ARM_REG_R0, WORK_BASE + 0x70000)
+                u.reg_write(
+                    A.UC_ARM_REG_R0,
+                    self.small_stub_ret if self.small_stub_ret is not None else (WORK_BASE + 0x70000),
+                )
 
         def on_unmapped(
             u: unicorn.Uc, access: int, addr: int, _size: int, _value: int, _ud: Any
@@ -515,8 +519,11 @@ class GenericVerifierVM:
             except unicorn.UcError:
                 return False
             self.fault_pages.add(page)
-            seed = ((page >> 12) * 131 + self._current_fb) & 0xFF
-            u.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
+            # Zero-fill demand-mapped fault pages so 2nd-level linked-list pointer chases
+            # (`ldr r1, [r1, #next]; cmp r1, #0; bne loop`) terminate cleanly at NULL instead
+            # of chasing pseudorandom bytes into the 32-page cap. WORK_BASE keeps its varied
+            # scalar pattern so direct struct reads/writes still get full byte coverage.
+            u.mem_write(page, b"\x00" * 0x1000)
             return True
 
         def on_intr(u: unicorn.Uc, intno: int, _ud: Any) -> None:
@@ -580,10 +587,9 @@ class GenericVerifierVM:
         # so IPC command buffer writes at `[tls + 0x80]` are compared deterministically.
         uc.mem_write(TLS_BASE, b"\x00" * TLS_SIZE)
         uc.reg_write(A.UC_ARM_REG_C13_C0_3, TLS_BASE)
-        # Re-seed any fault-mapped pages identically for both original & candidate runs.
+        # Re-seed any fault-mapped pages identically as zeroed memory for both runs.
         for page in self.fault_pages:
-            seed = ((page >> 12) * 131 + fill_byte) & 0xFF
-            uc.mem_write(page, bytes(((k * 37 + seed) & 0xFF) for k in range(0x1000)))
+            uc.mem_write(page, b"\x00" * 0x1000)
         if self.global_ptr_mode:
             # 3rd honest fallback tier: seed 3-level nested scratch pointers and every
             # 4-byte word of [ga .. ga + 0x40] for referenced .bss globals identically
@@ -658,6 +664,7 @@ class GenericVerifierVM:
             "ret": uc.reg_read(A.UC_ARM_REG_R0),
             "s0": uc.reg_read(A.UC_ARM_REG_S0),
             "abi_ok": abi_ok,
+            "budget_exceeded": pc != RETURN_ADDR,
             "byte_map": sorted(byte_map.items()),
             "calls": list(self.calls),
         }
@@ -699,7 +706,7 @@ def build_pointer_cases(num_cases: int, seed: int) -> list[tuple[int, int, int, 
     """Build valid pointer-seeded cases with distinct scratch struct buffers inside WORK_BASE."""
     rng = random.Random(seed ^ 0x5A5A)
     fixed = [
-        (WORK_BASE + 0x50000, WORK_BASE + 0x60000, WORK_BASE + 0x64000, WORK_BASE + 0x68000, 0x11, 0x3F800000),
+        (WORK_BASE + 0x50000, WORK_BASE + 0x50040, WORK_BASE + 0x64000, WORK_BASE + 0x68000, 0x11, 0x3F800000),
         (WORK_BASE + 0x51000, WORK_BASE + 0x61000, WORK_BASE + 0x65000, WORK_BASE + 0x69000, 0x55, 0x40000000),
         (WORK_BASE + 0x52000, WORK_BASE + 0x62000, WORK_BASE + 0x66000, WORK_BASE + 0x6A000, 0xAA, 0xBF000000),
         (WORK_BASE + 0x53000, WORK_BASE + 0x63000, WORK_BASE + 0x67000, WORK_BASE + 0x6B000, 0xFF, 0x41200000),
@@ -820,7 +827,11 @@ def verify_tu(
             if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
                 abi_ok = False
                 func_ok = False
-                reason = "abi_mismatch"
+                reason = (
+                    "emu_budget_exceeded"
+                    if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                    else "abi_mismatch"
+                )
                 break
             if not states_equal(orig_res, cand_res, ret_kind):
                 func_ok = False
@@ -856,7 +867,11 @@ def verify_tu(
                 if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
                     abi_ok = False
                     func_ok = False
-                    reason = "abi_mismatch"
+                    reason = (
+                        "emu_budget_exceeded"
+                        if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                        else "abi_mismatch"
+                    )
                     break
                 if not states_equal(orig_res, cand_res, ret_kind):
                     func_ok = False
@@ -885,7 +900,11 @@ def verify_tu(
                         if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
                             abi_ok = False
                             func_ok = False
-                            reason = "abi_mismatch"
+                            reason = (
+                                "emu_budget_exceeded"
+                                if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                                else "abi_mismatch"
+                            )
                             break
                         if not states_equal(orig_res, cand_res, ret_kind):
                             func_ok = False
@@ -893,6 +912,49 @@ def verify_tu(
                             break
                 finally:
                     vm.global_ptr_mode = False
+
+        # 4th honest fallback tier: if a function exceeded the instruction budget while
+        # looping over a stub return value (default `WORK_BASE + 0x70000` = 537M iterations),
+        # retry with a small deterministic count return (`3`) identically for both runs.
+        if not func_ok and reason == "emu_budget_exceeded" and vm.calls:
+            retry_cases = (
+                build_pointer_cases(max(4, num_cases), seed)
+                if fixture_kind in ("pointer_seeded", "global_ptr_seeded")
+                else case_tuples
+            )
+            func_ok = True
+            abi_ok = True
+            reason = "ok"
+            prior_kind = fixture_kind
+            fixture_kind = f"{prior_kind}+small_stub_ret"
+            vm.small_stub_ret = 3
+            vm.global_ptr_mode = prior_kind == "global_ptr_seeded"
+            try:
+                for a0, a1, a2, a3, fb, s0b in retry_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        func_ok = False
+                        reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        abi_ok = False
+                        func_ok = False
+                        reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        func_ok = False
+                        reason = "semantic_diff_under_small_stub_ret"
+                        break
+            finally:
+                vm.small_stub_ret = None
+                vm.global_ptr_mode = False
 
         rec = {
             "address": hex(addr),
@@ -992,13 +1054,16 @@ def verify_tu(
                     if ent["name"] not in m_compiled["sym_map"]:
                         continue
                     m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
-                    m_vm.global_ptr_mode = ent.get("fixture_kind") == "global_ptr_seeded"
-                    m_vm.icall_mode = ent.get("fixture_kind") in ("pointer_seeded", "global_ptr_seeded")
+                    fk = ent.get("fixture_kind", "generic")
+                    base_fk = fk.replace("+small_stub_ret", "")
+                    m_vm.global_ptr_mode = base_fk == "global_ptr_seeded"
+                    m_vm.icall_mode = base_fk in ("pointer_seeded", "global_ptr_seeded")
+                    m_vm.small_stub_ret = 3 if fk.endswith("+small_stub_ret") else None
                     m_entry = m_compiled["sym_map"][ent["name"]][0]
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (
                         build_pointer_cases(max(4, num_cases), seed)
-                        if ent.get("fixture_kind") in ("pointer_seeded", "global_ptr_seeded")
+                        if base_fk in ("pointer_seeded", "global_ptr_seeded")
                         else [
                             (
                                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,

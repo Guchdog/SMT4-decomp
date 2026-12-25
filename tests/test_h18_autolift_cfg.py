@@ -342,3 +342,34 @@ def test_skip_thumb_push_lr_func() -> None:
     res, reason = lift_function_cfg(0x00100000, 4, bytes(buf), _make_md(), {})
     assert res is None
     assert reason == "thumb_func"
+
+
+def test_lift_vfp_preserves_s0_arg_and_return() -> None:
+    # Matches 10_a:0x00147288: `vstr s0, [r0, #0x64]; bx lr`
+    words = [
+        0xED800A19,  # vstr s0, [r0, #0x64]
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert '__asm__ volatile("vmov %0, s0" : "=r"(s[0]));' in code
+    assert code.index('vmov %0, s0') < code.index("_cfg_wr32((r0 + 0x64u), s[0]);")
+    assert '__asm__ volatile("vmov s0, %0" : : "r"(s[0]));' in code
+
+
+def test_lift_vfp_preserves_s0_through_s7_args() -> None:
+    # Matches 10_c:0x0027f170: `vsub.f32 s0, s0, s4; vsub.f32 s1, s2, s6; vadd.f32 s3, s3, s7; bx lr`
+    words = [
+        0xEE300A42,  # vsub.f32 s0, s0, s4
+        0xEE710A43,  # vsub.f32 s1, s2, s6
+        0xEE711AA3,  # vadd.f32 s3, s3, s7
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    for sk in (0, 1, 2, 3, 4, 6, 7):
+        assert f'__asm__ volatile("vmov %0, s{sk}" : "=r"(s[{sk}]));' in code
+    # Unreferenced high arg register s8 must NOT be emitted.
+    assert "vmov %0, s8" not in code

@@ -1349,6 +1349,27 @@ def lift_function_cfg(
         header.append("    bool N = false, Z = false, C = false, V = false;")
     if uses_vfp:
         header.append("    u32 s[32] = {};")
+        # Preserve incoming AAPCS-VFP caller-saved float argument registers (s0..s15)
+        # referenced by this function, so hard-float callers and differential tests do
+        # not silently compute with zeroed `s[k]`.
+        body_joined = "\n".join(body_lines)
+        live_in_s = sorted(
+            {int(m.group(1)) for m in re.finditer(r"\bs\[(\d+)\]", body_joined) if int(m.group(1)) < 16}
+        )
+        for sk in live_in_s:
+            header.append(f'    __asm__ volatile("vmov %0, s{sk}" : "=r"(s[{sk}]));')
+        # Mirror `s[0]` back to VFP return register on every exit when `s[0]` is touched.
+        writes_s0 = bool(re.search(r"\bs\[0\]\s*=", body_joined)) or (0 in live_in_s)
+        if writes_s0:
+            new_body: list[str] = []
+            for ln in body_lines:
+                if "return r0;" in ln:
+                    ln = ln.replace(
+                        "return r0;",
+                        '{ __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }',
+                    )
+                new_body.append(ln)
+            body_lines = new_body
     # Silence unused register warnings in clean builds.
     header.append("    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;")
     # If the final instruction does not unconditionally terminate (fallthrough stub
@@ -1371,6 +1392,11 @@ def lift_function_cfg(
         )
         body_lines.append(f"    return {call_alias}(r0, r1, r2, r3);")
     else:
+        if uses_vfp and (
+            bool(re.search(r"\bs\[0\]\s*=", "\n".join(body_lines)))
+            or "s0" in "\n".join(header)
+        ):
+            body_lines.append('    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));')
         body_lines.append("    return r0;")
     body_lines.append("}")
     c_code = "\n".join(header + body_lines) + "\n"
