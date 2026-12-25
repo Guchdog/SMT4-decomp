@@ -18,7 +18,15 @@ float tanf(float arg);
 float asinf(float arg);
 float acosf(float arg);
 float atan2f(float y, float x);
+#if defined(__arm__) && defined(__VFP_FP__)
+static inline float sqrtf(float arg) {
+    float r;
+    __asm__("vsqrt.f32 %0, %1" : "=t"(r) : "t"(arg));
+    return r;
+}
+#else
 float sqrtf(float arg);
+#endif
 float fabsf(float arg);
 float floorf(float arg);
 float ceilf(float arg);

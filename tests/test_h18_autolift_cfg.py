@@ -373,3 +373,36 @@ def test_lift_vfp_preserves_s0_through_s7_args() -> None:
         assert f'__asm__ volatile("vmov %0, s{sk}" : "=r"(s[{sk}]));' in code
     # Unreferenced high arg register s8 must NOT be emitted.
     assert "vmov %0, s8" not in code
+
+
+def test_lift_lsrs_3op_shifted_alias_bug() -> None:
+    # Matches 17_c:0x003537f4: `lsrs r1, r0, #0x1f; moveq r0, #0; bx lr`
+    words = [
+        0xE1B01FA0,  # lsrs r1, r0, #0x1f
+        0x03A00000,  # moveq r0, #0
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "r1 = (r0 >> 31u); _cfg_logic_f(r1, N, Z);" in code
+    assert "((r1) >>" not in code
+
+
+def test_lift_vpush_d8_sp_offset() -> None:
+    # Matches 44_a:0x003065a0 prologue: `push {r0, lr}; vpush {d8}; sub sp, #0x10; ldr r0, [sp, #0x18]; add sp, #0x10; vpop {d8}; pop {r0, pc}`
+    words = [
+        0xE92D4001,  # push {r0, lr}
+        0xED2D8B02,  # vpush {d8}
+        0xE24DD010,  # sub sp, sp, #0x10
+        0xE59D0018,  # ldr r0, [sp, #0x18]
+        0xE28DD010,  # add sp, sp, #0x10
+        0xECBD8B02,  # vpop {d8}
+        0xE8BD8001,  # pop {r0, pc}
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "sp -= 8u;" in code
+    assert "sp += 8u;" in code
+    assert "r0 = _cfg_rd32((sp + 0x18u));" in code

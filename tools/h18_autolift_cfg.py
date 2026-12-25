@@ -781,26 +781,37 @@ def lift_function_cfg(
             stmts.append(f"{dst} = (C ? 0x80000000u : 0u) | (({src}) >> 1u);")
         elif base_op in ("lsl", "lsr", "asr", "ror") and len(ops) in (2, 3):
             dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
-            if len(ops) == 2:
-                a = dst
-                b = _op_val(ins, ops[1])
+            if len(ops) == 2 and ops[1].shift.type != 0:
+                # Capstone ARM encodes `lsrs r1, r0, #0x1f` (shifted alias) as 2 operands
+                # with the shift attached to ops[1]; `_op_val` already emits `(r0 >> 31u)`.
+                expr = _op_val(ins, ops[1])
+                if dst not in _GPR_NAMES or expr is None:
+                    return None, f"unsupported_shift:{mnem}"
+                if sets_flags:
+                    stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
+                else:
+                    stmts.append(f"{dst} = {expr};")
             else:
-                a = _op_val(ins, ops[1])
-                b = _op_val(ins, ops[2])
-            if dst not in _GPR_NAMES or a is None or b is None:
-                return None, f"unsupported_shift:{mnem}"
-            if base_op == "lsl":
-                expr = f"(({b}) >= 32u ? 0u : (({a}) << (({b}) & 31u)))"
-            elif base_op == "lsr":
-                expr = f"(({b}) >= 32u ? 0u : (({a}) >> (({b}) & 31u)))"
-            elif base_op == "asr":
-                expr = f"_cfg_asr32({a}, ({b}) >= 32u ? 31u : ({b}))"
-            else:
-                expr = f"_cfg_ror32({a}, {b})"
-            if sets_flags:
-                stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
-            else:
-                stmts.append(f"{dst} = {expr};")
+                if len(ops) == 2:
+                    a = dst
+                    b = _op_val(ins, ops[1])
+                else:
+                    a = _op_val(ins, ops[1])
+                    b = _op_val(ins, ops[2])
+                if dst not in _GPR_NAMES or a is None or b is None:
+                    return None, f"unsupported_shift:{mnem}"
+                if base_op == "lsl":
+                    expr = f"(({b}) >= 32u ? 0u : (({a}) << (({b}) & 31u)))"
+                elif base_op == "lsr":
+                    expr = f"(({b}) >= 32u ? 0u : (({a}) >> (({b}) & 31u)))"
+                elif base_op == "asr":
+                    expr = f"_cfg_asr32({a}, ({b}) >= 32u ? 31u : ({b}))"
+                else:
+                    expr = f"_cfg_ror32({a}, {b})"
+                if sets_flags:
+                    stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
+                else:
+                    stmts.append(f"{dst} = {expr};")
 
         # --- Binary ALU ---
         elif base_op in ("add", "sub", "rsb", "adc", "sbc", "rsc", "and", "orr", "eor", "bic", "mul") and len(ops) in (2, 3):
