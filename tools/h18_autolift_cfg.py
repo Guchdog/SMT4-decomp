@@ -111,6 +111,23 @@ static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(
 static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
 static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
 static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline u32 _cfg_uhadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) >> 1u;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqsub8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 x = (a >> (i * 8u)) & 0xFFu;
+        u32 y = (b >> (i * 8u)) & 0xFFu;
+        r |= ((x > y ? (x - y) : 0u) << (i * 8u));
+    }
+    return r;
+}
 static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
     float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
     if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
@@ -300,7 +317,7 @@ def lift_function_cfg(
     md: Cs,
     func_names: dict[int, str],
     *,
-    max_size: int = 8192,
+    max_size: int = 32768,
     fn_name_override: str | None = None,
     emit_marker: bool = True,
 ) -> tuple[dict[str, Any] | None, str]:
@@ -376,6 +393,10 @@ def lift_function_cfg(
                 continue
             # Allow ARM32/3DS CTR-SDK supervisor calls (`svc #0xNN`, including conditional `svc<cc>`).
             if _base_mnem(m, ins.cc) == "svc" and ins.operands and ins.operands[0].type == ARM_OP_IMM:
+                continue
+            # Skip inline byte-table filler word `0x01010101` (disassembles as `mrseq r0, apsr`).
+            if m == "mrseq" and _read_u32(image, ins.address) == 0x01010101:
+                table_data_addrs.add(ins.address)
                 continue
             return None, f"unsupported_sys:{m}"
         # Track RVCT PIC table dispatch pattern:
@@ -522,7 +543,7 @@ def lift_function_cfg(
         sets_flags = False
         base_op = bm
         if bm in (
-            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls", "sbcs",
+            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls", "sbcs", "mlas",
         ):
             sets_flags = True
             base_op = bm[:-1]
@@ -683,7 +704,14 @@ def lift_function_cfg(
             else:
                 stmts.append(f"{dst} = {expr};")
 
-        # --- Shifts (standalone lsl/lsr/asr/ror) ---
+        # --- Shifts (standalone lsl/lsr/asr/ror/rrx) ---
+        elif base_op == "rrx" and len(ops) == 2:
+            uses_flags = True
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            src = _op_val(ins, ops[1])
+            if dst not in _GPR_NAMES or src is None:
+                return None, f"unsupported_shift:{mnem}"
+            stmts.append(f"{dst} = (C ? 0x80000000u : 0u) | (({src}) >> 1u);")
         elif base_op in ("lsl", "lsr", "asr", "ror") and len(ops) in (2, 3):
             dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             if len(ops) == 2:
@@ -762,7 +790,22 @@ def lift_function_cfg(
             if any(r not in _GPR_NAMES for r in (dst, rn, rm, ra)):
                 return None, f"unsupported_mla:{mnem}"
             op_ch = "+" if base_op == "mla" else "-"
-            stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
+            if sets_flags:
+                stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm}); _cfg_logic_f({dst}, N, Z);")
+            else:
+                stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
+        elif base_op in ("uhadd8", "uqsub8", "uxtab") and len(ops) == 3:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            rn = _op_val(ins, ops[1])
+            rm = _op_val(ins, ops[2])
+            if dst not in _GPR_NAMES or rn is None or rm is None:
+                return None, f"unsupported_simd:{mnem}"
+            if base_op == "uhadd8":
+                stmts.append(f"{dst} = _cfg_uhadd8({rn}, {rm});")
+            elif base_op == "uqsub8":
+                stmts.append(f"{dst} = _cfg_uqsub8({rn}, {rm});")
+            else:
+                stmts.append(f"{dst} = ({rn}) + (({rm}) & 0xFFu);")
         elif base_op in ("smull", "umull", "smlal", "umlal") and len(ops) == 4:
             lo, hi, rn, rm = (_reg_name(ins, ops[i].reg) for i in range(4))
             if any(r not in _GPR_NAMES for r in (lo, hi, rn, rm)):
@@ -1279,7 +1322,7 @@ def scan_file(
     image: bytes,
     func_names: dict[int, str],
     *,
-    max_size: int = 8192,
+    max_size: int = 32768,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
     from tools.h18_autolift_trivial import find_naked_blocks
@@ -1309,7 +1352,7 @@ def scan_all(
     func_names: dict[int, str],
     func_sizes: dict[int, int],
     *,
-    max_size: int = 8192,
+    max_size: int = 32768,
 ) -> dict[str, Any]:
     md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
     md.detail = True
@@ -1368,7 +1411,7 @@ def scan_all(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-all", action="store_true")
-    parser.add_argument("--max-size", type=int, default=8192)
+    parser.add_argument("--max-size", type=int, default=32768)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     args = parser.parse_args()

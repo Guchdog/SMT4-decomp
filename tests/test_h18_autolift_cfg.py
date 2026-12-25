@@ -245,3 +245,44 @@ def test_lift_thumb_blx_imm_uses_interworking_ptr() -> None:
     res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
     assert res is not None, reason
     assert "reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x0010000du)" in res["c_code"]
+
+
+def test_lift_skip_mrseq_byte_table_word() -> None:
+    # 0x100000: mov r0, #1; bx lr; .word 0x01010101 (decodes as `mrseq r0, apsr`)
+    words = [
+        0xE3A00001,  # mov r0, #1
+        0xE12FFF1E,  # bx lr
+        0x01010101,  # inline byte-table filler word
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "return r0;" in res["c_code"]
+    assert "mrseq" not in res["c_code"]
+
+
+def test_lift_mlas_sets_nz_flags() -> None:
+    # mlas r0, r1, r2, r3; bx lr
+    words = [
+        0xE0303291,  # mlas r0, r1, r2, r3
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "r0 = r3 + (r1 * r2); _cfg_logic_f(r0, N, Z);" in res["c_code"]
+
+
+def test_lift_uhadd8_uqsub8_uxtab_rrx() -> None:
+    # uhadd8 r0, r1, r2; uqsub8 r3, r0, r2; uxtab r0, r3, r1; rrx r0, r0; bx lr
+    words = [
+        0xE6710F92,  # uhadd8 r0, r1, r2
+        0xE6603FF2,  # uqsub8 r3, r0, r2
+        0xE6E30071,  # uxtab r0, r3, r1
+        0xE1A00060,  # rrx r0, r0
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    assert "r0 = _cfg_uhadd8(r1, r2);" in res["c_code"]
+    assert "r3 = _cfg_uqsub8(r0, r2);" in res["c_code"]
+    assert "r0 = (r3) + ((r1) & 0xFFu);" in res["c_code"]
+    assert "r0 = (C ? 0x80000000u : 0u) | ((r0) >> 1u);" in res["c_code"]
