@@ -432,3 +432,18 @@ def test_lift_ldr_preindex_writeback_dst_equals_index() -> None:
     assert res is not None, reason
     code = res["c_code"]
     assert "{ u32 _a = (r0 + (r1 << 3u)); u32 _wb = (r0 + (r1 << 3u)); r1 = _cfg_rd32(_a); r0 = _wb; }" in code
+
+
+def test_lift_reg_shift_masks_to_byte() -> None:
+    # Matches 24_b:0x002f14fc: `bic r1, r2, r1, lsl r4`
+    # Real ARM32 masks register shift counts to bits [7:0], so r4 = 0x20070000 shifts by 0 (not >=32!).
+    words = [
+        0xE1C21411,  # bic r1, r2, r1, lsl r4
+        0xE1A00450,  # asr r0, r0, r4
+        0xE12FFF1E,  # bx lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "(((r4 & 0xFFu) >= 32u) ? 0u : (r1 << (r4 & 31u)))" in code
+    assert "((r4) & 0xFFu) >= 32u ? 31u : ((r4) & 0xFFu)" in code

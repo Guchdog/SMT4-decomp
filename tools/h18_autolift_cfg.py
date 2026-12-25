@@ -252,16 +252,16 @@ def _shift_expr(ins: Any, expr: str, op: Any) -> str | None:
         return f"((C ? 0x80000000u : 0u) | ({expr} >> 1u))"
     if st == ARM_SFT_LSL_REG:
         rn = _reg_name(ins, sv)
-        return f"(({rn} >= 32u) ? 0u : ({expr} << ({rn} & 31u)))"
+        return f"((({rn} & 0xFFu) >= 32u) ? 0u : ({expr} << ({rn} & 31u)))"
     if st == ARM_SFT_LSR_REG:
         rn = _reg_name(ins, sv)
-        return f"(({rn} >= 32u) ? 0u : ({expr} >> ({rn} & 31u)))"
+        return f"((({rn} & 0xFFu) >= 32u) ? 0u : ({expr} >> ({rn} & 31u)))"
     if st == ARM_SFT_ASR_REG:
         rn = _reg_name(ins, sv)
-        return f"_cfg_asr32({expr}, ({rn} >= 32u ? 31u : {rn}))"
+        return f"_cfg_asr32({expr}, (({rn} & 0xFFu) >= 32u ? 31u : ({rn} & 0xFFu)))"
     if st == ARM_SFT_ROR_REG:
         rn = _reg_name(ins, sv)
-        return f"_cfg_ror32({expr}, {rn})"
+        return f"_cfg_ror32({expr}, ({rn} & 0xFFu))"
     return None
 
 
@@ -333,7 +333,7 @@ def lift_function_cfg(
     md: Cs,
     func_names: dict[int, str],
     *,
-    max_size: int = 32768,
+    max_size: int = 65536,
     fn_name_override: str | None = None,
     emit_marker: bool = True,
 ) -> tuple[dict[str, Any] | None, str]:
@@ -807,13 +807,13 @@ def lift_function_cfg(
                 if dst not in _GPR_NAMES or a is None or b is None:
                     return None, f"unsupported_shift:{mnem}"
                 if base_op == "lsl":
-                    expr = f"(({b}) >= 32u ? 0u : (({a}) << (({b}) & 31u)))"
+                    expr = f"((({b}) & 0xFFu) >= 32u ? 0u : (({a}) << (({b}) & 31u)))"
                 elif base_op == "lsr":
-                    expr = f"(({b}) >= 32u ? 0u : (({a}) >> (({b}) & 31u)))"
+                    expr = f"((({b}) & 0xFFu) >= 32u ? 0u : (({a}) >> (({b}) & 31u)))"
                 elif base_op == "asr":
-                    expr = f"_cfg_asr32({a}, ({b}) >= 32u ? 31u : ({b}))"
+                    expr = f"_cfg_asr32({a}, (({b}) & 0xFFu) >= 32u ? 31u : (({b}) & 0xFFu))"
                 else:
-                    expr = f"_cfg_ror32({a}, {b})"
+                    expr = f"_cfg_ror32({a}, (({b}) & 0xFFu))"
                 if sets_flags:
                     stmts.append(f"{dst} = {expr}; _cfg_logic_f({dst}, N, Z);")
                 else:
@@ -1453,7 +1453,7 @@ def scan_file(
     image: bytes,
     func_names: dict[int, str],
     *,
-    max_size: int = 32768,
+    max_size: int = 65536,
 ) -> tuple[int, list[dict[str, Any]]]:
     """Scan one `src/*.cpp` file for naked blocks liftable by the v3 CFG lifter."""
     from tools.h18_autolift_trivial import find_naked_blocks
@@ -1483,7 +1483,7 @@ def scan_all(
     func_names: dict[int, str],
     func_sizes: dict[int, int],
     *,
-    max_size: int = 32768,
+    max_size: int = 65536,
 ) -> dict[str, Any]:
     md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
     md.detail = True
@@ -1542,7 +1542,7 @@ def scan_all(
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--scan-all", action="store_true")
-    parser.add_argument("--max-size", type=int, default=32768)
+    parser.add_argument("--max-size", type=int, default=65536)
     parser.add_argument("--output", type=Path, default=None)
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     args = parser.parse_args()
