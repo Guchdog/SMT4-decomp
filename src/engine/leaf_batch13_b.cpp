@@ -224,29 +224,25 @@ L_0015d5b0:;
 }
 
 // DECOMP_FUNC(0x001ee3ac, 76)
-extern "C" __attribute__((naked)) void func_001ee3ac() {
-    asm volatile(
-        "ldr r0, [r0, #0x28]\n"
-        "lsl r0, r0, #0x17\n"
-        "lsr r0, r0, #0x1c\n"
-        "cmp r0, #9\n"
-        "ldrlo pc, [pc, r0, lsl #2]\n"
-        "b .L_func_001ee3ac_001ee3f0\n"
-        ".word 0x001ee3f0\n"
-        ".word 0x001ee3e8\n"
-        ".word 0x001ee3f0\n"
-        ".word 0x001ee3e8\n"
-        ".word 0x001ee3f0\n"
-        ".word 0x001ee3e8\n"
-        ".word 0x001ee3e8\n"
-        ".word 0x001ee3f0\n"
-        ".word 0x001ee3e8\n"
-        "mov r0, #1\n"
-        "bx lr\n"
-        ".L_func_001ee3ac_001ee3f0:\n"
-        "mov r0, #0\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_001ee3ac(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_001ee3ac");
+extern "C" u32 __h18_lift_001ee3ac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = _cfg_rd32((r0 + 0x28u));
+    r0 = (r0 << 23u);
+    r0 = (r0 >> 28u);
+    (void)_cfg_sub_f(r0, 0x9u, N, Z, C, V);
+    if (!C) { switch (r0) { case 0u: goto L_001ee3f0; case 1u: goto L_001ee3e8; case 2u: goto L_001ee3f0; case 3u: goto L_001ee3e8; case 4u: goto L_001ee3f0; case 5u: goto L_001ee3e8; case 6u: goto L_001ee3e8; case 7u: goto L_001ee3f0; case 8u: goto L_001ee3e8; default: break; } }
+    goto L_001ee3f0;
+L_001ee3e8:;
+    r0 = 0x1u;
+    return r0;
+L_001ee3f0:;
+    r0 = 0x0u;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00232ab4, 76)

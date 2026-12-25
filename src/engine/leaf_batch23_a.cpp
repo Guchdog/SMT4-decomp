@@ -1167,24 +1167,27 @@ extern "C" __attribute__((naked)) void func_00152688() {
 }
 
 // DECOMP_FUNC(0x00152dac, 56)
-extern "C" __attribute__((naked)) void engine_func_00152dac() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe59f002c @ ldr r0, [pc, #0x2c]\n"
-        ".inst 0xe1d010b2 @ ldrh r1, [r0, #2]\n"
-        ".inst 0xe3510000 @ cmp r1, #0\n"
-        ".inst 0x0a000007 @ beq #0x152ddc\n"
-        ".inst 0xe2411001 @ sub r1, r1, #1\n"
-        ".inst 0xe1a01801 @ lsl r1, r1, #0x10\n"
-        ".inst 0xe1b01821 @ lsrs r1, r1, #0x10\n"
-        ".inst 0xe1c010b2 @ strh r1, [r0, #2]\n"
-        ".inst 0x1a000002 @ bne #0x152ddc\n"
-        ".inst 0xe1d010b0 @ ldrh r1, [r0]\n"
-        ".inst 0xe5900008 @ ldr r0, [r0, #8]\n"
-        ".inst 0xe1c013b8 @ strh r1, [r0, #0x38]\n"
-        ".inst 0xe12fff1e @ bx lr\n"
-        ".word 0x00465120 @ tail data\n"
-    );
+extern "C" u32 __h18_lift_00152dac(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00152dac");
+extern "C" u32 __h18_lift_00152dac(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = 0x465120u;
+    r1 = _cfg_rd16((r0 + 0x2u));
+    (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
+    if (Z) { goto L_00152ddc; }
+    r1 = (r1) - (0x1u);
+    r1 = (r1 << 16u);
+    r1 = (r1 >> 16u); _cfg_logic_f(r1, N, Z);
+    _cfg_wr16((r0 + 0x2u), r1);
+    if (!Z) { goto L_00152ddc; }
+    r1 = _cfg_rd16(r0);
+    r0 = _cfg_rd32((r0 + 0x8u));
+    _cfg_wr16((r0 + 0x38u), r1);
+L_00152ddc:;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00157588, 56)
