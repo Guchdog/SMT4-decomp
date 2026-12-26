@@ -578,4 +578,43 @@ def test_self_list_and_negative_offset_vtable_seed() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(base - 0x44, 4))[0] == VTABLE_BASE
 
 
+def test_zero_struct_mode_zeroes_counts_and_preserves_vtables() -> None:
+    """In `zero_struct_mode` (`v7.1`), `WORK_BASE + 0x50000..0x78000` are zero-filled
+    so count/index fields (`[r0, #0x34]`, `[r0, #0x04]`) read `0`, while `VTABLE_BASE`
+    stays seeded at `+0x00` and negative offsets (`[r0, #-0x44]`) and incoming stack args
+    `[SP_INIT + 0..28]` remain valid writable pointers."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, SP_INIT, VTABLE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   ldr r1, [r0, #0x34]   ; e5901034  (count/index field -> 0 in zero_struct_mode)
+    #   ldr r2, [r0, #0x00]   ; e5902000  (vtable ptr -> VTABLE_BASE)
+    #   ldr r3, [r0, #-0x44]  ; e5103044  (negative-offset MI vcall ptr -> VTABLE_BASE)
+    #   eor r0, r1, r2        ; e0210002
+    #   eor r0, r0, r3        ; e0200003
+    #   bx lr                 ; e12fff1e
+    code = struct.pack("<IIIIII", 0xE5901034, 0xE5902000, 0xE5103044, 0xE0210002, 0xE0200003, 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+    base = WORK_BASE + 0x50000
+
+    # Without zero_struct_mode, [base + 0x34] retains non-zero pseudorandom fill.
+    vm.zero_struct_mode = False
+    st_off = vm.run_func(CODE_BASE, base, 0, 0, 0, 0x11, 0)
+    assert st_off["abi_ok"] is True
+    assert struct.unpack("<I", vm.uc.mem_read(base + 0x34, 4))[0] != 0
+
+    # With zero_struct_mode, [base + 0x34] is 0, [base + 0] and [base - 0x44] are VTABLE_BASE,
+    # and incoming stack args [SP_INIT + 0..28] are writable WORK_BASE scratch pointers.
+    vm.zero_struct_mode = True
+    st = vm.run_func(CODE_BASE, base, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    assert struct.unpack("<I", vm.uc.mem_read(base + 0x34, 4))[0] == 0
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 0x38, 4))[0] == 0
+    assert struct.unpack("<I", vm.uc.mem_read(base, 4))[0] == VTABLE_BASE
+    assert struct.unpack("<I", vm.uc.mem_read(base - 0x44, 4))[0] == VTABLE_BASE
+    assert struct.unpack("<I", vm.uc.mem_read(SP_INIT, 4))[0] == WORK_BASE + 0x60000
+
+
 
