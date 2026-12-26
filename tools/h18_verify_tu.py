@@ -92,7 +92,13 @@ def parse_comment_externs(source_text: str) -> dict[str, int]:
     cleaned = "\n".join(
         line for line in source_text.splitlines() if not line.lstrip().startswith("//")
     )
-    for m in re.finditer(r"\b([A-Za-z_]\w*)\s*\([^;]*?\)\s*;\s*//\s*(0x00[0-9a-fA-F]{6})", cleaned):
+    for m in re.finditer(
+        r"(?m)^[ \t]*(?!return\b|if\b|while\b|for\b|switch\b)"
+        r"(?:extern(?:\s+\"C\")?\s+|static\s+|const\s+|volatile\s+)*"
+        r"[A-Za-z_]\w*(?:::\w+)*(?:\s*[*&]+|\s+)+"
+        r"([A-Za-z_]\w*)\s*\([^;{}]*?\)\s*;\s*//\s*(0x00[0-9a-fA-F]{6})",
+        cleaned,
+    ):
         mapping.setdefault(m.group(1), int(m.group(2), 16))
     for m in re.finditer(
         r"\b([A-Za-z_]\w*)\s*(?:\[[^\]]*\])?\s*;\s*//\s*(0x00[0-9a-fA-F]{6})", cleaned

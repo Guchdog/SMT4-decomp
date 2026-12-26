@@ -714,4 +714,21 @@ extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) {
     assert any(c["detected"] for c in res["negative_controls"])
 
 
+def test_parse_comment_externs_ignores_body_call_sites() -> None:
+    from tools import h18_verify_tu as vtu
+
+    src = """
+extern "C" void RealDecl(int a); // 0x002C3290
+u8* PtrDecl(void); // 0x0028D974
+void Sample(char* buf) {
+    engine_func_002c3290(buf); // 0x003243E0
+    camp::ButtonHelp_Init(); // 0x00291D44
+    return RealDecl(0); // 0x00111111
+}
+"""
+    got = vtu.parse_comment_externs(src)
+    assert got == {"RealDecl": 0x002C3290, "PtrDecl": 0x0028D974}
+
+
+
 

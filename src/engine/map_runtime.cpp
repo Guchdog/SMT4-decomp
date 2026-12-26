@@ -1863,36 +1863,69 @@ void mapMain_func_001b4410() {
 
 // DECOMP_FUNC(0x001b4410, 440)
 // Verified boundary: the next ledger function starts at 0x001B45C8.
-__attribute__((naked)) void mapMain_func_001b4410() {
-    asm volatile(
-        ".word 0xe92d40f0, 0xe24dd014, 0xe3a01f62, 0xe28f0f52\n"
-        ".word 0xe1a00000, 0xe3a07001, 0xe3a01c01, 0xe3a030c8\n"
-        ".word 0xe3a02000, 0xe1a00001, 0xe58d7000, 0xeb0441d0\n"
-        ".word 0xe59f1154, 0xe1a04000, 0xe5810000, 0xeb0439b2\n"
-        ".word 0xe1a05000, 0xe3a00001, 0xeb033234, 0xe3a06000\n"
-        ".word 0xe5c4600d, 0xe5c4600e, 0xe5c4600f, 0xe5c46010\n"
-        ".word 0xe5c46011, 0xe5c46012, 0xe5c46013, 0xe5c46014\n"
-        ".word 0xe5846018, 0xe5c4601c, 0xe5c4601d, 0xe5c4601e\n"
-        ".word 0xe5c4601f, 0xe5c46020, 0xe5c4603d, 0xe5846040\n"
-        ".word 0xe5846024, 0xe1c462f8, 0xe5846034, 0xe5847030\n"
-        ".word 0xe5c4603c, 0xe5c47047, 0xe5c46048, 0xe5c46046\n"
-        ".word 0xebff7774, 0xeb000066, 0xebfffdf4, 0xebff7793\n"
-        ".word 0xebff59a9, 0xebff77bd, 0xebffd1a1, 0xe59f00bc\n"
-        ".word 0xe28410a8, 0xe3a03000, 0xe8810041, 0xe1a02003\n"
-        ".word 0xe59f00ac, 0xe58460b4, 0xe5c460b8, 0xe5c460b9\n"
-        ".word 0xe5c0622b, 0xe5c56790, 0xe59f109c, 0xe58460c4\n"
-        ".word 0xe59f0090, 0xe5c4600c, 0xe28d5004, 0xe58d1000\n"
-        ".word 0xe8850041, 0xe3a01002, 0xe28f0080, 0xeb044511\n"
-        ".word 0xe1a01000, 0xe59f2080, 0xe5841000, 0xe59f0074\n"
-        ".word 0xe58d2000, 0xe58d100c, 0xe3a03000, 0xe8850041\n"
-        ".word 0xe1a02003, 0xe3a0106f, 0xe28f0060, 0xeb0441a7\n"
-        ".word 0xe5840004, 0xe28dd014, 0xe8bd80f0, 0x535c3a63\n"
-        ".word 0x5c34544d, 0x36445258, 0x735c3638, 0x34736464\n"
-        ".word 0x6f72705c, 0x6d617267, 0x70616d5c, 0x70616d5c\n"
-        ".word 0x6e69614d, 0x7070632e, 0x00000000, 0x00447e28\n"
-        ".word 0x000001c2, 0x0049f91c, 0x0020fd2c, 0x001b7e78\n"
-        ".word 0x2050414d, 0x00000043, 0x002ca688, 0x001e9414\n"
-        ".word 0x2050414d, 0x00000055\n");
+void mapMain_func_001b4410() {
+    MapMainWork* const work = static_cast<MapMainWork*>(
+        AsdMem_Alloc(0x100, 0x100, 0, 0xC8, 1));        // 0x001B443C
+    g_MapMainWork = work;                               // 0x001B4448
+
+    u8* const engine = static_cast<u8*>(UiEngine_GetContext()); // 0x001B444C
+    FrameTex_func_00280d30(1);                          // 0x001B4458
+
+    work->field_00d = 0;                                // 0x001B4460
+    work->field_00e = 0;                                // 0x001B4464
+    work->field_00f = 0;                                // 0x001B4468
+    work->field_010 = 0;                                // 0x001B446C
+    work->field_011 = 0;                                // 0x001B4470
+    work->field_012 = 0;                                // 0x001B4474
+    work->field_013 = 0;                                // 0x001B4478
+    work->field_014 = 0;                                // 0x001B447C
+    work->field_018 = 0;                                // 0x001B4480
+    work->field_01c = 0;                                // 0x001B4484
+    work->field_01d = 0;                                // 0x001B4488
+    work->field_01e = 0;                                // 0x001B448C
+    work->field_01f = 0;                                // 0x001B4490
+    work->field_020 = 0;                                // 0x001B4494
+    work->field_03d = 0;                                // 0x001B4498
+    work->field_040 = 0;                                // 0x001B449C
+    work->field_024 = 0;                                // 0x001B44A0
+    work->field_028 = 0;                                // 0x001B44A4 (`strd`)
+    work->field_02c = 1;
+    work->field_034 = 0;                                // 0x001B44A8
+    work->field_030 = 1;                                // 0x001B44AC
+    work->field_03c = 0;                                // 0x001B44B0
+    work->field_047 = 1;                                // 0x001B44B4
+    work->field_048 = 0;                                // 0x001B44B8
+    work->field_046 = 0;                                // 0x001B44BC
+
+    // 0x001B44C0..0x001B44D8: reset every map sub-manager.
+    mapEpl_func_00192298();
+    engine_func_001b4664();
+    engine_func_001b3ca0();
+    engine_func_00192320();
+    engine_func_0018ab7c();
+    engine_func_001923d0();
+    engine_func_001a8b64();
+
+    work->field_0a8 = 0x1C2;                            // 0x001B44E8 (`stm`)
+    work->field_0ac = 0;
+    work->field_0b4 = 0;                                // 0x001B44F4
+    work->field_0b8 = 0;                                // 0x001B44F8
+    work->field_0b9 = 0;                                // 0x001B44FC
+    g_MapRuntimeState[0x22B] = 0;                       // 0x001B4500
+    engine[0x790] = 0;                                  // 0x001B4504
+    work->field_0c4 = 0;                                // 0x001B450C
+    work->field_00c = 0;                                // 0x001B4514
+
+    // 0x001B4508..0x001B452C: "MAP C" carries the FlowScript native-command
+    // dispatcher (0x001B7E78) and user word 0x0020FD2C.
+    work->calc_task = AsdTask_CreateCalc(
+        "MAP C", 2, 0, 0, TaskCallback(0x001B7E78), 0x0020FD2C, 0);
+
+    // 0x001B4534..0x001B4560: "MAP U" (0x6F) with callback 0x001E9414 and user
+    // word 0x002CA688 under the calc task.
+    work->draw_task = AsdTask_CreateDraw(
+        "MAP U", 0x6F, 0, 0, TaskCallback(0x001E9414), 0x002CA688, 0,
+        work->calc_task);
 }
 
 // ---------------------------------------------------------------------------
