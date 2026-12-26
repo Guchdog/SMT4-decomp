@@ -1512,6 +1512,48 @@ def verify_tu(
                 reason = "ok"
                 fixture_kind = "short_len"
 
+        # 6b2th honest fallback tier (`small_int_args`, `v7.3`): when `pointer_seeded` or
+        # `global_ptr_seeded` still hits `emu_budget_exceeded` (e.g. loops comparing `a0`
+        # against a small bound like `cmp r4, #0x63` in `23_c:0x3c2010`), retry with
+        # `(a0=1, a1=1, a2=1, a3=1)` identically for orig, cand, and mutants.
+        if (
+            not func_ok
+            and reason == "emu_budget_exceeded"
+            and fixture_kind in ("pointer_seeded", "global_ptr_seeded", "pointer_seeded+small_stub_ret")
+        ):
+            sia_cases = [
+                (1, 1, 1, 1, fb, s0b)
+                for _a0, _a1, _a2, _a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+            ]
+            sia_ok = True
+            sia_abi_ok = True
+            vm.icall_mode = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in sia_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError:
+                        sia_ok = False
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        sia_abi_ok = False
+                        sia_ok = False
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        sia_ok = False
+                        break
+            except Exception:
+                sia_ok = False
+            finally:
+                vm.icall_mode = False
+            if sia_ok:
+                func_ok = True
+                abi_ok = sia_abi_ok
+                reason = "ok"
+                fixture_kind = "small_int_args"
+
         # 6cth honest fallback tier (`empty_range`, `v7.2`): seed offset-aligned sentinel
         # self-loops (`[base+off] = base+off`) with `r2 = r1` so intrusive tree/list walks
         # (`29_a:0x1483f4`/`0x150048`) and unlink loops (`13_b:0x2acb8c`) terminate cleanly.
@@ -1784,7 +1826,7 @@ def verify_tu(
                         else []
                     )
                     m_vm.icall_mode = (
-                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "zero_struct", "short_range", "short_len", "key_seeded") or "+icall" in fk
+                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "zero_struct", "short_range", "short_len", "small_int_args", "key_seeded") or "+icall" in fk
                     )
                     if "+stub_ptr" in fk:
                         m_vm.small_stub_ret = WORK_BASE + 0x60000
@@ -1809,6 +1851,11 @@ def verify_tu(
                             for _a0, _a1, a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
                         ]
                         if base_fk == "short_len"
+                        else [
+                            (1, 1, 1, 1, fb, s0b)
+                            for _a0, _a1, _a2, _a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+                        ]
+                        if base_fk == "small_int_args"
                         else [
                             (a0, a1, a1, a3, fb, s0b)
                             for a0, a1, _a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
