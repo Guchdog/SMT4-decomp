@@ -1389,16 +1389,23 @@ def verify_tu(
                 abi_ok = gp_ssr_abi_ok
                 reason = gp_ssr_reason
 
-        # 5cth honest fallback tier (`zero_struct+stub_ptr`, `v7.2`): if `+small_stub_ret`
-        # still hit `UC_ERR_READ_UNMAPPED` because a caller dereferenced the `3` returned by a
-        # stub (`33_c:0x29b18c`, `20_a:0x1071b4`), retry with `zero_struct_mode = True` and
-        # stub return value `WORK_BASE + 0x60000` identically for orig & cand.
-        if not func_ok and "UC_ERR_READ_UNMAPPED" in reason and "+small_stub_ret" in fixture_kind:
+        # 5cth honest fallback tier (`global_ptr+zero_struct+stub_ptr`, `v7.6`): if
+        # `+small_stub_ret` still hit `UC_ERR_READ_UNMAPPED` or `UC_ERR_WRITE_UNMAPPED`
+        # (caller dereferenced `3` returned by a stub or unseeded `.bss` global:
+        # `FlowScript_InitRuntimeMemory`, `Btl_ActionCalc`, `btlMain_Setup`, `33_c:0x29b18c`),
+        # retry with `global_ptr_mode = True`, `zero_struct_mode = True`, and stub return
+        # `WORK_BASE + 0x60000` identically for orig & cand.
+        if (
+            not func_ok
+            and ("UC_ERR_READ_UNMAPPED" in reason or "UC_ERR_WRITE_UNMAPPED" in reason)
+            and "+small_stub_ret" in fixture_kind
+        ):
             sp_cases = build_pointer_cases(max(4, num_cases), seed)
             zs_sp_ok = True
             zs_sp_abi_ok = True
             zs_sp_reason = "ok"
             vm.small_stub_ret = WORK_BASE + 0x60000
+            vm.global_ptr_mode = True
             vm.zero_struct_mode = True
             vm.icall_mode = True
             try:
@@ -1426,13 +1433,53 @@ def verify_tu(
                         break
             finally:
                 vm.small_stub_ret = None
+                vm.global_ptr_mode = False
                 vm.zero_struct_mode = False
                 vm.icall_mode = False
             if zs_sp_ok:
                 func_ok = True
                 abi_ok = zs_sp_abi_ok
                 reason = "ok"
-                fixture_kind = "zero_struct+stub_ptr"
+                fixture_kind = "global_ptr+zero_struct+stub_ptr"
+
+        # 5dth honest fallback tier (`global_ptr+zero_struct+stub_ret0`, `v7.6`): if
+        # `+small_stub_ret` hit `emu_budget_exceeded` (e.g. `FlowScript_ProcessFlagBank`,
+        # `script_vm_func_00276cac`), retry with `global_ptr_mode = True`,
+        # `zero_struct_mode = True`, `small_stub_ret = 0`, `icall_mode = True`.
+        if not func_ok and reason == "emu_budget_exceeded" and "+small_stub_ret" in fixture_kind:
+            r0_zs_cases = build_pointer_cases(max(4, num_cases), seed)
+            r0_zs_ok = True
+            r0_zs_abi_ok = True
+            vm.small_stub_ret = 0
+            vm.global_ptr_mode = True
+            vm.zero_struct_mode = True
+            vm.icall_mode = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in r0_zs_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError:
+                        r0_zs_ok = False
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        r0_zs_abi_ok = False
+                        r0_zs_ok = False
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        r0_zs_ok = False
+                        break
+            finally:
+                vm.small_stub_ret = None
+                vm.global_ptr_mode = False
+                vm.zero_struct_mode = False
+                vm.icall_mode = False
+            if r0_zs_ok:
+                func_ok = True
+                abi_ok = r0_zs_abi_ok
+                reason = "ok"
+                fixture_kind = "global_ptr+zero_struct+stub_ret0"
 
         # 6th honest fallback tier: if a function still exceeded the instruction budget
         # after stub calls under `+small_stub_ret`, retry with `small_stub_ret = 0` so
@@ -1815,18 +1862,24 @@ def verify_tu(
                         .replace("+budget30k", "")
                         .replace("+icall", "")
                     )
-                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "key_seeded")
+                    m_vm.global_ptr_mode = (
+                        "global_ptr" in fk
+                        or base_fk in ("global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "key_seeded")
+                    )
                     m_vm.global_ptr3_mode = base_fk == "global_ptr3"
                     m_vm.self_list_mode = base_fk == "self_list"
                     m_vm.empty_range_mode = base_fk == "empty_range"
-                    m_vm.zero_struct_mode = base_fk == "zero_struct"
+                    m_vm.zero_struct_mode = "zero_struct" in fk
                     m_vm.key_seeds = (
                         extract_key_seeds(image, ent["address"], max(int(ent.get("size", 96)), 96))
                         if base_fk == "key_seeded"
                         else []
                     )
                     m_vm.icall_mode = (
-                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "zero_struct", "short_range", "short_len", "small_int_args", "key_seeded") or "+icall" in fk
+                        "global_ptr" in fk
+                        or "zero_struct" in fk
+                        or base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "zero_struct", "short_range", "short_len", "small_int_args", "key_seeded")
+                        or "+icall" in fk
                     )
                     if "+stub_ptr" in fk:
                         m_vm.small_stub_ret = WORK_BASE + 0x60000
@@ -1862,7 +1915,11 @@ def verify_tu(
                         ]
                         if base_fk == "empty_range"
                         else build_pointer_cases(max(4, num_cases), seed)
-                        if base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "zero_struct", "key_seeded")
+                        if (
+                            "global_ptr" in fk
+                            or "zero_struct" in fk
+                            or base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "zero_struct", "key_seeded")
+                        )
                         else [
                             (
                                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,

@@ -646,4 +646,28 @@ def test_empty_range_mode_seeds_plus4_self_loops() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 4, 4))[0] == WORK_BASE + 0x70104
 
 
+def test_v76_global_ptr_plus_zero_struct_coexist() -> None:
+    """In `v7.6`, `global_ptr_mode=True` + `zero_struct_mode=True` keeps `.bss` global
+    pointers seeded while zeroing scratch struct fields (`WORK_BASE + 0x50000..0x78000`)."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   ldr r0, [r0, #0x34]  ; e5900034  (reads 0 from zeroed scratch struct)
+    #   bx  lr               ; e12fff1e
+    code = struct.pack("<II", 0xE5900034, 0xE12FFF1E)
+    ga = CODE_BASE + 0x200
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code + b"\x00" * 0x400, empty, [ga], set())
+    vm.global_ptr_mode = True
+    vm.zero_struct_mode = True
+    vm.small_stub_ret = WORK_BASE + 0x60000
+    vm.icall_mode = True
+    st = vm.run_func(CODE_BASE, WORK_BASE + 0x50000, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    # `.bss` global stays seeded to a valid WORK_BASE pointer.
+    assert struct.unpack("<I", vm.uc.mem_read(ga, 4))[0] >= WORK_BASE
+
+
 
