@@ -1999,7 +1999,7 @@ address,size,status,category,name,src_file
 0x0018bfec,12684,non_matching,ui,Result_Calc,src/ui/result.cpp
 0x0018f178,988,non_matching,ui,RunWin_DrawDownAndCalc,src/ui/window.cpp
 0x0018f554,12,matching,unknown,func_0018f554,src/engine/leaf_matching.cpp
-0x0018f560,4732,matching,ui,Status_CalcTaskCallback,src/ui/status.cpp
+0x0018f560,4732,non_matching,ui,Status_CalcTaskCallback,src/ui/status.cpp
 0x001907dc,12,matching_span,raw_span,span_001907dc,src/exact_byte_spans.cpp
 0x001907e8,168,matching,ui,UIFade_CalcTaskCallback,src/ui/status_exact_tail.cpp
 0x00190890,288,non_matching,ui,ui_func_00190890,src/engine/leaf_batch28_a.cpp
@@ -2114,7 +2114,7 @@ address,size,status,category,name,src_file
 0x001a1e6c,16,non_matching,camp,camp_func_001a1e6c,src/engine/leaf_batch21_a.cpp
 0x001a1e7c,1872,non_matching,camp,camp_func_001a1e7c,src/engine/leaf_batch46_b.cpp
 0x001a25cc,2880,matching,ui,ui_func_001a25cc,src/engine/leaf_batch46_c.cpp
-0x001a310c,15148,matching,ui,Status_DrawUp,src/ui/status.cpp
+0x001a310c,15148,non_matching,ui,Status_DrawUp,src/ui/status.cpp
 0x001a6c38,80,non_matching,ui,ui_func_001a6c38,src/engine/leaf_batch29_a.cpp
 0x001a6c88,2104,matching,camp,camp_func_001a6c88,src/engine/leaf_batch44_a.cpp
 0x001a74c0,576,non_matching,ui,ui_func_001a74c0,src/engine/leaf_batch42_b.cpp
@@ -2290,7 +2290,7 @@ address,size,status,category,name,src_file
 0x001c8d28,6108,non_matching,ui,func_001c8d28,src/ui/save_load.cpp
 0x001ca504,284,non_matching,unknown,func_001ca504,src/engine/leaf_batch16_c.cpp
 0x001ca620,40,non_matching,engine,engine_func_001ca620,src/engine/leaf_batch22_a.cpp
-0x001ca648,8908,matching,ui,StatusDown_CalcTaskCallback,src/ui/status_down.cpp
+0x001ca648,8908,non_matching,ui,StatusDown_CalcTaskCallback,src/ui/status_down.cpp
 0x001cc914,5348,non_matching,ui,StatusDown_DrawTaskCallback,src/ui/status_down.cpp
 0x001cddf8,516,non_matching,ui,Status_DrawBackUp,src/ui/status.cpp
 0x001cdffc,296,non_matching,script_vm,script_vm_func_001cdffc,src/engine/leaf_batch43_c.cpp
@@ -4113,7 +4113,7 @@ address,size,status,category,name,src_file
 0x0025ce8c,56,non_matching,script_vm,script_vm_func_0025ce8c,src/engine/leaf_batch24_b.cpp
 0x0025cec4,32,non_matching,script_vm,script_vm_func_0025cec4,src/engine/leaf_batch39_a.cpp
 0x0025cee4,1304,matching,ui,ui_func_0025cee4,src/engine/leaf_batch40_a.cpp
-0x0025d3fc,7328,matching,ui,Ui_BattleCommandMenu,src/ui/battle_hud.cpp
+0x0025d3fc,7328,non_matching,ui,Ui_BattleCommandMenu,src/ui/battle_hud.cpp
 0x0025f09c,1180,matching,ui,ui_func_0025f09c,src/engine/leaf_batch43_a.cpp
 0x0025f538,436,non_matching,ui,ui_func_0025f538,src/engine/leaf_batch41_c.cpp
 0x0025f6ec,516,non_matching,ui,ui_func_0025f6ec,src/engine/leaf_batch42_b.cpp
@@ -10407,7 +10407,7 @@ address,size,status,category,name,src_file
 0x003eb334,448,non_matching,unknown,func_003eb334,src/engine/leaf_batch44_c.cpp
 0x003eb4f4,3724,matching,ui,ui_func_003eb4f4,src/ui/ui_runtime2.cpp
 0x003ec380,1492,non_matching,ui,ui_func_003ec380,src/engine/leaf_batch45_c.cpp
-0x003ec954,148,matching,ui,Ui_BattleActionEffectOverlay,src/ui/battle_hud.cpp
+0x003ec954,148,non_matching,ui,Ui_BattleActionEffectOverlay,src/ui/battle_hud.cpp
 0x003ec9e8,44,non_matching,ui,func_003ec9e8,src/ui/battle_hud_exact_batch.cpp
 0x003eca14,44,non_matching,ui,func_003eca14,src/ui/battle_hud_exact_batch.cpp
 0x003eca40,44,non_matching,ui,func_003eca40,src/ui/battle_hud_exact_batch.cpp
@@ -10689,7 +10689,7 @@ address,size,status,category,name,src_file
 0x003f2b88,44,non_matching,ui,func_003f2b88,src/ui/battle_hud_reset_batch.cpp
 0x003f2bb4,1572,non_matching,ui,ui_func_003f2bb4,src/engine/leaf_batch45_c.cpp
 0x003f31d8,800,non_matching,unknown,func_003f31d8,src/engine/leaf_batch45_a.cpp
-0x003f34f8,440,matching,ui,Ui_BattleMessageWindow,src/ui/battle_hud.cpp
+0x003f34f8,440,non_matching,ui,Ui_BattleMessageWindow,src/ui/battle_hud.cpp
 0x003f36b0,60,non_matching,ui,func_003f36b0,src/ui/battle_hud_exact_batch.cpp
 0x003f36ec,60,non_matching,ui,func_003f36ec,src/ui/battle_hud_exact_batch.cpp
 0x003f3728,52,non_matching,ui,func_003f3728,src/ui/battle_hud_exact_batch.cpp

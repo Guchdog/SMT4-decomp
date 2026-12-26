@@ -655,6 +655,10 @@ class GenericVerifierVM:
             for base_off in range(0x50000, 0x6C000, 0x1000):
                 uc.mem_write(WORK_BASE + base_off, struct.pack("<I", VTABLE_BASE))
                 uc.mem_write(WORK_BASE + base_off + 4, page_ptrs)
+            # Zero-fill level-2 scratch structs so linked-list `next` pointers read NULL
+            # and offset-based tables compute `base + 0` with `count = 0` (`22_c:0x37dad8`,
+            # `43_a:0x3e2594`). Leaves `generic` and `pointer_seeded` 100% untouched.
+            uc.mem_write(WORK_BASE + 0x70000, b"\x00" * 0x8000)
             for sub_idx in range(8):
                 sb = WORK_BASE + 0x70000 + sub_idx * 0x100
                 uc.mem_write(sb, struct.pack("<I", VTABLE_BASE))
@@ -1126,6 +1130,58 @@ def verify_tu(
             finally:
                 vm.small_stub_ret = None
                 vm.global_ptr_mode = False
+
+        # 5bth honest fallback tier: if `+small_stub_ret` still hit `UC_ERR_READ_UNMAPPED`
+        # under `generic`/`pointer_seeded` (`22_c:0x38bc58` pattern), retry `small_stub_ret = 3`
+        # with `global_ptr_mode = True` (and zeroed level-2 scratch structs) identically.
+        if (
+            not func_ok
+            and "UC_ERR_READ_UNMAPPED" in reason
+            and "+small_stub_ret" in fixture_kind
+            and not fixture_kind.startswith("global_ptr_seeded")
+        ):
+            retry_cases = build_pointer_cases(max(4, num_cases), seed)
+            gp_ssr_ok = True
+            gp_ssr_abi_ok = True
+            gp_ssr_reason = "ok"
+            vm.small_stub_ret = 3
+            vm.global_ptr_mode = True
+            vm.icall_mode = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in retry_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        gp_ssr_ok = False
+                        gp_ssr_reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        gp_ssr_abi_ok = False
+                        gp_ssr_ok = False
+                        gp_ssr_reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        gp_ssr_ok = False
+                        gp_ssr_reason = "semantic_diff_under_global_ptr_small_stub_ret"
+                        break
+            finally:
+                vm.small_stub_ret = None
+                vm.global_ptr_mode = False
+                vm.icall_mode = False
+            if gp_ssr_ok:
+                func_ok = True
+                abi_ok = gp_ssr_abi_ok
+                reason = "ok"
+                fixture_kind = "global_ptr_seeded+small_stub_ret"
+            else:
+                abi_ok = gp_ssr_abi_ok
+                reason = gp_ssr_reason
 
         # 6th honest fallback tier: if a function still exceeded the instruction budget
         # after stub calls under `+small_stub_ret`, retry with `small_stub_ret = 0` so

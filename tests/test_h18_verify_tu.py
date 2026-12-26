@@ -478,3 +478,39 @@ extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) {
     assert res["passed"] is True
     assert res["verified_count"] == 1
     assert any(c["detected"] for c in res["negative_controls"])
+
+
+def test_global_ptr_mode_zeroes_level2_scratch_structs() -> None:
+    """In `global_ptr_mode`, level-2 scratch structs (`WORK_BASE + 0x70000..0x78000`)
+    are zero-filled before writing `VTABLE_BASE` at `+0x00`, so offset-based table reads
+    resolve `base + 0` (`count = 0`) while `generic`/`pointer_seeded` remain untouched."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, VTABLE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   ldr r1, [r0, #0x38]  ; e5901038  (offset field: 0 in global_ptr_mode, pseudorandom otherwise)
+    #   add r2, r0, r1       ; e0802001  (base + offset)
+    #   ldr r0, [r2]         ; e5920000  (reads VTABLE_BASE at base + 0)
+    #   bx lr                ; e12fff1e
+    code = struct.pack("<IIII", 0xE5901038, 0xE0802001, 0xE5920000, 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+
+    # Without global_ptr_mode (generic/pointer_seeded), WORK_BASE + 0x70000 + 0x38 and
+    # +0x138 retain non-zero pseudorandom fill, so `base + offset` misses `VTABLE_BASE`.
+    vm.global_ptr_mode = False
+    st_off = vm.run_func(CODE_BASE, WORK_BASE + 0x70000, 0, 0, 0, 0x11, 0)
+    assert st_off["abi_ok"] is True
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70000 + 0x38, 4))[0] != 0
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 0x138, 4))[0] != 0
+    assert st_off["ret"] != VTABLE_BASE
+
+    # With global_ptr_mode, level-2 scratch structs are zero-filled before writing VTABLE_BASE
+    # at +0x00: offset field at +0x38 reads 0, base + 0 reads VTABLE_BASE, and +0x138 is also 0.
+    vm.global_ptr_mode = True
+    st = vm.run_func(CODE_BASE, WORK_BASE + 0x70000, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == VTABLE_BASE
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70000 + 0x38, 4))[0] == 0
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 0x138, 4))[0] == 0
+
