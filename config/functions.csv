@@ -1383,7 +1383,7 @@ address,size,status,category,name,src_file
 0x00156208,260,non_matching,unknown,func_00156208,src/engine/leaf_batch43_c.cpp
 0x0015630c,32,non_matching,unknown,func_0015630c,src/engine/leaf_batch39_a.cpp
 0x0015632c,140,non_matching,ui,ui_func_0015632c,src/engine/leaf_batch42_a.cpp
-0x001563b8,196,matching,unknown,func_001563b8,src/engine/leaf_batch27_a.cpp
+0x001563b8,196,non_matching,unknown,func_001563b8,src/engine/leaf_batch27_a.cpp
 0x0015647c,116,non_matching,engine,engine_func_0015647c,src/engine/leaf_batch25_a.cpp
 0x001564f0,8,non_matching,unknown,func_001564f0,src/engine/leaf_batch36_a.cpp
 0x001564f8,156,non_matching,engine,engine_func_001564f8,src/engine/leaf_batch26_a.cpp
@@ -4321,7 +4321,7 @@ address,size,status,category,name,src_file
 0x0026fca0,20,non_matching,script_vm,script_vm_func_0026fca0,src/engine/leaf_batch17_b.cpp
 0x0026fcb4,96,non_matching,script_vm,script_vm_func_0026fcb4,src/engine/leaf_batch29_b.cpp
 0x0026fd14,872,non_matching,script_vm,script_vm_func_0026fd14,src/engine/leaf_batch43_b.cpp
-0x0027007c,328,matching,script_vm,script_vm_func_0027007c,src/engine/leaf_batch33_c.cpp
+0x0027007c,328,non_matching,script_vm,script_vm_func_0027007c,src/engine/leaf_batch33_c.cpp
 0x002701c4,140,non_matching,script_vm,script_vm_func_002701c4,src/engine/leaf_batch30_c.cpp
 0x00270250,72,non_matching,script_vm,script_vm_func_00270250,src/engine/leaf_batch27_b.cpp
 0x00270298,168,non_matching,script_vm,script_vm_func_00270298,src/engine/leaf_batch33_c.cpp
@@ -4639,7 +4639,7 @@ address,size,status,category,name,src_file
 0x00289fdc,112,non_matching,script_vm,script_vm_func_00289fdc,src/engine/leaf_batch30_b.cpp
 0x0028a04c,112,non_matching,script_vm,script_vm_func_0028a04c,src/engine/leaf_batch30_b.cpp
 0x0028a0bc,196,non_matching,script_vm,script_vm_func_0028a0bc,src/engine/leaf_batch33_c.cpp
-0x0028a180,144,matching,camp,camp_func_0028a180,src/engine/leaf_batch33_c.cpp
+0x0028a180,144,non_matching,camp,camp_func_0028a180,src/engine/leaf_batch33_c.cpp
 0x0028a210,296,non_matching,camp,camp_func_0028a210,src/engine/leaf_batch33_c.cpp
 0x0028a338,348,non_matching,camp,camp_func_0028a338,src/engine/leaf_batch33_c.cpp
 0x0028a494,236,non_matching,engine,engine_func_0028a494,src/engine/leaf_batch40_b.cpp
@@ -4675,7 +4675,7 @@ address,size,status,category,name,src_file
 0x0028cd78,36,non_matching,ui,StatusDown_IsInactiveOrState0,src/ui/status_down.cpp
 0x0028cd9c,72,non_matching,camp,camp_func_0028cd9c,src/engine/leaf_batch24_b.cpp
 0x0028cde4,684,non_matching,camp,camp_func_0028cde4,src/engine/leaf_batch46_a.cpp
-0x0028d090,324,matching,camp,camp_func_0028d090,src/engine/leaf_batch33_c.cpp
+0x0028d090,324,non_matching,camp,camp_func_0028d090,src/engine/leaf_batch33_c.cpp
 0x0028d1d4,140,non_matching,camp,camp_func_0028d1d4,src/engine/leaf_batch42_a.cpp
 0x0028d260,28,non_matching,camp,camp_func_0028d260,src/engine/leaf_batch34_b.cpp
 0x0028d27c,540,non_matching,camp,camp_func_0028d27c,src/engine/leaf_batch44_c.cpp
@@ -4768,7 +4768,7 @@ address,size,status,category,name,src_file
 0x00292300,16,non_matching,unknown,func_00292300,src/engine/leaf_batch38_a.cpp
 0x00292310,192,non_matching,engine,engine_func_00292310,src/engine/leaf_batch42_c.cpp
 0x002923d0,1816,non_matching,shop,shop_func_002923d0,src/engine/leaf_batch46_b.cpp
-0x00292ae8,208,matching,camp,camp_func_00292ae8,src/engine/leaf_batch33_c.cpp
+0x00292ae8,208,non_matching,camp,camp_func_00292ae8,src/engine/leaf_batch33_c.cpp
 0x00292bb8,76,non_matching,camp,camp_func_00292bb8,src/engine/leaf_batch29_b.cpp
 0x00292c04,120,non_matching,camp,camp_func_00292c04,src/engine/leaf_batch35_a.cpp
 0x00292c7c,500,non_matching,battle,battle_func_00292c7c,src/engine/leaf_batch41_c.cpp
@@ -4941,7 +4941,7 @@ address,size,status,category,name,src_file
 0x0029b18c,388,matching,camp,camp_func_0029b18c,src/engine/leaf_batch33_c.cpp
 0x0029b310,188,non_matching,camp,camp_func_0029b310,src/engine/leaf_batch40_b.cpp
 0x0029b3cc,1676,non_matching,camp,Unite_Init,src/camp/unite.cpp
-0x0029ba58,308,matching,camp,camp_func_0029ba58,src/engine/leaf_batch33_c.cpp
+0x0029ba58,308,non_matching,camp,camp_func_0029ba58,src/engine/leaf_batch33_c.cpp
 0x0029bb8c,144,non_matching,ui,ui_func_0029bb8c,src/engine/leaf_batch14_b.cpp
 0x0029bc1c,20,matching,camp,camp_func_0029bc1c,src/engine/leaf_batch21_b.cpp
 0x0029bc30,8,non_matching,script_vm,script_vm_func_0029bc30,src/engine/leaf_batch36_a.cpp
@@ -5038,7 +5038,7 @@ address,size,status,category,name,src_file
 0x0029f878,508,non_matching,camp,camp_func_0029f878,src/engine/leaf_batch33_c.cpp
 0x0029fa74,116,non_matching,camp,camp_func_0029fa74,src/engine/leaf_batch35_a.cpp
 0x0029fae8,452,non_matching,camp,camp_func_0029fae8,src/engine/leaf_batch40_a.cpp
-0x0029fcac,512,matching,camp,camp_func_0029fcac,src/engine/leaf_batch33_c.cpp
+0x0029fcac,512,non_matching,camp,camp_func_0029fcac,src/engine/leaf_batch33_c.cpp
 0x0029feac,1052,non_matching,camp,camp_func_0029feac,src/engine/leaf_batch46_a.cpp
 0x002a02c8,372,non_matching,camp,camp_func_002a02c8,src/engine/leaf_batch33_c.cpp
 0x002a043c,448,non_matching,camp,camp_func_002a043c,src/engine/leaf_batch41_c.cpp
@@ -8179,7 +8179,7 @@ address,size,status,category,name,src_file
 0x00357048,88,non_matching,unknown,func_00357048,src/engine/leaf_batch29_c.cpp
 0x003570a0,4,non_matching,unknown,func_003570a0,src/engine/leaf_batch36_c.cpp
 0x003570a4,236,non_matching,engine,engine_func_003570a4,src/engine/leaf_batch29_c.cpp
-0x00357190,268,matching,engine,engine_func_00357190,src/engine/leaf_batch16_a.cpp
+0x00357190,268,non_matching,engine,engine_func_00357190,src/engine/leaf_batch16_a.cpp
 0x0035729c,604,non_matching,engine,engine_func_0035729c,src/engine/leaf_batch34_a.cpp
 0x003574f8,56,non_matching,unknown,func_003574f8,src/engine/leaf_batch29_c.cpp
 0x00357530,132,non_matching,unknown,func_00357530,src/engine/leaf_batch21_c.cpp
@@ -10040,7 +10040,7 @@ address,size,status,category,name,src_file
 0x003dc104,12,non_matching,engine,engine_func_003dc104,src/engine/leaf_batch37_a.cpp
 0x003dc110,308,non_matching,engine,engine_func_003dc110,src/engine/leaf_batch43_c.cpp
 0x003dc244,20,non_matching,unknown,func_003dc244,src/engine/leaf_matching.cpp
-0x003dc258,220,matching,ui,ui_func_003dc258,src/engine/leaf_batch28_c.cpp
+0x003dc258,220,non_matching,ui,ui_func_003dc258,src/engine/leaf_batch28_c.cpp
 0x003dc334,52,non_matching,unknown,func_003dc334,src/engine/leaf_batch19_c.cpp
 0x003dc368,96,non_matching,script_vm,script_vm_func_003dc368,src/engine/leaf_batch28_c.cpp
 0x003dc3c8,316,non_matching,engine,engine_func_003dc3c8,src/engine/leaf_batch36_b.cpp
