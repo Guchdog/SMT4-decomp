@@ -537,19 +537,39 @@ extern "C" u32 __h18_lift_002a58ec(u32 a0, u32 a1, u32 a2, u32 a3) {
 };
 
 // DECOMP_FUNC(0x002358dc, 72)
-extern "C" __attribute__((naked)) void func_002358dc() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x0a02, 0xecd0, 0x0ac0, 0xeef4\n"
-        ".hword 0xfa10, 0xeef1, 0x0003, 0xda00\n"
-        ".hword 0x0008, 0xe5d0, 0x1024, 0xe59f\n"
-        ".hword 0x0100, 0xe791, 0xff10, 0xe12f\n"
-        ".hword 0x1ac0, 0xeeb4, 0xfa10, 0xeef1\n"
-        ".hword 0x0003, 0x8a00, 0x0009, 0xe5d0\n"
-        ".hword 0x100c, 0xe59f, 0x0100, 0xe791\n"
-        ".hword 0xff10, 0xe12f, 0xff1e, 0xe12f\n"
-        ".hword 0xb6f4, 0x0040, 0xb700, 0x0040\n"
-    );
+extern "C" u32 __h18_lift_002358dc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002358dc");
+extern "C" u32 __h18_lift_002358dc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+    __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+    __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    { u32 _b = r0;
+    s[1] = _cfg_rd32(_b + 0u);
+    s[2] = _cfg_rd32(_b + 4u);
+    }
+    _cfg_vcmp_f(s[1], s[0], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    if (Z || (N != V)) { goto L_002358fc; }
+    r0 = _cfg_rd8((r0 + 0x8u));
+    r1 = 0x40b6f4u;
+    r0 = _cfg_rd32((r1 + (r0 << 2u)));
+    return reinterpret_cast<u32(*)(u32,u32,u32,u32)>(r0)(r0, r1, r2, r3);
+L_002358fc:;
+    _cfg_vcmp_f(s[2], s[0], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    if (C && !Z) { goto L_00235918; }
+    r0 = _cfg_rd8((r0 + 0x9u));
+    r1 = 0x40b700u;
+    r0 = _cfg_rd32((r1 + (r0 << 2u)));
+    return reinterpret_cast<u32(*)(u32,u32,u32,u32)>(r0)(r0, r1, r2, r3);
+L_00235918:;
+    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+    return r0;
 };
 
 // DECOMP_FUNC(0x00259b28, 72)
