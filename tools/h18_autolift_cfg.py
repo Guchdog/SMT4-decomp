@@ -486,34 +486,39 @@ def lift_function_cfg(
     # `0x1fc644` has 14/25 cases past `0x1fcb08`), run a reachable-code CFG worklist across
     # `[addr, eff_end)` skipping every referenced literal-pool word and switch-table word.
     _has_post_pool_target = False
-    if pre_table_data:
-        for _ri in insns:
-            _rbm = _base_mnem(_ri.mnemonic, _ri.cc)
-            if (
-                _rbm == "ldr"
-                and len(_ri.operands) >= 2
-                and _ri.operands[0].type == ARM_OP_REG
-                and _reg_name(_ri, _ri.operands[0].reg) == "pc"
-                and _ri.operands[1].type == ARM_OP_MEM
-                and _reg_name(_ri, _ri.operands[1].mem.base) == "pc"
-                and _ri.operands[1].mem.index != 0
-                and _ri.operands[1].shift.type == ARM_SFT_LSL
-                and _ri.operands[1].shift.value == 2
-                and not _ri.operands[1].subtracted
-            ):
-                _tb = _ri.address + 8
-                for _k in range(256):
-                    _wva = _tb + _k * 4
-                    if _wva >= eff_end:
-                        break
-                    _tgt = _read_u32(image, _wva)
-                    if _tgt is None or (_tgt & 3) != 0 or not (addr <= _tgt < eff_end):
-                        break
-                    if _tgt >= pool_min:
-                        _has_post_pool_target = True
-                        break
-            if _has_post_pool_target:
+    for _ri in insns:
+        _rbm = _base_mnem(_ri.mnemonic, _ri.cc)
+        if _rbm == "b" and _ri.operands and _ri.operands[0].type == ARM_OP_IMM:
+            _btgt = _ri.operands[0].imm & 0xFFFFFFFF
+            if pool_min <= _btgt < eff_end:
+                _has_post_pool_target = True
                 break
+        if (
+            pre_table_data
+            and _rbm == "ldr"
+            and len(_ri.operands) >= 2
+            and _ri.operands[0].type == ARM_OP_REG
+            and _reg_name(_ri, _ri.operands[0].reg) == "pc"
+            and _ri.operands[1].type == ARM_OP_MEM
+            and _reg_name(_ri, _ri.operands[1].mem.base) == "pc"
+            and _ri.operands[1].mem.index != 0
+            and _ri.operands[1].shift.type == ARM_SFT_LSL
+            and _ri.operands[1].shift.value == 2
+            and not _ri.operands[1].subtracted
+        ):
+            _tb = _ri.address + 8
+            for _k in range(256):
+                _wva = _tb + _k * 4
+                if _wva >= eff_end:
+                    break
+                _tgt = _read_u32(image, _wva)
+                if _tgt is None or (_tgt & 3) != 0 or not (addr <= _tgt < eff_end):
+                    break
+                if _tgt >= pool_min:
+                    _has_post_pool_target = True
+                    break
+        if _has_post_pool_target:
+            break
 
     if _has_post_pool_target:
         _wl: list[int] = [addr]

@@ -518,3 +518,22 @@ def test_lift_resumes_disasm_past_inline_switch_table() -> None:
     code2 = res2["c_code"]
     assert "switch (r1) {  default: break; }" not in code2
     assert len(re.findall(r"\bcase \d+u:", code2)) >= 25
+
+
+def test_lift_branch_triggered_multi_pool_skipping() -> None:
+    # Real SMT4 regression (v6.7): non-switch giant functions with mid-function literal pools
+    # must trigger the CFG worklist via `b`/`b<cc>` targeting `[pool_min, eff_end)`.
+    from tools.h18_autolift_cfg import DEFAULT_IMAGE
+
+    if not DEFAULT_IMAGE.exists():
+        return
+    img = DEFAULT_IMAGE.read_bytes()
+    for addr, size, min_lines in (
+        (0x001A310C, 15148, 3000),  # ui/status.cpp
+        (0x00133568, 14908, 3000),  # engine/block_133568.cpp
+        (0x0025F8F0, 11004, 2500),  # ui/minimap.cpp
+        (0x003CCCD8, 9192, 2000),   # battle/btl_main.cpp
+    ):
+        res, reason = lift_function_cfg(addr, size, img, _make_md(), {})
+        assert res is not None, f"{hex(addr)}: {reason}"
+        assert len(res["c_code"].splitlines()) >= min_lines, hex(addr)
