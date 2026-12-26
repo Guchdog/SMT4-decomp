@@ -357,10 +357,102 @@ def lift_function_cfg(
     if not raw_insns:
         return None, "disasm_empty"
 
-    pool_min = addr + size
+    # When Capstone hits an invalid ARM encoding inside an inline switch table
+    # (`ldr<cc> pc, [pc, rX, lsl #2]`, e.g. `0x27154c` stops at entry [3] = 0x27157c!),
+    # resume disassembling right after the table words so we don't drop 98% of the function.
+    func_end = addr + size
+    pre_table_data: set[int] = set()
+    scan_idx = 0
+    while scan_idx < len(raw_insns):
+        si = raw_insns[scan_idx]
+        scan_idx += 1
+        sbm = _base_mnem(si.mnemonic, si.cc)
+        if (
+            sbm == "ldr"
+            and len(si.operands) >= 2
+            and si.operands[0].type == ARM_OP_REG
+            and _reg_name(si, si.operands[0].reg) == "pc"
+            and si.operands[1].type == ARM_OP_MEM
+            and _reg_name(si, si.operands[1].mem.base) == "pc"
+            and si.operands[1].mem.index != 0
+            and si.operands[1].shift.type == ARM_SFT_LSL
+            and si.operands[1].shift.value == 2
+            and not si.operands[1].subtracted
+        ):
+            t_base = si.address + 8
+            t_entries: list[int] = []
+            for k in range(256):
+                w_va = t_base + k * 4
+                if w_va >= func_end:
+                    break
+                tgt = _read_u32(image, w_va)
+                if tgt is None or (tgt & 3) != 0 or not (addr <= tgt < func_end):
+                    break
+                if t_entries and w_va in set(t_entries):
+                    break
+                t_entries.append(tgt)
+                pre_table_data.add(w_va)
+            if t_entries:
+                resume_va = t_base + len(t_entries) * 4
+                # If Capstone stopped inside the table (before `resume_va`), drop
+                # mis-decoded table words and resume disassembling at `resume_va`.
+                if raw_insns[-1].address < resume_va and resume_va < func_end:
+                    raw_insns = [ri for ri in raw_insns if ri.address < t_base]
+                    tail_off = resume_va - CODE_BASE
+                    resumed = list(md.disasm(image[tail_off : off + size], resume_va))
+                    raw_insns.extend(resumed)
+                    scan_idx = len([ri for ri in raw_insns if ri.address < resume_va])
+
+    # Detect truncated `config/functions.csv` sizes that end mid-basic-block (e.g.
+    # `39_b:0x16e438` ends at `movge pc, lr` before reload tail, `40_c:0x3b0498` ends
+    # at `blo #0x3b0524` before `pop {r4}`). Safely extend up to +0x100 B to the next
+    # unconditional return while preserving the original `size` in DECOMP_FUNC marker.
+    eff_end = addr + size
+    _last_raw = raw_insns[-1]
+    _last_bm = _base_mnem(_last_raw.mnemonic, _last_raw.cc)
+    _last_uncond = _last_raw.cc in (ARM_CC_AL, ARM_CC_INVALID)
+    _last_is_term = _last_uncond and (
+        _last_bm in ("b", "bx")
+        or (_last_bm in ("pop", "ldm", "ldmia", "ldmib", "ldmdb", "ldmda") and "pc" in _last_raw.op_str)
+        or (_last_bm in ("mov", "ldr") and _last_raw.op_str.startswith("pc,"))
+    )
+    _ext_branch = any(
+        _base_mnem(ri.mnemonic, ri.cc) == "b"
+        and ri.operands
+        and ri.operands[0].type == ARM_OP_IMM
+        and eff_end <= (ri.operands[0].imm & 0xFFFFFFFF) < eff_end + 0x100
+        for ri in raw_insns
+    )
+    if (not _last_is_term or _ext_branch) and _last_raw.address + 4 == eff_end and not _last_raw.op_str.startswith("pc, [pc"):
+        ext_max = min(len(image) - off, size + 0x100)
+        if ext_max > size:
+            tail_code = image[off + size : off + ext_max]
+            tail_insns = list(md.disasm(tail_code, eff_end))
+            ext_added: list[Any] = []
+            found_ret = False
+            for ti in tail_insns:
+                ext_added.append(ti)
+                tbm = _base_mnem(ti.mnemonic, ti.cc)
+                tuncond = ti.cc in (ARM_CC_AL, ARM_CC_INVALID)
+                if tuncond and (
+                    tbm == "bx" and ti.op_str.strip() == "lr"
+                    or (tbm == "mov" and ti.op_str.strip() == "pc, lr")
+                    or (tbm in ("pop", "ldm", "ldmia", "ldmib", "ldmdb", "ldmda") and "pc" in ti.op_str)
+                ):
+                    found_ret = True
+                    break
+                if tbm.startswith("udf") or tbm == "svc":
+                    break
+            if found_ret and ext_added:
+                raw_insns.extend(ext_added)
+                eff_end = ext_added[-1].address + 4
+
+    pool_min = eff_end
     for ins in raw_insns:
         if ins.address >= pool_min:
             break
+        if ins.address in pre_table_data:
+            continue
         if ins.mnemonic.startswith(("ldr", "vldr")) and "[pc" in ins.op_str:
             for op in ins.operands:
                 if op.type == ARM_OP_MEM and _reg_name(ins, op.mem.base) == "pc" and op.mem.index == 0:
@@ -1356,17 +1448,40 @@ def lift_function_cfg(
             for st in stmts:
                 body_lines.append(f"    {st}")
 
-    # Detect incoming AAPCS stack arguments: any load from `[sp...]` before the
-    # entry block decrements `sp` (`push`/`vpush`/`sub sp`).
+    # Detect incoming AAPCS stack arguments: track `stack_depth` across entry-block
+    # `push`/`vpush`/`sub sp` and detect any load or `add rX, sp, #imm` referencing
+    # `[caller_sp + off]` (`off >= stack_depth`).
     reads_incoming_sp = False
-    for _ins in insns[:16]:
+    _stack_depth = 0
+    for _ins in insns[:24]:
         _bm = _base_mnem(_ins.mnemonic, _ins.cc)
-        if _bm in ("push", "vpush", "b", "bl", "blx", "bx", "pop", "vpop"):
+        if _bm in ("b", "bl", "blx", "bx", "pop", "vpop"):
             break
-        if _bm == "sub" and _ins.op_str.startswith("sp,"):
-            break
+        if _bm == "push":
+            _stack_depth += 4 * len(_ins.operands)
+            continue
+        if _bm == "vpush":
+            _reg_sz = 8 if any("d" in _reg_name(_ins, o.reg) for o in _ins.operands if o.type == ARM_OP_REG) else 4
+            _stack_depth += _reg_sz * len(_ins.operands)
+            continue
+        if _bm == "sub" and len(_ins.operands) == 3 and _reg_name(_ins, _ins.operands[0].reg) == "sp" and _reg_name(_ins, _ins.operands[1].reg) == "sp" and _ins.operands[2].type == ARM_OP_IMM:
+            _stack_depth += _ins.operands[2].imm
+            continue
+        if _bm == "add" and len(_ins.operands) == 3 and _ins.operands[1].type == ARM_OP_REG and _reg_name(_ins, _ins.operands[1].reg) == "sp" and _ins.operands[2].type == ARM_OP_IMM and _reg_name(_ins, _ins.operands[0].reg) != "sp":
+            if _ins.operands[2].imm >= _stack_depth:
+                reads_incoming_sp = True
+                break
         if _bm in ("ldr", "ldrb", "ldrh", "ldrsb", "ldrsh", "ldrd", "vldr", "ldm", "ldmia", "vldm", "vldmia"):
-            if "[sp" in _ins.op_str or re.match(r"^sp\s*,", _ins.op_str.strip()):
+            if "[sp" in _ins.op_str:
+                _disp = 0
+                for _op in _ins.operands:
+                    if _op.type == ARM_OP_MEM and _reg_name(_ins, _op.mem.base) == "sp":
+                        _disp = _op.mem.disp
+                        break
+                if _disp >= _stack_depth:
+                    reads_incoming_sp = True
+                    break
+            elif re.match(r"^sp\s*,", _ins.op_str.strip()) and _stack_depth == 0:
                 reads_incoming_sp = True
                 break
 

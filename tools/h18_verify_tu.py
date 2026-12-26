@@ -375,6 +375,56 @@ def compile_and_relocate_tu(
     }
 
 
+def extract_key_seeds(image: bytes, addr: int, size: int) -> list[tuple[int, int]]:
+    """Extract `(struct_off, key_u16)` pairs from `Asd` component-lookup macros.
+
+    Matches `ldrh rK, [r0, #off]; cmp rK, #imm` and literal-pool
+    `ldr rM, [pc, #pool]; ... ldrh rK, [r0, #off]; cmp rK, rM` so `key_seeded`
+    can exercise the real hit path identically for both `orig` and `cand` when
+    the original dereferences `NULL` on key miss.
+    """
+    import capstone
+
+    off_start = addr - CODE_BASE
+    if off_start < 0 or off_start >= len(image):
+        return []
+    span = min(max(size, 64), 256, len(image) - off_start)
+    md = capstone.Cs(capstone.CS_ARCH_ARM, capstone.CS_MODE_ARM)
+    md.detail = True
+    pc_consts: dict[str, int] = {}
+    pending_ldrh: dict[str, int] = {}
+    out: list[tuple[int, int]] = []
+    seen: set[tuple[int, int]] = set()
+    for ins in md.disasm(image[off_start : off_start + span], addr):
+        m = ins.mnemonic
+        ops = ins.operands
+        if m == "ldr" and len(ops) == 2 and ops[0].type == capstone.arm.ARM_OP_REG and ops[1].type == capstone.arm.ARM_OP_MEM:
+            if ins.reg_name(ops[1].mem.base) == "pc":
+                va = (ins.address + 8 + ops[1].mem.disp) - CODE_BASE
+                if 0 <= va <= len(image) - 4:
+                    pc_consts[ins.reg_name(ops[0].reg)] = struct.unpack_from("<I", image, va)[0]
+        elif m == "ldrh" and len(ops) == 2 and ops[0].type == capstone.arm.ARM_OP_REG and ops[1].type == capstone.arm.ARM_OP_MEM:
+            if ins.reg_name(ops[1].mem.base) == "r0" and ops[1].mem.disp >= 0:
+                pending_ldrh[ins.reg_name(ops[0].reg)] = int(ops[1].mem.disp)
+        elif m == "cmp" and len(ops) == 2 and ops[0].type == capstone.arm.ARM_OP_REG:
+            rk = ins.reg_name(ops[0].reg)
+            if rk not in pending_ldrh:
+                continue
+            key: int | None = None
+            if ops[1].type == capstone.arm.ARM_OP_IMM:
+                key = ops[1].imm & 0xFFFF
+            elif ops[1].type == capstone.arm.ARM_OP_REG:
+                rm = ins.reg_name(ops[1].reg)
+                if rm in pc_consts:
+                    key = pc_consts[rm] & 0xFFFF
+            if key is not None:
+                pair = (pending_ldrh[rk], key)
+                if pair not in seen:
+                    seen.add(pair)
+                    out.append(pair)
+    return out
+
+
 class GenericVerifierVM:
     def __init__(
         self,
@@ -434,6 +484,7 @@ class GenericVerifierVM:
         self.dirty_pages: dict[int, bytes] = {}
         self._current_fb: int = 0
         self.global_ptr_mode: bool = False
+        self.key_seeds: list[tuple[int, int]] = []
         self.icall_mode: bool = False
         self.small_stub_ret: int | None = None
         self.max_insns: int = 10_000
@@ -621,6 +672,13 @@ class GenericVerifierVM:
                         for k in range(0x40 // 4)
                     )
                     uc.mem_write(ga, slot_ptrs)
+        if self.key_seeds:
+            # 4th honest fallback tier: seed exact u16 lookup keys extracted from the
+            # original `Asd` component-lookup macro identically for both runs.
+            for base_off in range(0x50000, 0x6C000, 0x1000):
+                for s_off, key_u16 in self.key_seeds:
+                    if 0 <= s_off <= 0xFFE:
+                        uc.mem_write(WORK_BASE + base_off + s_off, struct.pack("<H", key_u16))
 
     def run_func(
         self, entry: int, r0: int, r1: int, r2: int, r3: int, fb: int, s0_bits: int
@@ -901,12 +959,19 @@ def verify_tu(
                 abi_ok = True
                 reason = "ok"
                 fixture_kind = "global_ptr_seeded"
+                orig_global_null_fault = False
                 vm.global_ptr_mode = True
                 try:
                     for a0, a1, a2, a3, fb, s0b in ptr_cases:
                         total_cases += 1
                         try:
                             orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        except unicorn.UcError as exc:
+                            func_ok = False
+                            orig_global_null_fault = _is_null_page_uc_error(exc)
+                            reason = f"uc_error:{exc}"
+                            break
+                        try:
                             cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
                         except unicorn.UcError as exc:
                             func_ok = False
@@ -927,6 +992,45 @@ def verify_tu(
                             break
                 finally:
                     vm.global_ptr_mode = False
+
+                # Honest key_seeded fallback tier: when the *original* itself still faults
+                # at <0x1000 (NULL deref on lookup miss), seed extracted `(off, key_u16)`
+                # constants identically for both orig and cand to exercise the hit path.
+                if not func_ok and orig_global_null_fault:
+                    key_seeds = extract_key_seeds(image, addr, max(int(ent.get("size", 96)), 96))
+                    if key_seeds:
+                        func_ok = True
+                        abi_ok = True
+                        reason = "ok"
+                        fixture_kind = "key_seeded"
+                        vm.global_ptr_mode = True
+                        vm.key_seeds = key_seeds
+                        try:
+                            for a0, a1, a2, a3, fb, s0b in ptr_cases:
+                                total_cases += 1
+                                try:
+                                    orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                                    cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                                except unicorn.UcError as exc:
+                                    func_ok = False
+                                    reason = f"uc_error:{exc}"
+                                    break
+                                if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                                    abi_ok = False
+                                    func_ok = False
+                                    reason = (
+                                        "emu_budget_exceeded"
+                                        if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                                        else "abi_mismatch"
+                                    )
+                                    break
+                                if not states_equal(orig_res, cand_res, ret_kind):
+                                    func_ok = False
+                                    reason = "semantic_diff_under_key_seeded_fixture"
+                                    break
+                        finally:
+                            vm.key_seeds = []
+                            vm.global_ptr_mode = False
 
         # 4th honest fallback tier: if a function exceeded the 10k instruction budget,
         # retry once with a larger 30k budget (keeping default pointer stub returns intact)
@@ -1234,9 +1338,14 @@ def verify_tu(
                         .replace("+budget30k", "")
                         .replace("+icall", "")
                     )
-                    m_vm.global_ptr_mode = base_fk == "global_ptr_seeded"
+                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "key_seeded")
+                    m_vm.key_seeds = (
+                        extract_key_seeds(image, ent["address"], max(int(ent.get("size", 96)), 96))
+                        if base_fk == "key_seeded"
+                        else []
+                    )
                     m_vm.icall_mode = (
-                        base_fk in ("pointer_seeded", "global_ptr_seeded") or "+icall" in fk
+                        base_fk in ("pointer_seeded", "global_ptr_seeded", "key_seeded") or "+icall" in fk
                     )
                     if "+stub_ret0" in fk:
                         m_vm.small_stub_ret = 0
@@ -1250,7 +1359,7 @@ def verify_tu(
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (
                         build_pointer_cases(max(4, num_cases), seed)
-                        if base_fk in ("pointer_seeded", "global_ptr_seeded")
+                        if base_fk in ("pointer_seeded", "global_ptr_seeded", "key_seeded")
                         else [
                             (
                                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,

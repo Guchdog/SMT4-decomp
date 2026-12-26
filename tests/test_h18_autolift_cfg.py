@@ -463,3 +463,58 @@ def test_lift_incoming_stack_args_sp_headroom() -> None:
     assert "u32 a4, u32 a5, u32 a6, u32 a7" in code
     assert "alignas(8) u8 sp_buf[272];" in code
     assert "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);" in code
+
+
+def test_lift_incoming_stack_args_after_push() -> None:
+    # Matches 26_c:0x003593f0: `push {r4, r5, r6, lr}; ldr ip, [sp, #0x10]; ...; pop {r4, r5, r6, pc}`
+    # `stack_depth=16`, `[sp, #0x10]` accesses caller `a4` -> must widen signature to 8 args!
+    words = [
+        0xE92D4070,  # push {r4, r5, r6, lr}
+        0xE59DC010,  # ldr ip, [sp, #0x10]
+        0xE1A0000C,  # mov r0, ip
+        0xE8BD8070,  # pop {r4, r5, r6, pc}
+    ]
+    res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "u32 a4, u32 a5, u32 a6, u32 a7" in code
+    assert "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);" in code
+
+
+def test_lift_extends_truncated_conditional_tail() -> None:
+    # Matches 39_b:0x0016e438: declared size=8 ends at conditional `movge pc, lr`;
+    # reload tail follows immediately at +8..+12 and returns via `mov pc, lr`.
+    words = [
+        0xE3500000,  # 0x100000: cmp r0, #0
+        0xAA000000,  # 0x100004: bge 0x10000c
+        0xE3A00002,  # 0x100008: mov r0, #2
+        0xE1A0F00E,  # 0x10000c: mov pc, lr
+    ]
+    res, reason = lift_function_cfg(0x00100000, 8, _pad_image(words), _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "// DECOMP_FUNC(0x00100000, 8)" in code
+    assert "L_0010000c:;" in code
+    assert "r0 = 0x2u;" in code
+
+
+def test_lift_resumes_disasm_past_inline_switch_table() -> None:
+    # Real SMT4 regression: `0x27154c` (8,316 B) has an inline switch table at `0x271570`
+    # whose entry [4] stops Capstone disasm early; must resume past table data and emit real cases.
+    from tools.h18_autolift_cfg import DEFAULT_IMAGE
+    import re
+
+    if not DEFAULT_IMAGE.exists():
+        return
+    img = DEFAULT_IMAGE.read_bytes()
+    res, reason = lift_function_cfg(0x0027154C, 8316, img, _make_md(), {})
+    assert res is not None, reason
+    code = res["c_code"]
+    assert "switch (r0) {  default: break; }" not in code
+    assert len(re.findall(r"\bcase \d+u:", code)) >= 15
+
+    res2, reason2 = lift_function_cfg(0x001FC644, 4876, img, _make_md(), {})
+    assert res2 is not None, reason2
+    code2 = res2["c_code"]
+    assert "switch (r1) {  default: break; }" not in code2
+    assert len(re.findall(r"\bcase \d+u:", code2)) >= 10

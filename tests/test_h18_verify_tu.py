@@ -390,3 +390,58 @@ def test_icall_generic_callback_param_logging() -> None:
     assert st["abi_ok"] is True
     assert st["ret"] == 0
     assert st["calls"] == [(f"icall:0x{cb:08x}", 0x42)]
+
+
+def test_key_seeded_extract_and_hit_path() -> None:
+    import struct
+    import pytest
+    import unicorn
+    from tools.h18_verify_tu import CODE_BASE, GenericVerifierVM, WORK_BASE, extract_key_seeds
+
+    # Matches 13_a:0x00132aa0 immediate lookup macro:
+    #   ldrh r1, [r0, #0x14] ; e1d011b4
+    #   cmp r1, #0x2000      ; e3510a02
+    #   addeq r0, r0, #0x14  ; 02800014
+    #   movne r0, #0         ; 13a00000
+    #   ldr r0, [r0, #8]     ; e5900008
+    #   bx lr                ; e12fff1e
+    imm_code = struct.pack(
+        "<IIIIII", 0xE1D011B4, 0xE3510A02, 0x02800014, 0x13A00000, 0xE5900008, 0xE12FFF1E
+    )
+    seeds_imm = extract_key_seeds(imm_code, CODE_BASE, len(imm_code))
+    assert seeds_imm == [(0x14, 0x2000)]
+
+    # Matches 26_b:0x002a7dd8 literal-pool lookup macro:
+    #   ldr r1, [pc, #0x14]  ; e59f1014  -> 0x00006801 at +0x1C
+    #   ldrh r2, [r0, #0x14] ; e1d021b4
+    #   cmp r2, r1           ; e1520001
+    #   addeq r0, r0, #0x14  ; 02800014
+    #   movne r0, #0         ; 13a00000
+    #   ldr r0, [r0, #4]     ; e5900004
+    #   bx lr                ; e12fff1e
+    #   .word 0x00006801
+    pool_code = struct.pack(
+        "<IIIIIIII",
+        0xE59F1014,
+        0xE1D021B4,
+        0xE1520001,
+        0x02800014,
+        0x13A00000,
+        0xE5900004,
+        0xE12FFF1E,
+        0x00006801,
+    )
+    assert extract_key_seeds(pool_code, CODE_BASE, len(pool_code)) == [(0x14, 0x6801)]
+
+    # Without key_seeds, the immediate macro misses 0x2000 and derefs NULL+8.
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(imm_code, empty, [], set())
+    vm.global_ptr_mode = True
+    with pytest.raises(unicorn.UcError):
+        vm.run_func(CODE_BASE, WORK_BASE + 0x50000, 0, 0, 0, 0x11, 0)
+
+    # With key_seeds, it takes the real hit path cleanly identically for orig & cand.
+    vm.key_seeds = seeds_imm
+    st = vm.run_func(CODE_BASE, WORK_BASE + 0x50000, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] >= WORK_BASE
