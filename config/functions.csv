@@ -4413,7 +4413,7 @@ address,size,status,category,name,src_file
 0x0027b424,200,non_matching,script_vm,script_vm_func_0027b424,src/engine/leaf_batch40_b.cpp
 0x0027b4ec,56,non_matching,script_vm,script_vm_func_0027b4ec,src/engine/leaf_batch35_a.cpp
 0x0027b524,936,matching,engine,02d_func_0027b524,src/engine/leaf_batch46_b.cpp
-0x0027b8cc,3444,matching,script_vm,script_vm_func_0027b8cc,src/script/script_blocks.cpp
+0x0027b8cc,3444,non_matching,script_vm,script_vm_func_0027b8cc,src/script/script_blocks.cpp
 0x0027c640,2168,non_matching,engine,engine_func_0027c640,src/engine/leaf_batch46_b.cpp
 0x0027ceb8,36,non_matching,script_vm,script_vm_func_0027ceb8,src/engine/leaf_batch23_b.cpp
 0x0027cedc,308,non_matching,script_vm,script_vm_func_0027cedc,src/engine/leaf_batch41_a.cpp
