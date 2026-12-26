@@ -1098,17 +1098,19 @@ s32 effPolygonFlash_func_003243bc_Draft(EffPolygonFlash* object, char* buffer)
 #endif
 
 // DECOMP_FUNC(0x003243bc, 100)
-__attribute__((naked)) s32 effPolygonFlash_func_003243bc(EffPolygonFlash*, char*)
+s32 effPolygonFlash_func_003243bc(EffPolygonFlash* object, char* buffer)
 {
-    asm volatile(
-        ".word 0xE92D4070, 0xE1A05000, 0xE5900030, 0xE1A04001\n"
-        ".word 0xE28F1048, 0xE280200C, 0xE1A00004, 0xFAFE6907\n"
-        ".word 0xE1A00004, 0xEBFE7BAA, 0xE1A01000, 0xE3A00000\n"
-        ".word 0xE1510000, 0x9A000003, 0xE7D42000, 0xE352002E\n"
-        ".word 0x12800001, 0x1AFFFFF9, 0xE1510000, 0x13A01000\n"
-        ".word 0x17C41000, 0xE5950030, 0xE5900000, 0xE8BD8070\n"
-        ".word 0x00007325\n"
-    );
+    ui_func_002be7fc(buffer, "%s", object->names->name); // 0x003243CC..0x003243DC
+
+    const u32 length = engine_func_002c3290(buffer);   // 0x003243E0
+    for (u32 i = 0; i < length; ++i) {                // 0x003243EC..0x00324400
+        if (buffer[i] == '.') {
+            buffer[i] = '\0';
+            break;
+        }
+    }
+
+    return static_cast<s32>(object->names->field_00); // 0x00324410..0x00324418
 }
 
 // DECOMP_FUNC(0x00324420, 364)
