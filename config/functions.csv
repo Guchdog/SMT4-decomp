@@ -2486,7 +2486,7 @@ address,size,status,category,name,src_file
 0x001e4c7c,1996,non_matching,script_vm,script_vm_func_001e4c7c,src/engine/leaf_batch43_a.cpp
 0x001e5448,2324,non_matching,script_vm,script_vm_func_001e5448,src/engine/leaf_batch46_c.cpp
 0x001e5d5c,40,non_matching,engine,engine_func_001e5d5c,src/engine/leaf_batch22_a.cpp
-0x001e5d84,9740,matching,script_vm,FlowScript_ProcessFlagBank,src/script/script_runtime.cpp
+0x001e5d84,9740,non_matching,script_vm,FlowScript_ProcessFlagBank,src/script/script_runtime.cpp
 0x001e8390,108,non_matching,unknown,func_001e8390,src/engine/leaf_batch25_a.cpp
 0x001e83fc,4380,non_matching,ui,ui_func_001e83fc,src/ui/ui_scene_extras.cpp
 0x001e9518,528,non_matching,ui,ui_func_001e9518,src/engine/leaf_batch46_a.cpp
