@@ -2324,26 +2324,77 @@ L_00253e8c:;
     return r0;
 }
 
+extern "C" u32 __h18_call_00287d74(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00287d74"); // 0x00287d74
 // DECOMP_FUNC(0x00280bf8, 208)
-// 43 ARM instructions through pop {r4, pc}; trailing data: 36 bytes.
-extern "C" __attribute__((naked)) void script_vm_func_00280bf8() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x40a0, 0xe59f, 0x0000, 0xe594, 0x004c, 0xe280\n"
-        ".hword 0x0a02, 0xec90, 0x1c58, 0xeb00, 0x1a24, 0xeddf, 0x1a40, 0xeeb0\n"
-        ".hword 0x108c, 0xe59f, 0x0ae1, 0xeeb4, 0xfa10, 0xeef1, 0x0a40, 0x3eb1\n"
-        ".hword 0x0a10, 0xee10, 0x0001, 0xe150, 0x0a1e, 0xbddf, 0x0a1e, 0xaddf\n"
-        ".hword 0x1078, 0xe59f, 0x0a20, 0xee60, 0x0a90, 0xee10, 0x0001, 0xe150\n"
-        ".hword 0x0a1b, 0xbddf, 0x0ae0, 0xeeb4, 0xfa10, 0xeef1, 0x0000, 0x9594\n"
-        ".hword 0x0a14, 0x9d90, 0x0005, 0x9a00, 0x1ae1, 0xeeb4, 0x0000, 0xe594\n"
-        ".hword 0xfa10, 0xeef1, 0x0a13, 0xed90, 0x0a60, 0x3e30, 0x0a20, 0x2e30\n"
-        ".hword 0x0a10, 0xeddf, 0x1040, 0xe59f, 0x0ae1, 0xeeb4, 0xfa10, 0xeef1\n"
-        ".hword 0x0a20, 0x3e30, 0x0a10, 0xee10, 0x0001, 0xe150, 0x0a60, 0xce30\n"
-        ".hword 0x0000, 0xe594, 0x0a13, 0xed80, 0x8010, 0xe8bd, 0x7e88, 0x0044\n"
-        ".hword 0x0000, 0x0000, 0x0000, 0x4170, 0xcccd, 0x3e4c, 0xaaab, 0x3eaa\n"
-        ".hword 0x0000, 0x40a0, 0x0000, 0x40a0, 0x0000, 0x43b4, 0x0000, 0x43b4\n"
-    );
+extern "C" u32 __h18_lift_00280bf8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00280bf8");
+extern "C" u32 __h18_lift_00280bf8(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+    __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+    __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+    __asm__ volatile("vmov %0, s3" : "=r"(s[3]));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = 0x447e88u;
+    r0 = _cfg_rd32(r4);
+    r0 = (r0) + (0x4cu);
+    { u32 _b = r0;
+    s[0] = _cfg_rd32(_b + 0u);
+    s[1] = _cfg_rd32(_b + 4u);
+    }
+    r0 = __h18_call_00287d74(r0, r1, r2, r3);
+    s[3] = 0x0u;
+    s[2] = s[0];
+    r1 = 0x41700000u;
+    _cfg_vcmp_f(s[0], s[3], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    if (!C) { s[0] = _cfg_u32((-_cfg_f32(s[0]))); }
+    r0 = s[0];
+    (void)_cfg_sub_f(r0, r1, N, Z, C, V);
+    if (N != V) { s[1] = 0x3e4ccccdu; }
+    if (N == V) { s[1] = 0x3eaaaaabu; }
+    r1 = 0x40a00000u;
+    s[1] = _cfg_u32(_cfg_f32(s[0]) * _cfg_f32(s[1]));
+    r0 = s[1];
+    (void)_cfg_sub_f(r0, r1, N, Z, C, V);
+    if (N != V) { s[1] = 0x40a00000u; }
+    _cfg_vcmp_f(s[0], s[1], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    if (!C || Z) { r0 = _cfg_rd32(r4); }
+    if (!C || Z) { s[0] = _cfg_rd32((r0 + 0x50u)); }
+    if (!C || Z) { goto L_00280c78; }
+    _cfg_vcmp_f(s[2], s[3], N, Z, C, V);
+    r0 = _cfg_rd32(r4);
+    /* vmrs apsr_nzcv, fpscr */
+    s[0] = _cfg_rd32((r0 + 0x4cu));
+    if (!C) { s[0] = _cfg_u32(_cfg_f32(s[0]) - _cfg_f32(s[1])); }
+    if (C) { s[0] = _cfg_u32(_cfg_f32(s[0]) + _cfg_f32(s[1])); }
+L_00280c78:;
+    s[1] = 0x43b40000u;
+    r1 = 0x43b40000u;
+    _cfg_vcmp_f(s[0], s[3], N, Z, C, V);
+    /* vmrs apsr_nzcv, fpscr */
+    if (!C) { s[0] = _cfg_u32(_cfg_f32(s[0]) + _cfg_f32(s[1])); }
+    r0 = s[0];
+    (void)_cfg_sub_f(r0, r1, N, Z, C, V);
+    if (!Z && (N == V)) { s[0] = _cfg_u32(_cfg_f32(s[0]) - _cfg_f32(s[1])); }
+    r0 = _cfg_rd32(r4);
+    _cfg_wr32((r0 + 0x4cu), s[0]);
+    r4 = _cfg_rd32(sp + 0u);
+    sp += 8u;
+    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+    return r0;
 }
+
 
 // DECOMP_FUNC(0x002cd5d0, 208)
 // 50 ARM instructions through pop {r4, r5, r6, pc}; trailing data: 8 bytes.
