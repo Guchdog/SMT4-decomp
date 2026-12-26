@@ -10556,7 +10556,7 @@ address,size,status,category,name,src_file
 0x003f04fc,44,non_matching,ui,func_003f04fc,src/ui/battle_hud_reset_batch.cpp
 0x003f0528,44,non_matching,ui,func_003f0528,src/ui/battle_hud_reset_batch.cpp
 0x003f0554,44,non_matching,ui,func_003f0554,src/ui/battle_hud_reset_batch.cpp
-0x003f0580,3272,matching,ui,func_003f0580,src/ui/battle_hud_gap_batch.cpp
+0x003f0580,3272,non_matching,ui,func_003f0580,src/ui/battle_hud_gap_batch.cpp
 0x003f1248,44,non_matching,ui,func_003f1248,src/ui/battle_hud_reset_batch.cpp
 0x003f1274,44,non_matching,ui,func_003f1274,src/ui/battle_hud_reset_batch.cpp
 0x003f12a0,44,non_matching,ui,func_003f12a0,src/ui/battle_hud_reset_batch.cpp

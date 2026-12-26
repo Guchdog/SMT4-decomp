@@ -568,3 +568,28 @@ def test_lift_4op_rotated_imm_add_pc_and_ands() -> None:
     assert "0x270u" in code
     assert "0x60000000u" in code
     assert "_cfg_logic_f(r1, N, Z);" in code
+
+
+def test_lift_v75_ssub8_uqsub16_pkhbt_adcs() -> None:
+    """`v7.5` emits exact-semantics helpers for `ssub8`, `uqsub16`, `pkhbt`, and `adcs`."""
+    import struct
+    from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+    from tools.h18_autolift_cfg import lift_function_cfg
+
+    # Real ARMv6K words from code.bin:
+    #   ssub8     r1, r1, sb   ; e6111ff9
+    #   uqsub16mi r4, sb, fp   ; 4669447b
+    #   pkhbt     r1, r2, r1   ; e6821011
+    #   adcs      r8, r8, r0   ; e0b88000
+    #   bx        lr           ; e12fff1e
+    raw = struct.pack("<IIIII", 0xE6111FF9, 0x4669447B, 0xE6821011, 0xE0B88000, 0xE12FFF1E)
+    image = b"\x00" * 0x1000 + raw
+    md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    md.detail = True
+    res, why = lift_function_cfg(0x101000, len(raw), image, md, {})
+    assert res is not None, why
+    code = res["c_code"]
+    assert "_cfg_ssub8(" in code
+    assert "_cfg_uqsub16(" in code
+    assert "0xFFFF0000u" in code
+    assert "_aw >> 32" in code

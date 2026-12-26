@@ -7,6 +7,16 @@ static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); retu
 static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
 static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
 static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
 static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
@@ -39,6 +49,39 @@ static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(
 static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
 static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
 static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline u32 _cfg_uhadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) >> 1u;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqsub8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 x = (a >> (i * 8u)) & 0xFFu;
+        u32 y = (b >> (i * 8u)) & 0xFFu;
+        r |= ((x > y ? (x - y) : 0u) << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = ((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu);
+        r |= ((s > 255u ? 255u : s) << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) & 0xFFu;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
 static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
     float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
     if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
@@ -1037,8 +1080,381 @@ extern "C" u32 __h18_lift_003f018c(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x003f0580, 3272)
-__attribute__((naked)) void func_003f0580() {
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x2f0580, 3272\n");
+extern "C" u32 __h18_lift_003f0580(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_003f0580");
+extern "C" u32 __h18_lift_003f0580(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r2 = 0x446518u;
+    r0 = (~(0x0u));
+    r1 = r0;
+    r3 = (0x3f0594u) + (0x314u);
+    { u32 _a = r2; _cfg_wr32(_a, r0); _cfg_wr32(_a + 4u, r1); }
+    r0 = 0x446520u;
+    r1 = 0x0u;
+    r2 = r1;
+    { u32 _b = r0;
+    _cfg_wr32(_b + 0u, r1);
+    _cfg_wr32(_b + 4u, r2);
+    }
+    r2 = 0x1u;
+    r0 = 0x49382cu;
+    r12 = r2;
+    _cfg_wr32(r0, r3);
+    _cfg_wr8((r0 + 0xcu), r2);
+    _cfg_wr32((r0 + 0x4u), r1);
+    r3 = (0x3f05c4u) + (0x2fcu);
+    _cfg_wr32((r0 + 0x8u), r1);
+    _cfg_wr32((r0 + 0x10u), r3);
+    _cfg_wr8((r0 + 0x1cu), r12);
+    _cfg_wr32((r0 + 0x14u), r1);
+    r3 = (0x3f05d8u) + (0x300u);
+    _cfg_wr32((r0 + 0x18u), r1);
+    _cfg_wr32((r0 + 0x20u), r3);
+    _cfg_wr8((r0 + 0x2cu), r12);
+    _cfg_wr32((r0 + 0x24u), r1);
+    r12 = (0x3f05ecu) + (0x304u);
+    _cfg_wr32((r0 + 0x28u), r1);
+    _cfg_wr32((r0 + 0x30u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x3cu), r3);
+    _cfg_wr32((r0 + 0x34u), r1);
+    r3 = (0x3f0604u) + (0x308u);
+    _cfg_wr32((r0 + 0x38u), r1);
+    _cfg_wr32((r0 + 0x40u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x4cu), r12);
+    _cfg_wr32((r0 + 0x44u), r1);
+    r3 = (0x3f061cu) + (0x308u);
+    _cfg_wr32((r0 + 0x48u), r1);
+    _cfg_wr32((r0 + 0x50u), r3);
+    _cfg_wr8((r0 + 0x5cu), r12);
+    _cfg_wr32((r0 + 0x54u), r1);
+    r12 = (0x3f0630u) + (0x30cu);
+    _cfg_wr32((r0 + 0x58u), r1);
+    _cfg_wr32((r0 + 0x60u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x6cu), r3);
+    _cfg_wr32((r0 + 0x64u), r1);
+    r3 = (0x3f0648u) + (0x30cu);
+    _cfg_wr32((r0 + 0x68u), r1);
+    _cfg_wr32((r0 + 0x70u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x7cu), r12);
+    _cfg_wr32((r0 + 0x74u), r1);
+    r12 = (0x3f0660u) + (0x310u);
+    _cfg_wr32((r0 + 0x78u), r1);
+    _cfg_wr32((r0 + 0x80u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x8cu), r3);
+    _cfg_wr32((r0 + 0x84u), r1);
+    r12 = (0x3f0678u) + (0x30cu);
+    _cfg_wr32((r0 + 0x88u), r1);
+    _cfg_wr32((r0 + 0x90u), r12);
+    _cfg_wr8((r0 + 0x9cu), r3);
+    _cfg_wr32((r0 + 0x94u), r1);
+    r12 = (0x3f068cu) + (0x310u);
+    _cfg_wr32((r0 + 0x98u), r1);
+    _cfg_wr32((r0 + 0xa0u), r12);
+    _cfg_wr8((r0 + 0xacu), r3);
+    _cfg_wr32((r0 + 0xa4u), r1);
+    r12 = (0x3f06a0u) + (0x318u);
+    _cfg_wr32((r0 + 0xa8u), r1);
+    _cfg_wr32((r0 + 0xb0u), r12);
+    _cfg_wr8((r0 + 0xbcu), r3);
+    _cfg_wr32((r0 + 0xb4u), r1);
+    r3 = (0x3f06b4u) + (0x320u);
+    _cfg_wr32((r0 + 0xb8u), r1);
+    _cfg_wr32((r0 + 0xc0u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0xccu), r12);
+    _cfg_wr32((r0 + 0xc4u), r1);
+    r3 = (0x3f06ccu) + (0x31cu);
+    _cfg_wr32((r0 + 0xc8u), r1);
+    _cfg_wr32((r0 + 0xd0u), r3);
+    _cfg_wr8((r0 + 0xdcu), r1);
+    _cfg_wr32((r0 + 0xd4u), r1);
+    r3 = (0x3f06e0u) + (0x328u);
+    _cfg_wr32((r0 + 0xd8u), r1);
+    _cfg_wr32((r0 + 0xe0u), r3);
+    _cfg_wr8((r0 + 0xecu), r1);
+    _cfg_wr32((r0 + 0xe4u), r1);
+    r3 = (0x3f06f4u) + (0x330u);
+    _cfg_wr32((r0 + 0xe8u), r1);
+    _cfg_wr32((r0 + 0xf0u), r3);
+    _cfg_wr8((r0 + 0xfcu), r12);
+    _cfg_wr32((r0 + 0xf4u), r1);
+    r3 = (0x3f0708u) + (0x334u);
+    _cfg_wr32((r0 + 0xf8u), r1);
+    _cfg_wr32((r0 + 0x100u), r3);
+    _cfg_wr8((r0 + 0x10cu), r12);
+    _cfg_wr32((r0 + 0x104u), r1);
+    r12 = (0x3f071cu) + (0x338u);
+    _cfg_wr32((r0 + 0x108u), r1);
+    _cfg_wr32((r0 + 0x110u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x11cu), r3);
+    _cfg_wr32((r0 + 0x114u), r1);
+    r12 = (0x3f0734u) + (0x33cu);
+    _cfg_wr32((r0 + 0x118u), r1);
+    _cfg_wr32((r0 + 0x120u), r12);
+    _cfg_wr8((r0 + 0x12cu), r3);
+    _cfg_wr32((r0 + 0x124u), r1);
+    r12 = (0x3f0748u) + (0x344u);
+    _cfg_wr32((r0 + 0x128u), r1);
+    _cfg_wr32((r0 + 0x130u), r12);
+    _cfg_wr8((r0 + 0x13cu), r3);
+    _cfg_wr32((r0 + 0x134u), r1);
+    r3 = (0x3f075cu) + (0x34cu);
+    _cfg_wr32((r0 + 0x138u), r1);
+    _cfg_wr32((r0 + 0x140u), r3);
+    _cfg_wr8((r0 + 0x14cu), r1);
+    _cfg_wr32((r0 + 0x144u), r1);
+    r3 = (0x3f0770u) + (0x354u);
+    _cfg_wr32((r0 + 0x148u), r1);
+    _cfg_wr32((r0 + 0x150u), r3);
+    _cfg_wr8((r0 + 0x15cu), r1);
+    _cfg_wr32((r0 + 0x154u), r1);
+    r3 = (0x3f0784u) + (0x358u);
+    _cfg_wr32((r0 + 0x158u), r1);
+    _cfg_wr32((r0 + 0x160u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x16cu), r12);
+    _cfg_wr32((r0 + 0x164u), r1);
+    r3 = (0x3f079cu) + (0x360u);
+    _cfg_wr32((r0 + 0x168u), r1);
+    _cfg_wr32((r0 + 0x170u), r3);
+    _cfg_wr8((r0 + 0x17cu), r12);
+    _cfg_wr32((r0 + 0x174u), r1);
+    r3 = (0x3f07b0u) + (0x360u);
+    _cfg_wr32((r0 + 0x178u), r1);
+    _cfg_wr32((r0 + 0x180u), r3);
+    _cfg_wr8((r0 + 0x18cu), r12);
+    _cfg_wr32((r0 + 0x184u), r1);
+    r12 = (0x3f07c4u) + (0x360u);
+    _cfg_wr32((r0 + 0x188u), r1);
+    _cfg_wr32((r0 + 0x190u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x19cu), r3);
+    r12 = (0x3f07d8u) + (0x360u);
+    _cfg_wr32((r0 + 0x194u), r1);
+    _cfg_wr32((r0 + 0x198u), r1);
+    _cfg_wr32((r0 + 0x1a0u), r12);
+    _cfg_wr8((r0 + 0x1acu), r3);
+    _cfg_wr32((r0 + 0x1a4u), r1);
+    r3 = (0x3f07f0u) + (0x35cu);
+    _cfg_wr32((r0 + 0x1a8u), r1);
+    _cfg_wr32((r0 + 0x1b0u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x1bcu), r12);
+    _cfg_wr32((r0 + 0x1b4u), r1);
+    r3 = (0x3f0808u) + (0x360u);
+    _cfg_wr32((r0 + 0x1b8u), r1);
+    _cfg_wr32((r0 + 0x1c0u), r3);
+    _cfg_wr8((r0 + 0x1ccu), r12);
+    _cfg_wr32((r0 + 0x1c4u), r1);
+    r12 = (0x3f081cu) + (0x36cu);
+    _cfg_wr32((r0 + 0x1c8u), r1);
+    _cfg_wr32((r0 + 0x1d0u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x1dcu), r3);
+    _cfg_wr32((r0 + 0x1d4u), r1);
+    r12 = (0x3f0834u) + (0x374u);
+    _cfg_wr32((r0 + 0x1d8u), r1);
+    _cfg_wr32((r0 + 0x1e0u), r12);
+    _cfg_wr8((r0 + 0x1ecu), r3);
+    _cfg_wr32((r0 + 0x1e4u), r1);
+    r12 = (0x3f0848u) + (0x37cu);
+    _cfg_wr32((r0 + 0x1e8u), r1);
+    _cfg_wr32((r0 + 0x1f0u), r12);
+    _cfg_wr8((r0 + 0x1fcu), r3);
+    _cfg_wr32((r0 + 0x1f4u), r1);
+    r12 = (0x3f085cu) + (0x37cu);
+    _cfg_wr32((r0 + 0x1f8u), r1);
+    _cfg_wr32((r0 + 0x200u), r12);
+    _cfg_wr8((r0 + 0x20cu), r3);
+    _cfg_wr32((r0 + 0x204u), r1);
+    r3 = (0x3f0870u) + (0x380u);
+    _cfg_wr32((r0 + 0x208u), r1);
+    _cfg_wr32((r0 + 0x210u), r3);
+    _cfg_wr8((r0 + 0x21cu), r1);
+    _cfg_wr32((r0 + 0x214u), r1);
+    r3 = (0x3f0884u) + (0x38cu);
+    _cfg_wr32((r0 + 0x218u), r1);
+    _cfg_wr32((r0 + 0x220u), r3);
+    _cfg_wr8((r0 + 0x22cu), r1);
+    r12 = (0x3f0894u) + (0x398u);
+    r3 = 0x1u;
+    _cfg_wr32((r0 + 0x224u), r1);
+    goto L_003f0c48;
+L_003f0c48:;
+    _cfg_wr32((r0 + 0x228u), r1);
+    _cfg_wr32((r0 + 0x230u), r12);
+    _cfg_wr8((r0 + 0x23cu), r3);
+    _cfg_wr32((r0 + 0x234u), r1);
+    r3 = (0x3f0c60u) + (0x280u);
+    _cfg_wr32((r0 + 0x238u), r1);
+    _cfg_wr32((r0 + 0x240u), r3);
+    _cfg_wr8((r0 + 0x24cu), r1);
+    _cfg_wr32((r0 + 0x244u), r1);
+    r3 = (0x3f0c74u) + (0x284u);
+    _cfg_wr32((r0 + 0x248u), r1);
+    _cfg_wr32((r0 + 0x250u), r3);
+    _cfg_wr8((r0 + 0x25cu), r1);
+    _cfg_wr32((r0 + 0x254u), r1);
+    r3 = (0x3f0c88u) + (0x290u);
+    _cfg_wr32((r0 + 0x258u), r1);
+    _cfg_wr32((r0 + 0x260u), r3);
+    _cfg_wr8((r0 + 0x26cu), r1);
+    _cfg_wr32((r0 + 0x264u), r1);
+    r3 = (0x3f0c9cu) + (0x2a4u);
+    _cfg_wr32((r0 + 0x268u), r1);
+    _cfg_wr32((r0 + 0x270u), r3);
+    _cfg_wr8((r0 + 0x27cu), r1);
+    _cfg_wr32((r0 + 0x274u), r1);
+    r3 = (0x3f0cb0u) + (0x2b8u);
+    _cfg_wr32((r0 + 0x278u), r1);
+    _cfg_wr32((r0 + 0x280u), r3);
+    _cfg_wr8((r0 + 0x28cu), r1);
+    _cfg_wr32((r0 + 0x284u), r1);
+    r3 = (0x3f0cc4u) + (0x2c4u);
+    _cfg_wr32((r0 + 0x288u), r1);
+    _cfg_wr32((r0 + 0x290u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x29cu), r12);
+    _cfg_wr32((r0 + 0x294u), r1);
+    r3 = (0x3f0cdcu) + (0x2c8u);
+    _cfg_wr32((r0 + 0x298u), r1);
+    _cfg_wr32((r0 + 0x2a0u), r3);
+    _cfg_wr8((r0 + 0x2acu), r12);
+    _cfg_wr32((r0 + 0x2a4u), r1);
+    r3 = (0x3f0cf0u) + (0x2ccu);
+    _cfg_wr32((r0 + 0x2a8u), r1);
+    _cfg_wr32((r0 + 0x2b0u), r3);
+    _cfg_wr8((r0 + 0x2bcu), r12);
+    _cfg_wr32((r0 + 0x2b4u), r1);
+    r3 = (0x3f0d04u) + (0x2d4u);
+    _cfg_wr32((r0 + 0x2b8u), r1);
+    _cfg_wr32((r0 + 0x2c0u), r3);
+    _cfg_wr8((r0 + 0x2ccu), r12);
+    _cfg_wr32((r0 + 0x2c4u), r1);
+    r3 = (0x3f0d18u) + (0x2dcu);
+    _cfg_wr32((r0 + 0x2c8u), r1);
+    _cfg_wr32((r0 + 0x2d0u), r3);
+    _cfg_wr8((r0 + 0x2dcu), r12);
+    _cfg_wr32((r0 + 0x2d4u), r1);
+    r12 = (0x3f0d2cu) + (0x2e0u);
+    _cfg_wr32((r0 + 0x2d8u), r1);
+    _cfg_wr32((r0 + 0x2e0u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x2ecu), r3);
+    _cfg_wr32((r0 + 0x2e4u), r1);
+    r12 = (0x3f0d44u) + (0x2e4u);
+    _cfg_wr32((r0 + 0x2e8u), r1);
+    _cfg_wr32((r0 + 0x2f0u), r12);
+    _cfg_wr8((r0 + 0x2fcu), r3);
+    _cfg_wr32((r0 + 0x2f4u), r1);
+    r12 = (0x3f0d58u) + (0x2ecu);
+    _cfg_wr32((r0 + 0x2f8u), r1);
+    _cfg_wr32((r0 + 0x300u), r12);
+    _cfg_wr8((r0 + 0x30cu), r3);
+    _cfg_wr32((r0 + 0x304u), r1);
+    r12 = (0x3f0d6cu) + (0x2f4u);
+    _cfg_wr32((r0 + 0x308u), r1);
+    _cfg_wr32((r0 + 0x310u), r12);
+    _cfg_wr8((r0 + 0x31cu), r3);
+    _cfg_wr32((r0 + 0x314u), r1);
+    r3 = (0x3f0d80u) + (0x2fcu);
+    _cfg_wr32((r0 + 0x318u), r1);
+    _cfg_wr32((r0 + 0x320u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x32cu), r12);
+    _cfg_wr32((r0 + 0x324u), r1);
+    r3 = (0x3f0d98u) + (0x304u);
+    _cfg_wr32((r0 + 0x328u), r1);
+    _cfg_wr32((r0 + 0x330u), r3);
+    _cfg_wr8((r0 + 0x33cu), r1);
+    _cfg_wr32((r0 + 0x334u), r1);
+    r3 = (0x3f0dacu) + (0x308u);
+    _cfg_wr32((r0 + 0x338u), r1);
+    _cfg_wr32((r0 + 0x340u), r3);
+    _cfg_wr8((r0 + 0x34cu), r1);
+    _cfg_wr32((r0 + 0x344u), r1);
+    r3 = (0x3f0dc0u) + (0x314u);
+    _cfg_wr32((r0 + 0x348u), r1);
+    _cfg_wr32((r0 + 0x350u), r3);
+    _cfg_wr8((r0 + 0x35cu), r1);
+    _cfg_wr32((r0 + 0x354u), r1);
+    r3 = (0x3f0dd4u) + (0x31cu);
+    _cfg_wr32((r0 + 0x358u), r1);
+    _cfg_wr32((r0 + 0x360u), r3);
+    _cfg_wr8((r0 + 0x36cu), r1);
+    _cfg_wr32((r0 + 0x364u), r1);
+    r3 = (0x3f0de8u) + (0x320u);
+    _cfg_wr32((r0 + 0x368u), r1);
+    _cfg_wr32((r0 + 0x370u), r3);
+    _cfg_wr8((r0 + 0x37cu), r1);
+    _cfg_wr32((r0 + 0x374u), r1);
+    r3 = (0x3f0dfcu) + (0x324u);
+    _cfg_wr32((r0 + 0x378u), r1);
+    _cfg_wr32((r0 + 0x380u), r3);
+    _cfg_wr8((r0 + 0x38cu), r1);
+    _cfg_wr32((r0 + 0x384u), r1);
+    r3 = (0x3f0e10u) + (0x328u);
+    _cfg_wr32((r0 + 0x388u), r1);
+    _cfg_wr32((r0 + 0x390u), r3);
+    _cfg_wr8((r0 + 0x39cu), r1);
+    _cfg_wr32((r0 + 0x394u), r1);
+    r3 = (0x3f0e24u) + (0x32cu);
+    _cfg_wr32((r0 + 0x398u), r1);
+    _cfg_wr32((r0 + 0x3a0u), r3);
+    _cfg_wr8((r0 + 0x3acu), r1);
+    _cfg_wr32((r0 + 0x3a4u), r1);
+    r3 = (0x3f0e38u) + (0x330u);
+    _cfg_wr32((r0 + 0x3a8u), r1);
+    _cfg_wr32((r0 + 0x3b0u), r3);
+    _cfg_wr8((r0 + 0x3bcu), r12);
+    _cfg_wr32((r0 + 0x3b4u), r1);
+    r3 = (0x3f0e4cu) + (0x340u);
+    _cfg_wr32((r0 + 0x3b8u), r1);
+    _cfg_wr32((r0 + 0x3c0u), r3);
+    _cfg_wr8((r0 + 0x3ccu), r1);
+    _cfg_wr32((r0 + 0x3c4u), r1);
+    r3 = (0x3f0e60u) + (0x348u);
+    _cfg_wr32((r0 + 0x3c8u), r1);
+    _cfg_wr32((r0 + 0x3d0u), r3);
+    _cfg_wr8((r0 + 0x3dcu), r1);
+    _cfg_wr32((r0 + 0x3d4u), r1);
+    r12 = (0x3f0e74u) + (0x354u);
+    _cfg_wr32((r0 + 0x3d8u), r1);
+    _cfg_wr32((r0 + 0x3e0u), r12);
+    r3 = 0x1u;
+    _cfg_wr8((r0 + 0x3ecu), r3);
+    _cfg_wr32((r0 + 0x3e4u), r1);
+    r12 = (0x3f0e8cu) + (0x35cu);
+    _cfg_wr32((r0 + 0x3e8u), r1);
+    _cfg_wr32((r0 + 0x3f0u), r12);
+    _cfg_wr8((r0 + 0x3fcu), r3);
+    _cfg_wr32((r0 + 0x3f4u), r1);
+    r12 = (0x3f0ea0u) + (0x364u);
+    _cfg_wr32((r0 + 0x3f8u), r1);
+    _cfg_wr32((r0 + 0x400u), r12);
+    _cfg_wr8((r0 + 0x40cu), r3);
+    _cfg_wr32((r0 + 0x404u), r1);
+    r3 = (0x3f0eb4u) + (0x364u);
+    _cfg_wr32((r0 + 0x408u), r1);
+    _cfg_wr32((r0 + 0x410u), r3);
+    r12 = 0x1u;
+    _cfg_wr8((r0 + 0x41cu), r12);
+    _cfg_wr32((r0 + 0x414u), r1);
+    r3 = (0x3f0eccu) + (0x360u);
+    _cfg_wr32((r0 + 0x418u), r1);
+    _cfg_wr32((r0 + 0x420u), r3);
+    _cfg_wr8((r0 + 0x42cu), r12);
+    _cfg_wr32((r0 + 0x424u), r1);
+    _cfg_wr32((r0 + 0x428u), r1);
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x003f2210, 68)

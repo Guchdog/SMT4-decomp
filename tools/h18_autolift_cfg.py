@@ -144,6 +144,23 @@ static inline u32 _cfg_uadd8(u32 a, u32 b) {
     }
     return r;
 }
+static inline u32 _cfg_ssub8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) - ((b >> (i * 8u)) & 0xFFu)) & 0xFFu;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqsub16(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 2u; ++i) {
+        u32 x = (a >> (i * 16u)) & 0xFFFFu;
+        u32 y = (b >> (i * 16u)) & 0xFFFFu;
+        r |= ((x > y ? (x - y) : 0u) << (i * 16u));
+    }
+    return r;
+}
 static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
     float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
     if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
@@ -810,7 +827,7 @@ def lift_function_cfg(
         sets_flags = False
         base_op = bm
         if bm in (
-            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls", "sbcs", "mlas",
+            "adds", "subs", "rsbs", "ands", "orrs", "eors", "bics", "movs", "mvns", "lsls", "lsrs", "asrs", "muls", "sbcs", "adcs", "mlas",
         ):
             sets_flags = True
             base_op = bm[:-1]
@@ -1060,7 +1077,10 @@ def lift_function_cfg(
                 stmt = f"{dst} = _cfg_sub_f({b}, {a}, N, Z, C, V);" if sets_flags else f"{dst} = ({b}) - ({a});"
             elif base_op == "adc":
                 uses_flags = True
-                stmt = f"{dst} = ({a}) + ({b}) + (C ? 1u : 0u);"
+                if sets_flags:
+                    stmt = f"{{ u32 _aa = ({a}), _ab = ({b}), _ac = C ? 1u : 0u; u64 _aw = static_cast<u64>(_aa) + static_cast<u64>(_ab) + static_cast<u64>(_ac); {dst} = static_cast<u32>(_aw); N = ({dst} >> 31) != 0; Z = ({dst} == 0); C = (_aw >> 32) != 0; V = (((~(_aa ^ _ab)) & (_aa ^ {dst})) >> 31) != 0; }}"
+                else:
+                    stmt = f"{dst} = ({a}) + ({b}) + (C ? 1u : 0u);"
             elif base_op == "sbc":
                 uses_flags = True
                 if sets_flags:
@@ -1095,7 +1115,7 @@ def lift_function_cfg(
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm}); _cfg_logic_f({dst}, N, Z);")
             else:
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
-        elif base_op in ("uhadd8", "uqsub8", "uqadd8", "uadd8", "uxtab") and len(ops) == 3:
+        elif base_op in ("uhadd8", "uqsub8", "uqadd8", "uadd8", "ssub8", "uqsub16", "pkhbt", "uxtab") and len(ops) == 3:
             dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             rn = _op_val(ins, ops[1])
             rm = _op_val(ins, ops[2])
@@ -1109,6 +1129,12 @@ def lift_function_cfg(
                 stmts.append(f"{dst} = _cfg_uqadd8({rn}, {rm});")
             elif base_op == "uadd8":
                 stmts.append(f"{dst} = _cfg_uadd8({rn}, {rm});")
+            elif base_op == "ssub8":
+                stmts.append(f"{dst} = _cfg_ssub8({rn}, {rm});")
+            elif base_op == "uqsub16":
+                stmts.append(f"{dst} = _cfg_uqsub16({rn}, {rm});")
+            elif base_op == "pkhbt":
+                stmts.append(f"{dst} = (({rn}) & 0xFFFFu) | (({rm}) & 0xFFFF0000u);")
             else:
                 stmts.append(f"{dst} = ({rn}) + (({rm}) & 0xFFu);")
         elif base_op in ("smull", "umull", "smlal", "umlal") and len(ops) == 4:
