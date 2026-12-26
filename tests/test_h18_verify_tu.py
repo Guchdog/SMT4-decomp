@@ -445,3 +445,36 @@ def test_key_seeded_extract_and_hit_path() -> None:
     st = vm.run_func(CODE_BASE, WORK_BASE + 0x50000, 0, 0, 0, 0x11, 0)
     assert st["abi_ok"] is True
     assert st["ret"] >= WORK_BASE
+
+
+def test_mutant_hits_vmov_s0_early_exit_return(tmp_path, monkeypatch) -> None:
+    """Functions with an unreachable first `return r0;` and a `{ vmov s0; return r0; }`
+    taken exit must still emit a detected executable negative control."""
+    import struct
+    import tools.h18_verify_tu as vtu
+    from tools.h18_verify_tu import CODE_BASE, verify_tu
+
+    # ARM: cmp r0, #0; bne taken; bx lr; taken: add r0, r0, #1; bx lr
+    code = struct.pack("<IIIII", 0xE3500000, 0x1A000000, 0xE12FFF1E, 0xE2800001, 0xE12FFF1E)
+    src = tmp_path / "tu_vmov_mut.cpp"
+    src.write_text(
+        """
+using u32 = unsigned int;
+// DECOMP_FUNC(0x00100000, 20)
+extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("__start");
+extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0;
+    u32 s[32] = {};
+    if (r0 == 0u) { return r0; }
+    r0 = r0 + 1u;
+    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+}
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(vtu, "load_pinned_image", lambda _p: code + b"\x00" * 0x1000)
+    out = tmp_path / "out"
+    res = verify_tu(src, out, addr_filter={CODE_BASE}, num_cases=4, num_mutants=1, overwrite=True)
+    assert res["passed"] is True
+    assert res["verified_count"] == 1
+    assert any(c["detected"] for c in res["negative_controls"])

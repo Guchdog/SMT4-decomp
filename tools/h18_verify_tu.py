@@ -1269,20 +1269,33 @@ def verify_tu(
                 mut_candidates: list[tuple[str, str]] = []
                 # Prefer high-signal mutation sites first so nearly every attempt
                 # diverges on try #1 instead of recompiling whole TUs on dead literals:
-                # 1) `return (expr) ^ 1u;` for non-void return statements (including
-                # `__h18_lift_*` CFG wrappers whose `ret_kind` defaults to "void").
+                # 1) Mutate ALL non-void `return <expr>;` statements in one shot
+                # (handles early exits, single-line `if (...) { ... return r0; }`, and
+                # `{ __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }`)
+                # so the taken return path ALWAYS diverges on attempt #1.
+                ret_pat = re.compile(r"\breturn\s+([^;\n}]+);")
                 if ent["ret_kind"] != "float":
-                    for rm in re.finditer(r"return\s+([^;\n]+);", fn_body):
-                        expr = rm.group(1).strip()
-                        if not expr or "void" in expr:
-                            continue
-                        mut_candidates.append(
-                            (
-                                f"mutate_{ent['name']}_ret_xor1",
-                                fn_body[: rm.start()] + f"return ({expr}) ^ 1u;" + fn_body[rm.end() :],
-                            )
+                    ret_hits = [
+                        rm for rm in ret_pat.finditer(fn_body)
+                        if rm.group(1).strip() and "void" not in rm.group(1)
+                    ]
+                    if ret_hits:
+                        mut_all = ret_pat.sub(
+                            lambda rm: (
+                                f"return ({rm.group(1).strip()}) ^ 1u;"
+                                if rm.group(1).strip() and "void" not in rm.group(1)
+                                else rm.group(0)
+                            ),
+                            fn_body,
                         )
-                        break
+                        mut_candidates.append((f"mutate_{ent['name']}_all_rets_xor1", mut_all))
+                # 1b) If the function writes memory via `_cfg_wr*`, also prepare a single-shot
+                # store-value mutation (catches void / return-ignored functions on try #1).
+                wr_pat = re.compile(r"(_cfg_wr(?:8|16|32)\s*\([^,\n]+,\s*)([^)\n]+)(\))")
+                wr_hits = list(wr_pat.finditer(fn_body))
+                if wr_hits:
+                    mut_wr = wr_pat.sub(r"\1((\2) ^ 1u)\3", fn_body)
+                    mut_candidates.append((f"mutate_{ent['name']}_all_wr_xor1", mut_wr))
                 # 2) Non-zero numeric literals preferring `_cfg_wr*` / non-boilerplate lines
                 lit_matches: list[tuple[int, re.Match[str]]] = []
                 for m in re.finditer(
