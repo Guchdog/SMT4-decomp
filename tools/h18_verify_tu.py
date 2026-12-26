@@ -487,6 +487,7 @@ class GenericVerifierVM:
         self.global_ptr3_mode: bool = False
         self.self_list_mode: bool = False
         self.zero_struct_mode: bool = False
+        self.empty_range_mode: bool = False
         self.key_seeds: list[tuple[int, int]] = []
         self.icall_mode: bool = False
         self.small_stub_ret: int | None = None
@@ -731,6 +732,17 @@ class GenericVerifierVM:
             for base_off in range(0x50000, 0x6C000, 0x1000):
                 b = WORK_BASE + base_off
                 uc.mem_write(b, struct.pack("<IIII", b, b, b + 8, b + 8))
+        if self.empty_range_mode:
+            # Honest `empty_range` / `self_list_plus4` fallback tier (`v7.2`): seed
+            # offset-aligned sentinel self-loops (`[base+off] = base+off` for off=0,4,8,12)
+            # so intrusive tree/list walks like `cmp [r0,#4], r0+4` (`29_a:0x150048`) and
+            # list-unlink loops with `r2 = r1` (`13_b:0x2acb8c`) terminate cleanly identically.
+            for base_off in range(0x50000, 0x6C000, 0x1000):
+                b = WORK_BASE + base_off
+                uc.mem_write(b, struct.pack("<IIII", b, b + 4, b + 8, b + 12))
+            for sub_idx in range(8):
+                sb = WORK_BASE + 0x70000 + sub_idx * 0x100
+                uc.mem_write(sb, struct.pack("<IIII", sb, sb + 4, sb + 8, sb + 12))
         if self.key_seeds:
             # 4th honest fallback tier: seed exact u16 lookup keys extracted from the
             # original `Asd` component-lookup macro identically for both runs.
@@ -1377,6 +1389,51 @@ def verify_tu(
                 abi_ok = gp_ssr_abi_ok
                 reason = gp_ssr_reason
 
+        # 5cth honest fallback tier (`zero_struct+stub_ptr`, `v7.2`): if `+small_stub_ret`
+        # still hit `UC_ERR_READ_UNMAPPED` because a caller dereferenced the `3` returned by a
+        # stub (`33_c:0x29b18c`, `20_a:0x1071b4`), retry with `zero_struct_mode = True` and
+        # stub return value `WORK_BASE + 0x60000` identically for orig & cand.
+        if not func_ok and "UC_ERR_READ_UNMAPPED" in reason and "+small_stub_ret" in fixture_kind:
+            sp_cases = build_pointer_cases(max(4, num_cases), seed)
+            zs_sp_ok = True
+            zs_sp_abi_ok = True
+            zs_sp_reason = "ok"
+            vm.small_stub_ret = WORK_BASE + 0x60000
+            vm.zero_struct_mode = True
+            vm.icall_mode = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in sp_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError as exc:
+                        zs_sp_ok = False
+                        zs_sp_reason = f"uc_error:{exc}"
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        zs_sp_abi_ok = False
+                        zs_sp_ok = False
+                        zs_sp_reason = (
+                            "emu_budget_exceeded"
+                            if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                            else "abi_mismatch"
+                        )
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        zs_sp_ok = False
+                        zs_sp_reason = "semantic_diff_under_zero_struct_stub_ptr"
+                        break
+            finally:
+                vm.small_stub_ret = None
+                vm.zero_struct_mode = False
+                vm.icall_mode = False
+            if zs_sp_ok:
+                func_ok = True
+                abi_ok = zs_sp_abi_ok
+                reason = "ok"
+                fixture_kind = "zero_struct+stub_ptr"
+
         # 6th honest fallback tier: if a function still exceeded the instruction budget
         # after stub calls under `+small_stub_ret`, retry with `small_stub_ret = 0` so
         # `while (GetNext())` / error-check loops terminate cleanly identically for both runs.
@@ -1420,6 +1477,79 @@ def verify_tu(
                 abi_ok = sr_abi_ok
                 reason = "ok"
                 fixture_kind = "short_range"
+
+        # 6bth honest fallback tier (`short_len`, `v7.2`): for `memset(dst, 0, len)` /
+        # length-arg loops (`13_b:0x2c4b30`) where pointer-seeded `a1 = WORK_BASE+0x60000`
+        # exceeds the 10k instruction budget, retry with `a0 = WORK_BASE+0x50000, a1 = 0x40`.
+        if not func_ok and reason == "emu_budget_exceeded" and not vm.calls:
+            sl_cases = [
+                (WORK_BASE + 0x50000, 0x40, a2, a3, fb, s0b)
+                for _a0, _a1, a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+            ]
+            slen_ok = True
+            slen_abi_ok = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in sl_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError:
+                        slen_ok = False
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        slen_abi_ok = False
+                        slen_ok = False
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        slen_ok = False
+                        break
+            except Exception:
+                slen_ok = False
+            if slen_ok:
+                func_ok = True
+                abi_ok = slen_abi_ok
+                reason = "ok"
+                fixture_kind = "short_len"
+
+        # 6cth honest fallback tier (`empty_range`, `v7.2`): seed offset-aligned sentinel
+        # self-loops (`[base+off] = base+off`) with `r2 = r1` so intrusive tree/list walks
+        # (`29_a:0x1483f4`/`0x150048`) and unlink loops (`13_b:0x2acb8c`) terminate cleanly.
+        if not func_ok and (
+            "UC_ERR_WRITE_UNMAPPED" in reason or "UC_ERR_READ_UNMAPPED" in reason
+        ):
+            er_cases = [
+                (a0, a1, a1, a3, fb, s0b)
+                for a0, a1, _a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+            ]
+            er_ok = True
+            er_abi_ok = True
+            vm.global_ptr_mode = True
+            vm.empty_range_mode = True
+            try:
+                for a0, a1, a2, a3, fb, s0b in er_cases:
+                    total_cases += 1
+                    try:
+                        orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                        cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                    except unicorn.UcError:
+                        er_ok = False
+                        break
+                    if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                        er_abi_ok = False
+                        er_ok = False
+                        break
+                    if not states_equal(orig_res, cand_res, ret_kind):
+                        er_ok = False
+                        break
+            finally:
+                vm.global_ptr_mode = False
+                vm.empty_range_mode = False
+            if er_ok:
+                func_ok = True
+                abi_ok = er_abi_ok
+                reason = "ok"
+                fixture_kind = "empty_range"
 
         if not func_ok and reason == "emu_budget_exceeded" and vm.calls:
             base_kind = fixture_kind.replace("+small_stub_ret", "").replace("+budget30k", "")
@@ -1639,12 +1769,14 @@ def verify_tu(
                     base_fk = (
                         fk.replace("+small_stub_ret", "")
                         .replace("+stub_ret0", "")
+                        .replace("+stub_ptr", "")
                         .replace("+budget30k", "")
                         .replace("+icall", "")
                     )
-                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "global_ptr3", "self_list", "key_seeded")
+                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "key_seeded")
                     m_vm.global_ptr3_mode = base_fk == "global_ptr3"
                     m_vm.self_list_mode = base_fk == "self_list"
+                    m_vm.empty_range_mode = base_fk == "empty_range"
                     m_vm.zero_struct_mode = base_fk == "zero_struct"
                     m_vm.key_seeds = (
                         extract_key_seeds(image, ent["address"], max(int(ent.get("size", 96)), 96))
@@ -1652,9 +1784,11 @@ def verify_tu(
                         else []
                     )
                     m_vm.icall_mode = (
-                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "zero_struct", "short_range", "key_seeded") or "+icall" in fk
+                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "empty_range", "zero_struct", "short_range", "short_len", "key_seeded") or "+icall" in fk
                     )
-                    if "+stub_ret0" in fk:
+                    if "+stub_ptr" in fk:
+                        m_vm.small_stub_ret = WORK_BASE + 0x60000
+                    elif "+stub_ret0" in fk:
                         m_vm.small_stub_ret = 0
                     elif "+small_stub_ret" in fk:
                         m_vm.small_stub_ret = 3
@@ -1670,6 +1804,16 @@ def verify_tu(
                             for _a0, _a1, a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
                         ]
                         if base_fk == "short_range"
+                        else [
+                            (WORK_BASE + 0x50000, 0x40, a2, a3, fb, s0b)
+                            for _a0, _a1, a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+                        ]
+                        if base_fk == "short_len"
+                        else [
+                            (a0, a1, a1, a3, fb, s0b)
+                            for a0, a1, _a2, a3, fb, s0b in build_pointer_cases(max(4, num_cases), seed)
+                        ]
+                        if base_fk == "empty_range"
                         else build_pointer_cases(max(4, num_cases), seed)
                         if base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "self_list", "zero_struct", "key_seeded")
                         else [

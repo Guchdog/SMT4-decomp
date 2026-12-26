@@ -617,4 +617,33 @@ def test_zero_struct_mode_zeroes_counts_and_preserves_vtables() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(SP_INIT, 4))[0] == WORK_BASE + 0x60000
 
 
+def test_empty_range_mode_seeds_plus4_self_loops() -> None:
+    """In `empty_range_mode` (`v7.2`), `[base + off] == base + off` for `off = 0,4,8,12`
+    so intrusive tree/list walks like `cmp [r0, #4], r0 + 4` terminate identically."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   add r1, r0, #4       ; e2801004
+    #   ldr r2, [r0, #4]     ; e5902004
+    #   sub r0, r2, r1       ; e0420001  (0 when [r0,#4] == r0+4)
+    #   bx lr                ; e12fff1e
+    code = struct.pack("<IIII", 0xE2801004, 0xE5902004, 0xE0420001, 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+    base = WORK_BASE + 0x50000
+
+    vm.empty_range_mode = False
+    st_off = vm.run_func(CODE_BASE, base, 0, 0, 0, 0x11, 0)
+    assert st_off["abi_ok"] is True
+    assert st_off["ret"] != 0
+
+    vm.empty_range_mode = True
+    st = vm.run_func(CODE_BASE, base, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == 0
+    assert struct.unpack("<I", vm.uc.mem_read(base + 4, 4))[0] == base + 4
+    assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 4, 4))[0] == WORK_BASE + 0x70104
+
+
 
