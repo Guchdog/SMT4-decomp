@@ -2056,40 +2056,38 @@ __attribute__((naked)) void* effPolygonRing_func_0031551c(EffPolygonRing*)
         ".word 0x00007070, 0x00473708\n");
 }
 // DECOMP_FUNC(0x00315700, 452)
-
-
-__attribute__((naked)) void* effPolygonRing_func_00315700(EffPolygonRing*)
+void* effPolygonRing_func_00315700(EffPolygonRing* object)
 {
-    asm volatile(
-        ".word 0xE92D4FF0, 0xE1A04000, 0xE24DD00C, 0xE3A01043\n"
-        ".word 0xE28F0F5B, 0xE1A00000, 0xE3A01001, 0xE3A00010\n"
-        ".word 0xE1CD00F0, 0xE3A03004, 0xE3A02000, 0xE3A01C01\n"
-        ".word 0xE3A00801, 0xEBFEB75A, 0xE1A01000, 0xE5940038\n"
-        ".word 0xE58D1000, 0xE59F1174, 0xE3500003, 0x93A00003\n"
-        ".word 0xE5840038, 0xE6FF0070, 0xE3A03048, 0xE3A02004\n"
-        ".word 0xEBFCBE98, 0xE59D1000, 0xE3A06000, 0xE5810000\n"
-        ".word 0xE1D010F2, 0xE1A02FC1, 0xE0811F22, 0xE5902054\n"
-        ".word 0xE1A07141, 0xE5901008, 0xE3822020, 0xE3570000\n"
-        ".word 0xE5911038, 0xE5802054, 0xE5B45044, 0xE2844004\n"
-        ".word 0xE8940804, 0x9A000033, 0xE6BF8F35, 0xE1A00001\n"
-        ".word 0xE6BF9F35, 0xE1A08C28, 0xE6BFAF35, 0xE5C08000\n"
-        ".word 0xE1A09829, 0xE6BFEF35, 0xE1A0A42A, 0xE5C09001\n"
-        ".word 0xE5C0A002, 0xE6BF8F32, 0xE5C0E003, 0xE2813004\n"
-        ".word 0xE6BF0F32, 0xE1A08C28, 0xE5C38000, 0xE6BF8F32\n"
-        ".word 0xE1A00820, 0xE5C30001, 0xE6BF0F32, 0xE1A08428\n"
-        ".word 0xE5C38002, 0xE5C30003, 0xE6BF0F32, 0xE281C008\n"
-        ".word 0xE281400C, 0xE1A00C20, 0xE5CC0000, 0xE6BF0F32\n"
-        ".word 0xE2866001, 0xE1570006, 0xE1A00820, 0xE5CC0001\n"
-        ".word 0xE6BF0F32, 0xE2811010, 0xE1A00420, 0xE5CC0002\n"
-        ".word 0xE6BF0F32, 0xE5CC0003, 0xE6BF0F3B, 0xE1A00C20\n"
-        ".word 0xE5C40000, 0xE6BF0F3B, 0xE1A00820, 0xE5C40001\n"
-        ".word 0xE6BF0F3B, 0xE1A00420, 0xE5C40002, 0xE6BF0F3B\n"
-        ".word 0xE5C40003, 0x8AFFFFCB, 0xE59D0000, 0xE28DD00C\n"
-        ".word 0xE8BD8FF0, 0x535C3A63, 0x5C34544D, 0x36445258\n"
-        ".word 0x415C3638, 0x44536473, 0x6F535C4B, 0x65637275\n"
-        ".word 0x7866475C, 0x6666455C, 0x5C746365, 0x50666665\n"
-        ".word 0x67796C6F, 0x69526E6F, 0x632E676E, 0x00007070\n"
-        ".word 0x00473708\n");
+    u8* header = static_cast<u8*>(AllocEffect(4)); // 0x00315724..0x00315738
+
+    u32 count = object->count;                     // 0x0031573C
+    if (count < 3)
+        count = 3;
+    object->count = count;                         // 0x00315750
+
+    EffGeometry* geometry = effGeometry_func_002451c8(
+        count & 0xFFFF, g_EffPolygonRingFormat_473708, 4, 0x48);
+    *reinterpret_cast<EffGeometry**>(header) = geometry; // 0x0031576C
+
+    const s32 vertexCount =
+        static_cast<s32>(static_cast<s16>(geometry->count)) / 4;
+
+    u8* vertex = geometry->render->vertices_38;    // 0x00315784..0x00315790
+    geometry->field_54 |= 0x20;                    // 0x0031577C..0x00315794
+
+    const u32 color0 = object->color_00;           // 0x00315798
+    const u32 color1 = object->color_04;           // 0x003157A0
+    const u32 color2 = object->color_08;           // 0x003157A0
+
+    for (s32 i = 0; i < vertexCount; ++i) {        // 0x003157A8..0x00315874
+        StoreColor(vertex + 0x00, color0);
+        StoreColor(vertex + 0x04, color1);
+        StoreColor(vertex + 0x08, color1);
+        StoreColor(vertex + 0x0C, color2);
+        vertex += 0x10;
+    }
+
+    return header;                                 // 0x00315878
 }
 
 } // namespace smt4::engine
