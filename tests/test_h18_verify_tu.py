@@ -544,3 +544,38 @@ def test_global_ptr_seeds_incoming_stack_args_and_global_ptr3() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(lvl3_ptr, 4))[0] == VTABLE_BASE
 
 
+def test_self_list_and_negative_offset_vtable_seed() -> None:
+    """`self_list_mode` seeds sentinel self-loop pointers (`[base+0/+4]=base`,
+    `[base+8/+12]=base+8`), and `icall_mode`/`global_ptr_mode` seed negative-offset
+    MI vcall adjuster slots (`WORK_BASE + 0x4FC00..0x50000`) with `VTABLE_BASE`."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, VTABLE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   ldr r1, [r0, #4]   ; reads self (base)
+    #   ldr r2, [r0, #8]   ; reads self (base + 8)
+    #   ldr r3, [r0, #-0x44] ; reads VTABLE_BASE from WORK_BASE + 0x4FFBC
+    #   add r0, r1, r2
+    #   eor r0, r0, r3
+    #   bx lr
+    code = struct.pack(
+        "<IIIIII",
+        0xE5901004,
+        0xE5902008,
+        0xE5103044,
+        0xE0810002,
+        0xE0200003,
+        0xE12FFF1E,
+    )
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+    vm.icall_mode = True
+    vm.self_list_mode = True
+    base = WORK_BASE + 0x50000
+    st = vm.run_func(CODE_BASE, base, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == (((base + (base + 8)) & 0xFFFFFFFF) ^ VTABLE_BASE)
+    assert struct.unpack("<I", vm.uc.mem_read(base - 0x44, 4))[0] == VTABLE_BASE
+
+
+
