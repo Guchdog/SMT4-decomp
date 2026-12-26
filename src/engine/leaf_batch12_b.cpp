@@ -240,20 +240,24 @@ extern "C" u32 engine_func_001521b0(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00155720, 40)
-extern "C" __attribute__((naked)) void engine_func_00155720() {
-    asm volatile(
-        "ldrh r1, [r0, #0x14]\n"
-        "cmp r1, #0x6800\n"
-        "addeq r0, r0, #0x14\n"
-        "beq .L_engine_func_00155720_00155740\n"
-        "ldrh r1, [r0, #0x20]\n"
-        "cmp r1, #0x6800\n"
-        "addeq r0, r0, #0x20\n"
-        "movne r0, #0\n"
-        ".L_engine_func_00155720_00155740:\n"
-        "ldr r0, [r0, #4]\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_00155720(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00155720");
+extern "C" u32 __h18_lift_00155720(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = _cfg_rd16((r0 + 0x14u));
+    (void)_cfg_sub_f(r1, 0x6800u, N, Z, C, V);
+    if (Z) { r0 = (r0) + (0x14u); }
+    if (Z) { goto L_00155740; }
+    r1 = _cfg_rd16((r0 + 0x20u));
+    (void)_cfg_sub_f(r1, 0x6800u, N, Z, C, V);
+    if (Z) { r0 = (r0) + (0x20u); }
+    if (!Z) { r0 = 0x0u; }
+L_00155740:;
+    r0 = _cfg_rd32((r0 + 0x4u));
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x0015582c, 40)
@@ -480,21 +484,25 @@ L_0015315c:;
 }
 
 // DECOMP_FUNC(0x001556f4, 44)
-extern "C" __attribute__((naked)) void engine_func_001556f4() {
-    asm volatile(
-        "ldrh r1, [r0, #0x14]\n"
-        "cmp r1, #0x6800\n"
-        "addeq r1, r0, #0x14\n"
-        "beq .L_engine_func_001556f4_00155714\n"
-        "ldrh r1, [r0, #0x20]\n"
-        "cmp r1, #0x6800\n"
-        "addeq r1, r0, #0x20\n"
-        "movne r1, #0\n"
-        ".L_engine_func_001556f4_00155714:\n"
-        "ldr r1, [r1, #4]\n"
-        "add r0, r0, r1\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_001556f4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_001556f4");
+extern "C" u32 __h18_lift_001556f4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = _cfg_rd16((r0 + 0x14u));
+    (void)_cfg_sub_f(r1, 0x6800u, N, Z, C, V);
+    if (Z) { r1 = (r0) + (0x14u); }
+    if (Z) { goto L_00155714; }
+    r1 = _cfg_rd16((r0 + 0x20u));
+    (void)_cfg_sub_f(r1, 0x6800u, N, Z, C, V);
+    if (Z) { r1 = (r0) + (0x20u); }
+    if (!Z) { r1 = 0x0u; }
+L_00155714:;
+    r1 = _cfg_rd32((r1 + 0x4u));
+    r0 = (r0) + (r1);
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x001557dc, 44)
