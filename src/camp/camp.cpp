@@ -1,5 +1,136 @@
 #include "camp/camp.h"
 
+#ifndef H18_CFG_HELPERS_H
+#define H18_CFG_HELPERS_H
+#include <cstdint>
+static inline float _cfg_f32(u32 v) { float f; __builtin_memcpy(&f, &v, 4); return f; }
+static inline u32 _cfg_u32(float f) { u32 v; __builtin_memcpy(&v, &f, 4); return v; }
+static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); return d; }
+static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
+static inline float _cfg_sqrtf(float x) {
+    float r;
+    asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+    return r;
+}
+static inline u32 _cfg_get_tls(void) {
+    u32 r;
+    asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+    return r;
+}
+static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
+static inline u32 _cfg_rd8s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s8*>(a))); }
+static inline u32 _cfg_rd16(u32 a) { return *reinterpret_cast<volatile const u16*>(a); }
+static inline u32 _cfg_rd16s(u32 a) { return static_cast<u32>(static_cast<s32>(*reinterpret_cast<volatile const s16*>(a))); }
+static inline u32 _cfg_rd32(u32 a) { return *reinterpret_cast<volatile const u32*>(a); }
+static inline void _cfg_wr8(u32 a, u32 v) { *reinterpret_cast<volatile u8*>(a) = static_cast<u8>(v); }
+static inline void _cfg_wr16(u32 a, u32 v) { *reinterpret_cast<volatile u16*>(a) = static_cast<u16>(v); }
+static inline void _cfg_wr32(u32 a, u32 v) { *reinterpret_cast<volatile u32*>(a) = v; }
+static inline void _cfg_zero_sp(u8* p, u32 n) {
+    volatile u32* w = reinterpret_cast<volatile u32*>(p);
+    for (u32 i = 0; i < (n >> 2); ++i) w[i] = 0u;
+}
+static inline u32 _cfg_ror32(u32 v, u32 s) { s &= 31u; return s ? ((v >> s) | (v << (32u - s))) : v; }
+static inline u32 _cfg_asr32(u32 v, u32 s) { return static_cast<u32>(static_cast<s32>(v) >> (s & 31u)); }
+static inline u32 _cfg_add_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u64 wide = static_cast<u64>(a) + static_cast<u64>(b);
+    u32 r = static_cast<u32>(wide);
+    N = (r >> 31) != 0; Z = (r == 0); C = (wide >> 32) != 0;
+    V = (((~(a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline u32 _cfg_sub_f(u32 a, u32 b, bool& N, bool& Z, bool& C, bool& V) {
+    u32 r = a - b;
+    N = (r >> 31) != 0; Z = (r == 0); C = (a >= b);
+    V = ((((a ^ b)) & (a ^ r)) >> 31) != 0;
+    return r;
+}
+static inline void _cfg_logic_f(u32 r, bool& N, bool& Z) { N = (r >> 31) != 0; Z = (r == 0); }
+static inline u32 _cfg_clz32(u32 v) { return v ? static_cast<u32>(__builtin_clz(v)) : 32u; }
+static inline u32 _cfg_rev32(u32 v) { return __builtin_bswap32(v); }
+static inline u32 _cfg_rev16(u32 v) { return ((v & 0x00FF00FFu) << 8) | ((v & 0xFF00FF00u) >> 8); }
+static inline u32 _cfg_sbfx(u32 v, u32 lsb, u32 w) { return static_cast<u32>((static_cast<s32>(v << (32u - lsb - w))) >> (32u - w)); }
+static inline u32 _cfg_uhadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) >> 1u;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqsub8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 x = (a >> (i * 8u)) & 0xFFu;
+        u32 y = (b >> (i * 8u)) & 0xFFu;
+        r |= ((x > y ? (x - y) : 0u) << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uqadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = ((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu);
+        r |= ((s > 255u ? 255u : s) << (i * 8u));
+    }
+    return r;
+}
+static inline u32 _cfg_uadd8(u32 a, u32 b) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = (((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu)) & 0xFFu;
+        r |= (s << (i * 8u));
+    }
+    return r;
+}
+static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C, bool& V) {
+    float a = _cfg_f32(a_bits), b = _cfg_f32(b_bits);
+    if (a != a || b != b) { N = false; Z = false; C = true; V = true; }
+    else if (a == b) { N = false; Z = true; C = true; V = false; }
+    else if (a < b) { N = true; Z = false; C = false; V = false; }
+    else { N = false; Z = false; C = true; V = false; }
+}
+#endif
+
+
+extern "C" u32 __h18_call_00262edc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_00262edc"); // 0x00262edc
+extern "C" u32 __h18_call_00262f6c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_00262f6c"); // 0x00262f6c
+extern "C" u32 __h18_call_00269ee0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_00269ee0"); // 0x00269ee0
+extern "C" u32 __h18_call_0026a62c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0026a62c"); // 0x0026a62c
+extern "C" u32 __h18_call_0026ace0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0026ace0"); // 0x0026ace0
+extern "C" u32 __h18_call_0026bc28(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0026bc28"); // 0x0026bc28
+extern "C" u32 __h18_call_0026bed8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0026bed8"); // 0x0026bed8
+extern "C" u32 __h18_call_002831f0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002831f0"); // 0x002831f0
+extern "C" u32 __h18_call_002890d0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002890d0"); // 0x002890d0
+extern "C" u32 __h18_call_00289b4c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("CommonBg_func_00289b4c"); // 0x00289b4c
+extern "C" u32 __h18_call_0028ab8c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("Camp_Calc"); // 0x0028ab8c
+extern "C" u32 __h18_call_0028ba60(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("PartyPanel_DrawAndCalc"); // 0x0028ba60
+extern "C" u32 __h18_call_0028c2a8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("Status_Init"); // 0x0028c2a8
+extern "C" u32 __h18_call_0028d974(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ButtonHelp_Init"); // 0x0028d974
+extern "C" u32 __h18_call_002976a4(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002976a4"); // 0x002976a4
+extern "C" u32 __h18_call_00297704(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00297704"); // 0x00297704
+extern "C" u32 __h18_call_00298d74(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_00298d74"); // 0x00298d74
+extern "C" u32 __h18_call_0029a03c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_0029a03c"); // 0x0029a03c
+extern "C" u32 __h18_call_0029ea28(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0029ea28"); // 0x0029ea28
+extern "C" u32 __h18_call_0029eb14(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_0029eb14"); // 0x0029eb14
+extern "C" u32 __h18_call_0029fae8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0029fae8"); // 0x0029fae8
+extern "C" u32 __h18_call_002a0fac(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002a0fac"); // 0x002a0fac
+extern "C" u32 __h18_call_002a8a08(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002a8a08"); // 0x002a8a08
+extern "C" u32 __h18_call_002bdac0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002bdac0"); // 0x002bdac0
+extern "C" u32 __h18_call_002bdb2c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002bdb2c"); // 0x002bdb2c
+extern "C" u32 __h18_call_002bf030(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002bf030"); // 0x002bf030
+extern "C" u32 __h18_call_002c23f8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("AsdMemory_func_002c23f8"); // 0x002c23f8
+extern "C" u32 __h18_call_002c32f8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c32f8"); // 0x002c32f8
+extern "C" u32 __h18_call_002c3344(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c3344"); // 0x002c3344
+extern "C" u32 __h18_call_002c4450(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c4450"); // 0x002c4450
+extern "C" u32 __h18_call_002c4b30(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4b30"); // 0x002c4b30
+extern "C" u32 __h18_call_002c4b84(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c4b84"); // 0x002c4b84
+extern "C" u32 __h18_call_002c4c00(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002c4c00"); // 0x002c4c00
+extern "C" u32 __h18_call_002c5978(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c5978"); // 0x002c5978
+extern "C" u32 __h18_call_002d65fc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_002d65fc"); // 0x002d65fc
+extern "C" u32 __h18_call_003c9ebc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("UniteCtrl_func_003c9ebc"); // 0x003c9ebc
+extern "C" u32 __h18_call_003eb280(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_003eb280"); // 0x003eb280
+
+
 namespace smt4::camp {
 
 extern "C" {
@@ -98,90 +229,340 @@ void PartyPanel_DrawAndCalc_Decompiled(void* arg) {
 
 
 //
-__attribute__((naked)) void Camp_Init()
-{
-    asm volatile(
-        ".word 0xE92D47F0, 0xE3A09001, 0xE59F8368, 0xE59F5368\n"
-        ".word 0xED2D8B02, 0xE24DD020, 0xE5980000, 0xE3500000\n"
-        ".word 0x1A000009, 0xE59F1354, 0xE28F0FD5, 0xE1A00000\n"
-        ".word 0xE3A01C01, 0xE1A03005, 0xE3A02000, 0xE1A00001\n"
-        ".word 0xE58D9000, 0xEB00E92C, 0xE5880000, 0xE1A04000\n"
-        ".word 0xE1A01005, 0xEB00E913, 0xE59F7350, 0xE1A00007\n"
-        ".word 0xEB0582E4, 0xE320F000, 0xE320F000, 0xEBFFFD14\n"
-        ".word 0xE59F033C, 0xE3A06000, 0xE1A03006, 0xE88D0041\n"
-        ".word 0xE1A02006, 0xE3A01002, 0xE28F0FCA, 0xE58D6008\n"
-        ".word 0xEB00EC96, 0xE59F5328, 0xE5840000, 0xE3A03000\n"
-        ".word 0xE88D0060, 0xE58D000C, 0xE1A02003, 0xE3A0107A\n"
-        ".word 0xE28F0E31, 0xE58D6008, 0xEB00E92E, 0xE5940000\n"
-        ".word 0xE88D0060, 0xE3A03000, 0xE58D000C, 0xE1A02003\n"
-        ".word 0xE3A010D8, 0xE28F0FBF, 0xE58D6008, 0xEB00E925\n"
-        ".word 0xE59F1304, 0xE5940000, 0xE3A03000, 0xE88D0042\n"
-        ".word 0xE58D000C, 0xE1A02003, 0xE3A010E7, 0xE28F0FBB\n"
-        ".word 0xE58D6008, 0xEB00E91B, 0xE5840008, 0xE5985000\n"
-        ".word 0xE3A00003, 0xE5C560AC, 0xE5C500AD, 0xE59F02D8\n"
-        ".word 0xE5C7600A, 0xE5C06034, 0xEB0033BB, 0xE320F000\n"
-        ".word 0xE320F000, 0xEB000C6C, 0xE3A00000, 0xE320F000\n"
-        ".word 0xEB012F8B, 0xE2850B01, 0xE2800F8A, 0xE1A07000\n"
-        ".word 0xE1A04000, 0xEB00E2D8, 0xE59F12A0, 0xE3A00E15\n"
-        ".word 0xE58D0018, 0xE58D1014, 0xE3A02030, 0xE58D600C\n"
-        ".word 0xE58D6010, 0xE88D0044, 0xE2413030, 0xE3A0206C\n"
-        ".word 0xE243106C, 0xE1A00004, 0xE58D6008, 0xEB00E2B7\n"
-        ".word 0xED9F8A9B, 0xE3A0A0C9, 0xE1A03004, 0xEEB00A48\n"
-        ".word 0xE085018A, 0xE3A02000, 0xE3A0101D, 0xE1A06000\n"
-        ".word 0xE58DA000, 0xEB00CCBA, 0xE3A02000, 0xE3A01001\n"
-        ".word 0xE1A00006, 0xEB00CC9B, 0xEEB00A48, 0xE2850B01\n"
-        ".word 0xE2800FB5, 0xE1A03004, 0xE3A02000, 0xE3A0101D\n"
-        ".word 0xE1A06000, 0xE58DA000, 0xEB00CCAD, 0xE3A02000\n"
-        ".word 0xE3A01001, 0xE1A00006, 0xEB00CC8E, 0xEEB00A48\n"
-        ".word 0xE1A03004, 0xE3A02000, 0xE3A0101D, 0xE2850E76\n"
-        ".word 0xE58DA000, 0xEB00CCA2, 0xE3A02000, 0xE3A01008\n"
-        ".word 0xE2850E76, 0xEB00CC83, 0xEEB00A48, 0xE2850B01\n"
-        ".word 0xE2800FFB, 0xE1A03004, 0xE3A02000, 0xE3A0101D\n"
-        ".word 0xE1A06000, 0xE58DA000, 0xEB00CC95, 0xE3A01002\n"
-        ".word 0xE1A00006, 0xEB00D1D3, 0xEEB00A48, 0xE2850B02\n"
-        ".word 0xE1A03004, 0xE2800078, 0xE3A02000, 0xE3A0101D\n"
-        ".word 0xE1A04000, 0xE58DA000, 0xEB00CC89, 0xE3A02000\n"
-        ".word 0xE3A01001, 0xE1A00004, 0xEB00CC6A, 0xE3A04000\n"
-        ".word 0xEEB00A48, 0xE0640184, 0xE1A03007, 0xE0800100\n"
-        ".word 0xE3A02022, 0xE0850100, 0xE2806B02, 0xE2866F41\n"
-        ".word 0xE3A0101D, 0xE1A00006, 0xE58DA000, 0xEB00CC78\n"
-        ".word 0xE3A02000, 0xE3A01001, 0xE1A00006, 0xEB00CC59\n"
-        ".word 0xE2844001, 0xE3540008, 0xBAFFFFEC, 0xEEB00A48\n"
-        ".word 0xE2850B03, 0xE2800F59, 0xE1A03007, 0xE3A02000\n"
-        ".word 0xE3A0101D, 0xE1A04000, 0xE58DA000, 0xEB00CC68\n"
-        ".word 0xE3A01001, 0xE1A00004, 0xEB00D1A6, 0xE5C59098\n"
-        ".word 0xE320F000, 0xEB0038F4, 0xE3E02000, 0xE3A0104A\n"
-        ".word 0xE2850EDF, 0xEB00E6A7, 0xE320F000, 0xE320F000\n"
-        ".word 0xEB007812, 0xE3A0000B, 0xE320F000, 0xEBFF7F18\n"
-        ".word 0xE3A0000C, 0xE320F000, 0xEBFF7F15, 0xE3A0000D\n"
-        ".word 0xE320F000, 0xEBFF7F12, 0xE320F000, 0xE320F000\n"
-        ".word 0xEBFF615F, 0xE59F409C, 0xE5986000, 0xE3A05000\n"
-        ".word 0xE2847063, 0xEA000027, 0x0043DA90, 0x000025C4\n"
-        ".word 0x00001F33, 0x535C3A63, 0x5C34544D, 0x36445258\n"
-        ".word 0x735C3638, 0x34736464, 0x6F72705C, 0x6D617267\n"
-        ".word 0x6D61635C, 0x61435C70, 0x632E706D, 0x00007070\n"
-        ".word 0x00493784, 0x0032CB08, 0x20444D54, 0x434C4143\n"
-        ".word 0x00000000, 0x0018B1A4, 0x706D6143, 0x61724420\n"
-        ".word 0x4C705577, 0x00746665, 0x706D6143, 0x61724420\n"
-        ".word 0x52705577, 0x74686769, 0x00000000, 0x001A001C\n"
-        ".word 0x20444D54, 0x41524444, 0x00000057, 0x0049F91C\n"
-        ".word 0x00402734, 0x3F800000, 0x0000079F, 0xE3540000\n"
-        ".word 0x03A04001, 0x0AFFFFFC, 0xE6FF0074, 0xEBFF610C\n"
-        ".word 0xE3500000, 0xE320F000, 0x0A000008, 0xE1A00004\n"
-        ".word 0xEBFFF984, 0xE3500000, 0xE320F000, 0x0A000003\n"
-        ".word 0xE0860085, 0xE2800C1D, 0xE2855001, 0xE1C04BB4\n"
-        ".word 0xE2844001, 0xE1540007, 0x9AFFFFEB, 0xEBFF807D\n"
-        ".word 0xE1A01000, 0xE3A03001, 0xE3A0200B, 0xE2860D09\n"
-        ".word 0xE58D9000, 0xE58D9004, 0xEB0053F8, 0xE3A0000A\n"
-        ".word 0xE320F000, 0xEBFFE1B7, 0xE3A00011, 0xE320F000\n"
-        ".word 0xEB003D47, 0xE3A00012, 0xE320F000, 0xEB003D44\n"
-        ".word 0xE3A00013, 0xE320F000, 0xEB003D41, 0xE3A00014\n"
-        ".word 0xE320F000, 0xEB003D3E, 0xE3A00015, 0xE320F000\n"
-        ".word 0xEB003D3B, 0xE3A00016, 0xE320F000, 0xEB003D38\n"
-        ".word 0xE3A00017, 0xE320F000, 0xEB003D35, 0xE3A00001\n"
-        ".word 0xE320F000, 0xEB0003BB, 0xE28DD020, 0xE3E02000\n"
-        ".word 0xECBD8B02, 0xE3A01000, 0xE8BD47F0, 0xE3A00001\n"
-        ".word 0xE1A00000\n");
+extern "C" u32 __h18_lift_0028a688(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("Camp_Init");
+extern "C" u32 __h18_lift_0028a688(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[288];
+    _cfg_zero_sp(sp_buf, 288u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 288));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 32u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, r9);
+    _cfg_wr32(sp + 24u, r10);
+    _cfg_wr32(sp + 28u, lr);
+    r9 = 0x1u;
+    r8 = 0x43da90u;
+    r5 = 0x25c4u;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, s[16]); _cfg_wr32(sp + 4u, s[17]);
+    sp = (sp) - (0x20u);
+    r0 = _cfg_rd32(r8);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { goto L_0028a6d4; }
+    r1 = 0x1f33u;
+    r0 = (0x28a6b8u) + (0x354u);
+    r0 = r0;
+    r1 = 0x100u;
+    r3 = r5;
+    r2 = 0x0u;
+    r0 = r1;
+    _cfg_wr32(sp, r9);
+    r0 = __h18_call_002c4b84(r0, r1, r2, r3);
+    _cfg_wr32(r8, r0);
+L_0028a6d4:;
+    r4 = r0;
+    r1 = r5;
+    r0 = __h18_call_002c4b30(r0, r1, r2, r3);
+    r7 = 0x493784u;
+    r0 = r7;
+    r0 = __h18_call_003eb280(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_00289b4c(r0, r1, r2, r3);
+    r0 = 0x32cb08u;
+    r6 = 0x0u;
+    r3 = r6;
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r0);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r2 = r6;
+    r1 = 0x2u;
+    r0 = (0x28a718u) + (0x328u);
+    _cfg_wr32((sp + 0x8u), r6);
+    r0 = __h18_call_002c5978(r0, r1, r2, r3);
+    r5 = 0x18b1a4u;
+    _cfg_wr32(r4, r0);
+    r3 = 0x0u;
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r5);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    _cfg_wr32((sp + 0xcu), r0);
+    r2 = r3;
+    r1 = 0x7au;
+    r0 = (0x28a740u) + (0x310u);
+    _cfg_wr32((sp + 0x8u), r6);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    r0 = _cfg_rd32(r4);
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r5);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r3 = 0x0u;
+    _cfg_wr32((sp + 0xcu), r0);
+    r2 = r3;
+    r1 = 0xd8u;
+    r0 = (0x28a764u) + (0x2fcu);
+    _cfg_wr32((sp + 0x8u), r6);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    r1 = 0x1a001cu;
+    r0 = _cfg_rd32(r4);
+    r3 = 0x0u;
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r1);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    _cfg_wr32((sp + 0xcu), r0);
+    r2 = r3;
+    r1 = 0xe7u;
+    r0 = (0x28a78cu) + (0x2ecu);
+    _cfg_wr32((sp + 0x8u), r6);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    _cfg_wr32((r4 + 0x8u), r0);
+    r5 = _cfg_rd32(r8);
+    r0 = 0x3u;
+    _cfg_wr8((r5 + 0xacu), r6);
+    _cfg_wr8((r5 + 0xadu), r0);
+    r0 = 0x49f91cu;
+    _cfg_wr8((r7 + 0xau), r6);
+    _cfg_wr8((r0 + 0x34u), r6);
+    r0 = __h18_call_002976a4(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_0028d974(r0, r1, r2, r3);
+    r0 = 0x0u;
+    /* nop/hint */
+    r0 = __h18_call_002d65fc(r0, r1, r2, r3);
+    r0 = (r5) + (0x400u);
+    r0 = (r0) + (0x228u);
+    r7 = r0;
+    r4 = r0;
+    r0 = __h18_call_002c3344(r0, r1, r2, r3);
+    r1 = 0x402734u;
+    r0 = 0x150u;
+    _cfg_wr32((sp + 0x18u), r0);
+    _cfg_wr32((sp + 0x14u), r1);
+    r2 = 0x30u;
+    _cfg_wr32((sp + 0xcu), r6);
+    _cfg_wr32((sp + 0x10u), r6);
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r2);
+    _cfg_wr32(_b + 4u, r6);
+    }
+    r3 = (r1) - (0x30u);
+    r2 = 0x6cu;
+    r1 = (r3) - (0x6cu);
+    r0 = r4;
+    _cfg_wr32((sp + 0x8u), r6);
+    r0 = __h18_call_002c32f8(r0, r1, r2, r3);
+    s[16] = 0x3f800000u;
+    r10 = 0xc9u;
+    r3 = r4;
+    s[0] = s[16];
+    r0 = (r5) + ((r10 << 3u));
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r6 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x1u;
+    r0 = r6;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    s[0] = s[16];
+    r0 = (r5) + (0x400u);
+    r0 = (r0) + (0x2d4u);
+    r3 = r4;
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r6 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x1u;
+    r0 = r6;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    s[0] = s[16];
+    r3 = r4;
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r0 = (r5) + (0x760u);
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x8u;
+    r0 = (r5) + (0x760u);
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    s[0] = s[16];
+    r0 = (r5) + (0x400u);
+    r0 = (r0) + (0x3ecu);
+    r3 = r4;
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r6 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x2u;
+    r0 = r6;
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    s[0] = s[16];
+    r0 = (r5) + (0x800u);
+    r3 = r4;
+    r0 = (r0) + (0x78u);
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r4 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x1u;
+    r0 = r4;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    r4 = 0x0u;
+L_0028a918:;
+    s[0] = s[16];
+    r0 = ((r4 << 3u)) - (r4);
+    r3 = r7;
+    r0 = (r0) + ((r0 << 2u));
+    r2 = 0x22u;
+    r0 = (r5) + ((r0 << 2u));
+    r6 = (r0) + (0x800u);
+    r6 = (r6) + (0x104u);
+    r1 = 0x1du;
+    r0 = r6;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x1u;
+    r0 = r6;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    r4 = (r4) + (0x1u);
+    (void)_cfg_sub_f(r4, 0x8u, N, Z, C, V);
+    if (N != V) { goto L_0028a918; }
+    s[0] = s[16];
+    r0 = (r5) + (0xc00u);
+    r0 = (r0) + (0x164u);
+    r3 = r7;
+    r2 = 0x0u;
+    r1 = 0x1du;
+    r4 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x1u;
+    r0 = r4;
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    _cfg_wr8((r5 + 0x98u), r9);
+    /* nop/hint */
+    r0 = __h18_call_00298d74(r0, r1, r2, r3);
+    r2 = (~(0x0u));
+    r1 = 0x4au;
+    r0 = (r5) + (0xdf0u);
+    r0 = __h18_call_002c4450(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_002a8a08(r0, r1, r2, r3);
+    r0 = 0xbu;
+    /* nop/hint */
+    r0 = __h18_call_0026a62c(r0, r1, r2, r3);
+    r0 = 0xcu;
+    /* nop/hint */
+    r0 = __h18_call_0026a62c(r0, r1, r2, r3);
+    r0 = 0xdu;
+    /* nop/hint */
+    r0 = __h18_call_0026a62c(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_00262f6c(r0, r1, r2, r3);
+    r4 = 0x79fu;
+    r6 = _cfg_rd32(r8);
+    r5 = 0x0u;
+    r7 = (r4) + (0x63u);
+    goto L_0028aaa0;
+L_0028aa94:;
+    (void)_cfg_sub_f(r4, 0x0u, N, Z, C, V);
+    if (Z) { r4 = 0x1u; }
+    if (Z) { goto L_0028aa94; }
+L_0028aaa0:;
+    r0 = ((r4) & 0xFFFFu);
+    r0 = __h18_call_00262edc(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    if (Z) { goto L_0028aad8; }
+    r0 = r4;
+    r0 = __h18_call_002890d0(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    if (Z) { goto L_0028aad8; }
+    r0 = (r6) + ((r5 << 1u));
+    r0 = (r0) + (0x1d00u);
+    r5 = (r5) + (0x1u);
+    _cfg_wr16((r0 + 0xb4u), r4);
+L_0028aad8:;
+    r4 = (r4) + (0x1u);
+    (void)_cfg_sub_f(r4, r7, N, Z, C, V);
+    if (!C || Z) { goto L_0028aa94; }
+    r0 = __h18_call_0026ace0(r0, r1, r2, r3);
+    r1 = r0;
+    r3 = 0x1u;
+    r2 = 0xbu;
+    r0 = (r6) + (0x240u);
+    _cfg_wr32(sp, r9);
+    _cfg_wr32((sp + 0x4u), r9);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    r0 = 0xau;
+    /* nop/hint */
+    r0 = __h18_call_002831f0(r0, r1, r2, r3);
+    r0 = 0x11u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x12u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x13u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x14u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x15u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x16u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x17u;
+    /* nop/hint */
+    r0 = __h18_call_0029a03c(r0, r1, r2, r3);
+    r0 = 0x1u;
+    /* nop/hint */
+    r0 = __h18_call_0028ba60(r0, r1, r2, r3);
+    sp = (sp) + (0x20u);
+    r2 = (~(0x0u));
+    s[16] = _cfg_rd32(sp + 0u); s[17] = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r1 = 0x0u;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    r9 = _cfg_rd32(sp + 20u);
+    r10 = _cfg_rd32(sp + 24u);
+    lr = _cfg_rd32(sp + 28u);
+    sp += 32u;
+    r0 = 0x1u;
+    r0 = r0;
+    return __h18_call_0028ab8c(r0, r1, r2, r3);
 }
 // DECOMP_FUNC(0x0028ab8c, 3796)
 
@@ -433,110 +814,416 @@ __attribute__((naked)) void Camp_Calc(void*)
 
 
 //
-__attribute__((naked)) void PartyPanel_DrawAndCalc(void*)
-{
-    asm volatile(
-        ".word 0xE92D47F0, 0xE1A04000, 0xE3A07001, 0xE59F638C\n"
-        ".word 0xE59F838C, 0xED2D8B02, 0xE24DD020, 0xE5960000\n"
-        ".word 0xE3500000, 0x1A000009, 0xE28810E0, 0xE28F0FDD\n"
-        ".word 0xE1A00000, 0xE3A01C01, 0xE1A03008, 0xE3A02000\n"
-        ".word 0xE1A00001, 0xE58D7000, 0xEB00E435, 0xE5860000\n"
-        ".word 0xE1A05000, 0xE1A01008, 0xEB00E41C, 0xE320F000\n"
-        ".word 0xE320F000, 0xEB005538, 0xE5D00040, 0xE59F2374\n"
-        ".word 0xE59F136C, 0xE5C50042, 0xE3A08000, 0xE28DA004\n"
-        ".word 0xE58D2000, 0xE88A0102, 0xE1A03008, 0xE1A02008\n"
-        ".word 0xE3A01001, 0xE28F0E35, 0xEB00E79E, 0xE59F1354\n"
-        ".word 0xE5850000, 0xE3A03000, 0xE88D0102, 0xE58D000C\n"
-        ".word 0xE1A02003, 0xE3A010E6, 0xE28F0FCF, 0xE58D8008\n"
-        ".word 0xEB00E436, 0xE5850008, 0xE3A02001, 0xE285100C\n"
-        ".word 0xE28F0E33, 0xEB002EF2, 0xE3A02001, 0xE2851010\n"
-        ".word 0xE28F0FCD, 0xEB002EEE, 0xE320F000, 0xE320F000\n"
-        ".word 0xEB0001D4, 0xE3540000, 0xE320F000, 0x0A000007\n"
-        ".word 0xE3A00001, 0xEB004BEA, 0xE320F000, 0xE320F000\n"
-        ".word 0xEB004BAC, 0xE320F000, 0xE320F000, 0xEA000001\n"
-        ".word 0xE3A00000, 0xEB004BE2, 0xE1A01009, 0xE3A00D06\n"
-        ".word 0xEB00DA18, 0xE3500000, 0xE320F000, 0x1B04F8C6\n"
-        ".word 0xE59F12E8, 0xE7810005, 0xE3A01001, 0xE5C01142\n"
-        ".word 0xE320F000, 0xE320F000, 0xEB007392, 0xE1A01009\n"
-        ".word 0xE3A00054, 0xEB00DA0B, 0xE3500000, 0xE320F000\n"
-        ".word 0xE1A00000, 0xE2854B01, 0xE2844FB2, 0xE3A01000\n"
-        ".word 0xE58506C8, 0xE5C01020, 0xE5940000, 0xE3E01000\n"
-        ".word 0xE5801034, 0xE5940000, 0xE3A01000, 0xEBFF78B7\n"
-        ".word 0xE3A04000, 0xE3A00054, 0xEB00D9FA, 0xE3500000\n"
-        ".word 0xE320F000, 0xE1A00000, 0xE0851104, 0xE58106CC\n"
-        ".word 0xE3A01001, 0xE5C01021, 0xE2844001, 0xE3540003\n"
-        ".word 0xBAFFFFF3, 0xE3A04000, 0xE3A00054, 0xEB00D9ED\n"
-        ".word 0xE3500000, 0xE320F000, 0xE1A00000, 0xE0851104\n"
-        ".word 0xE2844001, 0xE3540018, 0xE58106D8, 0xBAFFFFF5\n"
-        ".word 0xEBFF809C, 0xE5964000, 0xE3E09000, 0xE2840048\n"
-        ".word 0xE1C483B6, 0xE1C493B8, 0xEB00DDB1, 0xE59F1210\n"
-        ".word 0xE3A00F7E, 0xE3A02018, 0xE2413018, 0xE58D3004\n"
-        ".word 0xE58D1014, 0xE3A0C03C, 0xE243303C, 0xE58D2008\n"
-        ".word 0xE58D0018, 0xE3A0206C, 0xE243106C, 0xE2840048\n"
-        ".word 0xE58D800C, 0xE58D8010, 0xE58DC000, 0xEB00DD8D\n"
-        ".word 0xED9F8A74, 0xE3A0A06A, 0xE2843048, 0xEEB00A48\n"
-        ".word 0xE3A02024, 0xE3A01019, 0xE2840068, 0xE58DA000\n"
-        ".word 0xEB00C791, 0xE3A01000, 0xE2840068, 0xEB00CCCF\n"
-        ".word 0xEEB00A48, 0xE2843048, 0xE3A02025, 0xE3A01019\n"
-        ".word 0xE28400F4, 0xE58DA000, 0xEB00C787, 0xE3A01001\n"
-        ".word 0xE28400F4, 0xEB00CCC5, 0xEEB00A48, 0xE2843048\n"
-        ".word 0xE3A02000, 0xE3A01019, 0xE2840D06, 0xE58DA000\n"
-        ".word 0xEB00C77D, 0xE3A02000, 0xE3A01004, 0xE2840D06\n"
-        ".word 0xEB00C75E, 0xEEB00A48, 0xE2843048, 0xE3A02000\n"
-        ".word 0xE3A01019, 0xE2840F83, 0xE58DA000, 0xEB00C772\n"
-        ".word 0xE3A01002, 0xE2840F83, 0xEB00CCB0, 0xE3A05000\n"
-        ".word 0xEEB00A48, 0xE0650185, 0xE2843048, 0xE0800100\n"
-        ".word 0xE3A02000, 0xE0846100, 0xE2860FA6, 0xE3A01019\n"
-        ".word 0xE58DA000, 0xEB00C764, 0xE2860FA6, 0xE3A02000\n"
-        ".word 0xE3A01004, 0xEB00C745, 0xE2855001, 0xE3550004\n"
-        ".word 0xBAFFFFEE, 0xEEB00A48, 0xE2840B01, 0xE28000C8\n"
-        ".word 0xE2843048, 0xE3A02000, 0xE3A01019, 0xE1A05000\n"
-        ".word 0xE58DA000, 0xEB00C754, 0xE5D40042, 0xE3A02000\n"
-        ".word 0xE3500000, 0x0A00002C, 0xE3A01006, 0xE1A00005\n"
-        ".word 0xEB00C732, 0xE320F000, 0xE320F000, 0xEA000029\n"
-        ".word 0x0043DCF0, 0x000017F8, 0x535C3A63, 0x5C34544D\n"
-        ".word 0x36445258, 0x735C3638, 0x34736464, 0x6F72705C\n"
-        ".word 0x6D617267, 0x6D61635C, 0x61505C70, 0x50797472\n"
-        ".word 0x6C656E61, 0x7261505C, 0x61507974, 0x2E6C656E\n"
-        ".word 0x00707063, 0x00212438, 0x001C3ED4, 0x20444D54\n"
-        ".word 0x434C4143, 0x00000000, 0x0021243C, 0x20444D54\n"
-        ".word 0x41524444, 0x00000057, 0x706D6163, 0x7261702F\n"
-        ".word 0x61707974, 0x2E6C656E, 0x006D626D, 0x706D6163\n"
-        ".word 0x7261702F, 0x61707974, 0x2E6C656E, 0x00006662\n"
-        ".word 0x0000115C, 0x00402B60, 0x3F800000, 0xE3A01004\n"
-        ".word 0xE1A00005, 0xEB00C705, 0xEEB00A48, 0xE2840B01\n"
-        ".word 0xE3A060C9, 0xE2800F55, 0xE2843048, 0xE3A02FFA\n"
-        ".word 0xE3A01019, 0xE1A05000, 0xE58D6000, 0xEB00C716\n"
-        ".word 0xE3A01003, 0xE1A00005, 0xEB00CC54, 0xEEB00A48\n"
-        ".word 0xE2843048, 0xE3A02FFA, 0xE3A01019, 0xE2840E5E\n"
-        ".word 0xE58D6000, 0xEB00C70C, 0xE3A01004, 0xE2840E5E\n"
-        ".word 0xEB00CC4A, 0xE3A03004, 0xE2840B02, 0xE3A02001\n"
-        ".word 0xE1A01003, 0xE28000DC, 0xE58D7000, 0xE58D7004\n"
-        ".word 0xEB004EF0, 0xE320F000, 0xE320F000, 0xEB0072B5\n"
-        ".word 0xE2806A09, 0xE5D6110B, 0xE3110003, 0xE1A05121\n"
-        ".word 0x12855001, 0xE351000C, 0x2A000011, 0xE3A03004\n"
-        ".word 0xE1A02005, 0xE2840D25, 0xE58D7000, 0xE58D7004\n"
-        ".word 0xEB004EE0, 0xE58D7000, 0xE58D7004, 0xE5D6010B\n"
-        ".word 0xE3A03004, 0xE2852001, 0xE2801004, 0xE2840B02\n"
-        ".word 0xE2800F82, 0xEB004ED7, 0xE320F000, 0xE320F000\n"
-        ".word 0xEA000012, 0xE594002C, 0xE58D7000, 0xE58D7004\n"
-        ".word 0xE3500000, 0x0A00002E, 0xE241100C, 0xE3A03004\n"
-        ".word 0xE3A02003, 0xE2840D25, 0xEB004ECA, 0xE58D7000\n"
-        ".word 0xE58D7004, 0xE5D6010B, 0xE3A03004, 0xE1A02003\n"
-        ".word 0xE2401008, 0xE2840B02, 0xE2800F82, 0xEB004EC1\n"
-        ".word 0xE2840B02, 0xE58D7000, 0xE58D7004, 0xE5D6110B\n"
-        ".word 0xE3A03004, 0xE1A02005, 0xE2800F69, 0xEB004EB9\n"
-        ".word 0xE58D7000, 0xE58D7004, 0xE5D6010B, 0xE3A03004\n"
-        ".word 0xE2852001, 0xE2801004, 0xE2840B02, 0xE2800F9B\n"
-        ".word 0xEB004EB0, 0xE3A02006, 0xE3A03001, 0xE1A01002\n"
-        ".word 0xE2840EAD, 0xE58D7000, 0xE58D7004, 0xEB004EA9\n"
-        ".word 0xE5849670, 0xE5849674, 0xEBFF7EF6, 0xE59F0050\n"
-        ".word 0xE18080B4, 0xE5C48044, 0xE28DD020, 0xECBD8B02\n"
-        ".word 0xE8BD87F0, 0xE3A03004, 0xE3A02003, 0xE3A0100C\n"
-        ".word 0xE2840D25, 0xEB004E9B, 0xE3A03004, 0xE2840B02\n"
-        ".word 0xE1A02003, 0xE3A01010, 0xE2800F82, 0xE58D7000\n"
-        ".word 0xE58D7004, 0xEB004E93, 0xE320F000, 0xE320F000\n"
-        ".word 0xEAFFFFCE, 0x000006BC\n");
+extern "C" u32 __h18_lift_0028ba60(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("PartyPanel_DrawAndCalc");
+extern "C" u32 __h18_lift_0028ba60(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[288];
+    _cfg_zero_sp(sp_buf, 288u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 288));
+    bool N = false, Z = false, C = false, V = false;
+    u32 s[32] = {};
+    __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 32u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    _cfg_wr32(sp + 20u, r9);
+    _cfg_wr32(sp + 24u, r10);
+    _cfg_wr32(sp + 28u, lr);
+    r4 = r0;
+    r7 = 0x1u;
+    r6 = 0x43dcf0u;
+    r8 = 0x17f8u;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, s[16]); _cfg_wr32(sp + 4u, s[17]);
+    sp = (sp) - (0x20u);
+    r0 = _cfg_rd32(r6);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { goto L_0028bab0; }
+    r1 = (r8) + (0xe0u);
+    r0 = (0x28ba94u) + (0x374u);
+    r0 = r0;
+    r1 = 0x100u;
+    r3 = r8;
+    r2 = 0x0u;
+    r0 = r1;
+    _cfg_wr32(sp, r7);
+    r0 = __h18_call_002c4b84(r0, r1, r2, r3);
+    _cfg_wr32(r6, r0);
+L_0028bab0:;
+    r5 = r0;
+    r1 = r8;
+    r0 = __h18_call_002c4b30(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_002a0fac(r0, r1, r2, r3);
+    r0 = _cfg_rd8((r0 + 0x40u));
+    r2 = 0x1c3ed4u;
+    r1 = 0x212438u;
+    _cfg_wr8((r5 + 0x42u), r0);
+    r8 = 0x0u;
+    r10 = (sp) + (0x4u);
+    _cfg_wr32(sp, r2);
+    { u32 _b = r10;
+    _cfg_wr32(_b + 0u, r1);
+    _cfg_wr32(_b + 4u, r8);
+    }
+    r3 = r8;
+    r2 = r8;
+    r1 = 0x1u;
+    r0 = (0x28bafcu) + (0x350u);
+    r0 = __h18_call_002c5978(r0, r1, r2, r3);
+    r1 = 0x21243cu;
+    _cfg_wr32(r5, r0);
+    r3 = 0x0u;
+    { u32 _b = sp;
+    _cfg_wr32(_b + 0u, r1);
+    _cfg_wr32(_b + 4u, r8);
+    }
+    _cfg_wr32((sp + 0xcu), r0);
+    r2 = r3;
+    r1 = 0xe6u;
+    r0 = (0x28bb20u) + (0x33cu);
+    _cfg_wr32((sp + 0x8u), r8);
+    r0 = __h18_call_002c4c00(r0, r1, r2, r3);
+    _cfg_wr32((r5 + 0x8u), r0);
+    r2 = 0x1u;
+    r1 = (r5) + (0xcu);
+    r0 = (0x28bb38u) + (0x330u);
+    r0 = __h18_call_00297704(r0, r1, r2, r3);
+    r2 = 0x1u;
+    r1 = (r5) + (0x10u);
+    r0 = (0x28bb48u) + (0x334u);
+    r0 = __h18_call_00297704(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_0028c2a8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r4, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    if (Z) { goto L_0028bb80; }
+    r0 = 0x1u;
+    r0 = __h18_call_0029eb14(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_0029ea28(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    goto L_0028bb88;
+L_0028bb80:;
+    r0 = 0x0u;
+    r0 = __h18_call_0029eb14(r0, r1, r2, r3);
+L_0028bb88:;
+    r1 = r9;
+    r0 = 0x180u;
+    r0 = __h18_call_002c23f8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    if (!Z) { r0 = __h18_call_003c9ebc(r0, r1, r2, r3); }
+    r1 = 0x115cu;
+    _cfg_wr32((r1 + r5), r0);
+    r1 = 0x1u;
+    _cfg_wr8((r0 + 0x142u), r1);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_002a8a08(r0, r1, r2, r3);
+    r1 = r9;
+    r0 = 0x54u;
+    r0 = __h18_call_002c23f8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    r0 = r0;
+    r4 = (r5) + (0x400u);
+    r4 = (r4) + (0x2c8u);
+    r1 = 0x0u;
+    _cfg_wr32((r5 + 0x6c8u), r0);
+    _cfg_wr8((r0 + 0x20u), r1);
+    r0 = _cfg_rd32(r4);
+    r1 = (~(0x0u));
+    _cfg_wr32((r0 + 0x34u), r1);
+    r0 = _cfg_rd32(r4);
+    r1 = 0x0u;
+    r0 = __h18_call_00269ee0(r0, r1, r2, r3);
+    r4 = 0x0u;
+L_0028bc04:;
+    r0 = 0x54u;
+    r0 = __h18_call_002c23f8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    r0 = r0;
+    r1 = (r5) + ((r4 << 2u));
+    _cfg_wr32((r1 + 0x6ccu), r0);
+    r1 = 0x1u;
+    _cfg_wr8((r0 + 0x21u), r1);
+    r4 = (r4) + (0x1u);
+    (void)_cfg_sub_f(r4, 0x3u, N, Z, C, V);
+    if (N != V) { goto L_0028bc04; }
+    r4 = 0x0u;
+L_0028bc38:;
+    r0 = 0x54u;
+    r0 = __h18_call_002c23f8(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    /* nop/hint */
+    r0 = r0;
+    r1 = (r5) + ((r4 << 2u));
+    r4 = (r4) + (0x1u);
+    (void)_cfg_sub_f(r4, 0x18u, N, Z, C, V);
+    _cfg_wr32((r1 + 0x6d8u), r0);
+    if (N != V) { goto L_0028bc38; }
+    r0 = __h18_call_0026bed8(r0, r1, r2, r3);
+    r4 = _cfg_rd32(r6);
+    r9 = (~(0x0u));
+    r0 = (r4) + (0x48u);
+    _cfg_wr16((r4 + 0x36u), r8);
+    _cfg_wr16((r4 + 0x38u), r9);
+    r0 = __h18_call_002c3344(r0, r1, r2, r3);
+    r1 = 0x402b60u;
+    r0 = 0x1f8u;
+    r2 = 0x18u;
+    r3 = (r1) - (0x18u);
+    _cfg_wr32((sp + 0x4u), r3);
+    _cfg_wr32((sp + 0x14u), r1);
+    r12 = 0x3cu;
+    r3 = (r3) - (0x3cu);
+    _cfg_wr32((sp + 0x8u), r2);
+    _cfg_wr32((sp + 0x18u), r0);
+    r2 = 0x6cu;
+    r1 = (r3) - (0x6cu);
+    r0 = (r4) + (0x48u);
+    _cfg_wr32((sp + 0xcu), r8);
+    _cfg_wr32((sp + 0x10u), r8);
+    _cfg_wr32(sp, r12);
+    r0 = __h18_call_002c32f8(r0, r1, r2, r3);
+    s[16] = 0x3f800000u;
+    r10 = 0x6au;
+    r3 = (r4) + (0x48u);
+    s[0] = s[16];
+    r2 = 0x24u;
+    r1 = 0x19u;
+    r0 = (r4) + (0x68u);
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x0u;
+    r0 = (r4) + (0x68u);
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    s[0] = s[16];
+    r3 = (r4) + (0x48u);
+    r2 = 0x25u;
+    r1 = 0x19u;
+    r0 = (r4) + (0xf4u);
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x1u;
+    r0 = (r4) + (0xf4u);
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    s[0] = s[16];
+    r3 = (r4) + (0x48u);
+    r2 = 0x0u;
+    r1 = 0x19u;
+    r0 = (r4) + (0x180u);
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r2 = 0x0u;
+    r1 = 0x4u;
+    r0 = (r4) + (0x180u);
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    s[0] = s[16];
+    r3 = (r4) + (0x48u);
+    r2 = 0x0u;
+    r1 = 0x19u;
+    r0 = (r4) + (0x20cu);
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x2u;
+    r0 = (r4) + (0x20cu);
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    r5 = 0x0u;
+L_0028bd70:;
+    s[0] = s[16];
+    r0 = ((r5 << 3u)) - (r5);
+    r3 = (r4) + (0x48u);
+    r0 = (r0) + ((r0 << 2u));
+    r2 = 0x0u;
+    r6 = (r4) + ((r0 << 2u));
+    r0 = (r6) + (0x298u);
+    r1 = 0x19u;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r0 = (r6) + (0x298u);
+    r2 = 0x0u;
+    r1 = 0x4u;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    r5 = (r5) + (0x1u);
+    (void)_cfg_sub_f(r5, 0x4u, N, Z, C, V);
+    if (N != V) { goto L_0028bd70; }
+    s[0] = s[16];
+    r0 = (r4) + (0x400u);
+    r0 = (r0) + (0xc8u);
+    r3 = (r4) + (0x48u);
+    r2 = 0x0u;
+    r1 = 0x19u;
+    r5 = r0;
+    _cfg_wr32(sp, r10);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r0 = _cfg_rd8((r4 + 0x42u));
+    r2 = 0x0u;
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_0028be9c; }
+    r1 = 0x6u;
+    r0 = r5;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    goto L_0028bea8;
+L_0028be9c:;
+    r1 = 0x4u;
+    r0 = r5;
+    r0 = __h18_call_002bdac0(r0, r1, r2, r3);
+L_0028bea8:;
+    s[0] = s[16];
+    r0 = (r4) + (0x400u);
+    r6 = 0xc9u;
+    r0 = (r0) + (0x154u);
+    r3 = (r4) + (0x48u);
+    r2 = 0x3e8u;
+    r1 = 0x19u;
+    r5 = r0;
+    _cfg_wr32(sp, r6);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x3u;
+    r0 = r5;
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    s[0] = s[16];
+    r3 = (r4) + (0x48u);
+    r2 = 0x3e8u;
+    r1 = 0x19u;
+    r0 = (r4) + (0x5e0u);
+    _cfg_wr32(sp, r6);
+    r0 = __h18_call_002bdb2c(r0, r1, r2, r3);
+    r1 = 0x4u;
+    r0 = (r4) + (0x5e0u);
+    r0 = __h18_call_002bf030(r0, r1, r2, r3);
+    r3 = 0x4u;
+    r0 = (r4) + (0x800u);
+    r2 = 0x1u;
+    r1 = r3;
+    r0 = (r0) + (0xdcu);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    r0 = __h18_call_002a8a08(r0, r1, r2, r3);
+    r6 = (r0) + (0x9000u);
+    r1 = _cfg_rd8((r6 + 0x10bu));
+    _cfg_logic_f((r1) & (0x3u), N, Z);
+    r5 = (r1 >> 2u);
+    if (!Z) { r5 = (r5) + (0x1u); }
+    (void)_cfg_sub_f(r1, 0xcu, N, Z, C, V);
+    if (C) { goto L_0028bf94; }
+    r3 = 0x4u;
+    r2 = r5;
+    r0 = (r4) + (0x940u);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = _cfg_rd8((r6 + 0x10bu));
+    r3 = 0x4u;
+    r2 = (r5) + (0x1u);
+    r1 = (r0) + (0x4u);
+    r0 = (r4) + (0x800u);
+    r0 = (r0) + (0x208u);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    goto L_0028bfe0;
+L_0028bf94:;
+    r0 = _cfg_rd32((r4 + 0x2cu));
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (Z) { goto L_0028c064; }
+    r1 = (r1) - (0xcu);
+    r3 = 0x4u;
+    r2 = 0x3u;
+    r0 = (r4) + (0x940u);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = _cfg_rd8((r6 + 0x10bu));
+    r3 = 0x4u;
+    r2 = r3;
+    r1 = (r0) - (0x8u);
+    r0 = (r4) + (0x800u);
+    r0 = (r0) + (0x208u);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+L_0028bfe0:;
+    r0 = (r4) + (0x800u);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r1 = _cfg_rd8((r6 + 0x10bu));
+    r3 = 0x4u;
+    r2 = r5;
+    r0 = (r0) + (0x1a4u);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = _cfg_rd8((r6 + 0x10bu));
+    r3 = 0x4u;
+    r2 = (r5) + (0x1u);
+    r1 = (r0) + (0x4u);
+    r0 = (r4) + (0x800u);
+    r0 = (r0) + (0x26cu);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    r2 = 0x6u;
+    r3 = 0x1u;
+    r1 = r2;
+    r0 = (r4) + (0xad0u);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    _cfg_wr32((r4 + 0x670u), r9);
+    _cfg_wr32((r4 + 0x674u), r9);
+    r0 = __h18_call_0026bc28(r0, r1, r2, r3);
+    r0 = 0x6bcu;
+    _cfg_wr16((r0 + r4), r8);
+    _cfg_wr8((r4 + 0x44u), r8);
+    sp = (sp) + (0x20u);
+    s[16] = _cfg_rd32(sp + 0u); s[17] = _cfg_rd32(sp + 4u);
+    sp += 8u;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    r9 = _cfg_rd32(sp + 20u);
+    r10 = _cfg_rd32(sp + 24u);
+    sp += 32u;
+    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+L_0028c064:;
+    r3 = 0x4u;
+    r2 = 0x3u;
+    r1 = 0xcu;
+    r0 = (r4) + (0x940u);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    r3 = 0x4u;
+    r0 = (r4) + (0x800u);
+    r2 = r3;
+    r1 = 0x10u;
+    r0 = (r0) + (0x208u);
+    _cfg_wr32(sp, r7);
+    _cfg_wr32((sp + 0x4u), r7);
+    r0 = __h18_call_0029fae8(r0, r1, r2, r3);
+    /* nop/hint */
+    /* nop/hint */
+    goto L_0028bfe0;
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+    return r0;
 }
 // DECOMP_FUNC(0x002e2454, 764)
 void* GauntletAppMenu_Init() {
