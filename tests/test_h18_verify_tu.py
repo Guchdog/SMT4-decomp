@@ -514,3 +514,33 @@ def test_global_ptr_mode_zeroes_level2_scratch_structs() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70000 + 0x38, 4))[0] == 0
     assert struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70100 + 0x138, 4))[0] == 0
 
+
+def test_global_ptr_seeds_incoming_stack_args_and_global_ptr3() -> None:
+    """`global_ptr_mode` seeds incoming stack args `a4..a11` (`[SP_INIT + 0..28]`) with
+    writable `WORK_BASE` scratch pointers, and `global_ptr3_mode` fills level-2 scratch
+    structs with rotating valid level-3 pointers (`WORK_BASE + 0x78000..0x78800`)."""
+    import struct
+    from tools.h18_verify_tu import CODE_BASE, SP_INIT, VTABLE_BASE, WORK_BASE, GenericVerifierVM
+
+    # ARM:
+    #   ldr r1, [r0, #0x1e98 & ...] -> use r1=[r0, #0x138], ldr r0, [r1] (3-level deref)
+    #   ldr r2, [sp, #0]            -> incoming stack arg a4
+    #   str r0, [r2, #0]            -> write to seeded out-pointer
+    #   bx lr
+    code = struct.pack("<IIII", 0xE5901138, 0xE5910000, 0xE59D2000, 0xE5820000) + struct.pack("<I", 0xE12FFF1E)
+    empty = {"text_bytes": b"", "rodata_bytes": b"", "data_bytes": b"", "stub_map": {}}
+    vm = GenericVerifierVM(code, empty, [], set())
+
+    vm.global_ptr_mode = True
+    vm.global_ptr3_mode = True
+    st = vm.run_func(CODE_BASE, WORK_BASE + 0x70000, 0, 0, 0, 0x11, 0)
+    assert st["abi_ok"] is True
+    assert st["ret"] == VTABLE_BASE
+    for i in range(8):
+        p = struct.unpack("<I", vm.uc.mem_read(SP_INIT + i * 4, 4))[0]
+        assert p == WORK_BASE + 0x60000 + i * 0x1000
+    lvl3_ptr = struct.unpack("<I", vm.uc.mem_read(WORK_BASE + 0x70000 + 0x138, 4))[0]
+    assert WORK_BASE + 0x78000 <= lvl3_ptr < WORK_BASE + 0x78800
+    assert struct.unpack("<I", vm.uc.mem_read(lvl3_ptr, 4))[0] == VTABLE_BASE
+
+

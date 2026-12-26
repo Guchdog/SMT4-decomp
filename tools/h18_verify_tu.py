@@ -484,6 +484,7 @@ class GenericVerifierVM:
         self.dirty_pages: dict[int, bytes] = {}
         self._current_fb: int = 0
         self.global_ptr_mode: bool = False
+        self.global_ptr3_mode: bool = False
         self.key_seeds: list[tuple[int, int]] = []
         self.icall_mode: bool = False
         self.small_stub_ret: int | None = None
@@ -657,12 +658,34 @@ class GenericVerifierVM:
                 uc.mem_write(WORK_BASE + base_off + 4, page_ptrs)
             # Zero-fill level-2 scratch structs so linked-list `next` pointers read NULL
             # and offset-based tables compute `base + 0` with `count = 0` (`22_c:0x37dad8`,
-            # `43_a:0x3e2594`). Leaves `generic` and `pointer_seeded` 100% untouched.
-            uc.mem_write(WORK_BASE + 0x70000, b"\x00" * 0x8000)
+            # `43_a:0x3e2594`). In `global_ptr3_mode`, fill with rotating valid level-3
+            # scratch pointers (`WORK_BASE + 0x78000..0x78800`) instead so 3-level table
+            # derefs like `25_c:0x34dbc4` stay mapped identically for orig & cand.
+            if self.global_ptr3_mode:
+                lvl3_ptrs = b"".join(
+                    struct.pack("<I", WORK_BASE + 0x78000 + ((k % 8) * 0x100))
+                    for k in range(0x8000 // 4)
+                )
+                uc.mem_write(WORK_BASE + 0x70000, lvl3_ptrs)
+                uc.mem_write(WORK_BASE + 0x78000, b"\x00" * 0x800)
+                for sub_idx in range(8):
+                    uc.mem_write(
+                        WORK_BASE + 0x78000 + sub_idx * 0x100,
+                        struct.pack("<I", VTABLE_BASE),
+                    )
+            else:
+                uc.mem_write(WORK_BASE + 0x70000, b"\x00" * 0x8000)
             for sub_idx in range(8):
                 sb = WORK_BASE + 0x70000 + sub_idx * 0x100
                 uc.mem_write(sb, struct.pack("<I", VTABLE_BASE))
                 uc.mem_write(sb + 4, struct.pack("<II", WORK_BASE + 0x71000, WORK_BASE + 0x71100))
+            # Seed incoming AAPCS stack args `a4..a11` (`[SP_INIT + 0..28]`) with writable
+            # scratch pointers identically for orig, cand, and mutants (`25_a:0x148268`).
+            in_stack_ptrs = b"".join(
+                struct.pack("<I", WORK_BASE + 0x60000 + i * 0x1000)
+                for i in range(8)
+            )
+            uc.mem_write(SP_INIT, in_stack_ptrs)
             for i, ga in enumerate(self.global_addrs):
                 if ga + 0x40 <= self.code_end:
                     for page in range(ga & ~0xFFF, (ga + 0x3F) & ~0xFFF + 0x1000, 0x1000):
@@ -996,6 +1019,48 @@ def verify_tu(
                             break
                 finally:
                     vm.global_ptr_mode = False
+
+                # 3bth honest fallback tier (`global_ptr3`): when `global_ptr_seeded` still
+                # faults on `UC_ERR_READ_UNMAPPED` at `<0x1000` (`25_c:0x34dbc4` 3-level deref
+                # after zero-filled level-2 read), seed `WORK_BASE + 0x70000..0x78000` with
+                # rotating valid level-3 scratch pointers identically for orig & cand.
+                if not func_ok and orig_global_null_fault:
+                    g3_ok = True
+                    g3_abi_ok = True
+                    g3_reason = "ok"
+                    vm.global_ptr_mode = True
+                    vm.global_ptr3_mode = True
+                    try:
+                        for a0, a1, a2, a3, fb, s0b in ptr_cases:
+                            total_cases += 1
+                            try:
+                                orig_res = vm.run_func(addr, a0, a1, a2, a3, fb, s0b)
+                                cand_res = vm.run_func(cand_entry, a0, a1, a2, a3, fb, s0b)
+                            except unicorn.UcError as exc:
+                                g3_ok = False
+                                g3_reason = f"uc_error:{exc}"
+                                break
+                            if not (orig_res["abi_ok"] and cand_res["abi_ok"]):
+                                g3_abi_ok = False
+                                g3_ok = False
+                                g3_reason = (
+                                    "emu_budget_exceeded"
+                                    if (orig_res.get("budget_exceeded") or cand_res.get("budget_exceeded"))
+                                    else "abi_mismatch"
+                                )
+                                break
+                            if not states_equal(orig_res, cand_res, ret_kind):
+                                g3_ok = False
+                                g3_reason = "semantic_diff_under_global_ptr3_fixture"
+                                break
+                    finally:
+                        vm.global_ptr_mode = False
+                        vm.global_ptr3_mode = False
+                    if g3_ok:
+                        func_ok = True
+                        abi_ok = g3_abi_ok
+                        reason = "ok"
+                        fixture_kind = "global_ptr3"
 
                 # Honest key_seeded fallback tier: when the *original* itself still faults
                 # at <0x1000 (NULL deref on lookup miss), seed extracted `(off, key_u16)`
@@ -1407,14 +1472,15 @@ def verify_tu(
                         .replace("+budget30k", "")
                         .replace("+icall", "")
                     )
-                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "key_seeded")
+                    m_vm.global_ptr_mode = base_fk in ("global_ptr_seeded", "global_ptr3", "key_seeded")
+                    m_vm.global_ptr3_mode = base_fk == "global_ptr3"
                     m_vm.key_seeds = (
                         extract_key_seeds(image, ent["address"], max(int(ent.get("size", 96)), 96))
                         if base_fk == "key_seeded"
                         else []
                     )
                     m_vm.icall_mode = (
-                        base_fk in ("pointer_seeded", "global_ptr_seeded", "key_seeded") or "+icall" in fk
+                        base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "key_seeded") or "+icall" in fk
                     )
                     if "+stub_ret0" in fk:
                         m_vm.small_stub_ret = 0
@@ -1428,7 +1494,7 @@ def verify_tu(
                     ptr_params = ent["ptr_params"]
                     ctrl_cases = (
                         build_pointer_cases(max(4, num_cases), seed)
-                        if base_fk in ("pointer_seeded", "global_ptr_seeded", "key_seeded")
+                        if base_fk in ("pointer_seeded", "global_ptr_seeded", "global_ptr3", "key_seeded")
                         else [
                             (
                                 (WORK_BASE + 0x50000) if (len(ptr_params) > 0 and ptr_params[0]) else r0,
