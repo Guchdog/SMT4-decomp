@@ -511,10 +511,10 @@ def test_lift_resumes_disasm_past_inline_switch_table() -> None:
     assert res is not None, reason
     code = res["c_code"]
     assert "switch (r0) {  default: break; }" not in code
-    assert len(re.findall(r"\bcase \d+u:", code)) >= 15
+    assert len(re.findall(r"\bcase \d+u:", code)) >= 35
 
     res2, reason2 = lift_function_cfg(0x001FC644, 4876, img, _make_md(), {})
     assert res2 is not None, reason2
     code2 = res2["c_code"]
     assert "switch (r1) {  default: break; }" not in code2
-    assert len(re.findall(r"\bcase \d+u:", code2)) >= 10
+    assert len(re.findall(r"\bcase \d+u:", code2)) >= 25

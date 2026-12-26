@@ -481,6 +481,114 @@ def lift_function_cfg(
     if not insns:
         return None, "no_code_insns"
 
+    # True multi-pool skipping (v6.5): if a switch table inside `insns` has targets
+    # beyond `pool_min` (e.g. `0x27154c` has 24/39 cases past mid-function pool `0x27190c`,
+    # `0x1fc644` has 14/25 cases past `0x1fcb08`), run a reachable-code CFG worklist across
+    # `[addr, eff_end)` skipping every referenced literal-pool word and switch-table word.
+    _has_post_pool_target = False
+    if pre_table_data:
+        for _ri in insns:
+            _rbm = _base_mnem(_ri.mnemonic, _ri.cc)
+            if (
+                _rbm == "ldr"
+                and len(_ri.operands) >= 2
+                and _ri.operands[0].type == ARM_OP_REG
+                and _reg_name(_ri, _ri.operands[0].reg) == "pc"
+                and _ri.operands[1].type == ARM_OP_MEM
+                and _reg_name(_ri, _ri.operands[1].mem.base) == "pc"
+                and _ri.operands[1].mem.index != 0
+                and _ri.operands[1].shift.type == ARM_SFT_LSL
+                and _ri.operands[1].shift.value == 2
+                and not _ri.operands[1].subtracted
+            ):
+                _tb = _ri.address + 8
+                for _k in range(256):
+                    _wva = _tb + _k * 4
+                    if _wva >= eff_end:
+                        break
+                    _tgt = _read_u32(image, _wva)
+                    if _tgt is None or (_tgt & 3) != 0 or not (addr <= _tgt < eff_end):
+                        break
+                    if _tgt >= pool_min:
+                        _has_post_pool_target = True
+                        break
+            if _has_post_pool_target:
+                break
+
+    if _has_post_pool_target:
+        _wl: list[int] = [addr]
+        _seen_va: dict[int, Any] = {}
+        _pool_words: set[int] = set()
+        _tbl_words: set[int] = set()
+        while _wl:
+            _cur = _wl.pop()
+            if not (addr <= _cur < eff_end) or (_cur & 3) != 0:
+                continue
+            if _cur in _seen_va or _cur in _pool_words or _cur in _tbl_words:
+                continue
+            _coff = _cur - CODE_BASE
+            for _ins in md.disasm(image[_coff : off + (eff_end - addr)], _cur):
+                _iva = _ins.address
+                if _iva in _seen_va or _iva in _pool_words or _iva in _tbl_words:
+                    break
+                _seen_va[_iva] = _ins
+                _ibm = _base_mnem(_ins.mnemonic, _ins.cc)
+                _iuncond = _ins.cc in (ARM_CC_AL, ARM_CC_INVALID)
+                # Track literal-pool data words (4B for ldr/vldr s*, 8B for vldr d*).
+                if _ins.mnemonic.startswith(("ldr", "vldr")) and "[pc" in _ins.op_str:
+                    for _op in _ins.operands:
+                        if _op.type == ARM_OP_MEM and _reg_name(_ins, _op.mem.base) == "pc" and _op.mem.index == 0:
+                            _tva = _iva + 8 + _op.mem.disp
+                            if addr <= _tva < eff_end:
+                                _pool_words.add(_tva)
+                                if _ins.mnemonic.startswith("vldr") and _ins.op_str.lstrip().startswith("d"):
+                                    _pool_words.add(_tva + 4)
+                # Track inline switch tables and enqueue all target cases.
+                if (
+                    _ibm == "ldr"
+                    and len(_ins.operands) >= 2
+                    and _ins.operands[0].type == ARM_OP_REG
+                    and _reg_name(_ins, _ins.operands[0].reg) == "pc"
+                    and _ins.operands[1].type == ARM_OP_MEM
+                    and _reg_name(_ins, _ins.operands[1].mem.base) == "pc"
+                    and _ins.operands[1].mem.index != 0
+                    and _ins.operands[1].shift.type == ARM_SFT_LSL
+                    and _ins.operands[1].shift.value == 2
+                    and not _ins.operands[1].subtracted
+                ):
+                    _tb = _iva + 8
+                    _te: list[int] = []
+                    for _k in range(256):
+                        _wva = _tb + _k * 4
+                        if _wva >= eff_end:
+                            break
+                        _tgt = _read_u32(image, _wva)
+                        if _tgt is None or (_tgt & 3) != 0 or not (addr <= _tgt < eff_end):
+                            break
+                        if _te and _wva in set(_te):
+                            break
+                        _te.append(_tgt)
+                        _tbl_words.add(_wva)
+                        _wl.append(_tgt)
+                    if _iuncond:
+                        break
+                elif _ibm == "b" and _ins.operands and _ins.operands[0].type == ARM_OP_IMM:
+                    _tgt = _ins.operands[0].imm & 0xFFFFFFFF
+                    if addr <= _tgt < eff_end:
+                        _wl.append(_tgt)
+                    if _iuncond:
+                        break
+                elif _iuncond and (
+                    _ibm == "bx"
+                    or (_ibm in ("pop", "ldm", "ldmia", "ldmib", "ldmdb", "ldmda") and "pc" in _ins.op_str)
+                    or (_ibm in ("mov", "ldr") and _ins.op_str.startswith("pc,"))
+                ):
+                    break
+        # Drop any address mistakenly decoded before it was discovered as pool/table data.
+        insns = [_seen_va[_a] for _a in sorted(_seen_va) if _a not in _pool_words and _a not in _tbl_words]
+        # Allow switch_tables and branch_targets below to include all reachable targets up to `eff_end`.
+        pool_min = eff_end
+
     # Pre-pass: detect switch tables (`ldr<cc> pc, [pc, rX, lsl #2]`), collect their
     # branch targets and table word addresses so table data is never decoded as code.
     branch_targets: set[int] = set()
