@@ -1025,15 +1025,27 @@ def lift_function_cfg(
                     stmts.append(f"{dst} = {expr};")
 
         # --- Binary ALU ---
-        elif base_op in ("add", "sub", "rsb", "adc", "sbc", "rsc", "and", "orr", "eor", "bic", "mul") and len(ops) in (2, 3):
+        elif base_op in ("add", "sub", "rsb", "adc", "sbc", "rsc", "and", "orr", "eor", "bic", "mul") and (
+            len(ops) in (2, 3)
+            or (len(ops) == 4 and ops[2].type == ARM_OP_IMM and ops[3].type == ARM_OP_IMM)
+        ):
             if len(ops) == 2:
                 dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
                 a = dst
                 b = _op_val(ins, ops[1])
-            else:
+            elif len(ops) == 3:
                 dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
                 a = _op_val(ins, ops[1])
                 b = _op_val(ins, ops[2])
+            else:
+                # ARM 4-operand rotated immediate form (e.g. `add r0, pc, #156, #30`,
+                # `andsne r1, r4, #24, #6`).
+                dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+                a = _op_val(ins, ops[1])
+                rot = ops[3].imm & 31
+                raw_imm = ops[2].imm & 0xFFFFFFFF
+                rot_imm = ((raw_imm >> rot) | (raw_imm << ((32 - rot) & 31))) & 0xFFFFFFFF if rot else raw_imm
+                b = f"0x{rot_imm:x}u"
             if dst not in _GPR_NAMES or a is None or b is None:
                 return None, f"unsupported_alu:{mnem}"
             if dst == "sp":

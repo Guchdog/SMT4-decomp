@@ -545,3 +545,26 @@ def test_lift_branch_triggered_multi_pool_skipping() -> None:
         res, reason = lift_function_cfg(addr, size, img, _make_md(), {})
         assert res is not None, f"{hex(addr)}: {reason}"
         assert len(res["c_code"].splitlines()) >= min_lines, hex(addr)
+
+
+def test_lift_4op_rotated_imm_add_pc_and_ands() -> None:
+    """Capstone emits 4-operand rotated immediates like `add r0, pc, #156, #30`
+    (`ror32(156, 30) == 0x270`) and `ands r1, r0, #24, #6` (`ror32(24, 6) == 0x60000000`)."""
+    import struct
+    from capstone import CS_ARCH_ARM, CS_MODE_ARM, Cs
+    from tools.h18_autolift_cfg import lift_function_cfg
+
+    # ARM:
+    #   add  r0, pc, #156, #30  ; e28f0f9c  (rot=15*2=30, imm8=0x9c=156 -> ror32(156,30)=0x270)
+    #   ands r1, r0, #24, #6    ; e2101318  (rot=3*2=6,   imm8=0x18=24  -> ror32(24,6)=0x60000000)
+    #   bx   lr                 ; e12fff1e
+    raw = struct.pack("<III", 0xE28F0F9C, 0xE2101318, 0xE12FFF1E)
+    image = b"\x00" * 0x1000 + raw
+    md = Cs(CS_ARCH_ARM, CS_MODE_ARM)
+    md.detail = True
+    res, why = lift_function_cfg(0x101000, len(raw), image, md, {})
+    assert res is not None, why
+    code = res["c_code"]
+    assert "0x270u" in code
+    assert "0x60000000u" in code
+    assert "_cfg_logic_f(r1, N, Z);" in code
