@@ -670,4 +670,48 @@ def test_v76_global_ptr_plus_zero_struct_coexist() -> None:
     assert struct.unpack("<I", vm.uc.mem_read(ga, 4))[0] >= WORK_BASE
 
 
+def test_extra_global_addrs_seeds_callee_bss(tmp_path, monkeypatch) -> None:
+    """`extra_global_addrs` (`--seed-globals`) seeds external-callee `.bss` singletons
+    to writable `WORK_BASE` structs identically for orig, cand, and mutants."""
+    import struct
+    import tools.h18_verify_tu as vtu
+    from tools.h18_verify_tu import CODE_BASE, verify_tu
+
+    # ARM:
+    #   ldr r1, [pc, #0x08]  ; e59f1008 -> 0x100200
+    #   ldr r0, [r1]         ; e5910000
+    #   ldr r0, [r0, #0x04]  ; e5900004
+    #   bx  lr               ; e12fff1e
+    #   .word 0x00100200
+    code = struct.pack("<IIIII", 0xE59F1008, 0xE5910000, 0xE5900004, 0xE12FFF1E, CODE_BASE + 0x200)
+    src = tmp_path / "tu_seed_g.cpp"
+    src.write_text(
+        """
+using u32 = unsigned int;
+// DECOMP_FUNC(0x00100000, 20)
+extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("__start");
+extern "C" u32 __h18_lift_00100000(u32 a0, u32 a1, u32 a2, u32 a3) {
+    (void)a0; (void)a1; (void)a2; (void)a3;
+    u32 p = *reinterpret_cast<volatile const u32*>(0x00100200u);
+    return *reinterpret_cast<volatile const u32*>(p + 4u);
+}
+""",
+        encoding="utf-8",
+    )
+    monkeypatch.setattr(vtu, "load_pinned_image", lambda _p: code + b"\x00" * 0x1000)
+    out = tmp_path / "out"
+    res = verify_tu(
+        src,
+        out,
+        addr_filter={CODE_BASE},
+        extra_global_addrs=[CODE_BASE + 0x200],
+        num_cases=4,
+        num_mutants=1,
+        overwrite=True,
+    )
+    assert res["passed"] is True
+    assert res["verified_count"] == 1
+    assert any(c["detected"] for c in res["negative_controls"])
+
+
 

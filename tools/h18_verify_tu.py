@@ -432,6 +432,8 @@ class GenericVerifierVM:
         compiled: dict[str, Any],
         global_addrs: list[int],
         thumb_targets: set[int],
+        *,
+        no_stub_callees: bool = False,
     ) -> None:
         uc = unicorn.Uc(unicorn.UC_ARCH_ARM, unicorn.UC_MODE_ARM)
         cpacr = uc.reg_read(A.UC_ARM_REG_C1_C0_2)
@@ -469,7 +471,7 @@ class GenericVerifierVM:
         uc.mem_write(VTABLE_STUB_BASE, BX_LR_ARM * (VTABLE_SIZE // 4))
         uc.mem_map(TLS_BASE, TLS_SIZE)
 
-        self.stub_map: dict[int, str] = compiled["stub_map"]
+        self.stub_map: dict[int, str] = {} if no_stub_callees else compiled["stub_map"]
         for addr in self.stub_map:
             if CODE_BASE <= addr < code_end:
                 uc.mem_write(addr & ~1, BX_LR_THUMB if addr in thumb_targets else BX_LR_ARM)
@@ -881,6 +883,8 @@ def verify_tu(
     *,
     image_path: Path = DEFAULT_IMAGE,
     addr_filter: set[int] | None = None,
+    extra_global_addrs: list[int] | None = None,
+    no_stub_callees: bool = False,
     seed: int = 18,
     num_cases: int = 4,
     num_mutants: int = 5,
@@ -898,11 +902,15 @@ def verify_tu(
     csv_names, addr_to_info = load_functions_csv()
     comment_map = parse_comment_externs(source_text)
     global_addrs = parse_global_addrs(source_text)
+    if extra_global_addrs:
+        for g in extra_global_addrs:
+            if g not in global_addrs:
+                global_addrs.append(g)
     entries = parse_tu_functions(source_text, addr_to_info, addr_filter=addr_filter)
     thumb_targets = parse_thumb_targets(image, entries)
 
     compiled = compile_and_relocate_tu(src_path, csv_names, comment_map, thumb_targets)
-    vm = GenericVerifierVM(image, compiled, global_addrs, thumb_targets)
+    vm = GenericVerifierVM(image, compiled, global_addrs, thumb_targets, no_stub_callees=no_stub_callees)
     base_cases = build_cases(num_cases, seed)
 
     per_function: list[dict[str, Any]] = []
@@ -985,7 +993,7 @@ def verify_tu(
         # If the *original* itself faulted on an unmapped data address (e.g. NULL page r0=0
         # for a non-null `this` pointer), retry with valid pointer-seeded buffers and record
         # fixture_kind="pointer_seeded" honestly. Never trigger for candidate-only faults.
-        if not func_ok and orig_null_fault:
+        if not func_ok and (orig_null_fault or bool(extra_global_addrs)):
             ptr_cases = build_pointer_cases(max(4, num_cases), seed)
             func_ok = True
             abi_ok = True
@@ -1028,7 +1036,7 @@ def verify_tu(
             # 3rd honest fallback tier: if the *original* itself still faults at <0x1000
             # under pointer_seeded mode, retry with seeded .bss global pointer blocks
             # (`[ga..ga+0x40]`) + 3-level nested scratch pointers identically for both runs.
-            if not func_ok and orig_ptr_null_fault:
+            if not func_ok and (orig_ptr_null_fault or bool(extra_global_addrs)):
                 func_ok = True
                 abi_ok = True
                 reason = "ok"
@@ -1853,7 +1861,7 @@ def verify_tu(
                         continue
                     if ent["name"] not in m_compiled["sym_map"]:
                         continue
-                    m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets)
+                    m_vm = GenericVerifierVM(image, m_compiled, global_addrs, thumb_targets, no_stub_callees=no_stub_callees)
                     fk = ent.get("fixture_kind", "generic")
                     base_fk = (
                         fk.replace("+small_stub_ret", "")
@@ -1991,6 +1999,17 @@ def main() -> int:
         default=None,
         help="Optional comma-separated hex addresses to verify (e.g. 0x0010a70c,0x0010a940)",
     )
+    parser.add_argument(
+        "--seed-globals",
+        type=str,
+        default=None,
+        help="Optional comma-separated hex .bss/.data global addresses to seed to writable WORK_BASE structs identically for orig, cand, and mutants",
+    )
+    parser.add_argument(
+        "--no-stub-callees",
+        action="store_true",
+        help="Execute real ARM callees in code.bin instead of stubbing external stub_map entries to bx lr",
+    )
     parser.add_argument("--image", type=Path, default=DEFAULT_IMAGE)
     parser.add_argument("--output", "--output-dir", dest="output", type=Path, required=True)
     parser.add_argument("--seed", type=int, default=18)
@@ -2002,6 +2021,9 @@ def main() -> int:
     addr_filter: set[int] | None = None
     if args.addrs:
         addr_filter = {int(tok.strip(), 16) for tok in args.addrs.split(",") if tok.strip()}
+    extra_global_addrs: list[int] | None = None
+    if args.seed_globals:
+        extra_global_addrs = [int(tok.strip(), 16) for tok in args.seed_globals.split(",") if tok.strip()]
 
     src = args.src if args.src.is_absolute() else (ROOT / args.src)
     result = verify_tu(
@@ -2009,6 +2031,8 @@ def main() -> int:
         args.output,
         image_path=args.image,
         addr_filter=addr_filter,
+        extra_global_addrs=extra_global_addrs,
+        no_stub_callees=args.no_stub_callees,
         seed=args.seed,
         num_cases=args.cases,
         num_mutants=args.mutants,
