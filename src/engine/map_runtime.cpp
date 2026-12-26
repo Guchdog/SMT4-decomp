@@ -1963,34 +1963,61 @@ void naviMain_func_00291cac(u32 arg0, u32 arg1) {
 
 // DECOMP_FUNC(0x00291cac, 412)
 // Verified standalone boundary: next ledger entry begins at 0x00291E48.
-__attribute__((naked)) void naviMain_func_00291cac(u32, u32) {
-    asm volatile(
-        ".word 0xe92d41f0, 0xe1a05001, 0xe24dd010, 0xe59f0154\n"
-        ".word 0xe3a010d5, 0xe1a00000, 0xe3a08001, 0xe3a01c01\n"
-        ".word 0xe59f3144, 0xe3a02000, 0xe1a00001, 0xe58d8000\n"
-        ".word 0xeb00cba8, 0xe59f7134, 0xe3a06000, 0xed9f0a4c\n"
-        ".word 0xeddf0a4c, 0xe5870000, 0xe5c0600a, 0xe5c06009\n"
-        ".word 0xe580600c, 0xe5806010, 0xe5806014, 0xed800a06\n"
-        ".word 0xe580602c, 0xe5808028, 0xedc00a0d, 0xed800a0e\n"
-        ".word 0xed800a0f, 0xe1a04000, 0xe5c06008, 0xe2840040\n"
-        ".word 0xeb041e18, 0xebffdf85, 0xe3a00016, 0xeb00bb9a\n"
-        ".word 0xe3500000, 0x0bffdf68, 0xebffef0a, 0xe1a00005\n"
-        ".word 0xebfebc32, 0xe59f10d4, 0xe59f00cc, 0xe28d8004\n"
-        ".word 0xe58d1000, 0xe8880011, 0xe3a03000, 0xe59f00c0\n"
-        ".word 0xe1a02003, 0xe3a01002, 0xeb00ceff, 0xe5840000\n"
-        ".word 0xe59f10b0, 0xe58d000c, 0xe58d4008, 0xe88d0042\n"
-        ".word 0xe59f00a4, 0xe3a03000, 0xe3a02001, 0xe3a010e5\n"
-        ".word 0xeb00cb97, 0xe59f1094, 0xe5840004, 0xe5940000\n"
-        ".word 0xe88d0042, 0xe3a03000, 0xe58d000c, 0xe59f0080\n"
-        ".word 0xe1a02003, 0xe3a010e6, 0xe58d6008, 0xeb00cb8c\n"
-        ".word 0xe59f1070, 0xe7810004, 0xe2840a12, 0xe3a01001\n"
-        ".word 0xe2800fcd, 0xeb04c39c, 0xe5970000, 0xe3a02000\n"
-        ".word 0xe3500000, 0x0a000005, 0xe28dd010, 0xe1a01006\n"
-        ".word 0xe8bd41f0, 0xe2800a12, 0xe2800fcd, 0xea04c384\n"
-        ".word 0xe28dd010, 0xe8bd81f0, 0x00404d20, 0x00012344\n"
-        ".word 0x0044cdf0, 0x00000000, 0x3f800000, 0x001a959c\n"
-        ".word 0x001a95b8, 0x00404d70, 0x001fc480, 0x00404d64\n"
-        ".word 0x001fc454, 0x00404d54, 0x00012330\n");
+void naviMain_func_00291cac(u32 arg0, u32 arg1) {
+    (void)arg0;                                         // r0 is never read
+
+    NaviMainWork* const work = static_cast<NaviMainWork*>(
+        AsdMem_Alloc(0x100, 0x100, 0, 0x12344, 1));     // 0x00291CDC
+    g_NaviMainWork = work;                              // 0x00291CF0
+
+    work->field_00a = 0;                                // 0x00291CF4
+    work->field_009 = 0;                                // 0x00291CF8
+    work->field_00c = 0;                                // 0x00291CFC
+    work->field_010 = 0;                                // 0x00291D00
+    work->field_014 = 0;                                // 0x00291D04
+    work->field_018 = 0.0f;                             // 0x00291D08
+    work->field_02c = 0;                                // 0x00291D0C
+    work->field_028 = 1;                                // 0x00291D10
+    work->field_034 = 1.0f;                             // 0x00291D14
+    work->field_038 = 0.0f;                             // 0x00291D18
+    work->field_03c = 0.0f;                             // 0x00291D1C
+    work->field_008 = 0;                                // 0x00291D24
+
+    // 0x00291D28..0x00291D44: the panel at +0x40, the common background, the
+    // flag-0x16 script reset and the button help.
+    engine_func_00399594(work->object_040);
+    CommonBg_func_00289b4c();
+    if (!Flag_CheckEventBit(0x16)) {                    // 0x00291D38..0x00291D40
+        ScriptVm_func_00289ae8();
+    }
+    camp::ButtonHelp_Init();                            // 0x00291D44
+
+    engine_func_00240e1c(arg1);                         // 0x00291D4C
+
+    // 0x00291D50..0x00291D78: "NAVI PROC" calc task (0x001A95B8, user words
+    // 0x001A959C and the work itself).
+    work->proc_task = AsdTask_CreateCalc(
+        "NAVI PROC", 2, 0, 0, TaskCallback(0x001A95B8), 0x001A959C,
+        TaskUserData(work));
+
+    // 0x00291D7C..0x00291DA4: "NAVI DOWN" (tag 0xE5) draw task.
+    work->down_task = AsdTask_CreateDraw(
+        "NAVI DOWN", 0xE5, 1, 0, TaskCallback(0x001FC480), 0,
+        TaskUserData(work), work->proc_task);
+
+    // 0x00291DA8..0x00291DD0: "NAVI FADE DRAW" (tag 0xE6) draw task; the
+    // handle is kept at +0x12330.
+    work->fade_task = AsdTask_CreateDraw(
+        "NAVI FADE DRAW", 0xE6, 0, 0, TaskCallback(0x001FC454), 0, 0,
+        work->proc_task);
+
+    // 0x00291DD4..0x00291DE0: initialise the fade controller with mode 1.
+    engine_func_003c2c58(&work->fade, 1);
+
+    // 0x00291DE4..0x00291E08: start the fade with duration 0 and mode 0.
+    if (g_NaviMainWork != nullptr) {
+        engine_func_003c2c20(&g_NaviMainWork->fade, 0, 0);
+    }
 }
 
 } // namespace smt4::engine
