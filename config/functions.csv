@@ -2555,8 +2555,8 @@ address,size,status,category,name,src_file
 0x001ee948,52,non_matching,script_vm,script_vm_func_001ee948,src/engine/leaf_batch23_a.cpp
 0x001ee97c,32,non_matching,camp,camp_func_001ee97c,src/engine/leaf_batch22_a.cpp
 0x001ee99c,1284,non_matching,camp,camp_func_001ee99c,src/engine/leaf_batch46_b.cpp
-0x001eeea0,5556,matching,ui,Ui_MikadoCastleScene,src/ui/mikado_ui.cpp
-0x001f0454,5764,matching,ui,ui_func_001f0454,src/ui/ui_runtime.cpp
+0x001eeea0,5556,non_matching,ui,Ui_MikadoCastleScene,src/ui/mikado_ui.cpp
+0x001f0454,5764,non_matching,ui,ui_func_001f0454,src/ui/ui_runtime.cpp
 0x001f1ad8,1264,non_matching,camp,camp_func_001f1ad8,src/engine/leaf_batch45_c.cpp
 0x001f1fc8,3960,non_matching,ui,ui_func_001f1fc8,src/ui/ui_runtime2.cpp
 0x001f2f40,24,non_matching,camp,camp_func_001f2f40,src/engine/leaf_batch21_a.cpp
@@ -6201,7 +6201,7 @@ address,size,status,category,name,src_file
 0x002d9618,36,non_matching,ui,StatusDown_EnterState3_Alt,src/ui/status_down.cpp
 0x002d963c,24,non_matching,camp,camp_func_002d963c,src/engine/leaf_batch22_b.cpp
 0x002d9654,24,matching,camp,camp_func_002d9654,src/engine/leaf_batch22_b.cpp
-0x002d966c,5336,matching,camp,Camp_ItemInventorySort,src/camp/camp_inventory.cpp
+0x002d966c,5336,non_matching,camp,Camp_ItemInventorySort,src/camp/camp_inventory.cpp
 0x002dab44,428,non_matching,camp,camp_func_002dab44,src/engine/leaf_batch44_a.cpp
 0x002dacf0,12,matching,unknown,func_002dacf0,src/engine/leaf_matching.cpp
 0x002dacfc,64,non_matching,ui,ui_func_002dacfc,src/engine/leaf_batch29_b.cpp
