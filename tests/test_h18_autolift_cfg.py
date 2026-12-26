@@ -460,9 +460,13 @@ def test_lift_incoming_stack_args_sp_headroom() -> None:
     res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
     assert res is not None, reason
     code = res["c_code"]
-    assert "u32 a4, u32 a5, u32 a6, u32 a7" in code
-    assert "alignas(8) u8 sp_buf[272];" in code
-    assert "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);" in code
+    assert "u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11" in code
+    assert "alignas(8) u8 sp_buf[288];" in code
+    assert (
+        "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7); "
+        "_cfg_wr32(sp + 16u, a8); _cfg_wr32(sp + 20u, a9); _cfg_wr32(sp + 24u, a10); _cfg_wr32(sp + 28u, a11);"
+        in code
+    )
 
 
 def test_lift_incoming_stack_args_after_push() -> None:
@@ -477,8 +481,12 @@ def test_lift_incoming_stack_args_after_push() -> None:
     res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
     assert res is not None, reason
     code = res["c_code"]
-    assert "u32 a4, u32 a5, u32 a6, u32 a7" in code
-    assert "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);" in code
+    assert "u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11" in code
+    assert (
+        "_cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7); "
+        "_cfg_wr32(sp + 16u, a8); _cfg_wr32(sp + 20u, a9); _cfg_wr32(sp + 24u, a10); _cfg_wr32(sp + 28u, a11);"
+        in code
+    )
 
 
 def test_lift_extends_truncated_conditional_tail() -> None:

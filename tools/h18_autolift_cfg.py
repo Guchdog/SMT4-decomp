@@ -1602,7 +1602,7 @@ def lift_function_cfg(
     # declarations never collide while the ELF symbol remains identical.
     lift_alias = f"__h18_lift_{addr:08x}"
     sig_params = (
-        "u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7"
+        "u32 a0, u32 a1, u32 a2, u32 a3, u32 a4, u32 a5, u32 a6, u32 a7, u32 a8, u32 a9, u32 a10, u32 a11"
         if reads_incoming_sp
         else "u32 a0, u32 a1, u32 a2, u32 a3"
     )
@@ -1620,12 +1620,15 @@ def lift_function_cfg(
         uses_sp = True
     if uses_sp:
         sp_frame_bytes = (sp_frame_bytes + 7) & ~7
-        total_sp_buf = sp_frame_bytes + (16 if reads_incoming_sp else 0)
+        total_sp_buf = sp_frame_bytes + (32 if reads_incoming_sp else 0)
         header.append(f"    alignas(8) u8 sp_buf[{total_sp_buf}];")
         header.append(f"    _cfg_zero_sp(sp_buf, {total_sp_buf}u);")
         header.append(f"    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + {sp_frame_bytes}));")
         if reads_incoming_sp:
-            header.append("    _cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7);")
+            header.append(
+                "    _cfg_wr32(sp + 0u, a4); _cfg_wr32(sp + 4u, a5); _cfg_wr32(sp + 8u, a6); _cfg_wr32(sp + 12u, a7); "
+                "_cfg_wr32(sp + 16u, a8); _cfg_wr32(sp + 20u, a9); _cfg_wr32(sp + 24u, a10); _cfg_wr32(sp + 28u, a11);"
+            )
     if uses_flags:
         header.append("    bool N = false, Z = false, C = false, V = false;")
     if uses_vfp:
