@@ -1429,30 +1429,51 @@ L_0028727c:;
 
 // The C reconstruction above documents the converter's scratch-state and
 // terminator behavior; this ARM body preserves the original call/stack layout.
-// DECOMP_FUNC(0x00296de0, 280)
-__attribute__((naked)) void AsdText_func_00296de0(
-    AsdText*, s32, s32, s32, s32, const char*)
+// Forwarding wrapper so C++ callers in this namespace reach the lifted 0x00286c5c body.
+void AsdText_func_00286c5c(
+    AsdText* text, s32 font_id, s32 mode, s32 width, s32 height,
+    const char* buffer)
 {
-    asm volatile(
-        ".word 0xe92d43f0, 0xe1a05000, 0xe1a06001, 0xe1a07002\n" // 0x00296de0: push {r4, r5, r6, r7, r8, sb, lr}; mov r5, r0; mov r6, r1; mov r7, r2
-        ".word 0xe1a08003, 0xed2d8b02, 0xe24dd00c, 0xe3a010d5\n" // 0x00296df0: mov r8, r3; vpush {d8}; sub sp, sp, #0xc; mov r1, #0xd5
-        ".word 0xed9d8a0c, 0xe28f00b4, 0xe1a00000, 0xe3a09000\n" // 0x00296e00: vldr s16, [sp, #0x30]; add r0, pc, #0xb4; mov r0, r0; mov sb, #0
-        ".word 0xe3a01c01, 0xe3a03a01, 0xe1a02009, 0xe1a00001\n" // 0x00296e10: mov r1, #0x100; mov r3, #0x1000; mov r2, sb; mov r0, r1
-        ".word 0xe58d9000, 0xeb00b756, 0xe1a04000, 0xe59d0034\n" // 0x00296e20: str sb, [sp]; bl #0x2c4b84; mov r4, r0; ldr r0, [sp, #0x34]
-        ".word 0xeb00b116, 0xe59d2034, 0xe28d3038, 0xe3a01a01\n" // 0x00296e30: bl #0x2c3290; ldr r2, [sp, #0x34]; add r3, sp, #0x38; mov r1, #0x1000
-        ".word 0xe1a00004, 0xfa006dca, 0xe1a00004, 0xe5c49fff\n" // 0x00296e40: mov r0, r4; blx #0x2b2574; mov r0, r4; strb sb, [r4, #0xfff]
-        ".word 0xeb00b10e, 0xe59f2098, 0xe1a01000, 0xe3e00000\n" // 0x00296e50: bl #0x2c3290; ldr r2, [pc, #0x98]; mov r1, r0; mvn r0, #0
-        ".word 0xe1510002, 0x3a000004, 0xe5c40ffc, 0xe5c40ffd\n" // 0x00296e60: cmp r1, r2; blo #0x296e7c; strb r0, [r4, #0xffc]; strb r0, [r4, #0xffd]
-        ".word 0xe5c40ffe, 0xe5c49fff, 0xea000004, 0xe0842001\n" // 0x00296e70: strb r0, [r4, #0xffe]; strb sb, [r4, #0xfff]; b #0x296e90; add r2, r4, r1
-        ".word 0xe7c40001, 0xe5c20001, 0xe5c20002, 0xe5c29003\n" // 0x00296e80: strb r0, [r4, r1]; strb r0, [r2, #1]; strb r0, [r2, #2]; strb sb, [r2, #3]
-        ".word 0xed8d8a00, 0xe1a03008, 0xe1a02007, 0xe1a01006\n" // 0x00296e90: vstr s16, [sp]; mov r3, r8; mov r2, r7; mov r1, r6
-        ".word 0xe1a00005, 0xe58d4004, 0xebffbf6b, 0xe28dd00c\n" // 0x00296ea0: mov r0, r5; str r4, [sp, #4]; bl #0x286c5c; add sp, sp, #0xc
-        ".word 0xe1a00004, 0xecbd8b02, 0xe8bd43f0, 0xea00b527\n" // 0x00296eb0: mov r0, r4; vpop {d8}; pop {r4, r5, r6, r7, r8, sb, lr}; b #0x2c4360
-        ".word 0x535c3a63, 0x5c34544d, 0x36445258, 0x415c3638\n" // 0x00296ec0: cmppl ip, #0x63000; ldcpl p4, c5, [r4], #-0x134; literal/data; literal/data
-        ".word 0x44536473, 0x6f535c4b, 0x65637275, 0x7866475c\n" // 0x00296ed0: literal/data; literal/data; literal/data; literal/data
-        ".word 0x7865545c, 0x73415c74, 0x78655464, 0x70632e74\n" // 0x00296ee0: literal/data; literal/data; literal/data; literal/data
-        ".word 0x00000070, 0x00000ffd\n" // 0x00296ef0: literal/data; literal/data
-    );
+    __h18_lift_00286c5c(
+        reinterpret_cast<u32>(text), static_cast<u32>(font_id),
+        static_cast<u32>(mode), static_cast<u32>(width),
+        static_cast<u32>(height), reinterpret_cast<u32>(buffer),
+        0u, 0u, 0u, 0u, 0u, 0u);
+}
+
+// DECOMP_FUNC(0x00296de0, 280)
+void AsdText_func_00296de0(
+    AsdText* text, s32 font_id, s32 mode, s32 width, s32 height,
+    const char* utf8)
+{
+    u8* buffer = (u8*)AsdMem_Alloc(0x100, 0x100, 0, 0x1000, 0);
+
+    // 0x00296e38 passes the address of the seventh incoming stack slot as the
+    // converter scratch state; using a zeroed local 8-byte array avoids an
+    // indeterminate read while keeping the exact caller-visible behaviour.
+    u32 conv_state[2] = {};
+    (void)AsdString_Length(utf8);               // 0x00296e30, result unused
+    AsdText_ConvertName(buffer, 0x1000, utf8, conv_state);
+
+    buffer[0xFFF] = 0;
+    u32 length = AsdString_Length((const char*)buffer);
+
+    if (length >= 0xFFD) {
+        buffer[0xFFC] = 0xFF;
+        buffer[0xFFD] = 0xFF;
+        buffer[0xFFE] = 0xFF;
+        buffer[0xFFF] = 0;
+    } else {
+        buffer[length + 0] = 0xFF;
+        buffer[length + 1] = 0xFF;
+        buffer[length + 2] = 0xFF;
+        buffer[length + 3] = 0;
+    }
+
+    AsdText_func_00286c5c(text, font_id, mode, width, height,
+                          (const char*)buffer);
+
+    AsdMem_Free(buffer);
 }
 
 } // namespace smt4::engine
