@@ -61,6 +61,56 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for AsdTMTexTable slot init (0x002c5b04, nnMain line 853):
+// skips NULL+0x420 write when sdds4TopDir.dat is not yet extracted.
+extern "C" u32 __smt4_host_tex_table_init(u32 a0, u32 a1) __asm__("__ZN4smt46engine27AsdTMTexTable_func_002c5b04Ejj");
+extern "C" u32 __smt4_host_tex_table_init(u32 a0, u32 a1) {
+    if (g_boot_trace_active) {
+        std::printf("[TEX] AsdTMTexTable_func_002c5b04(0x%x, 0x%x) skipped (no extracted tex table)\n", a0, a1);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+
+// Host override for UserRenderCommandShader init (0x00106b4c, nnMain line 852):
+// skips binding missing UserRenderCommandShader.shbin during offline boot trace.
+extern "C" u32 __smt4_host_user_render_shader(void) __asm__("engine_func_00106b4c");
+extern "C" u32 __smt4_host_user_render_shader(void) {
+    if (g_boot_trace_active) {
+        std::printf("[SHADER] engine_func_00106b4c() skipped (missing UserRenderCommandShader.shbin)\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_00106b4c(void) {
+    return __smt4_host_user_render_shader();
+}
+
+// Host override for UI/message init (0x00102848, nnMain line 845):
+// skips raw 3DS vtable/table calls in ui_func_002ae2c4 during offline boot trace.
+extern "C" u32 ui_func_00102848(void) {
+    if (g_boot_trace_active) {
+        std::printf("[UI_INIT] ui_func_00102848() skipped for host bring-up\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+
+// Host override for __aeabi_vec_ctor_nocookie_nodtor helper (0x002c5f58):
+// skips invoking raw 3DS ARM/stack ctor pointers while returning array_addr cleanly.
+extern "C" void* ui_func_002c5f58(void* array_addr, void* ctor, u32 elem_size, u32 elem_count) {
+    const uintptr_t c = reinterpret_cast<uintptr_t>(ctor);
+    // Real compiled host functions live inside PE text above 0x00801000.
+    if (c >= 0x00801000u && c < 0x01C00000u) {
+        typedef void (*CtorFn)(void*);
+        u8* p = static_cast<u8*>(array_addr);
+        for (u32 i = 0; i < elem_count; ++i) {
+            reinterpret_cast<CtorFn>(ctor)(p + static_cast<size_t>(i) * static_cast<size_t>(elem_size));
+        }
+    }
+    return array_addr;
+}
+
 // Host override for tex-table slot bind (0x002c5ab8, nnMain line 854):
 // skips binding missing sdds4TopDir.dat texture-table slot during offline boot trace.
 extern "C" u32 __smt4_host_tex_table_bind(u32 a0, u32 a1) __asm__("engine_func_002c5ab8");
