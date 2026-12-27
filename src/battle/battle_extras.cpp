@@ -166,7 +166,6 @@ static inline u32 TaskUserData(const void* pointer) {
 
 // DECOMP_FUNC(0x0033eadc, 2256)
 // Retained semantic draft (unverified; not used by the compiled function).
-#if 0
 void EnemyDraw_func_0033eadc(EnemyDrawWork* work) {
     work->max_counter_8 = 0;                            // 0x0033EAF8
     work->max_counter_6 = 0;                            // 0x0033EAFC
@@ -412,12 +411,6 @@ void EnemyDraw_func_0033eadc(EnemyDrawWork* work) {
         }
     }
 }
-#endif
-
-// Byte-exact ARM-state image from the verified code.bin span; semantic draft above remains unverified.
-__attribute__((naked)) void EnemyDraw_func_0033eadc(EnemyDrawWork* work) {
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x23eadc, 2256\n");
-}
 
 // ---------------------------------------------------------------------------
 // EftLoadFile.c
@@ -425,7 +418,6 @@ __attribute__((naked)) void EnemyDraw_func_0033eadc(EnemyDrawWork* work) {
 
 // DECOMP_FUNC(0x00249fac, 2144)
 // Retained semantic draft (unverified; not used by the compiled function).
-#if 0
 s32 EftLoadFile_func_00249fac(s32 effect_id, const u8* path) {
     // 0x00249FCC..0x00249FF8: 0x3480-byte workspace, zero-filled.
     u8* work = static_cast<u8*>(AsdMem_Alloc(0x100, 0x100, 0, 0x3480, 1));
@@ -717,12 +709,6 @@ s32 EftLoadFile_func_00249fac(s32 effect_id, const u8* path) {
     AsdMem_Free(items);                                 // 0x0024A7FC
     return effect_id;                                   // `ldr r0,[sp,#0xbc]`
 }
-#endif
-
-// Byte-exact ARM-state image from the verified code.bin span; semantic draft above remains unverified.
-__attribute__((naked)) s32 EftLoadFile_func_00249fac(s32 effect_id, const u8* path) {
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x149fac, 2144\n");
-}
 
 // ---------------------------------------------------------------------------
 // titleDbgBg.cpp
@@ -800,7 +786,6 @@ static void AsdGpuList_Pop(u8* gpu, u32 table_offset) {
 
 // DECOMP_FUNC(0x00117ca4, 1292)
 // Retained semantic draft (unverified; not used by the compiled function).
-#if 0
 void titleDbgBg_func_00117ca4(s32 mode) {
     TitleDbgBgView* work = reinterpret_cast<TitleDbgBgView*>(engine::g_FrameTex);
     // 0x00117CD0 tests the flags left by the address add at 0x00117CC8.  The
@@ -875,12 +860,6 @@ void titleDbgBg_func_00117ca4(s32 mode) {
     }
     AsdGpuList_Pop(g_AsdGpuState, 0x124C);               // 0x00118000
 }
-#endif
-
-// Byte-exact ARM-state image from the verified code.bin span; semantic draft above remains unverified.
-__attribute__((naked)) void titleDbgBg_func_00117ca4(s32 mode) {
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x17ca4, 1292\n");
-}
 
 // ---------------------------------------------------------------------------
 // FilterXPoly.cpp
@@ -888,7 +867,6 @@ __attribute__((naked)) void titleDbgBg_func_00117ca4(s32 mode) {
 
 // DECOMP_FUNC(0x00348548, 1032)
 // Retained semantic draft (unverified; not used by the compiled function).
-#if 0
 void FilterXPoly_func_00348548(FilterXPolyWork* self, void* source, s32 arg) {
     self->data = static_cast<FilterXData*>(source);     // 0x0034855C
     Filter_Prepare(self, arg, self->data->field_2C);    // 0x0034856C
@@ -931,8 +909,10 @@ void FilterXPoly_func_00348548(FilterXPolyWork* self, void* source, s32 arg) {
         angle -= 65536.0f;
     }
     const u32 index = static_cast<u32>(angle) & 0xFF;
-    const FilterTrigRow& row0 = g_FilterTrigTable[0];
-    const FilterTrigRow& row_c = g_FilterTrigTable[index];
+    const FilterTrigRow* const trig_table =
+        reinterpret_cast<const FilterTrigRow*>(0x00407FC0u);
+    const FilterTrigRow& row0 = trig_table[0];
+    const FilterTrigRow& row_c = trig_table[index];
 
     // 0x0034868C..0x003486E0.  s4 (and therefore s5) is zero, both lookup
     // rows are table[0], and s10 = angle - float(u16(angle)).
@@ -1016,12 +996,6 @@ void FilterXPoly_func_00348548(FilterXPolyWork* self, void* source, s32 arg) {
     }
 
     Filter_Submit(self->field_18, g_FilterXPolyMatrix); // 0x003488EC
-}
-#endif
-
-// Byte-exact ARM-state image from the verified code.bin span; semantic draft above remains unverified.
-__attribute__((naked)) void FilterXPoly_func_00348548(FilterXPolyWork* self, void* source, s32 arg) {
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x248548, 1032\n");
 }
 extern "C" {
     void* engine_func_002c4b84(u32 size_a, u32 size_b, u32 unk2, u32 struct_size, u32 count); // 0x002c4b84
