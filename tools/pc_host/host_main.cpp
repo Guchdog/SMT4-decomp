@@ -61,6 +61,31 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for render-register clear color setup (0x001069bc, nnMain line 900):
+// skips NULL deref during offline boot trace so nnMain enters its 60 FPS main loop (line 916).
+extern "C" u32 __smt4_host_render_clear(u32 base, float r, float g, float b, float a) __asm__("engine_func_001069bc");
+extern "C" u32 __smt4_host_render_clear(u32 base, float r, float g, float b, float a) {
+    if (g_boot_trace_active) {
+        std::printf("[GPU] engine_func_001069bc(base=0x%08x, rgba=%.2f,%.2f,%.2f,%.2f)\n", base, r, g, b, a);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_001069bc(u32 base, float r, float g, float b, float a) {
+    return __smt4_host_render_clear(base, r, g, b, a);
+}
+
+// Host override for AsdCamera init (0x00105c50, nnMain line 895):
+// skips raw function-table lookup into .rodata (0x003ff0bd) during offline boot trace.
+extern "C" void __smt4_host_asd_camera_init(void* arg) __asm__("__ZN4smt46engine23AsdCamera_func_00105c50EPv");
+extern "C" void __smt4_host_asd_camera_init(void* arg) {
+    if (g_boot_trace_active) {
+        std::printf("[CAM] AsdCamera_func_00105c50(arg=0x%08lx) skipped for host bring-up\n",
+                    static_cast<unsigned long>(reinterpret_cast<uintptr_t>(arg)));
+        std::fflush(stdout);
+    }
+}
+
 // Host override for AsdTMTexTable slot init (0x002c5b04, nnMain line 853):
 // skips NULL+0x420 write when sdds4TopDir.dat is not yet extracted.
 extern "C" u32 __smt4_host_tex_table_init(u32 a0, u32 a1) __asm__("__ZN4smt46engine27AsdTMTexTable_func_002c5b04Ejj");
@@ -944,6 +969,11 @@ int main(int argc, char** argv) {
             install_guest_trampoline(0x0010A940u, reinterpret_cast<const void*>(&host_gpu_alloc_cb));
             install_guest_trampoline(0x002C4358u, reinterpret_cast<const void*>(&host_gpu_free_cb));
             install_guest_trampoline(0x0010716Cu, reinterpret_cast<const void*>(&host_dl_item_cb));
+            // Map the 3DS shared config page (0x1FF80000..0x1FF82000) used by nnMain line 910 tick calibration.
+            if (VirtualAlloc(reinterpret_cast<LPVOID>(static_cast<uintptr_t>(0x1FF80000u)),
+                             0x2000u, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) != nullptr) {
+                std::printf("[HOST] Mapped 3DS SharedConfig page at 0x1FF80000..0x1FF82000\n");
+            }
             std::printf("[HOST] Installed trampolines: 0x0010A940->alloc, 0x002C4358->free, 0x0010716C->dl_item\n");
             std::fflush(stdout);
         }
