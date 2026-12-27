@@ -1697,7 +1697,9 @@ extern "C" u32 __h18_lift_002272d0(u32 a0, u32 a1, u32 a2, u32 a3) {
         AsdListBoxItem* item = (AsdListBoxItem*)AsdMem_Alloc(
             0x100, 0x100, 0, 0x220, alloc_flag);
 
-        AsdString_Copy(item->name, name, 0x100);
+        __h18_call_00262b60(
+            reinterpret_cast<u32>(item->name),
+            reinterpret_cast<u32>(name), 0x100u, 0u);
         item->type = 0;
         item->id = box->item_count;
         box->item_count = box->item_count + 1;
@@ -1718,7 +1720,9 @@ extern "C" u32 __h18_lift_002272d0(u32 a0, u32 a1, u32 a2, u32 a3) {
                 break;
             found->type = 1;
             if (label != nullptr)
-                AsdString_Copy(found->name2, label, 0x100);
+                __h18_call_00262b60(
+                    reinterpret_cast<u32>(found->name2),
+                    reinterpret_cast<u32>(label), 0x100u, 0u);
             AsdListBox_Relayout(handle);
             break;
         }
@@ -1781,51 +1785,10 @@ extern "C" u32 __h18_lift_002272d0(u32 a0, u32 a1, u32 a2, u32 a3) {
 // Keep the descriptor switch and link semantics above; retain the ARM jump
 // table, floating-point cases, and literals for byte-exact matching.
 // DECOMP_FUNC(0x0025c550, 628)
-__attribute__((naked)) void AsdListBox_func_0025c550(
-    void*, const AsdListBoxEntry*, s32)
+void AsdListBox_func_0025c550(
+    void* handle, const AsdListBoxEntry* entries, s32 count)
 {
-    asm volatile(
-        ".word 0xe92d4ff7, 0xe1a07000, 0xe3a08000, 0xe1a0b001\n" // 0x0025c550: push {r0, r1, r2, r4, r5, r6, r7, r8, sb, sl, fp, lr}; mov r7, r0; mov r8, #0; mov fp, r1
-        ".word 0xed2d8b04, 0xe24dd008, 0xe59d0020, 0xe3500000\n" // 0x0025c560: vpush {d8, d9}; sub sp, sp, #8; ldr r0, [sp, #0x20]; cmp r0, #0
-        ".word 0xc3a09001, 0xda00008b, 0xe08b5288, 0xe1a00007\n" // 0x0025c570: movgt sb, #1; ble #0x25c7a8; add r5, fp, r8, lsl #5; mov r0, r7
-        ".word 0xe595a000, 0xeb01914f, 0xe1a04000, 0xe59f1224\n" // 0x0025c580: ldr sl, [r5]; bl #0x2c0ac8; mov r4, r0; ldr r1, [pc, #0x224]
-        ".word 0xe59f0224, 0xe1a00000, 0xe3a01c01, 0xe3a03e22\n" // 0x0025c590: ldr r0, [pc, #0x224]; mov r0, r0; mov r1, #0x100; mov r3, #0x220
-        ".word 0xe3a02000, 0xe1a00001, 0xe58d9000, 0xeb01a174\n" // 0x0025c5a0: mov r2, #0; mov r0, r1; str sb, [sp]; bl #0x2c4b84
-        ".word 0xe1a06000, 0xe3a02c01, 0xe1a0100a, 0xe2800006\n" // 0x0025c5b0: mov r6, r0; mov r2, #0x100; mov r1, sl; add r0, r0, #6
-        ".word 0xeb001966, 0xe3a0a000, 0xe5c6a004, 0xe5940070\n" // 0x0025c5c0: bl #0x262b60; mov sl, #0; strb sl, [r6, #4]; ldr r0, [r4, #0x70]
-        ".word 0xe59f21e8, 0xe1a01006, 0xe5860000, 0xe5940070\n" // 0x0025c5d0: ldr r2, [pc, #0x1e8]; mov r1, r6; str r0, [r6]; ldr r0, [r4, #0x70]
-        ".word 0xe2800001, 0xe5840070, 0xe1a00004, 0xeb015888\n" // 0x0025c5e0: add r0, r0, #1; str r0, [r4, #0x70]; mov r0, r4; bl #0x2b2814
-        ".word 0xe1a00007, 0xe320f000, 0xebfff5e2, 0xe284000c\n" // 0x0025c5f0: mov r0, r7; nop ; bl #0x259d88; add r0, r4, #0xc
-        ".word 0xe320f000, 0xeb01e41c, 0xe284000c, 0xe320f000\n" // 0x0025c600: nop ; bl #0x2d567c; add r0, r4, #0xc; nop
-        ".word 0xe590001c, 0xe584006c, 0xe5d50004, 0xe5964000\n" // 0x0025c610: ldr r0, [r0, #0x1c]; str r0, [r4, #0x6c]; ldrb r0, [r5, #4]; ldr r4, [r6]
-        ".word 0xe3500005, 0x379ff100, 0xea000052, 0x0025c778\n" // 0x0025c620: cmp r0, #5; ldrlo pc, [pc, r0, lsl #2]; b #0x25c778; eoreq ip, r5, r8, ror r7
-        ".word 0x0025c640, 0x0025c690, 0x0025c6e0, 0x0025c734\n" // 0x0025c630: eoreq ip, r5, r0, asr #12; mlaeq r5, r0, r6, ip; eoreq ip, r5, r0, ror #13; eoreq ip, r5, r4, lsr r7
-        ".word 0xe5956008, 0xe1a01004, 0xe1a00007, 0xebffe267\n" // 0x0025c640: ldr r6, [r5, #8]; mov r1, r4; mov r0, r7; bl #0x254ff0
-        ".word 0xe3500000, 0xe320f000, 0x0a000046, 0xe3560000\n" // 0x0025c650: cmp r0, #0; nop ; beq #0x25c778; cmp r6, #0
-        ".word 0xe5c09004, 0x0a000004, 0xe2800c01, 0xe3a02c01\n" // 0x0025c660: strb sb, [r0, #4]; beq #0x25c67c; add r0, r0, #0x100; mov r2, #0x100
-        ".word 0xe1a01006, 0xe2800006, 0xeb001938, 0xe1a00007\n" // 0x0025c670: mov r1, r6; add r0, r0, #6; bl #0x262b60; mov r0, r7
-        ".word 0xebfff5c0, 0xe320f000, 0xe320f000, 0xea000039\n" // 0x0025c680: bl #0x259d88; nop ; nop ; b #0x25c778
-        ".word 0xe595000c, 0xe1a01004, 0xe3500000, 0x13a06001\n" // 0x0025c690: ldr r0, [r5, #0xc]; mov r1, r4; cmp r0, #0; movne r6, #1
-        ".word 0x03a06000, 0xe1a00007, 0xebffe250, 0xe3500000\n" // 0x0025c6a0: moveq r6, #0; mov r0, r7; bl #0x254ff0; cmp r0, #0
-        ".word 0xe320f000, 0x0a00002f, 0xe3a01002, 0xe5c01004\n" // 0x0025c6b0: nop ; beq #0x25c778; mov r1, #2; strb r1, [r0, #4]
-        ".word 0xe5a06208, 0xe5a0a008, 0xe5809004, 0xe1a00007\n" // 0x0025c6c0: str r6, [r0, #0x208]!; str sl, [r0, #8]!; str sb, [r0, #4]; mov r0, r7
-        ".word 0xebfff5ac, 0xe320f000, 0xe320f000, 0xea000025\n" // 0x0025c6d0: bl #0x259d88; nop ; nop ; b #0x25c778
-        ".word 0xe2850010, 0xe5d56018, 0xe1a01004, 0xec908a02\n" // 0x0025c6e0: add r0, r5, #0x10; ldrb r6, [r5, #0x18]; mov r1, r4; vldmia r0, {s16, s17}
-        ".word 0xe1a00007, 0xed959a03, 0xebffe23c, 0xe3500000\n" // 0x0025c6f0: mov r0, r7; vldr s18, [r5, #0xc]; bl #0x254ff0; cmp r0, #0
-        ".word 0xe320f000, 0x0a00001b, 0xe3a01003, 0xed809a82\n" // 0x0025c700: nop ; beq #0x25c778; mov r1, #3; vstr s18, [r0, #0x208]
-        ".word 0xe5c01004, 0xe2801e21, 0xec818a02, 0xe5c06005\n" // 0x0025c710: strb r1, [r0, #4]; add r1, r0, #0x210; vstmia r1, {s16, s17}; strb r6, [r0, #5]
-        ".word 0xe1a00007, 0xebfff597, 0xe320f000, 0xe320f000\n" // 0x0025c720: mov r0, r7; bl #0x259d88; nop ; nop
-        ".word 0xea000010, 0xed950a03, 0xe2852010, 0xe1a01004\n" // 0x0025c730: b #0x25c778; vldr s0, [r5, #0xc]; add r2, r5, #0x10; mov r1, r4
-        ".word 0xeeb88ac0, 0xecd28a02, 0xe1a00007, 0xebffe227\n" // 0x0025c740: vcvt.f32.s32 s16, s0; vldmia r2, {s17, s18}; mov r0, r7; bl #0x254ff0
-        ".word 0xe3500000, 0xe320f000, 0x0a000006, 0xe2802f83\n" // 0x0025c750: cmp r0, #0; nop ; beq #0x25c778; add r2, r0, #0x20c
-        ".word 0xe3a01004, 0xec828a02, 0xe5c01004, 0xed809a85\n" // 0x0025c760: mov r1, #4; vstmia r2, {s16, s17}; strb r1, [r0, #4]; vstr s18, [r0, #0x214]
-        ".word 0xe1a00007, 0xebfff583, 0xe595501c, 0xe3550000\n" // 0x0025c770: mov r0, r7; bl #0x259d88; ldr r5, [r5, #0x1c]; cmp r5, #0
-        ".word 0x0a000004, 0xe1a00007, 0xe1a01004, 0xebffe217\n" // 0x0025c780: beq #0x25c798; mov r0, r7; mov r1, r4; bl #0x254ff0
-        ".word 0xe3500000, 0x1580521c, 0xe59d0020, 0xe2888001\n" // 0x0025c790: cmp r0, #0; strne r5, [r0, #0x21c]; ldr r0, [sp, #0x20]; add r8, r8, #1
-        ".word 0xe1580000, 0xbaffff73, 0xe28dd008, 0xecbd8b04\n" // 0x0025c7a0: cmp r8, r0; blt #0x25c578; add sp, sp, #8; vpop {d8, d9}
-        ".word 0xe28dd00c, 0xe8bd8ff0, 0x000003f3, 0x00409bb0\n" // 0x0025c7b0: add sp, sp, #0xc; pop {r4, r5, r6, r7, r8, sb, sl, fp, pc}; strdeq r0, r1, [r0], -r3; strheq sb, [r0], #-0xb0
-        ".word 0x002e117c\n" // 0x0025c7c0: eoreq r1, lr, ip, ror r1
-    );
+    AsdListBox_func_0025c550_Decompiled(handle, entries, count);
 }
 
 // DECOMP_FUNC(0x00263408, 300)
