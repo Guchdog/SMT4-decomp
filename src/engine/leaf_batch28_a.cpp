@@ -1611,213 +1611,53 @@ L_00148de8:;
 }
 
 // DECOMP_FUNC(0x0016e22c, 252)
-extern "C" __attribute__((naked)) void func_0016e22c() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe3130102 @ tst r3, #0x80000000\n"
-        ".inst 0x0a000027 @ beq #0x16e2d4\n"
-        ".inst 0xe0833003 @ add r3, r3, r3\n"
-        ".inst 0xe2422001 @ sub r2, r2, #1\n"
-        ".inst 0xe92d5c00 @ push {sl, fp, ip, lr}\n"
-        ".inst 0xe3a04000 @ mov r4, #0\n"
-        ".inst 0xe3a05000 @ mov r5, #0\n"
-        ".inst 0xe3a06000 @ mov r6, #0\n"
-        ".inst 0xe3a07000 @ mov r7, #0\n"
-        ".inst 0xe3a08000 @ mov r8, #0\n"
-        ".inst 0xe3a09000 @ mov sb, #0\n"
-        ".inst 0xe3a0a000 @ mov sl, #0\n"
-        ".inst 0xe3a0b000 @ mov fp, #0\n"
-        ".inst 0xe280cf6e @ add ip, r0, #0x1b8\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe280c078 @ add ip, r0, #0x78\n"
-        ".inst 0xeb000844 @ bl #0x1703a0\n"
-        ".inst 0xe04cc000 @ sub ip, ip, r0\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f92 @ add r4, r4, #0x248\n"
-        ".inst 0xe35c007c @ cmp ip, #0x7c\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f45 @ add r4, r4, #0x114\n"
-        ".inst 0xe35c0084 @ cmp ip, #0x84\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4a02 @ add r4, pc, #0x2000\n"
-        ".inst 0xe2844fd5 @ add r4, r4, #0x354\n"
-        ".inst 0xe35c00a0 @ cmp ip, #0xa0\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xea000852 @ b #0x170410\n"
-        ".inst 0x08010400 @ stmdaeq r1, {sl}\n"
-        ".inst 0x05030c02 @ streq r0, [r3, #-0xc02]\n"
-        ".inst 0x0d070f0a @ stceq p15, c0, [r7, #-0x28]\n"
-        ".inst 0x06090b0e @ streq r0, [sb], -lr, lsl #22\n"
-        ".inst 0xe92d5000 @ push {ip, lr}\n"
-        ".inst 0xe1a0800a @ mov r8, sl\n"
-        ".inst 0xeb000055 @ bl #0x16e438\n"
-        ".inst 0xe1a0a008 @ mov sl, r8\n"
-        ".inst 0xe24fc028 @ sub ip, pc, #0x28\n"
-        ".inst 0xe7dcc006 @ ldrb ip, [ip, r6]\n"
-        ".inst 0xe31c0001 @ tst ip, #1\n"
-        ".inst 0x1b00003c @ blne #0x16e3e8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0002 @ tst ip, #2\n"
-        ".inst 0x1b000039 @ blne #0x16e3e8\n"
-        ".inst 0xe28bba01 @ add fp, fp, #0x1000\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe31c0004 @ tst ip, #4\n"
-        ".inst 0x1b000035 @ blne #0x16e3e8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0008 @ tst ip, #8\n"
-        ".inst 0x1b000032 @ blne #0x16e3e8\n"
-        ".inst 0xe24bba01 @ sub fp, fp, #0x1000\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe8bd9000 @ pop {ip, pc}\n"
-    );
+static inline void _mobiclip_residual_dispatch(
+    u8* ctx, u32 r1, s32 bits_left, u32 bit_buf,
+    u32 fn_dct, u32 fn_refill_cb, u32 fn_coeff_cb, u32 cb_lut_addr,
+    u32 dst_le_7c, u32 dst_le_84, u32 dst_le_a0, u32 dst_gt_a0, u32 row_stride) {
+    using Fn4 = u32 (*)(u8*, u32, s32, u32);
+    if ((bit_buf & 0x80000000u) != 0u) {
+        bit_buf <<= 1;
+        --bits_left;
+        u32* z = reinterpret_cast<u32*>(ctx + 0x1b8u);
+        for (u32 i = 0; i < 64u; ++i) {
+            z[i] = 0u;
+        }
+        u32 out_r0 = reinterpret_cast<Fn4>(fn_dct)(ctx, r1, bits_left, bit_buf);
+        u32 diff = static_cast<u32>(reinterpret_cast<uintptr_t>(ctx + 0x78u)) - out_r0;
+        u32 target = dst_gt_a0;
+        if (diff <= 0x7cu) target = dst_le_7c;
+        else if (diff <= 0x84u) target = dst_le_84;
+        else if (diff <= 0xa0u) target = dst_le_a0;
+        reinterpret_cast<Fn4>(target)(ctx, r1, bits_left, bit_buf);
+        return;
+    }
+    u32 r6 = reinterpret_cast<Fn4>(fn_refill_cb)(ctx, r1, bits_left, bit_buf);
+    u8 mask = reinterpret_cast<const u8*>(cb_lut_addr)[r6 & 0xffu];
+    auto call_coeff = reinterpret_cast<void (*)(u8*, u32, s32, u32)>(fn_coeff_cb);
+    if ((mask & 1u) != 0u) call_coeff(ctx, r1, bits_left, bit_buf);
+    if ((mask & 2u) != 0u) call_coeff(ctx + 4u, r1, bits_left, bit_buf);
+    if ((mask & 4u) != 0u) call_coeff(ctx + row_stride, r1, bits_left, bit_buf);
+    if ((mask & 8u) != 0u) call_coeff(ctx + row_stride + 4u, r1, bits_left, bit_buf);
+}
+extern "C" void func_0016e22c(u8* ctx, u32 r1, s32 bits_left, u32 bit_buf) {
+    _mobiclip_residual_dispatch(ctx, r1, bits_left, bit_buf,
+        0x001703a0u, 0x0016e438u, 0x0016e3e8u, 0x0016e2c4u,
+        0x001708e0u, 0x001707bcu, 0x0017060cu, 0x00170410u, 0x1000u);
 }
 
 // DECOMP_FUNC(0x0017482c, 252)
-extern "C" __attribute__((naked)) void func_0017482c() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe3130102 @ tst r3, #0x80000000\n"
-        ".inst 0x0a000027 @ beq #0x1748d4\n"
-        ".inst 0xe0833003 @ add r3, r3, r3\n"
-        ".inst 0xe2422001 @ sub r2, r2, #1\n"
-        ".inst 0xe92d5c00 @ push {sl, fp, ip, lr}\n"
-        ".inst 0xe3a04000 @ mov r4, #0\n"
-        ".inst 0xe3a05000 @ mov r5, #0\n"
-        ".inst 0xe3a06000 @ mov r6, #0\n"
-        ".inst 0xe3a07000 @ mov r7, #0\n"
-        ".inst 0xe3a08000 @ mov r8, #0\n"
-        ".inst 0xe3a09000 @ mov sb, #0\n"
-        ".inst 0xe3a0a000 @ mov sl, #0\n"
-        ".inst 0xe3a0b000 @ mov fp, #0\n"
-        ".inst 0xe280cf6e @ add ip, r0, #0x1b8\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe280c078 @ add ip, r0, #0x78\n"
-        ".inst 0xeb000844 @ bl #0x1769a0\n"
-        ".inst 0xe04cc000 @ sub ip, ip, r0\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f92 @ add r4, r4, #0x248\n"
-        ".inst 0xe35c007c @ cmp ip, #0x7c\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f45 @ add r4, r4, #0x114\n"
-        ".inst 0xe35c0084 @ cmp ip, #0x84\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4a02 @ add r4, pc, #0x2000\n"
-        ".inst 0xe2844fd5 @ add r4, r4, #0x354\n"
-        ".inst 0xe35c00a0 @ cmp ip, #0xa0\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xea000852 @ b #0x176a10\n"
-        ".inst 0x08010400 @ stmdaeq r1, {sl}\n"
-        ".inst 0x05030c02 @ streq r0, [r3, #-0xc02]\n"
-        ".inst 0x0d070f0a @ stceq p15, c0, [r7, #-0x28]\n"
-        ".inst 0x06090b0e @ streq r0, [sb], -lr, lsl #22\n"
-        ".inst 0xe92d5000 @ push {ip, lr}\n"
-        ".inst 0xe1a0800a @ mov r8, sl\n"
-        ".inst 0xeb000055 @ bl #0x174a38\n"
-        ".inst 0xe1a0a008 @ mov sl, r8\n"
-        ".inst 0xe24fc028 @ sub ip, pc, #0x28\n"
-        ".inst 0xe7dcc006 @ ldrb ip, [ip, r6]\n"
-        ".inst 0xe31c0001 @ tst ip, #1\n"
-        ".inst 0x1b00003c @ blne #0x1749e8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0002 @ tst ip, #2\n"
-        ".inst 0x1b000039 @ blne #0x1749e8\n"
-        ".inst 0xe28bbb01 @ add fp, fp, #0x400\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe31c0004 @ tst ip, #4\n"
-        ".inst 0x1b000035 @ blne #0x1749e8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0008 @ tst ip, #8\n"
-        ".inst 0x1b000032 @ blne #0x1749e8\n"
-        ".inst 0xe24bbb01 @ sub fp, fp, #0x400\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe8bd9000 @ pop {ip, pc}\n"
-    );
+extern "C" void func_0017482c(u8* ctx, u32 r1, s32 bits_left, u32 bit_buf) {
+    _mobiclip_residual_dispatch(ctx, r1, bits_left, bit_buf,
+        0x001769a0u, 0x00174a38u, 0x001749e8u, 0x001748c4u,
+        0x00176ee0u, 0x00176dbcu, 0x00176c0cu, 0x00176a10u, 0x1000u);
 }
 
 // DECOMP_FUNC(0x0017ae2c, 252)
-extern "C" __attribute__((naked)) void func_0017ae2c() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe3130102 @ tst r3, #0x80000000\n"
-        ".inst 0x0a000027 @ beq #0x17aed4\n"
-        ".inst 0xe0833003 @ add r3, r3, r3\n"
-        ".inst 0xe2422001 @ sub r2, r2, #1\n"
-        ".inst 0xe92d5c00 @ push {sl, fp, ip, lr}\n"
-        ".inst 0xe3a04000 @ mov r4, #0\n"
-        ".inst 0xe3a05000 @ mov r5, #0\n"
-        ".inst 0xe3a06000 @ mov r6, #0\n"
-        ".inst 0xe3a07000 @ mov r7, #0\n"
-        ".inst 0xe3a08000 @ mov r8, #0\n"
-        ".inst 0xe3a09000 @ mov sb, #0\n"
-        ".inst 0xe3a0a000 @ mov sl, #0\n"
-        ".inst 0xe3a0b000 @ mov fp, #0\n"
-        ".inst 0xe280cf6e @ add ip, r0, #0x1b8\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe8ac0ff0 @ stm ip!, {r4, r5, r6, r7, r8, sb, sl, fp}\n"
-        ".inst 0xe280c078 @ add ip, r0, #0x78\n"
-        ".inst 0xeb000844 @ bl #0x17cfa0\n"
-        ".inst 0xe04cc000 @ sub ip, ip, r0\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f92 @ add r4, r4, #0x248\n"
-        ".inst 0xe35c007c @ cmp ip, #0x7c\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4b09 @ add r4, pc, #0x2400\n"
-        ".inst 0xe2844f45 @ add r4, r4, #0x114\n"
-        ".inst 0xe35c0084 @ cmp ip, #0x84\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xe28f4a02 @ add r4, pc, #0x2000\n"
-        ".inst 0xe2844fd5 @ add r4, r4, #0x354\n"
-        ".inst 0xe35c00a0 @ cmp ip, #0xa0\n"
-        ".inst 0xd1a0f004 @ movle pc, r4\n"
-        ".inst 0xea000852 @ b #0x17d010\n"
-        ".inst 0x08010400 @ stmdaeq r1, {sl}\n"
-        ".inst 0x05030c02 @ streq r0, [r3, #-0xc02]\n"
-        ".inst 0x0d070f0a @ stceq p15, c0, [r7, #-0x28]\n"
-        ".inst 0x06090b0e @ streq r0, [sb], -lr, lsl #22\n"
-        ".inst 0xe92d5000 @ push {ip, lr}\n"
-        ".inst 0xe1a0800a @ mov r8, sl\n"
-        ".inst 0xeb000055 @ bl #0x17b038\n"
-        ".inst 0xe1a0a008 @ mov sl, r8\n"
-        ".inst 0xe24fc028 @ sub ip, pc, #0x28\n"
-        ".inst 0xe7dcc006 @ ldrb ip, [ip, r6]\n"
-        ".inst 0xe31c0001 @ tst ip, #1\n"
-        ".inst 0x1b00003c @ blne #0x17afe8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0002 @ tst ip, #2\n"
-        ".inst 0x1b000039 @ blne #0x17afe8\n"
-        ".inst 0xe28bbb02 @ add fp, fp, #0x800\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe31c0004 @ tst ip, #4\n"
-        ".inst 0x1b000035 @ blne #0x17afe8\n"
-        ".inst 0xe28bb004 @ add fp, fp, #4\n"
-        ".inst 0xe31c0008 @ tst ip, #8\n"
-        ".inst 0x1b000032 @ blne #0x17afe8\n"
-        ".inst 0xe24bbb02 @ sub fp, fp, #0x800\n"
-        ".inst 0xe24bb004 @ sub fp, fp, #4\n"
-        ".inst 0xe8bd9000 @ pop {ip, pc}\n"
-    );
+extern "C" void func_0017ae2c(u8* ctx, u32 r1, s32 bits_left, u32 bit_buf) {
+    _mobiclip_residual_dispatch(ctx, r1, bits_left, bit_buf,
+        0x0017cfa0u, 0x0017b038u, 0x0017afe8u, 0x0017aec4u,
+        0x0017d4e0u, 0x0017d3bcu, 0x0017d20cu, 0x0017d010u, 0x1000u);
 }
 
 // DECOMP_FUNC(0x00126230, 256)
