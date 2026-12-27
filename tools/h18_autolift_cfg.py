@@ -152,6 +152,35 @@ static inline u32 _cfg_ssub8(u32 a, u32 b) {
     }
     return r;
 }
+static inline u32 _cfg_uadd8_ge(u32 a, u32 b, u32& GE) {
+    u32 r = 0u, ge = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 s = ((a >> (i * 8u)) & 0xFFu) + ((b >> (i * 8u)) & 0xFFu);
+        if (s >= 0x100u) ge |= (1u << i);
+        r |= ((s & 0xFFu) << (i * 8u));
+    }
+    GE = ge;
+    return r;
+}
+static inline u32 _cfg_ssub8_ge(u32 a, u32 b, u32& GE) {
+    u32 r = 0u, ge = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        s32 d = static_cast<s32>(static_cast<s8>((a >> (i * 8u)) & 0xFFu))
+              - static_cast<s32>(static_cast<s8>((b >> (i * 8u)) & 0xFFu));
+        if (d >= 0) ge |= (1u << i);
+        r |= ((static_cast<u32>(d) & 0xFFu) << (i * 8u));
+    }
+    GE = ge;
+    return r;
+}
+static inline u32 _cfg_sel(u32 rn, u32 rm, u32 GE) {
+    u32 r = 0u;
+    for (u32 i = 0; i < 4u; ++i) {
+        u32 lane = ((GE >> i) & 1u) ? ((rn >> (i * 8u)) & 0xFFu) : ((rm >> (i * 8u)) & 0xFFu);
+        r |= (lane << (i * 8u));
+    }
+    return r;
+}
 static inline u32 _cfg_uqsub16(u32 a, u32 b) {
     u32 r = 0u;
     for (u32 i = 0; i < 2u; ++i) {
@@ -806,6 +835,7 @@ def lift_function_cfg(
     emitted_addrs: set[int] = {ins.address for ins in insns}
 
     uses_flags = False
+    uses_sel = any(_base_mnem(i_pre.mnemonic, i_pre.cc) == "sel" for i_pre in insns)
     uses_vfp = False
     uses_sp = False
     has_backward_branch = False
@@ -1115,7 +1145,7 @@ def lift_function_cfg(
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm}); _cfg_logic_f({dst}, N, Z);")
             else:
                 stmts.append(f"{dst} = {ra} {op_ch} ({rn} * {rm});")
-        elif base_op in ("uhadd8", "uqsub8", "uqadd8", "uadd8", "ssub8", "uqsub16", "pkhbt", "uxtab") and len(ops) == 3:
+        elif base_op in ("uhadd8", "uqsub8", "uqadd8", "uadd8", "ssub8", "uqsub16", "pkhbt", "uxtab", "sel") and len(ops) == 3:
             dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
             rn = _op_val(ins, ops[1])
             rm = _op_val(ins, ops[2])
@@ -1128,9 +1158,11 @@ def lift_function_cfg(
             elif base_op == "uqadd8":
                 stmts.append(f"{dst} = _cfg_uqadd8({rn}, {rm});")
             elif base_op == "uadd8":
-                stmts.append(f"{dst} = _cfg_uadd8({rn}, {rm});")
+                stmts.append(f"{dst} = _cfg_uadd8_ge({rn}, {rm}, GE);" if uses_sel else f"{dst} = _cfg_uadd8({rn}, {rm});")
             elif base_op == "ssub8":
-                stmts.append(f"{dst} = _cfg_ssub8({rn}, {rm});")
+                stmts.append(f"{dst} = _cfg_ssub8_ge({rn}, {rm}, GE);" if uses_sel else f"{dst} = _cfg_ssub8({rn}, {rm});")
+            elif base_op == "sel":
+                stmts.append(f"{dst} = _cfg_sel({rn}, {rm}, GE);")
             elif base_op == "uqsub16":
                 stmts.append(f"{dst} = _cfg_uqsub16({rn}, {rm});")
             elif base_op == "pkhbt":
@@ -1669,6 +1701,8 @@ def lift_function_cfg(
             )
     if uses_flags:
         header.append("    bool N = false, Z = false, C = false, V = false;")
+    if uses_sel:
+        header.append("    u32 GE = 0u; (void)GE;")
     if uses_vfp:
         header.append("    u32 s[32] = {};")
         # Preserve incoming AAPCS-VFP caller-saved float argument registers (s0..s15)
