@@ -34,6 +34,26 @@ DEFAULT_TARGET = "i686-w64-mingw32"
 
 _LIFT_HEX_RE = re.compile(r"(?:__h18_lift_|__h18_call_|h18_lift_)([0-9a-fA-F]{8})")
 
+# Windows CRT symbols deferred to real msvcrt / libmingw32 / crt2.o at link time.
+# Never emit unresolved stub thunks for these or host stdio/exit will break.
+CRT_DEFERRED_SYMS: frozenset[str] = frozenset({
+    "atexit",
+    "fclose",
+    "fflush",
+    "fopen",
+    "fread",
+    "fseek",
+    "printf",
+    "fprintf",
+    "puts",
+    "malloc",
+    "calloc",
+    "realloc",
+    "free",
+    "exit",
+    "abort",
+})
+
 # Symbols implemented directly in host_shims.cpp (normalized, without COFF prefix).
 # Note: in i686 COFF, `extern "C" foo` emits `_foo`, and `extern "C" __bar` emits `___bar`.
 RUNTIME_SHIM_SYMS: dict[str, str] = {
@@ -403,6 +423,9 @@ def generate_and_verify(
         if raw_u in all_raw_defs:
             continue
         nu = coff_normalize(raw_u)
+        if nu in CRT_DEFERRED_SYMS:
+            counts["crt_deferred"] += 1
+            continue
         # Case A: COFF underscore bridge to an already-defined symbol (TU or shim).
         if nu in norm_to_raw_def:
             target_sym = norm_to_raw_def[nu]
@@ -470,10 +493,14 @@ def generate_and_verify(
     all_objs = [*tu_objs, shims_obj, aliases_obj]
     final_raw_defs, final_norm_defs, final_raw_undefs, _fnu, _fdt = scan_objects_nm(llvm_nm, all_objs)
 
-    # Check exact raw closure AND normalized closure.
-    raw_unresolved = sorted(final_raw_undefs - final_raw_defs)
+    # Check exact raw closure AND normalized closure (excluding CRT_DEFERRED_SYMS provided by msvcrt/crt2.o).
+    raw_unresolved = sorted(
+        s for s in (final_raw_undefs - final_raw_defs) if coff_normalize(s) not in CRT_DEFERRED_SYMS
+    )
     norm_def_set = set(final_norm_defs.keys())
-    norm_unresolved = sorted({coff_normalize(s) for s in final_raw_undefs} - norm_def_set)
+    norm_unresolved = sorted(
+        ({coff_normalize(s) for s in final_raw_undefs} - norm_def_set) - CRT_DEFERRED_SYMS
+    )
     # Count true raw COFF duplicates (same exact raw symbol defined in >1 .o) vs normalized duplicates.
     raw_def_owners: dict[str, list[str]] = defaultdict(list)
     for _ns, owners in final_norm_defs.items():
