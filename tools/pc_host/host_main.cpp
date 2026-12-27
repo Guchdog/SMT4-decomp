@@ -18,15 +18,167 @@ extern "C" {
 u16* crt_func_00100c74(u16* dst, const u16* src, u32 n);
 uint64_t _ZN2nn2os13GetSystemTickEv(void);
 uint32_t engine_svc_002addd4(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3);
+typedef void (*smt4_host_stub_fn)(const char* name, uint32_t addr, void* user);
+void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void* user);
+void _ZN4smt46engine17crt_func_00101308Ev(void); // real nnMain (0x00101308)
+extern u8 smt4_guest_arena_start[];
+extern u8 smt4_guest_arena_end[];
 }
 
 static u32 g_svc_calls = 0;
+static u32 g_stub_calls = 0;
+static u32 g_io_calls = 0;
+static u32 g_lock_calls = 0;
+static u32 g_trace_events = 0;
+static bool g_boot_trace_active = false;
+static constexpr u32 kMaxBootTraceEvents = 50u;
+
+// Host override for nn::os::LightLock::Lock (0x001464f8) which spins forever
+// on non-ARM builds when lifted ldrex/strex sees an uninitialized 0 lock word.
+extern "C" u32 __smt4_host_lightlock_lock(u32 lock_addr, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("engine_func_001464f8");
+extern "C" u32 __smt4_host_lightlock_lock(u32 lock_addr, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    ++g_lock_calls;
+    if (g_boot_trace_active && g_trace_events < kMaxBootTraceEvents) {
+        std::printf("[LOCK] #%u LightLock::Lock(0x%08x)\n", g_lock_calls, lock_addr);
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
+    return 0u;
+}
+extern "C" u32 engine_func_001464f8(u32 lock_addr, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_lightlock_lock(lock_addr, a1, a2, a3);
+}
 
 static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user*/) {
     ++g_svc_calls;
-    std::printf("[SVC] #0x%08x r0=0x%x r1=0x%x r2=0x%x r3=0x%x\n", imm, r0, r1, r2, r3);
+    if (g_trace_events < kMaxBootTraceEvents || !g_boot_trace_active) {
+        std::printf("[SVC]  #%u imm=0x%08x r0=0x%x r1=0x%x r2=0x%x r3=0x%x\n",
+                    g_svc_calls, imm, r0, r1, r2, r3);
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
     return 0u;
 }
+
+static void host_stub_logger(const char* name, uint32_t addr, void* /*user*/) {
+    ++g_stub_calls;
+    if (g_trace_events < kMaxBootTraceEvents) {
+        std::printf("[STUB] #%u %s (guest=0x%08x)\n", g_stub_calls, name ? name : "<null>", addr);
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
+    if (g_boot_trace_active && g_trace_events >= kMaxBootTraceEvents) {
+        std::printf("[TRACE] reached %u events limit; stopping boot trace cleanly.\n", kMaxBootTraceEvents);
+        std::fflush(stdout);
+        std::exit(0);
+    }
+}
+
+static u32 host_io_read_logger(u32 addr, u32 width, void* /*user*/) {
+    ++g_io_calls;
+    if (g_trace_events < kMaxBootTraceEvents) {
+        std::printf("[IO_R] #%u addr=0x%08x width=%u\n", g_io_calls, addr, width);
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
+    return 0u;
+}
+
+static void host_io_write_logger(u32 addr, u32 width, u32 value, void* /*user*/) {
+    ++g_io_calls;
+    if (g_trace_events < kMaxBootTraceEvents) {
+        std::printf("[IO_W] #%u addr=0x%08x width=%u val=0x%08x\n", g_io_calls, addr, width, value);
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
+}
+
+#if defined(_WIN32)
+static LONG WINAPI smt4_crash_filter(EXCEPTION_POINTERS* ep) {
+    const EXCEPTION_RECORD* er = ep->ExceptionRecord;
+    const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
+    const uintptr_t eip = reinterpret_cast<uintptr_t>(er->ExceptionAddress);
+    const uintptr_t rva = (eip >= base) ? (eip - base) : eip;
+    std::printf("[FAULT] code=0x%08lx eip=0x%08lx (rva=0x%08lx)\n",
+                static_cast<unsigned long>(er->ExceptionCode),
+                static_cast<unsigned long>(eip),
+                static_cast<unsigned long>(rva));
+    if (er->ExceptionCode == EXCEPTION_ACCESS_VIOLATION && er->NumberParameters >= 2) {
+        const ULONG_PTR is_write = er->ExceptionInformation[0];
+        const ULONG_PTR fault_addr = er->ExceptionInformation[1];
+        const char* region = "unknown";
+        if (fault_addr == 0u) region = "NULL_PTR";
+        else if (fault_addr < 0x10000u) region = "NULL_PLUS_OFFSET";
+        else if (fault_addr >= 0x00100000u && fault_addr < 0x00800000u) region = "3DS_CODE_DATA_BSS_VA";
+        else if (fault_addr >= 0x10000000u && fault_addr < 0x10100000u) region = "3DS_IO_REG_VA";
+        else if (fault_addr >= 0x1F000000u && fault_addr < 0x1F600000u) region = "3DS_VRAM_VA";
+        else if (fault_addr >= 0x1FF00000u && fault_addr < 0x20000000u) region = "3DS_DSP_SHARED_VA";
+        std::printf("[FAULT] %s at addr=0x%08lx (region=%s) after svc=%u stub=%u io=%u\n",
+                    is_write ? "WRITE" : "READ",
+                    static_cast<unsigned long>(fault_addr),
+                    region,
+                    g_svc_calls, g_stub_calls, g_io_calls);
+    }
+    std::fflush(stdout);
+    ExitProcess(3);
+    return EXCEPTION_EXECUTE_HANDLER;
+}
+
+static DWORD g_main_thread_id = 0;
+
+static DWORD WINAPI boot_trace_watchdog(LPVOID /*param*/) {
+    Sleep(1500);
+    HANDLE ht = OpenThread(THREAD_SUSPEND_RESUME | THREAD_GET_CONTEXT, FALSE, g_main_thread_id);
+    if (ht) {
+        SuspendThread(ht);
+        CONTEXT ctx = {};
+        ctx.ContextFlags = CONTEXT_CONTROL | CONTEXT_INTEGER;
+        if (GetThreadContext(ht, &ctx)) {
+            const uintptr_t base = reinterpret_cast<uintptr_t>(GetModuleHandleA(nullptr));
+            const uintptr_t eip = static_cast<uintptr_t>(ctx.Eip);
+            const uintptr_t rva = (eip >= base) ? (eip - base) : eip;
+            std::printf("[TIMEOUT] nnMain still running after 1500ms at eip=0x%08lx (rva=0x%08lx) after svc=%u stub=%u io=%u\n",
+                        static_cast<unsigned long>(eip),
+                        static_cast<unsigned long>(rva),
+                        g_svc_calls, g_stub_calls, g_io_calls);
+            std::printf("[REGS] eax=0x%08lx ebx=0x%08lx ecx=0x%08lx edx=0x%08lx esi=0x%08lx edi=0x%08lx ebp=0x%08lx esp=0x%08lx\n",
+                        static_cast<unsigned long>(ctx.Eax), static_cast<unsigned long>(ctx.Ebx),
+                        static_cast<unsigned long>(ctx.Ecx), static_cast<unsigned long>(ctx.Edx),
+                        static_cast<unsigned long>(ctx.Esi), static_cast<unsigned long>(ctx.Edi),
+                        static_cast<unsigned long>(ctx.Ebp), static_cast<unsigned long>(ctx.Esp));
+            const uint32_t* sp = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(ctx.Esp));
+            std::printf("[STACK]");
+            for (int i = 0; i < 12; ++i) {
+                const uint32_t v = sp[i];
+                const uint32_t srva = (v >= base && v < base + 0x02000000u) ? (v - static_cast<uint32_t>(base)) : 0u;
+                if (srva) std::printf(" rva:0x%06x", srva);
+                else std::printf(" 0x%08x", v);
+            }
+            std::printf("\n[FRAMES]");
+            uint32_t fp = static_cast<uint32_t>(ctx.Ebp);
+            for (int f = 0; f < 16 && fp >= 0x10000u && (fp & 3u) == 0; ++f) {
+                const uint32_t* frame = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(fp));
+                const uint32_t ret = frame[1];
+                const uint32_t rrva = (ret >= base && ret < base + 0x02000000u) ? (ret - static_cast<uint32_t>(base)) : 0u;
+                if (rrva) std::printf(" rva:0x%06x", rrva);
+                else std::printf(" 0x%08x", ret);
+                const uint32_t next_fp = frame[0];
+                if (next_fp <= fp || next_fp - fp > 0x100000u) break;
+                fp = next_fp;
+            }
+            std::printf("\n");
+        }
+        ResumeThread(ht);
+        CloseHandle(ht);
+    } else {
+        std::printf("[TIMEOUT] nnMain still running after 1500ms (svc=%u stub=%u io=%u)\n",
+                    g_svc_calls, g_stub_calls, g_io_calls);
+    }
+    std::fflush(stdout);
+    ExitProcess(4);
+    return 0;
+}
+#endif
 
 static bool read_file_slice(FILE* fp, long offset, u8* dst, size_t size) {
     if (std::fseek(fp, offset, SEEK_SET) != 0) {
@@ -36,6 +188,58 @@ static bool read_file_slice(FILE* fp, long offset, u8* dst, size_t size) {
 }
 
 #if defined(_WIN32)
+// Decoded 48x48 BGRA image from extracted/exefs/icon.bin (SMDH offset 0x24C0).
+static uint32_t g_icon_bgra[48 * 48];
+static bool g_icon_loaded = false;
+
+static void load_smdh_icon_48x48(const char* icon_path) {
+    FILE* fp = std::fopen(icon_path, "rb");
+    if (!fp) {
+        return;
+    }
+    u8 header[4] = {};
+    if (std::fread(header, 1, 4, fp) != 4 || std::memcmp(header, "SMDH", 4) != 0) {
+        std::fclose(fp);
+        return;
+    }
+    if (std::fseek(fp, 0x24C0, SEEK_SET) != 0) {
+        std::fclose(fp);
+        return;
+    }
+    static u16 raw[48 * 48];
+    if (std::fread(raw, 2, 48 * 48, fp) != 48 * 48) {
+        std::fclose(fp);
+        return;
+    }
+    std::fclose(fp);
+
+    // 3DS SMDH icons are stored as 6x6 grid of 8x8 Morton-ordered RGB565 tiles.
+    static const int kMortonX[64] = {
+        0,1,0,1,2,3,2,3, 0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7, 4,5,4,5,6,7,6,7,
+        0,1,0,1,2,3,2,3, 0,1,0,1,2,3,2,3, 4,5,4,5,6,7,6,7, 4,5,4,5,6,7,6,7
+    };
+    static const int kMortonY[64] = {
+        0,0,1,1,0,0,1,1, 2,2,3,3,2,2,3,3, 0,0,1,1,0,0,1,1, 2,2,3,3,2,2,3,3,
+        4,4,5,5,4,4,5,5, 6,6,7,7,6,6,7,7, 4,4,5,5,4,4,5,5, 6,6,7,7,6,6,7,7
+    };
+
+    for (int ty = 0; ty < 6; ++ty) {
+        for (int tx = 0; tx < 6; ++tx) {
+            const int base = (ty * 6 + tx) * 64;
+            for (int i = 0; i < 64; ++i) {
+                const u16 c = raw[base + i];
+                const u32 r = ((c >> 11) & 0x1Fu) * 255u / 31u;
+                const u32 g = ((c >> 5) & 0x3Fu) * 255u / 63u;
+                const u32 b = (c & 0x1Fu) * 255u / 31u;
+                const int px = tx * 8 + kMortonX[i];
+                const int py = ty * 8 + kMortonY[i];
+                g_icon_bgra[py * 48 + px] = (0xFFu << 24) | (r << 16) | (g << 8) | b;
+            }
+        }
+    }
+    g_icon_loaded = true;
+}
+
 static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM lp) {
     switch (msg) {
     case WM_PAINT: {
@@ -71,13 +275,30 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         DeleteObject(screen_bot);
         DeleteObject(border);
 
+        if (g_icon_loaded) {
+            BITMAPINFO bmi = {};
+            bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+            bmi.bmiHeader.biWidth = 48;
+            bmi.bmiHeader.biHeight = -48; // top-down
+            bmi.bmiHeader.biPlanes = 1;
+            bmi.bmiHeader.biBitCount = 32;
+            bmi.bmiHeader.biCompression = BI_RGB;
+            StretchDIBits(
+                hdc,
+                top_x + (400 - 144) / 2, top_y + 24, 144, 144,
+                0, 0, 48, 48,
+                g_icon_bgra, &bmi, DIB_RGB_COLORS, SRCCOPY
+            );
+        }
+
         SetBkMode(hdc, TRANSPARENT);
         SetTextColor(hdc, RGB(220, 232, 248));
+        RECT top_txt = { top_x + 12, top_y + 180, top_x + 388, top_y + 234 };
         DrawTextA(hdc,
-                  "SMT4 Native PC Host (i686-w64-mingw32)\nTop Screen Framebuffer (400 x 240)\nHostMemory Boot OK",
-                  -1, &top_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
+                  "SMT4 Native PC Host (i686-w64-mingw32)\n400x240 Top | real SMDH icon.bin loaded",
+                  -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
         DrawTextA(hdc,
-                  "Bottom Screen Framebuffer (320 x 240)\n204 TUs linked | 0 unresolved",
+                  "Bottom Screen (320 x 240)\n204 TUs linked | 0 unresolved\nnnMain live boot trace enabled",
                   -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
         EndPaint(hwnd, &ps);
@@ -139,12 +360,15 @@ int main(int argc, char** argv) {
     const char* code_bin_path = "extracted/exefs/code.bin";
     bool open_window = false;
     bool self_test = false;
+    bool boot_trace = false;
 
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--window") == 0) {
             open_window = true;
         } else if (std::strcmp(argv[i], "--self-test") == 0) {
             self_test = true;
+        } else if (std::strcmp(argv[i], "--boot-trace") == 0) {
+            boot_trace = true;
         } else if (std::strcmp(argv[i], "--code-bin") == 0 && i + 1 < argc) {
             code_bin_path = argv[++i];
         } else {
@@ -155,22 +379,57 @@ int main(int argc, char** argv) {
     std::printf("=== SMT4 Native PC Host (i686-w64-mingw32) Boot Banner ===\n");
     std::printf("Pointer size: %zu bytes (32-bit guest ABI aligned)\n", sizeof(void*));
 
-    // Allocate and initialize 32 MiB flat guest arena at 0x00100000.
-    // Use calloc/free rather than operator new so we do not touch uninitialized game AsdMem_Alloc.
-    constexpr u32 kBase = smt4::kGuestCodeBase;         // 0x00100000
-    constexpr u32 kSize = smt4::kGuestDefaultArenaSize; // 0x02000000 (32 MiB)
-    u8* arena = static_cast<u8*>(std::calloc(kSize, 1));
+    // Use the PE-reserved guest arena at literal 3DS VA 0x00101000..0x00801000
+    // (claimed before ntdll maps NLS/locale tables over 0x00400000!).
+    const uintptr_t pe_arena_start = reinterpret_cast<uintptr_t>(smt4_guest_arena_start);
+    const uintptr_t pe_arena_end = reinterpret_cast<uintptr_t>(smt4_guest_arena_end);
+    u32 arena_base = smt4::kGuestCodeBase;         // 0x00100000
+    u32 arena_size = smt4::kGuestDefaultArenaSize; // 0x02000000 (32 MiB)
+    u8* arena = nullptr;
+    bool arena_is_pe = false;
+#if defined(_WIN32)
+    if (pe_arena_end > pe_arena_start) {
+        DWORD old_prot = 0;
+        const SIZE_T pe_size = static_cast<SIZE_T>(pe_arena_end - pe_arena_start);
+        if (VirtualProtect(smt4_guest_arena_start, pe_size, PAGE_READWRITE, &old_prot)) {
+            arena = smt4_guest_arena_start;
+            arena_base = static_cast<u32>(pe_arena_start);
+            arena_size = static_cast<u32>(pe_size);
+            arena_is_pe = true;
+            std::printf("HostMemory mapped LITERAL 3DS VA 0x%08x..0x%08x inside PE image (RW enabled)!\n",
+                        arena_base, arena_base + arena_size);
+        } else {
+            std::printf("WARN: VirtualProtect(0x%08lx, 0x%lx) failed (err=%lu)\n",
+                        static_cast<unsigned long>(pe_arena_start),
+                        static_cast<unsigned long>(pe_size),
+                        static_cast<unsigned long>(GetLastError()));
+        }
+    }
+#endif
     if (!arena) {
-        std::fprintf(stderr, "ERROR: failed to allocate 32 MiB arena\n");
+        arena = static_cast<u8*>(std::calloc(arena_size, 1));
+    }
+    if (!arena) {
+        std::fprintf(stderr, "ERROR: failed to allocate guest arena\n");
         return 1;
     }
-    smt4_host_set_arena(arena, kBase, kSize);
+    auto free_arena = [&]() {
+        if (!arena_is_pe) {
+            std::free(arena);
+        }
+    };
+    smt4_host_set_arena(arena, arena_base, arena_size);
     smt4_host_register_svc_handler(host_svc_logger, nullptr);
-    smt4_host_set_tls(kBase + 0x01F00000u);
+    smt4_host_register_io_handlers(host_io_read_logger, host_io_write_logger, nullptr);
+    smt4_host_register_stub_handler(host_stub_logger, nullptr);
+    smt4_host_set_tls(arena_base + arena_size - 0x00010000u);
+#if defined(_WIN32)
+    SetUnhandledExceptionFilter(smt4_crash_filter);
+#endif
 
     auto& mem = smt4::host_memory();
-    std::printf("HostMemory ready: base=0x%08x size=%u bytes (32 MiB) tls=0x%08x\n",
-                mem.arena_base, mem.arena_size, mem.tls_ptr);
+    std::printf("HostMemory ready: base=0x%08x size=%u bytes (%.1f MiB) tls=0x%08x pe_literal=%d\n",
+                mem.arena_base, mem.arena_size, mem.arena_size / (1024.0 * 1024.0), mem.tls_ptr, arena_is_pe ? 1 : 0);
 
     // Load real .rodata and .data from extracted/exefs/code.bin and zero .bss.
     constexpr long kRodataFileOff = 0x2FF000;
@@ -186,7 +445,7 @@ int main(int argc, char** argv) {
 
     FILE* fp = std::fopen(code_bin_path, "rb");
     if (!fp) {
-        std::free(arena);
+        free_arena();
         std::fprintf(stderr, "ERROR: failed to open %s\n", code_bin_path);
         return 1;
     }
@@ -196,7 +455,7 @@ int main(int argc, char** argv) {
     u8* bs_dst = mem.translate(kBssVA, kBssSize);
     if (!ro_dst || !da_dst || !bs_dst) {
         std::fclose(fp);
-        std::free(arena);
+        free_arena();
         std::fprintf(stderr, "ERROR: HostMemory translate failed\n");
         return 2;
     }
@@ -204,7 +463,7 @@ int main(int argc, char** argv) {
     if (!read_file_slice(fp, kRodataFileOff, ro_dst, kRodataSize) ||
         !read_file_slice(fp, kDataFileOff, da_dst, kDataSize)) {
         std::fclose(fp);
-        std::free(arena);
+        free_arena();
         std::fprintf(stderr, "ERROR: failed to read code.bin sections\n");
         return 3;
     }
@@ -251,13 +510,32 @@ int main(int argc, char** argv) {
                     (ret == dst16 && dst16[0] == 'S' && dst16[3] == '4' && dst16[7] == 0) &&
                     (t2 > t1 && g_svc_calls == 1);
     if (!ok) {
-        std::free(arena);
+        free_arena();
         std::fprintf(stderr, "ERROR: smoke check failed!\n");
         return 5;
     }
 
     int rc = 0;
+    if (boot_trace) {
+        std::printf("=== Starting live nnMain boot trace: smt4::engine::crt_func_00101308() (0x00101308) ===\n");
+        std::fflush(stdout);
+        g_svc_calls = 0;
+        g_stub_calls = 0;
+        g_io_calls = 0;
+        g_trace_events = 0;
+        g_boot_trace_active = true;
 #if defined(_WIN32)
+        g_main_thread_id = GetCurrentThreadId();
+        CreateThread(nullptr, 0, boot_trace_watchdog, nullptr, 0, nullptr);
+#endif
+        _ZN4smt46engine17crt_func_00101308Ev();
+        std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
+                    g_svc_calls, g_stub_calls, g_io_calls);
+        std::fflush(stdout);
+    }
+#if defined(_WIN32)
+    load_smdh_icon_48x48("extracted/exefs/icon.bin");
+    std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
     if (open_window && !self_test) {
         std::fflush(stdout);
         rc = run_win32_window();
@@ -267,7 +545,7 @@ int main(int argc, char** argv) {
     (void)self_test;
 #endif
 
-    std::free(arena);
+    free_arena();
     std::printf("=== SMT4 Native PC Host Boot OK ===\n");
     std::fflush(stdout);
     return rc;

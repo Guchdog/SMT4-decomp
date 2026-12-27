@@ -28,6 +28,7 @@ DEFAULT_OUT_DIR = gen_pc_host_shims.DEFAULT_OUT_DIR
 DEFAULT_CODE_BIN = ROOT / "extracted" / "exefs" / "code.bin"
 DEFAULT_MINGW32_LIB = Path("C:/msys64/mingw32/lib")
 DEFAULT_HOST_MAIN = ROOT / "tools" / "pc_host" / "host_main.cpp"
+DEFAULT_GUEST_ARENA = ROOT / "tools" / "pc_host" / "guest_arena.s"
 
 HOST_CRT_COMPAT_S = """\
 .text
@@ -90,6 +91,17 @@ def build_pc_host(
     if proc_crt.returncode != 0:
         raise RuntimeError(f"failed to assemble host_crt_compat.s:\n{proc_crt.stderr or proc_crt.stdout}")
 
+    # Step 2b: emit & assemble guest_arena.s (claims literal 3DS VA 0x00101000..0x00801000
+    # inside the PE image BEFORE ntdll maps NLS/locale tables over 0x00400000).
+    guest_arena_o = out_dir / "guest_arena.o"
+    proc_ga = subprocess.run(
+        [str(clang_path), f"--target={target}", "-c", str(DEFAULT_GUEST_ARENA), "-o", str(guest_arena_o)],
+        capture_output=True,
+        text=True,
+    )
+    if proc_ga.returncode != 0:
+        raise RuntimeError(f"failed to assemble guest_arena.s:\n{proc_ga.stderr or proc_ga.stdout}")
+
     # Step 3: compile tools/pc_host/host_main.cpp.
     host_main_o = out_dir / "host_main.o"
     proc_main = subprocess.run(
@@ -118,12 +130,14 @@ def build_pc_host(
     tu_objs = sorted(obj_dir.glob("*.o"))
     if not tu_objs:
         raise RuntimeError(f"No TU .o files found under {obj_dir}")
+    # Place host objects BEFORE game TU objects so explicit host overrides
+    # (e.g. nn::os::LightLock::Lock) take precedence with --allow-multiple-definition.
     all_objs = [
-        *tu_objs,
-        out_dir / "host_shims.o",
-        out_dir / "host_aliases.o",
         host_main_o,
+        out_dir / "host_shims.o",
         crt_compat_o,
+        *tu_objs,
+        out_dir / "host_aliases.o",
     ]
     rsp = out_dir / "host_link.rsp"
     rsp.write_text("\n".join(o.as_posix() for o in all_objs) + "\n", encoding="utf-8")
@@ -135,6 +149,7 @@ def build_pc_host(
         f"--target={target}",
         "-fuse-ld=lld",
         "-nostdlib",
+        guest_arena_o.as_posix(),
         crt2.as_posix(),
         "-L",
         mingw32_lib.as_posix(),
@@ -142,6 +157,8 @@ def build_pc_host(
         exe.as_posix(),
         f"@{rsp.as_posix()}",
         "-Wl,--allow-multiple-definition",
+        "-Wl,--image-base=0x00100000",
+        "-Wl,--disable-dynamicbase",
         "-lmingw32",
         "-lmoldname",
         "-lmingwex",

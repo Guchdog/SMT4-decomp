@@ -249,9 +249,25 @@ uint32_t engine_svc_002addd4(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3)
 #endif
 }
 
-// ---- Safe stub for unresolved guest symbols during offline link closure ----
-uint32_t __smt4_host_unresolved_stub(void) {
+// ---- Safe stub & optional tracer for unresolved guest symbols during host boot ----
+typedef void (*smt4_host_stub_fn)(const char *name, uint32_t addr, void *user);
+static smt4_host_stub_fn g_host_stub_handler = nullptr;
+static void *g_host_stub_user = nullptr;
+
+void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void *user) {
+    g_host_stub_handler = fn;
+    g_host_stub_user = user;
+}
+
+uint32_t __smt4_host_unresolved_stub_named(const char *name, uint32_t addr) {
+    if (g_host_stub_handler != nullptr) {
+        g_host_stub_handler(name, addr, g_host_stub_user);
+    }
     return 0u;
+}
+
+uint32_t __smt4_host_unresolved_stub(void) {
+    return __smt4_host_unresolved_stub_named("<unknown>", 0u);
 }
 
 } // extern "C"
@@ -458,9 +474,28 @@ def generate_and_verify(
 
     thunk_count = 0
     data_alias_count = 0
+    stub_thunk_count = 0
+    stub_rodata_lines: list[str] = []
     for raw_src, raw_dst in sorted(emitted_aliases.items()):
         qs = _gas_quote_sym(raw_src)
         qd = _gas_quote_sym(raw_dst)
+        if raw_dst == stub_target:
+            nu = coff_normalize(raw_src)
+            meta = stubbed_symbols.get(nu, {})
+            addr_val = int(meta["addr"], 16) if meta.get("addr") else 0
+            label = f".Lstub_str_{stub_thunk_count}"
+            escaped_name = nu.replace("\\", "\\\\").replace('"', '\\"')
+            stub_rodata_lines.append(f'{label}: .asciz "{escaped_name}"')
+            alias_lines.append(f".globl {qs}")
+            alias_lines.append(f"{qs}:")
+            alias_lines.append(f"    pushl $0x{addr_val:08x}")
+            alias_lines.append(f"    pushl ${label}")
+            alias_lines.append("    call ___smt4_host_unresolved_stub_named")
+            alias_lines.append("    addl $8, %esp")
+            alias_lines.append("    ret")
+            stub_thunk_count += 1
+            thunk_count += 1
+            continue
         dst_type = all_def_types.get(raw_dst, "T")
         if dst_type == "T":
             alias_lines.append(f".globl {qs}")
@@ -472,6 +507,10 @@ def generate_and_verify(
             alias_lines.append(f".weak {qs}")
             alias_lines.append(f".set {qs}, {qd}")
             data_alias_count += 1
+
+    if stub_rodata_lines:
+        alias_lines.append('.section .rdata,"dr"')
+        alias_lines.extend(stub_rodata_lines)
 
     aliases_s = out_dir / "host_aliases.s"
     aliases_obj = out_dir / "host_aliases.o"
