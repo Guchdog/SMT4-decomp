@@ -61,6 +61,20 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for GPU mode descriptor init (0x001051f8, nnMain line 786):
+// skips raw PICA200 shader/vertex callbacks inside engine_func_001051f8 during offline boot trace.
+extern "C" u32 __smt4_host_gpu_mode_init(u32 desc) __asm__("engine_func_001051f8");
+extern "C" u32 __smt4_host_gpu_mode_init(u32 desc) {
+    if (g_boot_trace_active) {
+        std::printf("[GPU_MODE] engine_func_001051f8(desc=0x%08x) skipped for host GPU bring-up\n", desc);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_001051f8(u32 desc) {
+    return __smt4_host_gpu_mode_init(desc);
+}
+
 // Host override for PICA200 display-list setup (0x001059b4):
 // skips raw GPU vertex-buffer registration callbacks during offline boot trace.
 extern "C" u32 __smt4_host_dl_init(u32 obj) __asm__("engine_func_001059b4");
