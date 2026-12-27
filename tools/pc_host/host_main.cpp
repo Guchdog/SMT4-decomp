@@ -61,6 +61,40 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for tex-table slot bind (0x002c5ab8, nnMain line 854):
+// skips binding missing sdds4TopDir.dat texture-table slot during offline boot trace.
+extern "C" u32 __smt4_host_tex_table_bind(u32 a0, u32 a1) __asm__("engine_func_002c5ab8");
+extern "C" u32 __smt4_host_tex_table_bind(u32 a0, u32 a1) {
+    if (g_boot_trace_active) {
+        std::printf("[TEX] engine_func_002c5ab8(0x%x, 0x%x) skipped (no extracted tex table)\n", a0, a1);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_002c5ab8(u32 a0, u32 a1) {
+    return __smt4_host_tex_table_bind(a0, a1);
+}
+
+// Host override for AsdProcess task-table init (0x00102e80, nnMain line 840):
+// skips raw function-table lookup into .rodata (0x003ff0bd) during offline boot trace.
+extern "C" void __smt4_host_asd_process_init(u32 count) __asm__("__ZN4smt46engine24AsdProcess_func_00102e80Ej");
+extern "C" void __smt4_host_asd_process_init(u32 count) {
+    if (g_boot_trace_active) {
+        std::printf("[PROC] AsdProcess_func_00102e80(count=0x%x) skipped for host bring-up\n", count);
+        std::fflush(stdout);
+    }
+}
+
+// Host override for AsdFont/UI init (0x00102aa0, nnMain line 837):
+// skips AsdFont_func_0010a588 null-font read when RomFS fonts are not yet extracted.
+extern "C" u32 ui_func_00102aa0(void) {
+    if (g_boot_trace_active) {
+        std::printf("[FONT] ui_func_00102aa0() skipped (no extracted font)\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+
 // Host override for scene-rect getter (0x00104db0, nnMain line 805):
 // returns nullptr while no scene is loaded so nnMain skips rect projection cleanly.
 extern "C" void* func_00104db0(void) {
