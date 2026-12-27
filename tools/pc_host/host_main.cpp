@@ -59,6 +59,19 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for AsdMemory_func_002c23f8 (main aligned game allocator used across 30+ TUs).
+// Redirects all stubbed C/asm/mangled aliases to our real 128-byte-aligned host allocator.
+extern "C" u32 __smt4_host_asd_alloc(u32 size) __asm__("AsdMemory_func_002c23f8");
+extern "C" u32 __smt4_host_asd_alloc(u32 size) {
+    return engine_func_002b2690(0x100u, 0x100u, 0u, size, 1u);
+}
+extern "C" u32 AsdMemory_func_002c23f8(u32 size) {
+    return __smt4_host_asd_alloc(size);
+}
+extern "C" u32 engine_func_002c23f8(u32 size) {
+    return __smt4_host_asd_alloc(size);
+}
+
 // Host callbacks for raw 3DS GPU allocator/free function pointers installed by
 // battle_func_00105460 (0x0010A940 -> ComWin_GetState/AsdMem_AllocAlign, 0x002C4358 -> free).
 static u32 host_gpu_alloc_cb(u32 a0, u32 a1, u32 a2, u32 a3) {
