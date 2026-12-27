@@ -2812,7 +2812,13 @@ extern "C" u32 __h18_lift_0033b80c(u32 a0, u32 a1, u32 a2, u32 a3) {
     r0 = _cfg_rd32(r4);
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_0033b838; }
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x23" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x23u, r0, r1, r2, r3);
+#endif
+
     r0 = 0x0u;
     _cfg_wr32(r4, r0);
 L_0033b838:;
@@ -3797,14 +3803,26 @@ extern "C" u32 __h18_lift_0034e4bc(u32 a0, u32 a1, u32 a2, u32 a3) {
     r6 = 0x0u;
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_0034e4e0; }
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x23" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x23u, r0, r1, r2, r3);
+#endif
+
     _cfg_wr32(r4, r6);
 L_0034e4e0:;
     r0 = _cfg_rd32((r4 - 0x4u));
     r4 = (r4 - 0x4u);
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_0034e4f4; }
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x23" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x23u, r0, r1, r2, r3);
+#endif
+
     _cfg_wr32(r4, r6);
 L_0034e4f4:;
     r5 = (r4) - (0x4cu);
@@ -3814,7 +3832,13 @@ L_0034e4f4:;
     r0 = _cfg_rd32(r4);
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_0034e518; }
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x23" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x23u, r0, r1, r2, r3);
+#endif
+
     _cfg_wr32(r4, r6);
 L_0034e518:;
     r0 = r5;
@@ -4054,7 +4078,13 @@ extern "C" u32 __h18_lift_00351b2c(u32 a0, u32 a1, u32 a2, u32 a3) {
     r0 = _cfg_rd32(r4);
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_00351b74; }
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x23" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x23u, r0, r1, r2, r3);
+#endif
+
     _cfg_wr32(r4, r6);
 L_00351b74:;
     r0 = r5;

@@ -638,6 +638,7 @@ extern "C" __attribute__((minsize)) u32 camp_func_002aea28(u32 profile_id) {
     const u32 row_count = smt4::ui::Tbb_GetRowCount(table);
     // Keep the 56-byte ARM slot while returning through r0 with the original
     // unsigned HS/LO boundary; the table calls and payload computation stay typed.
+#if defined(__arm__)
     register u32 result asm("r0");
     asm volatile(
         "cmp %1, %2\n"
@@ -646,6 +647,11 @@ extern "C" __attribute__((minsize)) u32 camp_func_002aea28(u32 profile_id) {
         : "=r"(result)
         : "r"(profile_id), "r"(row_count), "r"(reinterpret_cast<u32>(payload))
         : "cc");
+#else
+    u32 result = (profile_id >= row_count)
+        ? 0u
+        : (static_cast<u32>(reinterpret_cast<uintptr_t>(payload)) + (profile_id << 4));
+#endif
     return result;
 }
 

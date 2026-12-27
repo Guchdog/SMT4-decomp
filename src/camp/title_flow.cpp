@@ -232,9 +232,13 @@ void titleConfig_func_002f4ca0(void*) {
     // exposes this helper's result in r0. Preserve that ABI-visible value.
     const u32 copy_result =
         reinterpret_cast<CopyPair>(0x002ADB40)(&work->field_34, config);
+#if defined(__arm__)
     asm volatile("mov r0, %0" : : "r"(copy_result) : "r0");
     // Keep this replacement within the original 572-byte in-place slot.
     asm volatile("nop\n\tnop\n\tnop");
+#else
+    (void)copy_result;
+#endif
 }
 
 // ---------------------------------------------------------------------------

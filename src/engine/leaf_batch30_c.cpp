@@ -1,14 +1,22 @@
 #include "types.h"
 
 static __attribute__((always_inline)) inline float inline_vsqrt_f32(float value) {
+#if defined(__arm__)
     float result;
     asm volatile("vsqrt.f32 %0, %1" : "=t"(result) : "t"(value));
     return result;
+#else
+    return _cfg_sqrtf(value);
+#endif
 }
 
 static __attribute__((always_inline)) inline float return_vector_r0(u32 r0_val, float s0_val) {
+#if defined(__arm__)
     register u32 r0 asm("r0") = r0_val;
     asm volatile("" : "+r"(r0));
+#else
+    (void)r0_val;
+#endif
     return s0_val;
 }
 

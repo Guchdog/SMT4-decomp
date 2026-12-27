@@ -1380,9 +1380,13 @@ void PlaceWin_Dismiss() {
 void PlaceWin_SetVisible(u8 visible) {
     // The ROM context at 0x0043DA28 holds the object pointer at +4; its
     // visibility byte is at +0x4C5. The ROM performs no null check.
+#if defined(__arm__)
     register u8** context_slot asm("r1") =
         reinterpret_cast<u8**>(0x0043DA28);
     asm volatile("" : "+r"(context_slot));
+#else
+    u8** context_slot = reinterpret_cast<u8**>(0x0043DA28);
+#endif
     auto* context = context_slot[1];
     context[0x4C5] = visible;
 }

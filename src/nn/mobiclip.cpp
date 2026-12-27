@@ -677,7 +677,13 @@ L_0034e178:;
     if (!Z) { r0 = __h18_call_002c5468(r0, r1, r2, r3); }
     r0 = _cfg_rd32((r4 + 0x4cu));
     /* nop/hint */
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x18" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x18u, r0, r1, r2, r3);
+#endif
+
     r1 = (r0 >> 31u); _cfg_logic_f(r1, N, Z);
     /* nop/hint */
     if (!Z) { r0 = __h18_call_002c5468(r0, r1, r2, r3); }
@@ -709,7 +715,11 @@ extern "C" u32 __h18_lift_0034e64c(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
     bool N = false, Z = false, C = false, V = false;
     u32 s[32] = {};
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+#endif
+
     (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
     sp -= 20u;
     _cfg_wr32(sp + 0u, r4);
@@ -832,7 +842,11 @@ L_0034e7e4:;
     r6 = _cfg_rd32(sp + 8u);
     r7 = _cfg_rd32(sp + 12u);
     sp += 20u;
-    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    { 
+#if defined(__arm__)
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+ return r0; }
 L_0034e7ec:;
     _cfg_wr32((r6 + 0x4u), r4);
     _cfg_wr32((r6 + 0x14u), r4);
@@ -843,8 +857,16 @@ L_0034e7ec:;
     r6 = _cfg_rd32(sp + 8u);
     r7 = _cfg_rd32(sp + 12u);
     sp += 20u;
-    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    { 
+#if defined(__arm__)
     __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+ return r0; }
+    
+#if defined(__arm__)
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+
     return r0;
 }
 // DECOMP_FUNC(0x003516a8, 552)

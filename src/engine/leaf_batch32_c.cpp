@@ -726,6 +726,7 @@ extern "C" s32 func_002bb5c4(u32 in_val, u8* out_ptr) {
     cmdbuf[1] = in_val;
     u32 handle = *reinterpret_cast<const u32*>(0x004656b0);
 
+#if defined(__arm__)
     register u32 r0 asm("r0") = handle;
     register s32 res asm("r0");
     asm volatile(
@@ -734,6 +735,9 @@ extern "C" s32 func_002bb5c4(u32 in_val, u8* out_ptr) {
         : "r"(r0)
         : "r1", "r2", "r3", "ip", "lr", "memory"
     );
+#else
+    s32 res = static_cast<s32>(_cfg_svc(0x32u, handle));
+#endif
 
     if (res < 0) {
         return res;
@@ -1649,6 +1653,7 @@ extern "C" s32 func_002c36fc(u8 val) {
 
 // DECOMP_FUNC(0x002c42fc, 100)
 extern "C" s32 engine_func_002c42fc(u32* addr_out, u32 addr0, u32 addr1, u32 size, u32 op, u32 perm) {
+#if defined(__arm__)
     register u32 r0 asm("r0") = op;
     register u32 r1 asm("r1") = addr0;
     register u32 r2 asm("r2") = addr1;
@@ -1662,6 +1667,11 @@ extern "C" s32 engine_func_002c42fc(u32* addr_out, u32 addr0, u32 addr1, u32 siz
         : "r"(r0), "r"(r1), "r"(r2), "r"(r3), "r"(r4)
         : "memory"
     );
+#else
+    (void)perm;
+    s32 ret = static_cast<s32>(_cfg_svc(0x25u, op, addr0, addr1, size));
+    u32 out_addr = addr0;
+#endif
     if (addr_out) {
         *addr_out = out_addr;
     }

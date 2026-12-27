@@ -609,7 +609,9 @@ extern "C" void func_00254a64(u32 val) {
         u32 cat = (val >> 10) & 0xFF;
         u32 code = val & 0x3FF;
         if (cat == 0x11 && code >= 360) {
+#if defined(__arm__)
             asm volatile("mov r3, #0x180\nadd r3, r3, #5" : : : "r3");
+#endif
         }
     }
 }
@@ -1524,6 +1526,7 @@ extern "C" u32 ui_func_002b8adc() {
 }
 
 static inline u32 h2_mode0_query_remainder(u32 dividend, u32 divisor) {
+#if defined(__arm__)
     u32 remainder;
     asm volatile(
         "mov r0, %1\n"
@@ -1539,6 +1542,9 @@ static inline u32 h2_mode0_query_remainder(u32 dividend, u32 divisor) {
         : "r"(dividend), "r"(divisor)
         : "r0", "r1", "r2", "r3", "r12", "lr", "cc", "memory");
     return remainder;
+#else
+    return divisor ? (dividend % divisor) : 0u;
+#endif
 }
 
 // DECOMP_FUNC(0x002b902c, 104)

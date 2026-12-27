@@ -864,8 +864,12 @@ extern "C" u32 engine_func_00238ed4(u32 kind, u32 mode) {
 
         if (handle != 0) {
             // 0x00239064: `movs r0, r4; svcne #0x23` = svcCloseHandle(handle).
+#if defined(__arm__)
             register u32 handle_reg asm("r0") = handle;
             asm volatile("svc 0x23" : "+r"(handle_reg) : : "r1", "r2", "r3");
+#else
+            (void)_cfg_svc(0x23u, handle);
+#endif
         }
     }
 
@@ -5449,7 +5453,11 @@ extern "C" void engine_func_0013a62c(u8* self, s32 a1) {
     }
 
     s32 svc19_r0 = *reinterpret_cast<const s32*>(self + 0);
+#if defined(__arm__)
     asm volatile("svc 0x19" : "+r"(svc19_r0) : : "r1", "r2", "r3", "memory");
+#else
+    svc19_r0 = static_cast<s32>(_cfg_svc(0x19u, static_cast<u32>(svc19_r0)));
+#endif
     if (svc19_r0 < 0) {
         engine_func_002c5468(svc19_r0);
     }
@@ -5514,7 +5522,11 @@ extern "C" void engine_func_0013a62c(u8* self, s32 a1) {
     *reinterpret_cast<u16*>(self + 0x131A) = static_cast<u16>(*reinterpret_cast<const u16*>(self + 0x131A) + 1u);
 
     s32 svc18_r0 = *reinterpret_cast<const s32*>(self + 4);
+#if defined(__arm__)
     asm volatile("svc 0x18" : "+r"(svc18_r0) : : "r1", "r2", "r3", "memory");
+#else
+    svc18_r0 = static_cast<s32>(_cfg_svc(0x18u, static_cast<u32>(svc18_r0)));
+#endif
     if (svc18_r0 < 0) {
         engine_func_002c5468(svc18_r0);
     }
@@ -6323,9 +6335,13 @@ extern "C" u64 script_vm_func_002aa504(u64 numerator, u64 divisor) {
 
     // Publish the remainder in r2:r3 to satisfy the EABI caller contract even
     // though the C-level return value is only the quotient.
+#if defined(__arm__)
     register u32 rem_lo __asm__("r2") = static_cast<u32>(remainder);
     register u32 rem_hi __asm__("r3") = static_cast<u32>(remainder >> 32);
     __asm__ volatile("" : "+r"(rem_lo), "+r"(rem_hi));
+#else
+    (void)remainder;
+#endif
     return quotient;
 }
 

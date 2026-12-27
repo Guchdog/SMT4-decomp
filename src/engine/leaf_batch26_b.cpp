@@ -194,9 +194,21 @@ extern "C" u32 __h18_lift_00282f00(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
     bool N = false, Z = false, C = false, V = false;
     u32 s[32] = {};
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+#endif
+
     (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
     r0 = 0x44e178u;
     r0 = _cfg_rd32(r0);
@@ -210,8 +222,16 @@ extern "C" u32 __h18_lift_00282f00(u32 a0, u32 a1, u32 a2, u32 a3) {
     _cfg_wr32(_b + 8u, s[2]);
     }
 L_00282f1c:;
-    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    { 
+#if defined(__arm__)
     __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+ return r0; }
+    
+#if defined(__arm__)
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+
     return r0;
 }
 
@@ -335,9 +355,13 @@ extern "C" __attribute__((minsize)) uint32_t camp_func_0028df70(uint32_t index) 
     const uint32_t manager = *reinterpret_cast<volatile uint32_t*>(0x0043da2cu);
     auto* const row_words = reinterpret_cast<volatile uint32_t*>(manager + 0x400u);
     auto* const selected_row = row_words + index;
+#if defined(__arm__)
     register uint32_t result __asm__("r0");
     __asm__ volatile("ldrh %0, [%1, #0x96]"
                      : "=r"(result) : "r"(selected_row) : "memory");
+#else
+    uint32_t result = *reinterpret_cast<const volatile uint16_t*>(reinterpret_cast<const volatile uint8_t*>(selected_row) + 0x96u);
+#endif
     return result;
 }
 
@@ -765,9 +789,21 @@ extern "C" u32 __h18_lift_002546ec(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
     bool N = false, Z = false, C = false, V = false;
     u32 s[32] = {};
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+#endif
+
     (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
     (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
     if (Z) { goto L_00254710; }
@@ -782,8 +818,16 @@ extern "C" u32 __h18_lift_002546ec(u32 a0, u32 a1, u32 a2, u32 a3) {
     _cfg_wr32((r0 + 0x8u), s[2]);
     _cfg_wr32((r0 + 0xcu), s[2]);
 L_00254710:;
-    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    { 
+#if defined(__arm__)
     __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+ return r0; }
+    
+#if defined(__arm__)
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+
     return r0;
 }
 
@@ -1542,10 +1586,26 @@ extern "C" u32 __h18_lift_002f503c(u32 a0, u32 a1, u32 a2, u32 a3) {
     _cfg_zero_sp(sp_buf, 264u);
     u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
     u32 s[32] = {};
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+#endif
+
+    
+#if defined(__arm__)
     __asm__ volatile("vmov %0, s3" : "=r"(s[3]));
+#endif
+
     (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
     sp -= 8u;
     _cfg_wr32(sp + 0u, r4);
@@ -1567,8 +1627,16 @@ extern "C" u32 __h18_lift_002f503c(u32 a0, u32 a1, u32 a2, u32 a3) {
     _cfg_wr32((r1 + 0xc8u), r0);
     r4 = _cfg_rd32(sp + 0u);
     sp += 8u;
-    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    { 
+#if defined(__arm__)
     __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+ return r0; }
+    
+#if defined(__arm__)
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+#endif
+
     return r0;
 }
 

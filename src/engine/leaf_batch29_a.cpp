@@ -824,7 +824,13 @@ extern "C" u32 __h18_lift_00128c2c(u32 a0, u32 a1, u32 a2, u32 a3) {
     _cfg_wr32((r4 + 0x4u), r0);
     r0 = 0x472ad8u;
     r0 = _cfg_rd32(r0);
+    
+#if defined(__arm__)
     { register u32 _s0 asm("r0") = r0; register u32 _s1 asm("r1") = r1; register u32 _s2 asm("r2") = r2; register u32 _s3 asm("r3") = r3; asm volatile("svc #0x32" : "+r"(_s0), "+r"(_s1), "+r"(_s2), "+r"(_s3) :: "memory"); r0 = _s0; r1 = _s1; r2 = _s2; r3 = _s3; }
+#else
+    r0 = _cfg_svc(0x32u, r0, r1, r2, r3);
+#endif
+
     r1 = (r0) & (0x80000000u);
     (void)_cfg_sub_f(r1, 0x0u, N, Z, C, V);
     if (N == V) { r0 = _cfg_rd32((r4 + 0x4u)); }
@@ -4321,9 +4327,14 @@ extern "C" s16* func_0013bae0(s16*, s16*, s32, s32, s32, s32);
 extern "C" __attribute__((minsize)) u32 func_00128610(
     s16* calibration, s16* output_x, s16* output_y,
     s32 sample_x, s32 sample_y) {
+#if defined(__arm__)
     register s32 sample_x_in_r2 asm("r2") = sample_x;
     register s32 sample_y_in_r3 asm("r3") = sample_y;
     asm volatile("" : "+r"(sample_x_in_r2), "+r"(sample_y_in_r3));
+#else
+    s32 sample_x_in_r2 = sample_x;
+    s32 sample_y_in_r3 = sample_y;
+#endif
     switch (reinterpret_cast<const u8*>(calibration)[0x0C]) {
     case 0:
         return ui_func_0013b9fc(output_x, output_y, sample_x_in_r2, sample_y_in_r3,

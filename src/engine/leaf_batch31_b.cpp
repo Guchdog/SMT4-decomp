@@ -493,9 +493,13 @@ extern "C" void func_00360354(void* obj, u32 id) {
 }
 
 static inline s32 sys_svcCloseHandle(u32 handle) {
+#if defined(__arm__)
     register u32 r0 asm("r0") = handle;
     asm volatile("svc 0x23" : "+r"(r0) : : "r1", "r2", "r3", "memory");
     return static_cast<s32>(r0);
+#else
+    return static_cast<s32>(_cfg_svc(0x23u, handle));
+#endif
 }
 
 extern "C" void engine_func_002bce48(u32);
@@ -999,9 +1003,13 @@ extern "C" u32 engine_func_00324010(void) {
 }
 
 static inline s32 sys_svcClearEvent(u32 handle) {
+#if defined(__arm__)
     register u32 r0 asm("r0") = handle;
     asm volatile("svc 0x19" : "+r"(r0) : : "r1", "r2", "r3", "memory");
     return static_cast<s32>(r0);
+#else
+    return static_cast<s32>(_cfg_svc(0x19u, handle));
+#endif
 }
 
 extern "C" void engine_func_00360608(void*, void*);
