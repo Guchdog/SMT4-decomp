@@ -9,12 +9,24 @@ static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); re
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
 static inline float _cfg_sqrtf(float x) {
     float r;
+    
+#if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 static inline u32 _cfg_get_tls(void) {
     u32 r;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+#else
+    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+#endif
+
     return r;
 }
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
@@ -1257,6 +1269,7 @@ L_00150f50:;
 
 // DECOMP_FUNC(0x00152688, 56)
 extern "C" __attribute__((naked)) void func_00152688() {
+#if defined(__arm__)
     asm volatile(
         ".arm\n"
         ".inst 0xe92d4010 @ push {r4, lr}\n"
@@ -1274,6 +1287,7 @@ extern "C" __attribute__((naked)) void func_00152688() {
         ".inst 0xe12fff1e @ bx lr\n"
         ".inst 0xe12fff1e @ bx lr\n"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00152dac, 56)

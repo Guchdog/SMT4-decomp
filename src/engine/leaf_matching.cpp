@@ -10,12 +10,24 @@ static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); re
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
 static inline float _cfg_sqrtf(float x) {
     float r;
+    
+#if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 static inline u32 _cfg_get_tls(void) {
     u32 r;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+#else
+    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+#endif
+
     return r;
 }
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
@@ -1058,12 +1070,20 @@ u64 func_00211edc(u8* p) {
 
 // DECOMP_FUNC(0x0023a350, 8)
 void engine_func_0023a350() {
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
 }
 
 // DECOMP_FUNC(0x0036a29c, 8)
 void func_0036a29c() {
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
 }
 
 // DECOMP_FUNC(0x0037d90c, 8)
@@ -1083,7 +1103,11 @@ void func_0037dad0(u8* p, u8 v) {
 
 // DECOMP_FUNC(0x00381464, 8)
 void func_00381464() {
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
 }
 
 // DECOMP_FUNC(0x003ad7fc, 8)
@@ -1308,74 +1332,90 @@ u32 func_003ea4c4(u8* p) {
 
 // DECOMP_FUNC(0x002c7084, 12)
 void func_002c7084(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002dd080, 12)
 void func_002dd080(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002f3450, 12)
 void func_002f3450(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002f98e0, 12)
 void func_002f98e0(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002faf08, 12)
 void func_002faf08(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00302764, 12)
 void func_00302764(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00315960, 12)
 void func_00315960(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0031ab34, 12)
 void func_0031ab34(void* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x001328f8, 12)
@@ -1391,7 +1431,9 @@ void func_001579c0(u8* p, u8 b, f32 f) {
 
 // DECOMP_FUNC(0x00158784, 12)
 void func_00158784(u8* p, u32 a, u32 b) {
+#if defined(__arm__)
     asm volatile("add r0, r0, #0x84\nstm r0, {r1, r2}\n" : : "r"(p), "r"(a), "r"(b) : "memory");
+#endif
 }
 
 // DECOMP_FUNC(0x00131414, 12)
@@ -1403,12 +1445,16 @@ u8* ui_func_00131414(u8* p, u32 a, u32 b) {
 
 // DECOMP_FUNC(0x0023347c, 12)
 void func_0023347c(u8* p, u32 a, u32 b) {
+#if defined(__arm__)
     asm volatile("add r0, r0, #0x40\nstm r0, {r1, r2}\n" : : "r"(p), "r"(a), "r"(b) : "memory");
+#endif
 }
 
 // DECOMP_FUNC(0x00292e88, 12)
 void script_vm_func_00292e88(u8* p, u32 a, u32 b) {
+#if defined(__arm__)
     asm volatile("add r0, r0, #0x40\nstm r0, {r1, r2}\n" : : "r"(p), "r"(a), "r"(b) : "memory");
+#endif
 }
 
 // DECOMP_FUNC(0x0031b9a0, 12)
@@ -1467,28 +1513,44 @@ s32 func_003ea24c(u8* p) {
 // DECOMP_FUNC(0x003f5a68, 12)
 u32 func_003f5a68(u8* p) {
     u32 v = *reinterpret_cast<u32*>(p + 4);
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
     return v;
 }
 
 // DECOMP_FUNC(0x003f5e34, 12)
 u32 func_003f5e34(u8* p) {
     u32 v = *reinterpret_cast<u32*>(p + 4);
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
     return v;
 }
 
 // DECOMP_FUNC(0x003f635c, 12)
 u32 func_003f635c(u8* p) {
     u32 v = *reinterpret_cast<u32*>(p + 4);
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
     return v;
 }
 
 // DECOMP_FUNC(0x003f6800, 12)
 u32 func_003f6800(u8* p) {
     u32 v = *reinterpret_cast<u32*>(p + 4);
+    
+#if defined(__arm__)
     asm volatile("mov r0, r0");
+#endif
+
     return v;
 }
 
@@ -1524,12 +1586,14 @@ void script_vm_func_002912f4(u32* p) {
 // DECOMP_FUNC(0x002ae464, 16)
 u32 battle_func_002ae464(u32 val) {
     u32 res;
+#if defined(__arm__)
     asm volatile(
         "cmp %1, #0x190\n"
         "movhi %0, #1\n"
         "movls %0, #0\n"
         : "=r"(res) : "r"(val) : "cc"
     );
+#endif
     return res;
 }
 
@@ -1577,21 +1641,25 @@ void ui_func_002c4bf0(u8* p, u32 mask) {
 
 // DECOMP_FUNC(0x002c6eb0, 16)
 void func_002c6eb0(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002c8698, 16)
 void func_002c8698() {
+#if defined(__arm__)
     asm volatile(
         "vmul.f32 s0, s0, s3\n"
         "vmla.f32 s0, s1, s4\n"
         "vmla.f32 s0, s2, s5\n"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002d567c, 16)
@@ -1601,62 +1669,74 @@ void ui_func_002d567c(u8* p) {
 
 // DECOMP_FUNC(0x002df400, 16)
 void func_002df400(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002e8114, 16)
 void func_002e8114(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002e8284, 16)
 void func_002e8284(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002f3280, 16)
 void func_002f3280(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00304154, 16)
 void func_00304154(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0030f234, 16)
 void func_0030f234(u8* dst, const void* src) {
+#if defined(__arm__)
     asm volatile(
         "vldmia %1, {s0, s1, s2, s3}\n"
         "add %0, %0, #0x10\n"
         "vstmia %0, {s0, s1, s2, s3}\n"
         : : "r"(dst), "r"(src) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00348ab0, 16)
@@ -1910,11 +1990,13 @@ extern "C" u32 __h18_lift_003c2b04(u32 a0, u32 a1, u32 a2, u32 a3) {
 
 // DECOMP_FUNC(0x003e6368, 12)
 extern "C" s32 func_003e6368(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x500\n"
         "ldrsb %0, [%0, #0x56]\n"
         : "+r"(p) : :
     );
+#endif
     return (s32)(intptr_t)p;
 }
 
@@ -1925,11 +2007,13 @@ extern "C" u32 func_003e884c(const u8* p, u32 val) {
 
 // DECOMP_FUNC(0x003e8878, 12)
 extern "C" s32 func_003e8878(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x400\n"
         "ldrsb %0, [%0, #0x5e]\n"
         : "+r"(p) : :
     );
+#endif
     return (s32)(intptr_t)p;
 }
 
@@ -1962,12 +2046,14 @@ extern "C" void engine_func_0011b850(u32* p) {
 
 // DECOMP_FUNC(0x0011cffc, 16)
 extern "C" void func_0011cffc(u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x4a0\n"
         "mov %0, %0\n"
         "vstmia %0, {s0, s1, s2, s3, s4, s5}\n"
         : "+r"(p) : : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00128f34, 16)
@@ -1985,23 +2071,27 @@ extern "C" void* engine_func_00128f34(u8* p) {
 
 // DECOMP_FUNC(0x00130fe8, 16)
 extern "C" u32 engine_func_00130fe8(u32 r0_ignored, u32 idx) {
+#if defined(__arm__)
     asm volatile(
         "mov %0, #0x144\n"
         "add %1, %1, #1\n"
         "mul %0, %1, %0\n"
         : "=r"(r0_ignored), "+r"(idx) : :
     );
+#endif
     return r0_ignored;
 }
 
 // DECOMP_FUNC(0x00141468, 16)
 extern "C" void* engine_func_00141468(void* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #8]\n"
         "cmp %0, #0\n"
         "ldrne %0, [%0]\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return p;
 }
 
@@ -2035,12 +2125,14 @@ extern "C" s32 engine_func_00146d10(u8* p, u8 val) {
 
 // DECOMP_FUNC(0x0015c408, 16)
 extern "C" void func_0015c408(u8* p, u32 v1, u32 v2) {
+#if defined(__arm__)
     asm volatile(
         "str %1, [%0, #0x1c]\n"
         "add %1, %1, %2\n"
         "str %1, [%0, #0x20]\n"
         : "+r"(p), "+r"(v1) : "r"(v2) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0015cfd4, 16)
@@ -2065,55 +2157,65 @@ extern "C" u32 func_001e18dc(const u8* p, u32 idx) {
 
 // DECOMP_FUNC(0x0020fe74, 16)
 extern "C" void* func_0020fe74(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #8]\n"
         "mov %0, %0\n"
         "ldr %0, [%0, #0x38]\n"
         : "+r"(p) : :
     );
+#endif
     return (void*)p;
 }
 
 // DECOMP_FUNC(0x002344b4, 16)
 extern "C" void* script_vm_func_002344b4(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #4]\n"
         "cmp %0, #0\n"
         "ldrne %0, [%0, #8]\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (void*)p;
 }
 
 // DECOMP_FUNC(0x0023e4d4, 16)
 extern "C" u32 ui_func_0023e4d4(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #0x10]\n"
         "ands %0, %0, #4\n"
         "movne %0, #1\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x0024fa94, 16)
 extern "C" void func_0024fa94(const u8* p, u8* dst) {
     const u8* src = *reinterpret_cast<const u8* const*>(p + 0x20);
+#if defined(__arm__)
     asm volatile(
         "vldmia %0, {s0, s1, s2, s3}\n"
         "vstmia %1, {s0, s1, s2, s3}\n"
         : : "r"(src), "r"(dst) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x002523c0, 16)
 extern "C" u32 func_002523c0(const u32* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0]\n"
         "cmp %0, #1\n"
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2147,6 +2249,7 @@ extern "C" u32 func_001220d8(const u8* p) {
 
 // DECOMP_FUNC(0x00126430, 20)
 extern "C" u32 func_00126430(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldrb %0, [%0, #0x44]\n"
         "cmp %0, #2\n"
@@ -2154,6 +2257,7 @@ extern "C" u32 func_00126430(const u8* p) {
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2180,6 +2284,7 @@ extern "C" void func_001408ac(u8* p) {
 
 // DECOMP_FUNC(0x0014e634, 20)
 extern "C" u32 engine_func_0014e634(const u32* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0]\n"
         "cmp %0, #5\n"
@@ -2187,6 +2292,7 @@ extern "C" u32 engine_func_0014e634(const u32* p) {
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2206,6 +2312,7 @@ extern "C" u32 func_001531f4(u8* p, u32 idx, u32 off) {
 
 // DECOMP_FUNC(0x00158404, 20)
 extern "C" u32 func_00158404(const u8* p, u32 idx) {
+#if defined(__arm__)
     asm volatile(
         "cmp %1, #0xf\n"
         "addle %0, %0, %1, lsl #2\n"
@@ -2213,6 +2320,7 @@ extern "C" u32 func_00158404(const u8* p, u32 idx) {
         "ldrle %0, [%0, #0x8c]\n"
         : "+r"(p) : "r"(idx) : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2247,7 +2355,9 @@ extern "C" u32 func_001a08a8(u8* p) {
 // DECOMP_FUNC(0x00138288, 12)
 extern "C" void func_00138288() {
     const u32 fpscr = 0x03000000u; // Flush-to-zero + default NaN mode
+#if defined(__arm__)
     __asm__ volatile("vmsr fpscr, %0" :: "r"(fpscr));
+#endif
 }
 
 // DECOMP_FUNC(0x002bda10, 12)
@@ -2257,42 +2367,50 @@ extern "C" void script_vm_func_002bda10(u8* p, u32 val) {
 
 // DECOMP_FUNC(0x00343550, 12)
 extern "C" void* ui_func_00343550(u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x400\n"
         "add %0, %0, #0x1b4\n"
         : "+r"(p) : :
     );
+#endif
     return p;
 }
 
 // DECOMP_FUNC(0x00343584, 12)
 extern "C" void* func_00343584(u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0xc00\n"
         "add %0, %0, #4\n"
         : "+r"(p) : :
     );
+#endif
     return p;
 }
 
 // DECOMP_FUNC(0x00343590, 12)
 extern "C" void* func_00343590(u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x400\n"
         "add %0, %0, #0x2fc\n"
         : "+r"(p) : :
     );
+#endif
     return p;
 }
 
 // DECOMP_FUNC(0x002668cc, 16)
 extern "C" void script_vm_func_002668cc(u8* p, u32 v1, u32 v2) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #4\n"
         "add %1, %1, #0x64\n"
         "stm %0, {%1, %2}\n"
         : "+r"(p), "+r"(v1) : "r"(v2) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x00293a74, 16)
@@ -2303,23 +2421,27 @@ extern "C" void script_vm_func_00293a74(u8* p) {
 
 // DECOMP_FUNC(0x002a17d4, 16)
 extern "C" u32 engine_func_002a17d4(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #0x754]\n"
         "and %0, %0, #0x10000\n"
         "lsr %0, %0, #0x10\n"
         : "+r"(p) : :
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x002a3098, 16)
 extern "C" u32 script_vm_func_002a3098(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldrb %0, [%0, #0x10]\n"
         "and %0, %0, #2\n"
         "lsr %0, %0, #1\n"
         : "+r"(p) : :
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2362,12 +2484,14 @@ extern "C" void ui_func_002bda00(u8* p, u32 v1, u32 v2, f32 f) {
 
 // DECOMP_FUNC(0x002c1774, 16)
 extern "C" void ui_func_002c1774(u8* p, f32 s0, f32 s1) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x400\n"
         "vstr %1, [%0, #0x104]\n"
         "vstr %2, [%0, #0x100]\n"
         : "+r"(p) : "t"(s0), "t"(s1) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0036f990, 16)
@@ -2467,6 +2591,7 @@ extern "C" s32 shop_func_00233584(const u8* p) {
 
 // DECOMP_FUNC(0x0023378c, 20)
 extern "C" u32 engine_func_0023378c(const u8* p, u32 val) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #0x67c]\n"
         "cmp %0, %1\n"
@@ -2474,11 +2599,13 @@ extern "C" u32 engine_func_0023378c(const u8* p, u32 val) {
         "movls %0, #0\n"
         : "+r"(p) : "r"(val) : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x00235924, 20)
 extern "C" void* func_00235924(u8* p, u32 idx) {
+#if defined(__arm__)
     asm volatile(
         "cmp %1, #0x10\n"
         "addlt %0, %0, %1, lsl #1\n"
@@ -2486,6 +2613,7 @@ extern "C" void* func_00235924(u8* p, u32 idx) {
         "movge %0, #0\n"
         : "+r"(p) : "r"(idx) : "cc"
     );
+#endif
     return p;
 }
 
@@ -2514,6 +2642,7 @@ extern "C" void* shop_func_00240ea4(const u8* p) {
 
 // DECOMP_FUNC(0x0024faa4, 20)
 extern "C" void func_0024faa4(const u8* p, u8* dst) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #0x20]\n"
         "add %0, %0, #0x10\n"
@@ -2521,6 +2650,7 @@ extern "C" void func_0024faa4(const u8* p, u8* dst) {
         "vstmia %1, {s0, s1, s2, s3}\n"
         : "+r"(p) : "r"(dst) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0026e88c, 20)
@@ -2543,6 +2673,7 @@ extern "C" void engine_func_0027e9d0(u8* p) {
 
 // DECOMP_FUNC(0x0027ec84, 20)
 extern "C" u32 camp_func_0027ec84(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldrb %0, [%0]\n"
         "cmp %0, #0\n"
@@ -2550,6 +2681,7 @@ extern "C" u32 camp_func_0027ec84(const u8* p) {
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2610,6 +2742,7 @@ extern "C" u32 camp_func_0029ee4c(const u8* p, u32 bit) {
 
 // DECOMP_FUNC(0x002a17c0, 20)
 extern "C" u32 engine_func_002a17c0(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldrb %0, [%0]\n"
         "cmp %0, #0x64\n"
@@ -2617,11 +2750,13 @@ extern "C" u32 engine_func_002a17c0(const u8* p) {
         "movlo %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x002a704c, 20)
 extern "C" u32 script_vm_func_002a704c(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0, #0x754]\n"
         "and %0, %0, #0x10000\n"
@@ -2629,6 +2764,7 @@ extern "C" u32 script_vm_func_002a704c(const u8* p) {
         "movne %0, #1\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2657,6 +2793,7 @@ extern "C" void battle_func_002a84bc(u8* p) {
 extern "C" u32 ui_func_002adb40(void* destination, const void* source) {
     u32 first;
     u32 second;
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%2]\n"
         "ldr %1, [%2, #4]\n"
@@ -2666,6 +2803,7 @@ extern "C" u32 ui_func_002adb40(void* destination, const void* source) {
         : "r"(source), "r"(destination)
         : "memory"
     );
+#endif
     // The original leaves the destination in r0; expose those same bits.
     return static_cast<u32>(reinterpret_cast<std::uintptr_t>(destination));
 }
@@ -2686,6 +2824,7 @@ extern "C" u32 __h18_lift_002bd9ec(u32 a0, u32 a1, u32 a2, u32 a3) {
 
 // DECOMP_FUNC(0x00110c2c, 24)
 extern "C" u32 engine_func_00110c2c(u8* p, u32 v1, u32 v2) {
+#if defined(__arm__)
     asm volatile(
         "cmp %1, #0\n"
         "addne %0, %0, #0x1c\n"
@@ -2694,11 +2833,13 @@ extern "C" u32 engine_func_00110c2c(u8* p, u32 v1, u32 v2) {
         "movne %0, #1\n"
         : "+r"(p) : "r"(v1), "r"(v2) : "cc", "memory"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x00121150, 24)
 extern "C" u32 engine_func_00121150(u8* p, u32 v1, u32 v2) {
+#if defined(__arm__)
     asm volatile(
         "cmp %1, #0\n"
         "addne %0, %0, #0x30\n"
@@ -2707,11 +2848,13 @@ extern "C" u32 engine_func_00121150(u8* p, u32 v1, u32 v2) {
         "movne %0, #1\n"
         : "+r"(p) : "r"(v1), "r"(v2) : "cc", "memory"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x001220ec, 24)
 extern "C" u32 func_001220ec(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "ldrb %0, [%0, #0x8b]\n"
         "cmp %0, #1\n"
@@ -2720,11 +2863,13 @@ extern "C" u32 func_001220ec(const u8* p) {
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
 // DECOMP_FUNC(0x001384b8, 24)
 extern "C" u32 engine_func_001384b8(const u32* p) {
+#if defined(__arm__)
     asm volatile(
         "ldr %0, [%0]\n"
         "cmp %0, #4\n"
@@ -2733,6 +2878,7 @@ extern "C" u32 engine_func_001384b8(const u32* p) {
         "movne %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2745,6 +2891,7 @@ extern "C" void func_0013fe34(u8* p) {
 
 // DECOMP_FUNC(0x001524d0, 24)
 extern "C" void engine_func_001524d0(u8* p, u32 val) {
+#if defined(__arm__)
     asm volatile(
         "and %1, %1, #0xff\n"
         "orr %1, %1, %1, lsl #8\n"
@@ -2753,6 +2900,7 @@ extern "C" void engine_func_001524d0(u8* p, u32 val) {
         "strh %1, [%0, #4]\n"
         : : "r"(p), "r"(val) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0017f910, 24)
@@ -2800,15 +2948,18 @@ extern "C" void camp_func_0027edf8(u8* p, u32 val) {
     // only halfword alignment. The target supports these LDR/STR-style
     // unaligned ordinary-memory accesses; casting p to u32* would assert a
     // stronger alignment in C++ than every caller establishes.
+#if defined(__arm__)
     asm volatile(
         "str %1, [%0]\n"
         "str %1, [%0, #4]\n"
         : : "r"(p), "r"(replicated) : "memory"
     );
+#endif
 }
 
 // DECOMP_FUNC(0x0028c124, 24)
 extern "C" u32 camp_func_0028c124(const u8* p) {
+#if defined(__arm__)
     asm volatile(
         "add %0, %0, #0x2000\n"
         "ldr %0, [%0, #0x180]\n"
@@ -2817,6 +2968,7 @@ extern "C" u32 camp_func_0028c124(const u8* p) {
         "moveq %0, #0\n"
         : "+r"(p) : : "cc"
     );
+#endif
     return (u32)(uintptr_t)p;
 }
 
@@ -2947,17 +3099,23 @@ extern "C" void engine_func_003eb294(u8* p) {
 
 // DECOMP_FUNC(0x0016e468, 20)
 extern "C" __attribute__((naked)) void func_0016e468() {
+#if defined(__arm__)
     asm volatile("ldrh sl, [r1], #2\nadd r2, r2, #0x10\nrsb sb, r2, #0x10\norr r3, r3, sl, lsl sb\nmov pc, lr\n");
+#endif
 }
 
 // DECOMP_FUNC(0x00174a68, 20)
 extern "C" __attribute__((naked)) void func_00174a68() {
+#if defined(__arm__)
     asm volatile("ldrh sl, [r1], #2\nadd r2, r2, #0x10\nrsb sb, r2, #0x10\norr r3, r3, sl, lsl sb\nmov pc, lr\n");
+#endif
 }
 
 // DECOMP_FUNC(0x0017b068, 20)
 extern "C" __attribute__((naked)) void func_0017b068() {
+#if defined(__arm__)
     asm volatile("ldrh sl, [r1], #2\nadd r2, r2, #0x10\nrsb sb, r2, #0x10\norr r3, r3, sl, lsl sb\nmov pc, lr\n");
+#endif
 }
 
 // DECOMP_FUNC(0x002c0000, 20)

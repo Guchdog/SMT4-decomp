@@ -2356,7 +2356,13 @@ extern "C" u32 engine_func_002bb0b4(void* obj, u32 mode) {
     }
 
     u32 seq = *reinterpret_cast<u32*>(self + 0x174);
+    
+#if defined(__arm__)
     asm volatile("mcr p15, 0, %0, c7, c10, 5" : : "r"(0) : "memory");
+#else
+    __sync_synchronize();
+#endif
+
 
     if (mode == 0) {
         if (!func_0015250c(self)) {

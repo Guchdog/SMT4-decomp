@@ -9,12 +9,24 @@ static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); re
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
 static inline float _cfg_sqrtf(float x) {
     float r;
+    
+#if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 static inline u32 _cfg_get_tls(void) {
     u32 r;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+#else
+    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+#endif
+
     return r;
 }
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
@@ -1327,7 +1339,13 @@ extern "C" void engine_func_0026eccc(
 
     const f32 len_sq = cx * cx + cy * cy + cz * cz;
     f32 len = 0.0f;
+    
+#if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+#else
+    len = _cfg_sqrtf(len_sq);
+#endif
+
     const f32 inv = 1.0f / len;
     auto clamp_eps = [](f32 v) -> f32 {
         return (v > -9.999999747378752e-05f && v < 9.999999747378752e-05f) ? 0.0f : v;
@@ -3402,7 +3420,13 @@ extern "C" u32 engine_func_0010b578() {
         const float vz = static_cast<float>(*reinterpret_cast<s16*>(sub + 0x10));
         const float len_sq = vx * vx + vy * vy + vz * vz;
         float len;
-        asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+        
+#if defined(__arm__)
+    asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+#else
+    len = _cfg_sqrtf(len_sq);
+#endif
+
         const float inv_len = 1.0f / len;
         const float nx = vx * inv_len;
         const float ny = vy * inv_len;
@@ -3704,7 +3728,11 @@ extern "C" s32 ui_func_002fca68(const float* p0, const float* p1, float* out) {
 
     auto vfp_fabsf = [](float x) -> float {
         float res;
+#if defined(__arm__)
         asm("vabs.f32 %0, %1" : "=t"(res) : "t"(x));
+#else
+        res = (x < 0.0f) ? -x : x;
+#endif
         return res;
     };
 
@@ -3728,7 +3756,13 @@ extern "C" s32 ui_func_002fca68(const float* p0, const float* p1, float* out) {
                 const float dz = z0 - end_z;
                 const float len_sq = dx * dx + dy * dy + dz * dz;
                 float len;
-                asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+                
+#if defined(__arm__)
+    asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+#else
+    len = _cfg_sqrtf(len_sq);
+#endif
+
                 const float inv_len = 1.0f / len;
                 cur_x = x0 + (dx * inv_len) * 8.0f;
                 cur_y = y0 + (dy * inv_len) * 8.0f;
@@ -5438,7 +5472,13 @@ extern "C" void engine_func_0013a62c(u8* self, s32 a1) {
     } else {
         sp30[0] = 2u;
         engine_func_002c5ff4(*reinterpret_cast<const u32*>(self + 0x10A8), self + 0x18, 0x1080u);
-        asm volatile("mcr p15, 0, %0, c7, c10, 4" : : "r"(0u) : "memory");
+        
+#if defined(__arm__)
+    asm volatile("mcr p15, 0, %0, c7, c10, 4" : : "r"(0u) : "memory");
+#else
+    __sync_synchronize();
+#endif
+
     }
     func_00139b64(2u, sp30, 4u);
 
@@ -5711,13 +5751,23 @@ static inline u32 f32_bits_266e88(float v) {
 
 static inline float vsqrt_266e88(float x) {
     float r;
+    
+#if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 
 static inline float vabs_266e88(float x) {
     float r;
+#if defined(__arm__)
     asm("vabs.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = (x < 0.0f) ? -x : x;
+#endif
     return r;
 }
 
@@ -6041,7 +6091,13 @@ static inline u32 f32_bits_396d24(float v) {
 
 static inline float vsqrt_396d24(float x) {
     float r;
+    
+#if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 
@@ -9420,7 +9476,11 @@ extern "C" void script_vm_func_00328440(const void* layout);
 // target, so the fused step is kept explicit.
 static inline float placement_term(float digit) {
     float acc = 1787.5f;
+#if defined(__arm__)
     asm("vmla.f32 %0, %1, %2" : "+t"(acc) : "t"(digit), "t"(3575.0f));
+#else
+    acc = acc + digit * 3575.0f;
+#endif
     return acc;
 }
 
@@ -10288,7 +10348,13 @@ extern "C" u32 func_001d1b74();
 
 static inline f32 vsqrt_1a7898(f32 x) {
     f32 r;
+    
+#if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 

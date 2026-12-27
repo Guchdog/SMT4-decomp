@@ -11,12 +11,24 @@ static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); re
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
 static inline float _cfg_sqrtf(float x) {
     float r;
+    
+#if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 static inline u32 _cfg_get_tls(void) {
     u32 r;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+#else
+    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+#endif
+
     return r;
 }
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
@@ -6984,7 +6996,13 @@ extern "C" u32 ui_func_00323c00(u8* self, u32 arg1) {
         g_ea91c[1] * g_ea91c[1] +
         g_ea91c[2] * g_ea91c[2];
     float len = 0.0f;
+    
+#if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(sum_sq));
+#else
+    len = _cfg_sqrtf(sum_sq);
+#endif
+
 
     for (s32 i = 0; i < 4; ++i) {
         g_ea91c[i] = g_d0[i];
@@ -8213,7 +8231,13 @@ extern "C" uint32_t ui_func_003271d0() {
 
         const float sum_sq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
         float norm;
-        asm("vsqrt.f32 %0, %1" : "=t"(norm) : "t"(sum_sq));
+        
+#if defined(__arm__)
+    asm("vsqrt.f32 %0, %1" : "=t"(norm) : "t"(sum_sq));
+#else
+    norm = _cfg_sqrtf(sum_sq);
+#endif
+
 
         float angle = 0.0f;
         if (check_down(3u)) {
@@ -8250,7 +8274,13 @@ extern "C" uint32_t ui_func_003271d0() {
 
         const float len_sq = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
         float len;
-        asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+        
+#if defined(__arm__)
+    asm("vsqrt.f32 %0, %1" : "=t"(len) : "t"(len_sq));
+#else
+    len = _cfg_sqrtf(len_sq);
+#endif
+
         if (len > 0.0f) {
             v[0] /= len;
             v[1] /= len;

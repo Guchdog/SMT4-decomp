@@ -720,7 +720,13 @@ extern "C" void* camp_func_002ba9d8(u32 val0, u32 val1) {
 // DECOMP_FUNC(0x002bb5c4, 68)
 extern "C" s32 func_002bb5c4(u32 in_val, u8* out_ptr) {
     u8* tls;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, #0, %0, c13, c0, #3" : "=r"(tls));
+#else
+    tls = reinterpret_cast<decltype(tls)>(_cfg_get_tls());
+#endif
+
     u32* cmdbuf = reinterpret_cast<u32*>(tls + 0x80);
     cmdbuf[0] = 0x00090040;
     cmdbuf[1] = in_val;

@@ -9,12 +9,24 @@ static inline double _cfg_f64(u64 v) { double d; __builtin_memcpy(&d, &v, 8); re
 static inline u64 _cfg_u64(double d) { u64 v; __builtin_memcpy(&v, &d, 8); return v; }
 static inline float _cfg_sqrtf(float x) {
     float r;
+    
+#if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
+#else
+    r = _cfg_sqrtf(x);
+#endif
+
     return r;
 }
 static inline u32 _cfg_get_tls(void) {
     u32 r;
+    
+#if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
+#else
+    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+#endif
+
     return r;
 }
 static inline u32 _cfg_rd8(u32 a) { return *reinterpret_cast<volatile const u8*>(a); }
@@ -1909,7 +1921,13 @@ extern "C" s64 func_0011c87c() {
     const u32 residual_high = LoadVolatileU32(record + 0x1C);
     const u32 residual_low = LoadVolatileU32(record + 0x18);
     const u32 snapshot_tick_high = LoadVolatileU32(record + 0x0C);
+    
+#if defined(__arm__)
     asm volatile("mcr p15, 0, %0, c7, c10, 5" : : "r"(0u) : "memory");
+#else
+    __sync_synchronize();
+#endif
+
 
     const u64 snapshot_now =
         (static_cast<u64>(now_high) << 32) | now_low;
@@ -9896,6 +9914,7 @@ extern "C" u32 script_vm_func_001f8d04(s32 id, u32* ids, u8* flags,
 // at 0x001F9008 (mov r0,#0xA; vldr s4,[..]; vldr s3,[..]; b 0x002568F4 with the
 // 20.0f/5.0f constants).  It is not part of this routine and is reached only by
 // the raw `b` at 0x0025C058, so its bytes are preserved verbatim.
+#if defined(__arm__)
 asm(
     ".text\n"
     ".word 0xe3a0000a\n"   // 0x001F9008: mov r0, #0xa
@@ -9905,6 +9924,8 @@ asm(
     ".word 0x41a00000\n"   // 0x001F9018: 20.0f
     ".word 0x40a00000\n"   // 0x001F901C: 5.0f
 );
+#endif
+
 
 // DECOMP_FUNC(0x00206b40, 168)
 extern "C" u32 __h18_lift_00206b40(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_00206b40");
@@ -10103,6 +10124,7 @@ extern "C" void* engine_func_0020cf24() {
 // by 0x00447A78 has its +0x18 byte set, clear it and +0x1C, then tail-call
 // 0x00295E48(1).  It is kept verbatim so the span still emits the same code; it
 // is not part of engine_func_0020cf24's contract.
+#if defined(__arm__)
 asm(".text\n"
     ".balign 4\n"
     ".word 0xe59f0024\n"  // 0x0020D4CC: ldr r0,[pc,#0x24]  (-> 0x00447A78)
@@ -10118,6 +10140,8 @@ asm(".text\n"
     ".word 0xe12fff1e\n"  // 0x0020D4F4: bx lr
     ".word 0x00447a78\n"  // 0x0020D4F8: literal
     );
+#endif
+
 
 // DECOMP_FUNC(0x00214854, 272)
 extern "C" u32 __h18_lift_00214854(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00214854");

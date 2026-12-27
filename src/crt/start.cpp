@@ -24,6 +24,7 @@ extern u32 __bss_end__;   // 0x004EFE34
 
 //
 extern "C" __attribute__((naked)) void __init_bss() {
+#if defined(__arm__)
     __asm__ volatile(
         ".word 0xe59f0014\n" // ldr r0, [pc, #0x14] ; __bss_start__
         ".word 0xe59f1014\n" // ldr r1, [pc, #0x14] ; __bss_end__
@@ -35,12 +36,14 @@ extern "C" __attribute__((naked)) void __init_bss() {
         ".word 0x00477000\n" // __bss_start__
         ".word 0x004efe34\n" // __bss_end__
     );
+#endif
 }
 // DECOMP_FUNC(0x00100000, 36)
 
 
 //
 extern "C" [[noreturn]] __attribute__((naked)) void __start() {
+#if defined(__arm__)
     __asm__ volatile(
         ".word 0xeb000007\n" // bl __init_bss
         ".word 0xeb0008d8\n" // bl crt_func_0010236c
@@ -52,6 +55,7 @@ extern "C" [[noreturn]] __attribute__((naked)) void __start() {
         ".word 0xeb0004b9\n" // bl crt_func_00101308
         ".word 0xea0004b6\n" // b crt_exit_00101300
     );
+#endif
 }
 
 } // namespace smt4::crt
