@@ -1029,6 +1029,15 @@ def lift_function_cfg(
             else:
                 stmts.append(f"{dst} = {expr};")
 
+        elif base_op in ("sxtab", "sxtah") and len(ops) == 3:
+            dst = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            rn = _reg_name(ins, ops[1].reg) if ops[1].type == ARM_OP_REG else ""
+            src = _op_val(ins, ops[2])
+            if dst not in _GPR_NAMES or rn not in _GPR_NAMES or src is None:
+                return None, f"unsupported_sxta:{mnem}"
+            ext_t = "s8" if base_op == "sxtab" else "s16"
+            stmts.append(f"{dst} = {rn} + static_cast<u32>(static_cast<s32>(static_cast<{ext_t}>({src})));")
+
         # --- Shifts (standalone lsl/lsr/asr/ror/rrx) ---
         elif base_op == "rrx" and len(ops) == 2:
             uses_flags = True
@@ -1291,6 +1300,21 @@ def lift_function_cfg(
                 return None, f"unsupported_strex:{mnem}"
             wr_fn = {"strex": "_cfg_wr32", "strexb": "_cfg_wr8", "strexh": "_cfg_wr16"}[base_op]
             stmts.append(f"{wr_fn}({ma[0]}, {src}); {res_r} = 0u;")
+        elif base_op == "ldrexd" and len(ops) == 3:
+            r_lo = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            r_hi = _reg_name(ins, ops[1].reg) if ops[1].type == ARM_OP_REG else ""
+            ma = _mem_addr(ins, ops[2])
+            if r_lo not in _GPR_NAMES or r_hi not in _GPR_NAMES or ma is None:
+                return None, f"unsupported_ldrexd:{mnem}"
+            stmts.append(f"{{ u32 _ea = {ma[0]}; {r_lo} = _cfg_rd32(_ea); {r_hi} = _cfg_rd32(_ea + 4u); }}")
+        elif base_op == "strexd" and len(ops) == 4:
+            res_r = _reg_name(ins, ops[0].reg) if ops[0].type == ARM_OP_REG else ""
+            r_lo = _reg_name(ins, ops[1].reg) if ops[1].type == ARM_OP_REG else ""
+            r_hi = _reg_name(ins, ops[2].reg) if ops[2].type == ARM_OP_REG else ""
+            ma = _mem_addr(ins, ops[3])
+            if res_r not in _GPR_NAMES or r_lo not in _GPR_NAMES or r_hi not in _GPR_NAMES or ma is None:
+                return None, f"unsupported_strexd:{mnem}"
+            stmts.append(f"{{ u32 _ea = {ma[0]}; _cfg_wr32(_ea, {r_lo}); _cfg_wr32(_ea + 4u, {r_hi}); {res_r} = 0u; }}")
 
         # --- Dual loads / stores (`ldrd`/`strd`) ---
         elif base_op in ("ldrd", "strd") and len(ops) >= 3:
@@ -1468,6 +1492,18 @@ def lift_function_cfg(
             else:
                 op_ch = {"vadd.f32": "+", "vsub.f32": "-", "vmul.f32": "*", "vdiv.f32": "/"}[base_op]
                 stmts.append(f"s[{d0}] = _cfg_u32(_cfg_f32(s[{d1}]) {op_ch} _cfg_f32(s[{d2}]));")
+        elif base_op in ("vadd.f64", "vsub.f64", "vmul.f64", "vdiv.f64") and len(ops) == 3:
+            uses_vfp = True
+            d0, d1, d2 = (_dreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
+            if d0 is None or d1 is None or d2 is None:
+                return None, f"unsupported_vfp64_bin:{mnem}"
+            op_ch = {"vadd.f64": "+", "vsub.f64": "-", "vmul.f64": "*", "vdiv.f64": "/"}[base_op]
+            stmts.append(
+                f"{{ double _a = _cfg_f64((static_cast<u64>(s[{d1*2+1}]) << 32) | s[{d1*2}]); "
+                f"double _b = _cfg_f64((static_cast<u64>(s[{d2*2+1}]) << 32) | s[{d2*2}]); "
+                f"double _r = _a {op_ch} _b; u64 _u; __builtin_memcpy(&_u, &_r, 8); "
+                f"s[{d0*2}] = static_cast<u32>(_u); s[{d0*2+1}] = static_cast<u32>(_u >> 32); }}"
+            )
         elif base_op in ("vmla.f32", "vmls.f32", "vnmla.f32", "vnmls.f32") and len(ops) == 3:
             uses_vfp = True
             d0, d1, d2 = (_sreg_idx(ins.reg_name(ops[i].reg)) for i in range(3))
