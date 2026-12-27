@@ -61,6 +61,30 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for AsdModel shadow-model init (0x0010495c, nnMain line 800):
+// skips binding ShadowModel.bcmdl / nwgfx_ShadowShader.bcsdr when RomFS is not yet extracted.
+extern "C" void __smt4_host_asd_model_init(void) __asm__("__ZN4smt46engine22AsdModel_func_0010495cEv");
+extern "C" void __smt4_host_asd_model_init(void) {
+    if (g_boot_trace_active) {
+        std::printf("[MODEL] AsdModel_func_0010495c() shadow model init skipped (missing bcmdl/bcsdr)\n");
+        std::fflush(stdout);
+    }
+}
+
+// Host override for shared NW4C resource helper (0x002c2cf0):
+// skips .bcsdr/.bcmdl/.bctex binding cleanly when RomFS asset data is absent.
+extern "C" u32 __smt4_host_nw4c_res_bind(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002c2cf0");
+extern "C" u32 __smt4_host_nw4c_res_bind(u32 a0, u32 a1, u32 /*a2*/, u32 /*a3*/) {
+    if (g_boot_trace_active) {
+        std::printf("[RES] engine_func_002c2cf0(a0=0x%08x, a1=0x%08x) skipped (unloaded RomFS asset)\n", a0, a1);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_002c2cf0(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_nw4c_res_bind(a0, a1, a2, a3);
+}
+
 // Host override for default shader init (0x00105438, nnMain line 791):
 // skips binding nwgfx_DefaultShader.bcsdr when RomFS is not yet extracted.
 extern "C" u32 __smt4_host_default_shader_init(void) __asm__("engine_func_00105438");
