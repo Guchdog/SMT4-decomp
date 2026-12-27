@@ -1658,7 +1658,7 @@ address,size,status,category,name,src_file
 0x001700cc,232,non_matching,unknown,func_001700cc,src/engine/leaf_batch14_b.cpp
 0x001701b4,492,non_matching,unknown,func_001701b4,src/engine/leaf_batch43_a.cpp
 0x001703a0,2512,matching,unknown,func_001703a0,src/engine/leaf_batch46_c.cpp
-0x00170d70,176,matching,engine,func_00170d70,src/engine/tex_convert.cpp
+0x00170d70,176,non_matching,engine,func_00170d70,src/engine/tex_convert.cpp
 0x00170e20,28,non_matching,engine,func_00170e20,src/engine/tex_conv_leaves_170.cpp
 0x00170e3c,144,non_matching,engine,func_00170e3c,src/engine/tex_conv_leaves_170.cpp
 0x00170ecc,88,non_matching,engine,func_00170ecc,src/engine/tex_conv_leaves_170.cpp
@@ -1774,7 +1774,7 @@ address,size,status,category,name,src_file
 0x001766cc,232,non_matching,unknown,func_001766cc,src/engine/leaf_batch14_b.cpp
 0x001767b4,492,non_matching,unknown,func_001767b4,src/engine/leaf_batch43_a.cpp
 0x001769a0,2512,matching,unknown,func_001769a0,src/engine/leaf_batch46_c.cpp
-0x00177370,176,matching,engine,func_00177370,src/engine/tex_convert.cpp
+0x00177370,176,non_matching,engine,func_00177370,src/engine/tex_convert.cpp
 0x00177420,28,non_matching,engine,func_00177420,src/engine/tex_conv_leaves_177.cpp
 0x0017743c,144,non_matching,engine,func_0017743c,src/engine/tex_conv_leaves_177.cpp
 0x001774cc,88,non_matching,engine,func_001774cc,src/engine/tex_conv_leaves_177.cpp
@@ -1890,7 +1890,7 @@ address,size,status,category,name,src_file
 0x0017cccc,232,non_matching,unknown,func_0017cccc,src/engine/leaf_batch14_b.cpp
 0x0017cdb4,492,non_matching,unknown,func_0017cdb4,src/engine/leaf_batch43_a.cpp
 0x0017cfa0,2512,matching,unknown,func_0017cfa0,src/engine/leaf_batch46_c.cpp
-0x0017d970,176,matching,engine,func_0017d970,src/engine/tex_convert.cpp
+0x0017d970,176,non_matching,engine,func_0017d970,src/engine/tex_convert.cpp
 0x0017da20,28,non_matching,engine,func_0017da20,src/engine/tex_conv_leaves_17d.cpp
 0x0017da3c,144,non_matching,engine,func_0017da3c,src/engine/tex_conv_leaves_17d.cpp
 0x0017dacc,88,non_matching,engine,func_0017dacc,src/engine/tex_conv_leaves_17d.cpp
