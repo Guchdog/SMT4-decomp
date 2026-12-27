@@ -22,12 +22,14 @@ typedef void (*smt4_host_stub_fn)(const char* name, uint32_t addr, void* user);
 void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void* user);
 void _ZN4smt46engine17crt_func_00101308Ev(void); // real nnMain (0x00101308)
 extern u8 _ZN4smt46engine11g_AsdMemoryE[];       // AsdMemoryGlobal (heap* at +0x04)
+extern u8* _ZN4smt46engine20g_RenderRegisterBaseE; // render register base pointer
 extern u8 smt4_guest_arena_start[];
 extern u8 smt4_guest_arena_end[];
 }
 
 static u8 g_asd_heap_storage[0x1000];
 static u8 g_asd_mutex_storage[0x100];
+static u8 g_render_reg_storage[0x2000];
 
 static u32 g_svc_calls = 0;
 static u32 g_stub_calls = 0;
@@ -57,6 +59,18 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     }
     ++g_trace_events;
     return static_cast<u32>(aligned);
+}
+
+// Host override for PICA200 shader upload (0x0011b3b8):
+// skips upload cleanly when shader_data is absent during offline boot trace.
+extern "C" u32 engine_func_0011b3b8(u32 shader_obj, u32 shader_data, u32 shader_size, u32 mode) {
+    if (g_boot_trace_active) {
+        std::printf("[SHADER] upload obj=0x%08x data=0x%08x size=0x%x mode=%u%s\n",
+                    shader_obj, shader_data, shader_size, mode,
+                    (shader_data == 0u) ? " (skipped: null data)" : "");
+        std::fflush(stdout);
+    }
+    return 0u;
 }
 
 // Host override for AsdLoadFile (0x002c5e3c): logs every rom:/ asset path requested
@@ -760,6 +774,7 @@ int main(int argc, char** argv) {
         // Seed g_AsdMemory.heap (+0x04) both in the C++ symbol AND at literal 3DS VA 0x00465174,
         // plus the AsdMem mutex pointer at literal 3DS VA 0x00465124.
         *reinterpret_cast<void**>(_ZN4smt46engine11g_AsdMemoryE + 0x04) = g_asd_heap_storage;
+        _ZN4smt46engine20g_RenderRegisterBaseE = g_render_reg_storage;
         if (arena_is_pe) {
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465174u)) = g_asd_heap_storage;
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465124u)) = g_asd_mutex_storage;
