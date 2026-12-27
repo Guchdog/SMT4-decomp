@@ -59,6 +59,25 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for APT::ReceiveParameter poll loop (0x0013b508):
+// immediately delivers one APT_WAKEUP (cmd=1, app_id=0x101) so nnMain proceeds into GPU/FS/DSP init.
+extern "C" s32 camp_func_0013b508(u32* first_output, u32* second_output,
+                                  u32* /*desc_buf*/, u32 /*desc_cnt*/,
+                                  u32* fifth_output, u32* sixth_output,
+                                  u64 /*timeout_ns*/) {
+    static u32 s_apt_calls = 0;
+    ++s_apt_calls;
+    if (first_output)  *first_output = 0x101u;
+    if (second_output) *second_output = 1u; // APT_WAKEUP
+    if (fifth_output)  *fifth_output = 0u;
+    if (sixth_output)  *sixth_output = 0u;
+    if (g_boot_trace_active && s_apt_calls <= 5u) {
+        std::printf("[APT]  #%u ReceiveParameter -> Result=0 app_id=0x101 cmd=APT_WAKEUP(1)\n", s_apt_calls);
+        std::fflush(stdout);
+    }
+    return 0;
+}
+
 // Host override for APT shared-word claim (0x0013b1e0) so camp_func_0013b508
 // proceeds past its 10ms retry poll loop into downstream GPU/FS/DSP init.
 extern "C" u32 func_0013b1e0(void) {
@@ -148,9 +167,14 @@ static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user
             cmd[0] = (req_hdr & 0xFFFF0000u) | 0x00000040u; // generic OK response header
             cmd[1] = 0u;                                   // Result OK
             if (req_hdr == 0x000d0080u) {
-                // APT:ReceiveParameter -> Result=OK, app_id=0, command=APT_WAKEUP(1)
-                cmd[2] = 0u;
+                // APT:ReceiveParameter -> Result=OK, app_id=0x101, command=APT_WAKEUP(1), zero size/handle
+                cmd[0] = 0x000d0102u;
+                cmd[1] = 0u;
+                cmd[2] = 0x101u;
                 cmd[3] = 1u;
+                cmd[4] = 0u;
+                cmd[5] = 0u;
+                cmd[6] = 0u;
             } else {
                 cmd[2] = 0x10u;                            // 1 handle descriptor (for GetServiceHandle)
                 cmd[3] = 0x00020000u + g_svc_calls;        // mock service handle
@@ -669,6 +693,10 @@ int main(int argc, char** argv) {
         if (arena_is_pe) {
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465174u)) = g_asd_heap_storage;
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465124u)) = g_asd_mutex_storage;
+            u32* apt_cb = reinterpret_cast<u32*>(static_cast<uintptr_t>(0x0044E3F8u));
+            std::printf("[HOST] code.bin .data *(u32*)0x0044E3F8 = 0x%08x -> clearing to 0 so APT_WAKEUP breaks func_002c0f28\n", *apt_cb);
+            std::fflush(stdout);
+            *apt_cb = 0u;
         }
         _ZN4smt46engine17crt_func_00101308Ev();
         std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
