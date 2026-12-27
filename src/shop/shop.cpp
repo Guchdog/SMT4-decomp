@@ -374,56 +374,148 @@ L_001fe07c:;
     // Macca balance display, and quantity selector.
 }
 
-// Exact ARMv6K instruction/literal words for 0x0021ee14; readable draft above remains unverified.
+extern "C" {
+    u32  shop_draw_func_002c5f7c(s32 a0, s32 a1);                              // 0x002c5f7c
+    void shop_draw_func_002c3ba8(void* ctx);                                   // 0x002c3ba8
+    void shop_draw_func_002c1d3c(void* ctx, s32 mode);                         // 0x002c1d3c
+    void shop_draw_func_002c0b1c(u32 a0, u32 a1, u32 a2, u32 a3,
+                                 f32 s0, f32 s1, f32 s2, f32 s3, f32 s4);      // 0x002c0b1c
+    void shop_draw_func_0025b988();                                            // 0x0025b988
+    u8*  shop_draw_func_002bf6d0(s32 group, s32 id);                           // 0x002bf6d0
+    s32  shop_draw_func_0024f7e8();                                            // 0x0024f7e8
+    u8*  shop_draw_func_0024f7a8(s32 idx);                                     // 0x0024f7a8
+    s32  shop_draw_func_002f46e4(s32 a0, s32 a1);                              // 0x002f46e4
+    void shop_draw_func_002bf460(s32 a0, s32 group, s32 id, s32 x,
+                                 s32 y, s32 mode);                             // 0x002bf460
+    void shop_draw_func_00250b4c(s32 a0, s32 a1, s32 a2, void* out_buf);       // 0x00250b4c
+    void shop_draw_func_002be77c(s32 a0, s32 a1, const void* text,
+                                 f32 x, f32 y, f32 z, f32 sx, f32 sy);         // 0x002be77c
+}
+
+static inline void shop_push_gfx_state(u8* gfx_ctx, u32 state) {
+    u8* stk = gfx_ctx + 0x124C;
+    u32 count = *reinterpret_cast<u32*>(stk);
+    u32 next = count + 1;
+    u32 prev = *reinterpret_cast<u32*>(stk + 8 + count * 4);
+    *reinterpret_cast<u32*>(stk) = next;
+    *reinterpret_cast<u32*>(stk + 8 + next * 4) = state;
+    if (stk[0x18] != 0 || prev != state) {
+        auto apply = *reinterpret_cast<void (**)(u32)>(stk + 0x1C);
+        apply(state);
+        stk[0x18] = 0;
+    }
+}
+
+static inline void shop_pop_gfx_state(u8* gfx_ctx) {
+    u8* stk = gfx_ctx + 0x124C;
+    u32 count = *reinterpret_cast<u32*>(stk);
+    u32 prev = *reinterpret_cast<u32*>(stk + 8 + count * 4);
+    u32 next = count - 1;
+    *reinterpret_cast<u32*>(stk) = next;
+    u32 state = *reinterpret_cast<u32*>(stk + 8 + next * 4);
+    if (stk[0x18] != 0 || prev != state) {
+        auto apply = *reinterpret_cast<void (**)(u32)>(stk + 0x1C);
+        apply(state);
+        stk[0x18] = 0;
+    }
+}
+
+// Reconstructed from 0x0021ee14..0x0021f184 (884 B).
+// Note: DECOMP_FUNC(0x0021ee14, 1416) also encompassed 6 tiny trailing
+// task callbacks at 0x0021f1ac..0x0021f398 (referenced externally by addr).
 // DECOMP_FUNC(0x0021ee14, 1416)
-__attribute__((naked)) void shopMain_DrawDown(void* task_ctx) {
-    asm volatile(
-        ".word 0xE92D47F0, 0xE3A07000, 0xE59F6364, 0xE59F8368, 0xED2D8B04, 0xE24DD088, 0xE5960000, 0xED9F9AD5\n"
-        ".word 0xE5901030, 0xE3510000, 0x0A000039, 0xE5905034, 0xE5984000, 0xE3A01001, 0xE3A00005, 0xEB029C49\n"
-        ".word 0xE2844A01, 0xE2844F93, 0xE1A01000, 0xE5940000, 0xE2802001, 0xE0843100, 0xE5930008, 0xE0843102\n"
-        ".word 0xE5842000, 0xE5831008, 0xE5D42018, 0xE3520000, 0x01500001, 0x0A000003, 0xE594201C, 0xE1A00001\n"
-        ".word 0xE12FFF32, 0xE5C47018, 0xE5980000, 0xEB029340, 0xE5980000, 0xE3A01000, 0xEB028BA2, 0xEEB00A49\n"
-        ".word 0xE1A03005, 0xE1A02003, 0xE1A01002, 0xE1A00001, 0xEDDF1AB2, 0xEEB02A40, 0xEEF00A40, 0xED9F1AB0\n"
-        ".word 0xEB028710, 0xE320F000, 0xE320F000, 0xEB00F2A8, 0xE5980000, 0xE2804A01, 0xE2844F93, 0xE5940000\n"
-        ".word 0xE0841100, 0xE2400001, 0xE5911008, 0xE5840000, 0xE0840100, 0xE5D42018, 0xE5900008, 0xE3520000\n"
-        ".word 0x01510000, 0x0A000002, 0xE594101C, 0xE12FFF31, 0xE5C47018, 0xE5964000, 0xE59F1268, 0xE3A0000E\n"
-        ".word 0xEB0281E5, 0xE2845B33, 0xE1A06000, 0xEEB08A49, 0xE1D50BF8, 0xE3500000, 0x0A000089, 0xE3500001\n"
-        ".word 0x0A000004, 0xE3500002, 0x0A000012, 0xE3500003, 0x1A000024, 0xEA000013, 0xE1D50BBA, 0xEDDF0A8A\n"
-        ".word 0xE2800001, 0xE6BF0070, 0xE350000A, 0xE0801100, 0xE1C50BBA, 0xE1A01181, 0xEE001A10, 0xEEB80AC0\n"
-        ".word 0xEE308A20, 0xBA000017, 0xE3A00002, 0xE1C50BB8, 0xE1C57BBA, 0xEA000013, 0xE1D50BBA, 0xE2800001\n"
-        ".word 0xE1C50BBA, 0xEA00000F, 0xE1D50BBA, 0xE2800001, 0xE6BF0070, 0xE3500032, 0xE1C50BBA, 0xBA000005\n"
-        ".word 0xE2401032, 0xE0811101, 0xE1A01181, 0xEE001A10, 0xEEB80AC0, 0xEEB18A40, 0xE350003C, 0xC1C57BB8\n"
-        ".word 0xC1C57BBA, 0xCA00005E, 0xE3A04000, 0xEB00C1F8, 0xE3500000, 0xE320F000, 0xDA00000C, 0xE1A00004\n"
-        ".word 0xEB00C1E3, 0xE1D002F0, 0xE3700001, 0x0A000054, 0xE1D51BFC, 0xE1500001, 0x0A000004, 0xE2844001\n"
-        ".word 0xEB00C1EB, 0xE1500004, 0xE320F000, 0xCAFFFFF2, 0xE1D50BFC, 0xE3500018, 0x0A000004, 0xE1D51BFE\n"
-        ".word 0xEB0355A2, 0xE3500000, 0xE320F000, 0x0A000044, 0xE5984000, 0xE3A01000, 0xE3A00001, 0xEB029BC1\n"
-        ".word 0xE2844A01, 0xE2844F93, 0xE5941000, 0xE2812001, 0xE0843101, 0xE5931008, 0xE0843102, 0xE5842000\n"
-        ".word 0xE5830008, 0xE5D42018, 0xE3520000, 0x01510000, 0x0A000002, 0xE594101C, 0xE12FFF31, 0xE5C47018\n"
-        ".word 0xEEFD8AC8, 0xE59F40E4, 0xE3A0900B, 0xE284A003, 0xE1A02004, 0xE3A0100E, 0xE3A00002, 0xE88D0280\n"
-        ".word 0xEE183A90, 0xEB0280E0, 0xE2844001, 0xE154000A, 0xDAFFFFF6, 0xE1D51BFE, 0xE1D50BFC, 0xE28D3008\n"
-        ".word 0xE3A02000, 0xEB00C693, 0xE1D600F8, 0xE1D610FA, 0xEDDF1A27, 0xEE000A10, 0xEE001A90, 0xEEB02A61\n"
-        ".word 0xEEB01A49, 0xE28D2008, 0xE3E01000, 0xEEB80AC0, 0xEEF80AE0, 0xE3A00003, 0xEE300A08, 0xEB027D91\n"
-        ".word 0xE5980000, 0xE2804A01, 0xE2844F93, 0xE5940000, 0xE0841100, 0xE2400001, 0xE5911008, 0xE5840000\n"
-        ".word 0xE0840100, 0xE5D42018, 0xE5900008, 0xE3520000, 0x01510000, 0x0A000002, 0xE594101C, 0xE12FFF31\n"
-        ".word 0xE5C47018, 0xE28DD088, 0xE3A00000, 0xECBD8B04, 0xE8BD87F0, 0x00447A78, 0x00000000, 0x0044EA00\n"
-        ".word 0x43700000, 0x43C80000, 0x0000010B, 0xC3C80000, 0x00000107, 0x3F800000, 0xE59F000C, 0xE3A01001\n"
-        ".word 0xE5900004, 0xE5C0100C, 0xE12FFF1E, 0x0044D180, 0xE59F001C, 0xE92D4010, 0xE5900004, 0xE5D0100D\n"
-        ".word 0xE3510001, 0x02800010, 0x0B05E09D, 0xE3A00000, 0xE8BD8010, 0x0044D180, 0xE59F000C, 0xE3A01001\n"
-        ".word 0xE5900000, 0xE5C01004, 0xE12FFF1E, 0x0044E050, 0xE59F0030, 0xE92D4010, 0xE5900000, 0xE5D01005\n"
-        ".word 0xE3510000, 0x13510001, 0x13510002, 0x1A000003, 0xE3500000, 0x15900018, 0x13500000, 0x1B060875\n"
-        ".word 0xE3A00000, 0xE8BD8010, 0x0044E050, 0xE59F000C, 0xE3A01001, 0xE5900000, 0xE5C01004, 0xE12FFF1E\n"
-        ".word 0x00432CE0, 0xE59F00F4, 0xE92D4070, 0xE5900000, 0xE5901010, 0xE2412001, 0xE3520062, 0x2A000035\n"
-        ".word 0xE3510001, 0x1A00000C, 0xE5D00009, 0xE59F10D0, 0xEDDF1A34, 0xEDDF0A34, 0xE0800180, 0xEEB02A61\n"
-        ".word 0xE0810100, 0xEEB01A60, 0xE2802006, 0xE3E01000, 0xE3A00003, 0xED9F0A2D, 0xEB027D32, 0xE59F50B0\n"
-        ".word 0xE3A01000, 0xE3A00001, 0xE5954000, 0xEB029B2D, 0xE2844A01, 0xE2844F93, 0xE3A06000, 0xE5941000\n"
-        ".word 0xE2812001, 0xE0843101, 0xE5931008, 0xE0843102, 0xE5842000, 0xE5830008, 0xE5D42018, 0xE3520000\n"
-        ".word 0x01510000, 0x0A000002, 0xE594101C, 0xE12FFF31, 0xE5C46018, 0xE5950000, 0xE2804A01, 0xE2844F93\n"
-        ".word 0xE5940000, 0xE0841100, 0xE2400001, 0xE5911008, 0xE5840000, 0xE0840100, 0xE5D42018, 0xE5900008\n"
-        ".word 0xE3520000, 0x01510000, 0x0A000002, 0xE594101C, 0xE12FFF31, 0xE5C46018, 0xE3A00000, 0xE8BD8070\n"
-        ".word 0x00432CE0, 0x00432CF8, 0x3F800000, 0x00000000, 0x43160000, 0x0044EA00, 0xE59F0024, 0xE92D4010\n"
-        ".word 0xE3A01001, 0xE5900000, 0xE5C01004, 0xE5D01010, 0xE3510000, 0x12800014, 0xE1A00000, 0xE3A00000\n"
-        ".word 0xE8BD8010, 0x0044E300\n"
-    );
+void shopMain_DrawDown(void* task_ctx) {
+    (void)task_ctx;
+    u8** const g_shop_mgr = reinterpret_cast<u8**>(0x00447A78u);
+    u8** const g_gfx_ctx = reinterpret_cast<u8**>(0x0044EA00u);
+
+    u8* mgr = *g_shop_mgr;
+    if (*reinterpret_cast<u32*>(mgr + 0x30) != 0) {
+        u32 p34 = *reinterpret_cast<u32*>(mgr + 0x34);
+        u32 tok = shop_draw_func_002c5f7c(5, 1);
+        shop_push_gfx_state(*g_gfx_ctx, tok);
+        shop_draw_func_002c3ba8(*g_gfx_ctx);
+        shop_draw_func_002c1d3c(*g_gfx_ctx, 0);
+        shop_draw_func_002c0b1c(p34, p34, p34, p34,
+                                0.0f, 0.0f, 400.0f, 240.0f, 0.0f);
+        shop_draw_func_0025b988();
+        shop_pop_gfx_state(*g_gfx_ctx);
+    }
+
+    mgr = *g_shop_mgr;
+    u8* entry = shop_draw_func_002bf6d0(0x0E, 0x10B);
+    u8* st = mgr + 0xCC00;
+    f32 x_off = 0.0f;
+
+    switch (*reinterpret_cast<s16*>(st + 0xB8)) {
+    case 0:
+        return;
+    case 1: {
+        s16 t = static_cast<s16>(*reinterpret_cast<s16*>(st + 0xBA) + 1);
+        *reinterpret_cast<s16*>(st + 0xBA) = t;
+        x_off = static_cast<f32>(t * 40) - 400.0f;
+        if (t >= 10) {
+            *reinterpret_cast<s16*>(st + 0xB8) = 2;
+            *reinterpret_cast<s16*>(st + 0xBA) = 0;
+        }
+        break;
+    }
+    case 2:
+        *reinterpret_cast<s16*>(st + 0xBA) =
+            static_cast<s16>(*reinterpret_cast<s16*>(st + 0xBA) + 1);
+        break;
+    case 3: {
+        s16 t = static_cast<s16>(*reinterpret_cast<s16*>(st + 0xBA) + 1);
+        *reinterpret_cast<s16*>(st + 0xBA) = t;
+        if (t >= 50) {
+            x_off = -static_cast<f32>((t - 50) * 40);
+        }
+        if (t > 60) {
+            *reinterpret_cast<s16*>(st + 0xB8) = 0;
+            *reinterpret_cast<s16*>(st + 0xBA) = 0;
+            return;
+        }
+        break;
+    }
+    default:
+        break;
+    }
+
+    s32 count = shop_draw_func_0024f7e8();
+    for (s32 i = 0; i < count; ++i) {
+        s16 val = *reinterpret_cast<s16*>(shop_draw_func_0024f7a8(i) + 0x20);
+        if (val == -1) {
+            return;
+        }
+        if (val == *reinterpret_cast<s16*>(st + 0xBC)) {
+            break;
+        }
+    }
+
+    s16 key_bc = *reinterpret_cast<s16*>(st + 0xBC);
+    s16 key_be = *reinterpret_cast<s16*>(st + 0xBE);
+    if (key_bc != 0x18 && shop_draw_func_002f46e4(key_bc, key_be) == 0) {
+        return;
+    }
+
+    u32 tok = shop_draw_func_002c5f7c(1, 0);
+    shop_push_gfx_state(*g_gfx_ctx, tok);
+
+    s32 x_int = static_cast<s32>(x_off);
+    for (s32 id = 0x107; id <= 0x10A; ++id) {
+        shop_draw_func_002bf460(2, 0x0E, id, x_int, 0, 11);
+    }
+
+    u8 local_buf[0x80];
+    shop_draw_func_00250b4c(key_bc, key_be, 0, local_buf);
+    s16 ex = *reinterpret_cast<s16*>(entry + 0x08);
+    s16 ey = *reinterpret_cast<s16*>(entry + 0x0A);
+    shop_draw_func_002be77c(3, -1, local_buf,
+                            static_cast<f32>(ex) + x_off,
+                            static_cast<f32>(ey),
+                            0.0f, 1.0f, 1.0f);
+
+    shop_pop_gfx_state(*g_gfx_ctx);
 }
 
 } // namespace smt4::shop

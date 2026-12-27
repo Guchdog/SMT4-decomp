@@ -2999,7 +2999,7 @@ address,size,status,category,name,src_file
 0x0021ec00,172,non_matching,engine,engine_func_0021ec00,src/engine/leaf_batch38_c.cpp
 0x0021ecac,320,non_matching,engine,engine_func_0021ecac,src/engine/leaf_batch41_a.cpp
 0x0021edec,40,non_matching,engine,engine_func_0021edec,src/engine/leaf_batch26_b.cpp
-0x0021ee14,1416,matching,shop,shopMain_DrawDown,src/shop/shop.cpp
+0x0021ee14,1416,non_matching,shop,shopMain_DrawDown,src/shop/shop.cpp
 0x0021f39c,92,non_matching,camp,camp_func_0021f39c,src/engine/leaf_batch32_b.cpp
 0x0021f3f8,24,non_matching,script_vm,script_vm_func_0021f3f8,src/engine/leaf_batch20_b.cpp
 0x0021f410,44,non_matching,engine,engine_func_0021f410,src/engine/leaf_batch26_b.cpp
@@ -3664,7 +3664,7 @@ address,size,status,category,name,src_file
 0x00242130,128,non_matching,camp,camp_func_00242130,src/engine/leaf_batch38_c.cpp
 0x002421b0,436,non_matching,ui,ui_func_002421b0,src/engine/leaf_batch41_c.cpp
 0x00242364,264,non_matching,engine,engine_func_00242364,src/engine/leaf_batch32_b.cpp
-0x0024246c,1272,matching,engine,EffectEditor_func_0024246c,src/engine/asd_frame.cpp
+0x0024246c,1272,non_matching,engine,EffectEditor_func_0024246c,src/engine/asd_frame.cpp
 0x00242964,284,non_matching,engine,engine_func_00242964,src/engine/leaf_batch32_b.cpp
 0x00242a80,24,non_matching,script_vm,script_vm_func_00242a80,src/engine/leaf_batch39_a.cpp
 0x00242a98,1640,non_matching,ui,ui_func_00242a98,src/engine/leaf_batch46_b.cpp

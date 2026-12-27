@@ -1277,7 +1277,30 @@ __attribute__((naked)) void SmokeFade_func_002cf0a0(u32 arg0, u32 arg1) {
 //   0           -- otherwise.
 // ---------------------------------------------------------------------------
 
-#if 0
+extern "C" u32 __h18_call_00192168_af(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effParts_func_00192168");
+extern "C" u32 __h18_call_0024fe64_af(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effParts_func_0024fe64");
+extern "C" u32 __h18_call_0025cc14_af(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effParts_func_0025cc14");
+
+EffPartsParticle* effParts_func_00192168(u32 id) {
+    return reinterpret_cast<EffPartsParticle*>(
+        static_cast<uintptr_t>(__h18_call_00192168_af(id, 0u, 0u, 0u)));
+}
+
+EffPartsParticle* effParts_func_0024fe64(EffPartsParticle* source) {
+    return reinterpret_cast<EffPartsParticle*>(
+        static_cast<uintptr_t>(__h18_call_0024fe64_af(
+            static_cast<u32>(reinterpret_cast<uintptr_t>(source)), 0u, 0u, 0u)));
+}
+
+void effParts_func_0025cc14(EffPartsParticle* part, const void* data,
+                            s32 size, u16 key) {
+    (void)__h18_call_0025cc14_af(
+        static_cast<u32>(reinterpret_cast<uintptr_t>(part)),
+        static_cast<u32>(reinterpret_cast<uintptr_t>(data)),
+        static_cast<u32>(size),
+        static_cast<u32>(key));
+}
+
 u32 EffectEditor_func_0024246c(void* owner, const EffectEditorSlot* slots,
                                u32 count)
 {
@@ -1488,93 +1511,6 @@ u32 EffectEditor_func_0024246c(void* owner, const EffectEditorSlot* slots,
     AsdMem_Free(work);                                          // 0x00242930
     return result;                                              // 0x00242938
 }
-#endif
-
-// Readable effect-editor widget setup draft above; exact ARM body retained for matcher coverage.
 // DECOMP_FUNC(0x0024246c, 1272)
-__attribute__((naked)) u32 EffectEditor_func_0024246c(void* owner, const EffectEditorSlot* slots,
-                               u32 count) {
-    asm volatile(
-        ".word 0xe92d4ff7, 0xe3a0002c, 0xe1a08001, 0xe0040092\n"
-        ".word 0xe59f1350, 0xe24dd010, 0xe1a07002, 0xe28f0fd2\n"
-        ".word 0xe1a00000, 0xe3a00010, 0xe3a01001, 0xe1cd00f0\n"
-        ".word 0xe1a03004, 0xe3a02000, 0xe3a01c01, 0xe3a00801\n"
-        ".word 0xeb0203fc, 0xe1a09000, 0xe0870087, 0xe3a0a000\n"
-        ".word 0xe3570000, 0xe1a0b009, 0xe0896180, 0xe1a0500a\n"
-        ".word 0xe1a0400a, 0x9a000017, 0xe0640184, 0xe7980100\n"
-        ".word 0xe3500000, 0x0a000010, 0xe5902000, 0xe28f1fca\n"
-        ".word 0xe1a00006, 0xfa01f0c1, 0xee004a10, 0xe0850085\n"
-        ".word 0xe1a01006, 0xe0890180, 0xe2866014, 0xe5801000\n"
-        ".word 0xeeb80a40, 0xe5c0a004, 0xe580a008, 0xe580a010\n"
-        ".word 0xe580a00c, 0xe2855001, 0xed800a05, 0xe2844001\n"
-        ".word 0xe1540007, 0x3affffe7, 0xe59f02e4, 0xe59f72e4\n"
-        ".word 0xe5805018, 0xe5809014, 0xe5971034, 0xe5912004\n"
-        ".word 0xe5802004, 0xe5911008, 0xe5801008, 0xe590100c\n"
-        ".word 0xe1550001, 0x92451001, 0x9580100c, 0xe59f02b0\n"
-        ".word 0xe590100c, 0xe58d1004, 0xe59d1010, 0xe5801000\n"
-        ".word 0xe5d70009, 0xe3500000, 0x059f0294, 0x0b002e85\n"
-        ".word 0xe320f000, 0xe320f000, 0xe1a00000, 0xe59f0280\n"
-        ".word 0xe320f000, 0xeb002e6d, 0xe320f000, 0xe320f000\n"
-        ".word 0xe1a00000, 0xe3a00000, 0xe320f000, 0xeb01f67f\n"
-        ".word 0xe3500000, 0xe320f000, 0x1a000007, 0xe3a00000\n"
-        ".word 0xeb002e70, 0xe320f000, 0xe320f000, 0xeb01f677\n"
-        ".word 0xe3500000, 0xe320f000, 0x0a000091, 0xe3550000\n"
-        ".word 0x0a00008f, 0xe59f0228, 0xe590000c, 0xe0800080\n"
-        ".word 0xe0890180, 0xed900a05, 0xeebc0ac0, 0xee100a10\n"
-        ".word 0xe0600180, 0xe0884100, 0xe59f020c, 0xeb018676\n"
-        ".word 0xe5940008, 0xe5946000, 0xe3500000, 0x0a00000a\n"
-        ".word 0xebfd6cf8, 0xe58d0000, 0xe320f000, 0xeb0027f3\n"
-        ".word 0xe286600c, 0xe1a01000, 0xe8960005, 0xeb020e69\n"
-        ".word 0xe320f000, 0xe320f000, 0xea000017, 0xe1d600b4\n"
-        ".word 0xebfd3ec1, 0xe58d0000, 0xe596100c, 0xe3510000\n"
-        ".word 0x0a000002, 0xe1d630b8, 0xe5962010, 0xeb001c2b\n"
-        ".word 0xe596101c, 0xe3510000, 0x0a000005, 0xe1d621b8\n"
-        ".word 0xe59d0000, 0xebfe7ca5, 0xe320f000, 0xe320f000\n"
-        ".word 0xea000005, 0xe3a03004, 0xe59d0000, 0xe1a02003\n"
-        ".word 0xe28d1008, 0xe58da008, 0xeb006956, 0xe59d0000\n"
-        ".word 0xe2872054, 0xe587a04c, 0xe3a01001, 0xe587a050\n"
-        ".word 0xe8820402, 0xe1a01000, 0xe587a060, 0xe587a064\n"
-        ".word 0xe587a068, 0xe5970014, 0xeb0214b7, 0xe1a06000\n"
-        ".word 0xe5870024, 0xe5940000, 0xe5901000, 0xe286009c\n"
-        ".word 0xeb01f45a, 0xe594100c, 0xe3a00008, 0xe3a02080\n"
-        ".word 0xe5861040, 0xe5941010, 0xe5861044, 0xe5941014\n"
-        ".word 0xe5861048, 0xe5c60088, 0xe5c6a089, 0xe59f00f8\n"
-        ".word 0xe1a01006, 0xe5c6a08a, 0xeb01ea07, 0xe5960090\n"
-        ".word 0xe587001c, 0xe5942000, 0xe592100c, 0xe3510000\n"
-        ".word 0x0a000002, 0xe1d230b8, 0xe5922010, 0xeb001bf3\n"
-        ".word 0xe597001c, 0xeb0035bf, 0xe1a06000, 0xe320f000\n"
-        ".word 0xeb003733, 0xe5876018, 0xe5940004, 0xe5870038\n"
-        ".word 0xe5970014, 0xeb0010bb, 0xe3500015, 0x82402015\n"
-        ".word 0xe59f1098, 0x8587200c, 0x83a00014, 0x92400001\n"
-        ".word 0x9587a00c, 0xe581000c, 0xe5940004, 0xe3a02001\n"
-        ".word 0xe3a06502, 0xe5801034, 0xe2870054, 0xe587a04c\n"
-        ".word 0xe587a050, 0xe8800404, 0xe587a060, 0xe587a064\n"
-        ".word 0xe587a068, 0xea000024, 0x0000083a, 0x535c3a63\n"
-        ".word 0x5c34544d, 0x36445258, 0x415c3638, 0x44536473\n"
-        ".word 0x6f535c4b, 0x65637275, 0x7866475c, 0x6666455c\n"
-        ".word 0x45746365, 0x6f746964, 0x66455c72, 0x74636566\n"
-        ".word 0x74696445, 0x632e726f, 0x00007070, 0x34312d25\n"
-        ".word 0x00000073, 0x0044f8c8, 0x0044ea80, 0x004d8ca0\n"
-        ".word 0x0044f858, 0xe3a00001, 0xeb01f5e0, 0xe3500000\n"
-        ".word 0xe320f000, 0x1a000007, 0xe3a00001, 0xeb002dd1\n"
-        ".word 0xe320f000, 0xe320f000, 0xeb01f5d8, 0xe3500000\n"
-        ".word 0x059f60fc, 0x0a000000, 0xe3a06000, 0xe3160001\n"
-        ".word 0x0a000033, 0xe3550000, 0x0a00002c, 0xe51f0060\n"
-        ".word 0xe590200c, 0xe5970020, 0xe0821082, 0xe3500000\n"
-        ".word 0xe0891181, 0xed910a05, 0xeebc0ac0, 0xee101a10\n"
-        ".word 0xe0614181, 0x0a000005, 0xe59d1004, 0xe1520001\n"
-        ".word 0x0a00001e, 0xe3a01003, 0xeb0080c6, 0xe587a020\n"
-        ".word 0xe0884104, 0xe5940008, 0xe3500000, 0x0a000017\n"
-        ".word 0xe5970010, 0xe3500000, 0x0a000002, 0xe3a01003\n"
-        ".word 0xeb0080ce, 0xe587a010, 0xe51f00c4, 0xeb0185c2\n"
-        ".word 0xe51f00cc, 0xe594100c, 0xe5801040, 0xe5941010\n"
-        ".word 0xe5801044, 0xe5941014, 0xe5801048, 0xe5940008\n"
-        ".word 0xebfd6c40, 0xe1a04000, 0xe320f000, 0xeb003551\n"
-        ".word 0xe5870020, 0xe1a00004, 0xe3a01003, 0xeb0080a9\n"
-        ".word 0xe1a0000b, 0xeb02068a, 0xe28dd01c, 0xe1a00006\n"
-        ".word 0xe8bd8ff0, 0xe5970020, 0xe3500000, 0x0afffff7\n"
-        ".word 0xe3a01003, 0xeb00809f, 0xe587a020, 0xe320f000\n"
-        ".word 0xeafffff2, 0x00200001\n");
-}
 
 } // namespace smt4::engine
