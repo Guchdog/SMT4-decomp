@@ -61,6 +61,20 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for default shader init (0x00105438, nnMain line 791):
+// skips binding nwgfx_DefaultShader.bcsdr when RomFS is not yet extracted.
+extern "C" u32 __smt4_host_default_shader_init(void) __asm__("engine_func_00105438");
+extern "C" u32 __smt4_host_default_shader_init(void) {
+    if (g_boot_trace_active) {
+        std::printf("[SHADER] engine_func_00105438() default shader init skipped (missing bcsdr)\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_00105438(void) {
+    return __smt4_host_default_shader_init();
+}
+
 // Host override for GPU mode descriptor init (0x001051f8, nnMain line 786):
 // skips raw PICA200 shader/vertex callbacks inside engine_func_001051f8 during offline boot trace.
 extern "C" u32 __smt4_host_gpu_mode_init(u32 desc) __asm__("engine_func_001051f8");
