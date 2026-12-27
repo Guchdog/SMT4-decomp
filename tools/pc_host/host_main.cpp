@@ -301,6 +301,19 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                 if (buf && std::fread(buf, 1, static_cast<size_t>(sz), fp) == static_cast<size_t>(sz)) {
                     std::fclose(fp);
                     if (out_size) *out_size = static_cast<u32>(sz);
+                    if (g_boot_trace_active && s_load_calls <= 50u) {
+                        const unsigned char* b = static_cast<const unsigned char*>(buf);
+                        char m[5] = { '.', '.', '.', '.', 0 };
+                        for (int i = 0; i < 4 && i < sz; ++i) {
+                            m[i] = (b[i] >= 32 && b[i] < 127) ? static_cast<char>(b[i]) : '.';
+                        }
+                        std::printf("[ROMFS] #%u LOADED %ld B magic=\"%s\" (0x%02x%02x%02x%02x) -> 0x%08lx\n",
+                                    s_load_calls, sz, m,
+                                    sz > 0 ? b[0] : 0, sz > 1 ? b[1] : 0,
+                                    sz > 2 ? b[2] : 0, sz > 3 ? b[3] : 0,
+                                    static_cast<unsigned long>(reinterpret_cast<uintptr_t>(buf)));
+                        std::fflush(stdout);
+                    }
                     return buf;
                 }
                 std::free(buf);
