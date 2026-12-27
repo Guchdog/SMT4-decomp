@@ -110,27 +110,17 @@ L_001ab8a8:;
     return r0;
 }
 // DECOMP_FUNC(0x00100c74, 28)
-extern "C" __attribute__((naked, target("thumb"))) void crt_func_00100c74() {
-    asm volatile(
-        R"batch16(
-push {r4, lr}
-movs r3, r0
-b .Lbatch16a_00100c74_00100c88
-.Lbatch16a_00100c74_00100c7a:
-ldrh r4, [r1]
-strh r4, [r0]
-ldrh r4, [r1]
-adds r0, r0, #2
-cmp r4, #0
-beq .Lbatch16a_00100c74_00100c88
-adds r1, r1, #2
-.Lbatch16a_00100c74_00100c88:
-subs r2, r2, #1
-bhs .Lbatch16a_00100c74_00100c7a
-movs r0, r3
-pop {r4, pc}
-        )batch16"
-    );
+extern "C" u16* crt_func_00100c74(u16* dst, const u16* src, u32 n) {
+    u16* d = dst;
+    while (n != 0u) {
+        u16 ch = *src;
+        *d++ = ch;
+        if (ch != 0u) {
+            ++src;
+        }
+        --n;
+    }
+    return dst;
 }
 // DECOMP_FUNC(0x001524e8, 36)
 extern "C" u32 script_vm_func_001524e8(u32 a0, u32 a1, u32 a2, u32 a3) {

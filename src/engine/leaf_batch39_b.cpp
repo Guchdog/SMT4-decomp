@@ -1287,16 +1287,18 @@ L_002a88d4:;
 }
 
 // DECOMP_FUNC(0x002be7fc, 44)
-extern "C" __attribute__((naked)) void ui_func_002be7fc() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb40f, 0xb51c, 0x4b08, 0xaa06\n"
-        ".hword 0x447b, 0x4669, 0x9000, 0x9805\n"
-        ".hword 0xf008, 0xf90f, 0x0004, 0x4669\n"
-        ".hword 0x2000, 0xf008, 0xf900, 0x0020\n"
-        ".hword 0xbc1c, 0xbc08, 0xb004, 0x4718\n"
-        ".hword 0x8213, 0x0000\n"
-    );
+extern "C" s32 ui_func_002be7fc(char* dst, const char* fmt, ...) {
+    struct OutCtx { char* ptr; };
+    OutCtx ctx = { dst };
+    va_list ap;
+    va_start(ap, fmt);
+    using Vfn = s32 (*)(const char*, OutCtx*, va_list, u32);
+    using FlushFn = void (*)(u32, OutCtx*);
+    // 0x002c6a2e & 0x002c6a1a are Thumb helpers; set bit 0.
+    s32 n = reinterpret_cast<Vfn>(0x002c6a2fu)(fmt, &ctx, ap, 0x002c6a1bu);
+    va_end(ap);
+    reinterpret_cast<FlushFn>(0x002c6a1bu)(0u, &ctx);
+    return n;
 }
 
 // DECOMP_FUNC(0x00158c18, 48)
@@ -2100,18 +2102,20 @@ L_00239bdc:;
 }
 
 // DECOMP_FUNC(0x00252538, 60)
-extern "C" __attribute__((naked)) void engine_func_00252538() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb40f, 0xb57c, 0x000c, 0xaa09\n"
-        ".hword 0x9000, 0xd001, 0x1900, 0x1e40\n"
-        ".hword 0x4b09, 0x447b, 0x4669, 0x9001\n"
-        ".hword 0x9808, 0xf074, 0xfa6c, 0x0005\n"
-        ".hword 0x2c00, 0xd003, 0x4669, 0x2000\n"
-        ".hword 0xf074, 0xfa5b, 0x0028, 0xbc7c\n"
-        ".hword 0xbc08, 0xb004, 0x4718, 0x0000\n"
-        ".hword 0xe36b, 0xffea\n"
-    );
+extern "C" s32 engine_func_00252538(char* dst, u32 size, const char* fmt, ...) {
+    struct BoundedCtx { char* ptr; char* end; };
+    BoundedCtx ctx = { dst, (size != 0u) ? (dst + size - 1u) : dst };
+    va_list ap;
+    va_start(ap, fmt);
+    using Vfn = s32 (*)(const char*, BoundedCtx*, va_list, u32);
+    using FlushFn = void (*)(u32, BoundedCtx*);
+    // 0x002c6a2e, 0x001008b8, 0x002c6a1a are Thumb helpers; set bit 0.
+    s32 n = reinterpret_cast<Vfn>(0x002c6a2fu)(fmt, &ctx, ap, 0x001008b9u);
+    va_end(ap);
+    if (size != 0u) {
+        reinterpret_cast<FlushFn>(0x002c6a1bu)(0u, &ctx);
+    }
+    return n;
 }
 
 // DECOMP_FUNC(0x0026a7c4, 60)

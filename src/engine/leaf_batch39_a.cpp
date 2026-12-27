@@ -296,13 +296,12 @@ extern "C" u32 __h18_lift_002a6214(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002b5c2c, 20)
-extern "C" __attribute__((naked)) void ui_func_002b5c2c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x2100, 0xe001, 0x1c49, 0x1c80\n"
-        ".hword 0x8802, 0x2a00, 0xd1fa, 0x0008\n"
-        ".hword 0x4770, 0xffff\n"
-    );
+extern "C" u32 ui_func_002b5c2c(const u16* s) {
+    u32 n = 0u;
+    while (s[n] != 0u) {
+        ++n;
+    }
+    return n;
 }
 
 // DECOMP_FUNC(0x002bdaac, 20)

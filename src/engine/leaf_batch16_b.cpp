@@ -128,34 +128,21 @@ L_003e6e80:;
 }
 
 // DECOMP_FUNC(0x00100c4c, 40)
-extern "C" __attribute__((naked, target("thumb"))) void crt_func_00100c4c() {
-    asm volatile(
-        "push {r4, r5, lr}\n"
-        "movs r5, r0\n"
-        ".L_16b_00100c4c_00100c50:\n"
-        "movs r2, r5\n"
-        "movs r3, r1\n"
-        ".L_16b_00100c4c_00100c54:\n"
-        "ldrb r0, [r2]\n"
-        "ldrb r4, [r3]\n"
-        "adds r2, r2, #1\n"
-        "adds r3, r3, #1\n"
-        "cmp r0, #0\n"
-        "beq .L_16b_00100c4c_00100c64\n"
-        "cmp r0, r4\n"
-        "beq .L_16b_00100c4c_00100c54\n"
-        ".L_16b_00100c4c_00100c64:\n"
-        "cmp r4, #0\n"
-        "beq .L_16b_00100c4c_00100c70\n"
-        "cmp r0, #0\n"
-        "beq .L_16b_00100c4c_00100c72\n"
-        "adds r5, r5, #1\n"
-        "b .L_16b_00100c4c_00100c50\n"
-        ".L_16b_00100c4c_00100c70:\n"
-        "movs r0, r5\n"
-        ".L_16b_00100c4c_00100c72:\n"
-        "pop {r4, r5, pc}\n"
-    );
+extern "C" const char* crt_func_00100c4c(const char* haystack, const char* needle) {
+    for (const char* h = haystack; ; ++h) {
+        const char* p = h;
+        const char* q = needle;
+        while (*p != '\0' && *p == *q) {
+            ++p;
+            ++q;
+        }
+        if (*q == '\0') {
+            return h;
+        }
+        if (*p == '\0') {
+            return nullptr;
+        }
+    }
 }
 
 // DECOMP_FUNC(0x00138294, 56)

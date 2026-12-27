@@ -2223,12 +2223,9 @@ extern "C" u32 func_001a08a8(u8* p) {
 // --- Batch 7 Task 1: 12-byte, 16-byte, and 20-byte leaf functions ---
 
 // DECOMP_FUNC(0x00138288, 12)
-extern "C" __attribute__((naked)) void func_00138288() {
-    asm volatile(
-        "mov r0, #0x3000000\n"
-        "vmsr fpscr, r0\n"
-        "bx lr\n"
-    );
+extern "C" void func_00138288() {
+    const u32 fpscr = 0x03000000u; // Flush-to-zero + default NaN mode
+    __asm__ volatile("vmsr fpscr, %0" :: "r"(fpscr));
 }
 
 // DECOMP_FUNC(0x002bda10, 12)
