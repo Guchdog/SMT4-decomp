@@ -35,7 +35,7 @@ static u32 g_io_calls = 0;
 static u32 g_lock_calls = 0;
 static u32 g_trace_events = 0;
 static bool g_boot_trace_active = false;
-static constexpr u32 kMaxBootTraceEvents = 50u;
+static constexpr u32 kMaxBootTraceEvents = 500u;
 
 static u32 g_alloc_calls = 0;
 
@@ -75,15 +75,36 @@ extern "C" u32 engine_func_001464f8(u32 lock_addr, u32 a1, u32 a2, u32 a3) {
     return __smt4_host_lightlock_lock(lock_addr, a1, a2, a3);
 }
 
+static const char* host_peek_guest_str(u32 va) {
+    auto& mem = smt4::host_memory();
+    if (va < mem.arena_base || va >= mem.arena_base + mem.arena_size) {
+        return nullptr;
+    }
+    const u8* p = mem.translate(va, 16);
+    if (!p) return nullptr;
+    for (int i = 0; i < 16; ++i) {
+        const u8 c = p[i];
+        if (c == 0) return (i >= 2) ? reinterpret_cast<const char*>(p) : nullptr;
+        if (c < 0x20 || c > 0x7e) return nullptr;
+    }
+    return nullptr;
+}
+
 static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user*/) {
     ++g_svc_calls;
+    auto& mem = smt4::host_memory();
+    const char* svc_name = (imm == 0x2du || imm == 0x32u) ? host_peek_guest_str(r1) : nullptr;
     if (g_trace_events < kMaxBootTraceEvents || !g_boot_trace_active) {
-        std::printf("[SVC]  #%u imm=0x%08x r0=0x%x r1=0x%x r2=0x%x r3=0x%x\n",
-                    g_svc_calls, imm, r0, r1, r2, r3);
+        if (svc_name) {
+            std::printf("[SVC]  #%u imm=0x%08x r0=0x%x r1=0x%x(\"%s\") r2=0x%x r3=0x%x\n",
+                        g_svc_calls, imm, r0, r1, svc_name, r2, r3);
+        } else {
+            std::printf("[SVC]  #%u imm=0x%08x r0=0x%x r1=0x%x r2=0x%x r3=0x%x\n",
+                        g_svc_calls, imm, r0, r1, r2, r3);
+        }
         std::fflush(stdout);
     }
     ++g_trace_events;
-    auto& mem = smt4::host_memory();
     if (imm == 0x2du) {
         // svcConnectToPort(Handle* out, const char* portName)
         if (r0 >= mem.arena_base && r0 + 4 <= mem.arena_base + mem.arena_size) {
