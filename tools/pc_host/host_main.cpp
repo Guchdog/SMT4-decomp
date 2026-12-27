@@ -59,6 +59,17 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for svcSleepThread (0x001382e4: `svc #0xa; bx lr`).
+// Routes cleanly through the host SVC handler and returns Result=OK (0).
+extern "C" u32 __smt4_host_sleep_thread(u32 ns_lo, u32 ns_hi, u32 /*a2*/, u32 /*a3*/) __asm__("func_001382e4");
+extern "C" u32 __smt4_host_sleep_thread(u32 ns_lo, u32 ns_hi, u32 /*a2*/, u32 /*a3*/) {
+    auto& mem = smt4::host_memory();
+    if (mem.svc_handler != nullptr) {
+        return mem.svc_handler(0x0au, ns_lo, ns_hi, 0u, 0u, mem.svc_user);
+    }
+    return 0u;
+}
+
 // Host override for nn::os::LightLock::Lock (0x001464f8) which spins forever
 // on non-ARM builds when lifted ldrex/strex sees an uninitialized 0 lock word.
 extern "C" u32 __smt4_host_lightlock_lock(u32 lock_addr, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("engine_func_001464f8");
@@ -130,10 +141,20 @@ static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user
             }
             cmd[0] = (req_hdr & 0xFFFF0000u) | 0x00000040u; // generic OK response header
             cmd[1] = 0u;                                   // Result OK
-            cmd[2] = 0x10u;                                // 1 handle descriptor (for GetServiceHandle)
-            cmd[3] = 0x00020000u + g_svc_calls;            // mock service handle
+            if (req_hdr == 0x000d0080u) {
+                // APT:ReceiveParameter -> Result=OK, app_id=0, command=APT_WAKEUP(1)
+                cmd[2] = 0u;
+                cmd[3] = 1u;
+            } else {
+                cmd[2] = 0x10u;                            // 1 handle descriptor (for GetServiceHandle)
+                cmd[3] = 0x00020000u + g_svc_calls;        // mock service handle
+            }
         }
         return 0u;
+    }
+    if (imm == 0x28u) {
+        // nn::os::GetSystemTick — return monotonic host tick so timeout loops advance.
+        return static_cast<u32>(_ZN2nn2os13GetSystemTickEv());
     }
     return 0u;
 }
