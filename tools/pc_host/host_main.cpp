@@ -61,6 +61,20 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for PICA200 display-list setup (0x001059b4):
+// skips raw GPU vertex-buffer registration callbacks during offline boot trace.
+extern "C" u32 __smt4_host_dl_init(u32 obj) __asm__("engine_func_001059b4");
+extern "C" u32 __smt4_host_dl_init(u32 obj) {
+    if (g_boot_trace_active) {
+        std::printf("[DL_INIT] engine_func_001059b4(obj=0x%08x) skipped for host GPU bring-up\n", obj);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_001059b4(u32 obj) {
+    return __smt4_host_dl_init(obj);
+}
+
 // Host override for PICA200 shader upload (0x0011b3b8):
 // skips upload cleanly when shader_data is absent during offline boot trace.
 extern "C" u32 engine_func_0011b3b8(u32 shader_obj, u32 shader_data, u32 shader_size, u32 mode) {
@@ -129,6 +143,10 @@ static u32 host_gpu_alloc_cb(u32 a0, u32 a1, u32 a2, u32 a3) {
 
 static void host_gpu_free_cb(u32 /*ptr*/) {
     // Keep allocations live during boot trace.
+}
+
+static u32 host_dl_item_cb(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    return 0u;
 }
 
 static void install_guest_trampoline(u32 guest_va, const void* host_fn) {
@@ -783,7 +801,8 @@ int main(int argc, char** argv) {
             // Install x86 trampolines for raw 3DS GPU alloc/free function pointers called by battle_func_00105460.
             install_guest_trampoline(0x0010A940u, reinterpret_cast<const void*>(&host_gpu_alloc_cb));
             install_guest_trampoline(0x002C4358u, reinterpret_cast<const void*>(&host_gpu_free_cb));
-            std::printf("[HOST] Installed GPU trampolines: 0x0010A940->alloc, 0x002C4358->free\n");
+            install_guest_trampoline(0x0010716Cu, reinterpret_cast<const void*>(&host_dl_item_cb));
+            std::printf("[HOST] Installed trampolines: 0x0010A940->alloc, 0x002C4358->free, 0x0010716C->dl_item\n");
             std::fflush(stdout);
         }
         _ZN4smt46engine17crt_func_00101308Ev();
