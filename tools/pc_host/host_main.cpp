@@ -59,6 +59,12 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for APT shared-word claim (0x0013b1e0) so camp_func_0013b508
+// proceeds past its 10ms retry poll loop into downstream GPU/FS/DSP init.
+extern "C" u32 func_0013b1e0(void) {
+    return 1u;
+}
+
 // Host override for svcSleepThread (0x001382e4: `svc #0xa; bx lr`).
 // Routes cleanly through the host SVC handler and returns Result=OK (0).
 extern "C" u32 __smt4_host_sleep_thread(u32 ns_lo, u32 ns_hi, u32 /*a2*/, u32 /*a3*/) __asm__("func_001382e4");
@@ -121,7 +127,7 @@ static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user
         if (r0 >= mem.arena_base && r0 + 4 <= mem.arena_base + mem.arena_size) {
             const u32 h = 0x00010000u + g_svc_calls;
             *reinterpret_cast<u32*>(mem.translate(r0, 4)) = h;
-            if (g_boot_trace_active) {
+            if (g_boot_trace_active && g_trace_events <= kMaxBootTraceEvents) {
                 std::printf("       -> ConnectToPort OK, out_handle=0x%08x\n", h);
                 std::fflush(stdout);
             }
@@ -134,7 +140,7 @@ static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user
         if (u8* ipc = mem.translate(ipc_va, 0x40)) {
             u32* cmd = reinterpret_cast<u32*>(ipc);
             const u32 req_hdr = cmd[0];
-            if (g_boot_trace_active) {
+            if (g_boot_trace_active && g_trace_events <= kMaxBootTraceEvents) {
                 std::printf("       -> SendSyncRequest hdr=0x%08x w1=0x%08x w2=0x%08x -> Result=0\n",
                             req_hdr, cmd[1], cmd[2]);
                 std::fflush(stdout);
