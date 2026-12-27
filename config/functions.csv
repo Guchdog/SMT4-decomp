@@ -16,7 +16,7 @@ address,size,status,category,name,src_file
 0x00100c4c,40,matching,crt,crt_func_00100c4c,src/engine/leaf_batch16_b.cpp
 0x00100c74,28,matching,crt,crt_func_00100c74,src/engine/leaf_batch16_a.cpp
 0x00100c90,40,non_matching,crt,crt_func_00100c90,src/engine/leaf_batch16_c.cpp
-0x00100cb8,1360,matching,crt,crt_func_00100cb8,src/engine/leaf_batch46_c.cpp
+0x00100cb8,1360,non_matching,crt,crt_func_00100cb8,src/engine/leaf_batch46_c.cpp
 0x00101208,244,matching,crt,crt_func_00101208,src/engine/leaf_batch46_a.cpp
 0x001012fc,12,non_matching,crt,crt_func_001012fc,src/engine/leaf_batch36_a.cpp
 0x00101308,4144,non_matching,crt,crt_func_00101308,src/engine/runtime_blocks.cpp
@@ -4129,7 +4129,7 @@ address,size,status,category,name,src_file
 0x002629a8,92,non_matching,camp,camp_func_002629a8,src/engine/leaf_batch16_a.cpp
 0x00262a04,64,non_matching,camp,camp_func_00262a04,src/engine/leaf_batch24_b.cpp
 0x00262a44,16,matching,unknown,func_00262a44,src/engine/leaf_batch21_b.cpp
-0x00262a54,108,matching,script_vm,script_vm_func_00262a54,src/engine/leaf_batch39_c.cpp
+0x00262a54,108,non_matching,script_vm,script_vm_func_00262a54,src/engine/leaf_batch39_c.cpp
 0x00262ac0,104,non_matching,engine,AsdMemory_func_00262ac0,src/engine/asd_file.cpp
 0x00262b28,24,non_matching,engine,engine_func_00262b28,src/engine/leaf_batch16_b.cpp
 0x00262b40,32,non_matching,battle,battle_func_00262b40,src/engine/leaf_batch39_a.cpp

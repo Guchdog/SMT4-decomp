@@ -3115,25 +3115,39 @@ L_002468f4:;
 };
 
 // DECOMP_FUNC(0x00262a54, 108)
-extern "C" __attribute__((naked)) void script_vm_func_00262a54() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb5f7, 0x000e, 0x2400, 0x2103\n"
-        ".hword 0x0020, 0xb084, 0xf063, 0xff3f\n"
-        ".hword 0x0007, 0x2f00, 0xd003, 0x6879\n"
-        ".hword 0x6838, 0x9103, 0x9002, 0x4668\n"
-        ".hword 0x8831, 0x003a, 0xf69d, 0xff93\n"
-        ".hword 0x0005, 0x1c40, 0xd00c, 0x9804\n"
-        ".hword 0x2800, 0xd012, 0x9806, 0x1929\n"
-        ".hword 0x4281, 0xd908, 0x2f00, 0xd013\n"
-        ".hword 0x9903, 0x9802, 0xc703, 0xe00f\n"
-        ".hword 0x0028, 0xb007, 0xbdf0, 0x9804\n"
-        ".hword 0x4669, 0x002a, 0x1900, 0xf063\n"
-        ".hword 0xeaa4, 0x8830, 0x1964, 0x2800\n"
-        ".hword 0xd001, 0x1cb6, 0xe7d5, 0x1e64\n"
-        ".hword 0x0020, 0xe7ee\n"
-    );
-};
+extern "C" s32 script_vm_func_00262a54(char* dst, const u16* src, u32 n) {
+    u32* state = reinterpret_cast<u32* (*)(u32, u32)>(0x002c68e3u)(0u, 3u); // Thumb bl #0x2c68e2
+    using WcrtombFn = s32 (*)(char*, u32, u32*);
+    using MemcpyFn = void (*)(void*, const void*, u32);
+    char mb[8];
+    u32 count = 0u;
+    for (;;) {
+        u32 saved0 = 0u, saved1 = 0u;
+        if (state != nullptr) {
+            saved0 = state[0];
+            saved1 = state[1];
+        }
+        s32 len = reinterpret_cast<WcrtombFn>(0x001009a3u)(mb, *src, state); // Thumb bl #0x1009a2
+        if (len == -1) {
+            return -1;
+        }
+        if (dst != nullptr) {
+            if (count + static_cast<u32>(len) > n) {
+                if (state != nullptr) {
+                    state[0] = saved0;
+                    state[1] = saved1;
+                }
+                return static_cast<s32>(count);
+            }
+            reinterpret_cast<MemcpyFn>(0x002c5ff4u)(dst + count, mb, static_cast<u32>(len)); // ARM blx #0x2c5ff4
+        }
+        count += static_cast<u32>(len);
+        if (*src == 0u) {
+            return static_cast<s32>(count - 1u);
+        }
+        ++src;
+    }
+}
 
 // DECOMP_FUNC(0x0026a800, 108)
 extern "C" u32 __h18_lift_0026a800(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("camp_func_0026a800");
