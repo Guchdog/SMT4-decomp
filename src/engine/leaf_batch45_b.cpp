@@ -13,7 +13,7 @@ static inline float _cfg_sqrtf(float x) {
 #if defined(__arm__)
     asm volatile("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
 #else
-    r = _cfg_sqrtf(x);
+    r = __builtin_sqrtf(x);
 #endif
 
     return r;
@@ -24,7 +24,7 @@ static inline u32 _cfg_get_tls(void) {
 #if defined(__arm__)
     asm volatile("mrc p15, 0, %0, c13, c0, 3" : "=r"(r));
 #else
-    r = reinterpret_cast<decltype(r)>(_cfg_get_tls());
+    r = 0u;
 #endif
 
     return r;
@@ -5755,7 +5755,7 @@ static inline float vsqrt_266e88(float x) {
 #if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
 #else
-    r = _cfg_sqrtf(x);
+    r = __builtin_sqrtf(x);
 #endif
 
     return r;
@@ -6095,7 +6095,7 @@ static inline float vsqrt_396d24(float x) {
 #if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
 #else
-    r = _cfg_sqrtf(x);
+    r = __builtin_sqrtf(x);
 #endif
 
     return r;
@@ -10352,7 +10352,7 @@ static inline f32 vsqrt_1a7898(f32 x) {
 #if defined(__arm__)
     asm("vsqrt.f32 %0, %1" : "=t"(r) : "t"(x));
 #else
-    r = _cfg_sqrtf(x);
+    r = __builtin_sqrtf(x);
 #endif
 
     return r;
