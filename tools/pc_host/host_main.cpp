@@ -74,7 +74,7 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         ++g_frame_count;
         if (g_frame_count <= 10u || (g_frame_count % 60u) == 0u) {
             std::printf("[FRAME] #%u (svc=%u stub=%u alloc=%u io=%u)\n",
-                        g_frame_count, g_svc_calls, g_stub_calls, 0u, g_io_calls);
+                        g_frame_count, g_svc_calls, g_stub_calls, g_alloc_calls, g_io_calls);
             std::fflush(stdout);
         }
     }
@@ -110,24 +110,29 @@ extern "C" void __smt4_host_asd_camera_init(void* arg) {
 }
 
 // Host override for AsdTMTexTable slot init (0x002c5b04, nnMain line 853):
-// skips NULL+0x420 write when sdds4TopDir.dat is not yet extracted.
+// skips NULL+0x420 read because tex/sdds4TopDir.dat table singleton is not yet populated.
 extern "C" u32 __smt4_host_tex_table_init(u32 a0, u32 a1) __asm__("__ZN4smt46engine27AsdTMTexTable_func_002c5b04Ejj");
 extern "C" u32 __smt4_host_tex_table_init(u32 a0, u32 a1) {
     if (g_boot_trace_active) {
-        std::printf("[TEX] AsdTMTexTable_func_002c5b04(0x%x, 0x%x) skipped (no extracted tex table)\n", a0, a1);
+        std::printf("[TEX] AsdTMTexTable_func_002c5b04(0x%x, 0x%x) skipped (NULL+0x420 table singleton)\n", a0, a1);
         std::fflush(stdout);
     }
     return 0u;
 }
 
 // Host override for UserRenderCommandShader init (0x00106b4c, nnMain line 852):
-// skips binding missing UserRenderCommandShader.shbin during offline boot trace.
+// loads the real UserRenderCommandShader.shbin bytes via AsdLoadFile, then skips
+// only the PICA200 bind inside engine_func_002c15d8+0x4f (NULL+0x38).
+extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags, u32 a3);
 extern "C" u32 __smt4_host_user_render_shader(void) __asm__("engine_func_00106b4c");
 extern "C" u32 __smt4_host_user_render_shader(void) {
+    u32 sz = 0;
+    void* buf = engine_func_002c5e3c("UserRenderCommandShader.shbin", &sz, 1u, 4u);
     if (g_boot_trace_active) {
-        std::printf("[SHADER] engine_func_00106b4c() skipped (missing UserRenderCommandShader.shbin)\n");
+        std::printf("[SHADER] engine_func_00106b4c() loaded shbin=%u B; skipped PICA200 bind (NULL+0x38)\n", sz);
         std::fflush(stdout);
     }
+    (void)buf;
     return 0u;
 }
 extern "C" u32 engine_func_00106b4c(void) {
@@ -200,13 +205,22 @@ extern "C" void* func_00104db0(void) {
 }
 
 // Host override for AsdModel shadow-model init (0x0010495c, nnMain line 800):
-// skips binding ShadowModel.bcmdl / nwgfx_ShadowShader.bcsdr when RomFS is not yet extracted.
+// loads the real ShadowModel.bcmdl and nwgfx_ShadowShader.bcsdr bytes via AsdLoadFile,
+// then skips only the NW4C CGFX resource bind (engine_func_002c2cf0 is not yet implemented,
+// otherwise AsdModel_func_0010495c+0x280 dereferences NULL+0x164).
+extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags, u32 a3);
 extern "C" void __smt4_host_asd_model_init(void) __asm__("__ZN4smt46engine22AsdModel_func_0010495cEv");
 extern "C" void __smt4_host_asd_model_init(void) {
+    u32 sz_mdl = 0, sz_sdr = 0;
+    void* mdl = engine_func_002c5e3c("ShadowModel.bcmdl", &sz_mdl, 1u, 4u);
+    void* sdr = engine_func_002c5e3c("nwgfx_ShadowShader.bcsdr", &sz_sdr, 1u, 4u);
     if (g_boot_trace_active) {
-        std::printf("[MODEL] AsdModel_func_0010495c() shadow model init skipped (missing bcmdl/bcsdr)\n");
+        std::printf("[MODEL] AsdModel_func_0010495c() loaded bcmdl=%u B bcsdr=%u B; skipped NW4C bind (NULL+0x164)\n",
+                    sz_mdl, sz_sdr);
         std::fflush(stdout);
     }
+    (void)mdl;
+    (void)sdr;
 }
 
 // Host override for shared NW4C resource helper (0x002c2cf0):
@@ -223,19 +237,7 @@ extern "C" u32 engine_func_002c2cf0(u32 a0, u32 a1, u32 a2, u32 a3) {
     return __smt4_host_nw4c_res_bind(a0, a1, a2, a3);
 }
 
-// Host override for default shader init (0x00105438, nnMain line 791):
-// skips binding nwgfx_DefaultShader.bcsdr when RomFS is not yet extracted.
-extern "C" u32 __smt4_host_default_shader_init(void) __asm__("engine_func_00105438");
-extern "C" u32 __smt4_host_default_shader_init(void) {
-    if (g_boot_trace_active) {
-        std::printf("[SHADER] engine_func_00105438() default shader init skipped (missing bcsdr)\n");
-        std::fflush(stdout);
-    }
-    return 0u;
-}
-extern "C" u32 engine_func_00105438(void) {
-    return __smt4_host_default_shader_init();
-}
+// (Goal Step 5.3: engine_func_00105438 unskipped to run real game code against extracted RomFS.)
 
 // Host override for GPU mode descriptor init (0x001051f8, nnMain line 786):
 // skips raw PICA200 shader/vertex callbacks inside engine_func_001051f8 during offline boot trace.
