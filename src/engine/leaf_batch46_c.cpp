@@ -28535,7 +28535,8 @@ L_00127c88:;
 extern "C" u32 __h18_lift_001703a0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_001703a0");
 extern "C" u32 __h18_lift_001703a0(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    // Caller 0x0016e284 passes r12 (ip) = ctx + 0x78 (a0 + 0x78u) on entry.
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = a0 + 0x78u, lr = 0;
     alignas(8) u8 sp_buf[272];
     _cfg_zero_sp(sp_buf, 272u);
     u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
@@ -29149,7 +29150,8 @@ L_00170a88:;
 extern "C" u32 __h18_lift_001769a0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_001769a0");
 extern "C" u32 __h18_lift_001769a0(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    // Caller 0x00174884 passes r12 (ip) = ctx + 0x78 (a0 + 0x78u) on entry.
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = a0 + 0x78u, lr = 0;
     alignas(8) u8 sp_buf[272];
     _cfg_zero_sp(sp_buf, 272u);
     u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));
@@ -29763,7 +29765,8 @@ L_00177088:;
 extern "C" u32 __h18_lift_0017cfa0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0017cfa0");
 extern "C" u32 __h18_lift_0017cfa0(u32 a0, u32 a1, u32 a2, u32 a3) {
     u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
-    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    // Caller 0x0017ae84 passes r12 (ip) = ctx + 0x78 (a0 + 0x78u) on entry.
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = a0 + 0x78u, lr = 0;
     alignas(8) u8 sp_buf[272];
     _cfg_zero_sp(sp_buf, 272u);
     u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 272));

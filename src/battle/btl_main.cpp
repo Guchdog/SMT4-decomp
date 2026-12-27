@@ -4849,6 +4849,8 @@ L_003cf0b0:;
 }
 
 s32 Btl_ActionCalc(BtlActionWork* action, void* btl_ctx) {
+    // Public 2-arg wrapper kept for header compatibility (include/battle/btl_main.h);
+    // the real game caller (0x003d4084) invokes __h18_lift_003cccd8 directly with r0..r3 + a4..a7.
     return static_cast<s32>(__h18_lift_003cccd8(static_cast<u32>(reinterpret_cast<uintptr_t>(action)), static_cast<u32>(reinterpret_cast<uintptr_t>(btl_ctx)), 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u, 0u));
 }
 
@@ -5072,7 +5074,10 @@ L_003d4040:;
     r2 = _cfg_rd32((sp + 0x28u));
     r3 = _cfg_rd32((sp + 0x4a0u));
     r0 = r11;
-    r0 = __h18_call_003cccd8(r0, r1, r2, r3);
+    r0 = __h18_lift_003cccd8(
+        r0, r1, r2, r3,
+        _cfg_rd32(sp + 0u), _cfg_rd32(sp + 4u), _cfg_rd32(sp + 8u), _cfg_rd32(sp + 12u),
+        0u, 0u, 0u, 0u);
     /* nop/hint */
     /* nop/hint */
     goto L_003d456c;

@@ -4255,7 +4255,7 @@ extern "C" void ui_func_002274c8(u32 a0, u32 op, u16 arg2, u32 arg3, u32 arg4, u
     char buf[0x44];
     buf[0] = '\0';
 
-    auto* const fn_sprintf = reinterpret_cast<int (*)(char*, const char*, ...)>(0x002be7fcu);
+    auto* const fn_sprintf = reinterpret_cast<int (*)(char*, const char*, ...)>(0x002be7fdu); // Thumb entry
     auto* const fn_25cec4 = reinterpret_cast<s32 (*)()>(0x0025cec4u);
     auto* const fn_25ce6c = reinterpret_cast<s32 (*)()>(0x0025ce6cu);
     auto* const fn_2b6e60 = reinterpret_cast<u8* (*)()>(0x002b6e60u);
