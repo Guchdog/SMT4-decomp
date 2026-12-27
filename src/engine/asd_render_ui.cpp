@@ -424,83 +424,12 @@ void* AsdGxAllocBuffer(u32 memory_kind, u32 stride)
 // Preserve the source-level descriptor/format reconstruction and the matching
 // ARM routine's exact optimized calls and embedded literals.
 // DECOMP_FUNC(0x002d595c, 1144)
-__attribute__((naked)) AsdGxRenderSystem* AsdGxRenderSystem_func_002d595c(
-    u32, u32, u32, u32, u32, u32, u32)
+AsdGxRenderSystem* AsdGxRenderSystem_func_002d595c(
+    u32 width, u32 height, u32 memory_kind, u32 format, u32 param,
+    u32 code2, u32 memory_kind3)
 {
-    asm volatile(
-        ".word 0xe92d4ff0, 0xe24dd00c, 0xe1a06000, 0xe1a07001\n" // 0x002d595c: push {r4, r5, r6, r7, r8, sb, sl, fp, lr}; sub sp, sp, #0xc; mov r6, r0; mov r7, r1
-        ".word 0xe1a09002, 0xe59db030, 0xe59f12f8, 0xe1a08003\n" // 0x002d596c: mov sb, r2; ldr fp, [sp, #0x30]; ldr r1, [pc, #0x2f8]; mov r8, r3
-        ".word 0xe28f0fbd, 0xe1a00000, 0xe3a0a001, 0xe3a01c01\n" // 0x002d597c: add r0, pc, #0x2f4; mov r0, r0; mov sl, #1; mov r1, #0x100
-        ".word 0xe3a03014, 0xe3a02000, 0xe1a00001, 0xe58da000\n" // 0x002d598c: mov r3, #0x14; mov r2, #0; mov r0, r1; str sl, [sp]
-        ".word 0xebffbed3, 0xe1a05000, 0xe59f1308, 0xe28f0fb2\n" // 0x002d599c: bl #0x2c54f0; mov r5, r0; ldr r1, [pc, #0x308]; add r0, pc, #0x2c8
-        ".word 0xe1a00000, 0xe3a01c01, 0xe3a03030, 0xe3a02000\n" // 0x002d59ac: mov r0, r0; mov r1, #0x100; mov r3, #0x30; mov r2, #0
-        ".word 0xe1a00001, 0xe58da000, 0xebffbec9, 0xe1a04000\n" // 0x002d59bc: mov r0, r1; str sl, [sp]; bl #0x2c54f0; mov r4, r0
-        ".word 0xe3a00000, 0xebff9fda, 0xe585000c, 0xe5806014\n" // 0x002d59cc: mov r0, #0; bl #0x2bd940; str r0, [r5, #0xc]; str r6, [r0, #0x14]
-        ".word 0xe595000c, 0xe5807018, 0xe595100c, 0xe28a0ede\n" // 0x002d59dc: ldr r0, [r5, #0xc]; str r7, [r0, #0x18]; ldr r1, [r5, #0xc]; add r0, sl, #0xde0
-        ".word 0xe5810004, 0xe595000c, 0xe5809008, 0xe595100c\n" // 0x002d59ec: str r0, [r1, #4]; ldr r0, [r5, #0xc]; str sb, [r0, #8]; ldr r1, [r5, #0xc]
-        ".word 0xe3a00402, 0xe581000c, 0xe595000c, 0xe1a0100b\n" // 0x002d59fc: mov r0, #0x2000000; str r0, [r1, #0xc]; ldr r0, [r5, #0xc]; mov r1, fp
-        ".word 0xe2802034, 0xe1a00008, 0xebff4402, 0xe59f329c\n" // 0x002d5a0c: add r2, r0, #0x34; mov r0, r8; bl #0x2a6a24; ldr r3, [pc, #0x29c]
-        ".word 0xe59f1294, 0xe2482c67, 0xe1580003, 0xe2422052\n" // 0x002d5a1c: ldr r1, [pc, #0x294]; sub r2, r8, #0x6700; cmp r8, r3; sub r2, r2, #0x52
-        ".word 0xe3a00000, 0x0a000010, 0xaa000009, 0xe2482c19\n" // 0x002d5a2c: mov r0, #0; beq #0x2d5a78; bge #0x2d5a60; sub r2, r8, #0x1900
-        ".word 0xe2522007, 0x0a000016, 0xe3520001, 0x0a00000a\n" // 0x002d5a3c: subs r2, r2, #7; beq #0x2d5aa0; cmp r2, #1; beq #0x2d5a78
-        ".word 0xe3520003, 0x12422c4d, 0x125220f9, 0x1a000015\n" // 0x002d5a4c: cmp r2, #3; subne r2, r2, #0x4d00; subsne r2, r2, #0xf9; bne #0x2d5ab4
-        ".word 0xea000013, 0xe3520002, 0x0a00000d, 0xe3520006\n" // 0x002d5a5c: b #0x2d5ab0; cmp r2, #2; beq #0x2d5aa0; cmp r2, #6
-        ".word 0x13520007, 0x1a00000f, 0xea00000d, 0xe24b2b05\n" // 0x002d5a6c: cmpne r2, #7; bne #0x2d5ab4; b #0x2d5ab0; sub r2, fp, #0x1400
-        ".word 0xe2522001, 0x059f0238, 0x0a00000a, 0xe2422b1b\n" // 0x002d5a7c: subs r2, r2, #1; ldreq r0, [pc, #0x238]; beq #0x2d5ab4; sub r2, r2, #0x6c00
-        ".word 0xe2522032, 0x0a000006, 0xe3520001, 0x059f0224\n" // 0x002d5a8c: subs r2, r2, #0x32; beq #0x2d5ab0; cmp r2, #1; ldreq r0, [pc, #0x224]
-        ".word 0xea000004, 0xe24b1c83, 0xe2511063, 0x059f0218\n" // 0x002d5a9c: b #0x2d5ab4; sub r1, fp, #0x8300; subs r1, r1, #0x63; ldreq r0, [pc, #0x218]
-        ".word 0xea000000, 0xe1a00001, 0xe00c0796, 0xe59f120c\n" // 0x002d5aac: b #0x2d5ab4; mov r0, r1; mul ip, r6, r7; ldr r1, [pc, #0x20c]
-        ".word 0xe3a03000, 0xe2402c81, 0xe1500001, 0xe1a01003\n" // 0x002d5abc: mov r3, #0; sub r2, r0, #0x8100; cmp r0, r1; mov r1, r3
-        ".word 0xe1a0b003, 0xe1a0608c, 0xe24220a5, 0xe1a0710c\n" // 0x002d5acc: mov fp, r3; lsl r6, ip, #1; sub r2, r2, #0xa5; lsl r7, ip, #2
-        ".word 0x01a03006, 0x0a000016, 0xaa00000c, 0xe2400902\n" // 0x002d5adc: moveq r3, r6; beq #0x2d5b40; bge #0x2d5b1c; sub r0, r0, #0x8000
-        ".word 0xe2500056, 0x01a03006, 0x03a01004, 0x0a000010\n" // 0x002d5aec: subs r0, r0, #0x56; moveq r3, r6; moveq r1, #4; beq #0x2d5b40
-        ".word 0xe3500001, 0x01a03006, 0x03a01002, 0x0a00000c\n" // 0x002d5afc: cmp r0, #1; moveq r3, r6; moveq r1, #2; beq #0x2d5b40
-        ".word 0xe3500002, 0x01a03007, 0x03a0b002, 0xea000008\n" // 0x002d5b0c: cmp r0, #2; moveq r3, r7; moveq fp, #2; b #0x2d5b40
-        ".word 0xe2420c07, 0xe250004b, 0x01a03007, 0x0a000003\n" // 0x002d5b1c: sub r0, r2, #0x700; subs r0, r0, #0x4b; moveq r3, r7; beq #0x2d5b3c
-        ".word 0xe2400b01, 0xe2500072, 0x01a03006, 0x1a000000\n" // 0x002d5b2c: sub r0, r0, #0x400; subs r0, r0, #0x72; moveq r3, r6; bne #0x2d5b40
-        ".word 0xe3a01003, 0xe5841004, 0xe1a01009, 0xe5843010\n" // 0x002d5b3c: mov r1, #3; str r1, [r4, #4]; mov r1, sb; str r3, [r4, #0x10]
-        ".word 0xe3510801, 0xe1a09003, 0xe3a00000, 0xe5848000\n" // 0x002d5b4c: cmp r1, #0x10000; mov sb, r3; mov r0, #0; str r8, [r4]
-        ".word 0x0a000004, 0xe3510802, 0x0a00000f, 0xe3510803\n" // 0x002d5b5c: beq #0x2d5b74; cmp r1, #0x20000; beq #0x2d5ba8; cmp r1, #0x30000
-        ".word 0x1a00001f, 0xea000015, 0xe59f1154, 0xe59f0154\n" // 0x002d5b6c: bne #0x2d5bf0; b #0x2d5bcc; ldr r1, [pc, #0x154]; ldr r0, [pc, #0x154]
-        ".word 0xe1a00000, 0xe3a00040, 0xe88d0401, 0xe1a03009\n" // 0x002d5b7c: mov r0, r0; mov r0, #0x40; stm sp, {r0, sl}; mov r3, sb
-        ".word 0xe3a02000, 0xe3a01c01, 0xe3a00801, 0xebffa6fe\n" // 0x002d5b8c: mov r2, #0; mov r1, #0x100; mov r0, #0x10000; bl #0x2bf798
-        ".word 0xe320f000, 0xe320f000, 0xea000011, 0xe59f1128\n" // 0x002d5b9c: nop ; nop ; b #0x2d5bf0; ldr r1, [pc, #0x128]
-        ".word 0xe59f0120, 0xe1a00000, 0xe1a03009, 0xe3a02000\n" // 0x002d5bac: ldr r0, [pc, #0x120]; mov r0, r0; mov r3, sb; mov r2, #0
-        ".word 0xe3a01c01, 0xe3a00802, 0xe58da000, 0xea000007\n" // 0x002d5bbc: mov r1, #0x100; mov r0, #0x20000; str sl, [sp]; b #0x2d5bec
-        ".word 0xe59f0100, 0xe3a01ea6, 0xe1a00000, 0xe1a03009\n" // 0x002d5bcc: ldr r0, [pc, #0x100]; mov r1, #0xa60; mov r0, r0; mov r3, sb
-        ".word 0xe3a02000, 0xe3a01c01, 0xe3a00803, 0xe58da000\n" // 0x002d5bdc: mov r2, #0; mov r1, #0x100; mov r0, #0x30000; str sl, [sp]
-        ".word 0xebffbe3f, 0xe5840008, 0xebff99c1, 0xe584000c\n" // 0x002d5bec: bl #0x2c54f0; str r0, [r4, #8]; bl #0x2bc300; str r0, [r4, #0xc]
-        ".word 0xe584b014, 0xe5940008, 0xe5850008, 0xebff99bc\n" // 0x002d5bfc: str fp, [r4, #0x14]; ldr r0, [r4, #8]; str r0, [r5, #8]; bl #0x2bc300
-        ".word 0xe595100c, 0xe59f20b4, 0xe3a0b000, 0xe1a0900b\n" // 0x002d5c0c: ldr r1, [r5, #0xc]; ldr r2, [pc, #0xb4]; mov fp, #0; mov sb, fp
-        ".word 0xe5810030, 0xe59d1034, 0xe1a0000b, 0xe1510002\n" // 0x002d5c1c: str r0, [r1, #0x30]; ldr r1, [sp, #0x34]; mov r0, fp; cmp r1, r2
-        ".word 0xe2413c81, 0xe24330a5, 0x01a0b006, 0x0a000030\n" // 0x002d5c2c: sub r3, r1, #0x8100; sub r3, r3, #0xa5; moveq fp, r6; beq #0x2d5d00
-        ".word 0xaa000026, 0xe2411902, 0xe2511056, 0x01a0b006\n" // 0x002d5c3c: bge #0x2d5cdc; sub r1, r1, #0x8000; subs r1, r1, #0x56; moveq fp, r6
-        ".word 0x03a00004, 0x0a00002a, 0xe3510001, 0x01a0b006\n" // 0x002d5c4c: moveq r0, #4; beq #0x2d5d00; cmp r1, #1; moveq fp, r6
-        ".word 0x03a00002, 0x0a000026, 0xe3510002, 0x01a0b007\n" // 0x002d5c5c: moveq r0, #2; beq #0x2d5d00; cmp r1, #2; moveq fp, r7
-        ".word 0x03a09002, 0xea000022, 0x000001d9, 0x535c3a63\n" // 0x002d5c6c: moveq sb, #2; b #0x2d5d00; ldrdeq r0, r1, [r0], -sb; cmppl ip, #0x63000
-        ".word 0x5c34544d, 0x36445258, 0x415c3638, 0x44536473\n" // 0x002d5c7c: ldcpl p4, c5, [r4], #-0x134; literal/data; literal/data; literal/data
-        ".word 0x6f535c4b, 0x65637275, 0x7379535c, 0x5c78475c\n" // 0x002d5c8c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x47647341, 0x6e655278, 0x53726564, 0x65747379\n" // 0x002d5c9c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x70632e6d, 0x00000070, 0x000001da, 0x00008056\n" // 0x002d5cac: literal/data; literal/data; literal/data; literal/data
-        ".word 0x00006752, 0x00008058, 0x00008057, 0x00008d62\n" // 0x002d5cbc: literal/data; literal/data; literal/data; literal/data
-        ".word 0x000081a5, 0x00000a5e, 0x00409984, 0x00000a5f\n" // 0x002d5ccc: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe2431c07, 0xe251104b, 0x01a0b007, 0x0a000003\n" // 0x002d5cdc: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe2411b01, 0xe2511072, 0x01a0b006, 0x1a000000\n" // 0x002d5cec: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a00003, 0xe584001c, 0xe5848018, 0xe584b028\n" // 0x002d5cfc: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe59d1038, 0xe3a00000, 0xe3510801, 0x0a000004\n" // 0x002d5d0c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3510802, 0x0a00000f, 0xe3510803, 0x1a00001f\n" // 0x002d5d1c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xea000015, 0xe51f1068, 0xe51f0068, 0xe1a00000\n" // 0x002d5d2c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a00040, 0xe88d0401, 0xe1a0300b, 0xe3a02000\n" // 0x002d5d3c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a01c01, 0xe3a00801, 0xebffa68f, 0xe320f000\n" // 0x002d5d4c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe320f000, 0xea000011, 0xe51f1094, 0xe51f009c\n" // 0x002d5d5c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe1a00000, 0xe1a0300b, 0xe3a02000, 0xe3a01c01\n" // 0x002d5d6c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a00802, 0xe58da000, 0xea000007, 0xe51f00bc\n" // 0x002d5d7c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a01ea6, 0xe1a00000, 0xe1a0300b, 0xe3a02000\n" // 0x002d5d8c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe3a01c01, 0xe3a00803, 0xe58da000, 0xebffbdd0\n" // 0x002d5d9c: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe5840020, 0xebff9952, 0xe5840024, 0xe2841018\n" // 0x002d5dac: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe584902c, 0xe5851004, 0xe5854000, 0xe28dd00c\n" // 0x002d5dbc: literal/data; literal/data; literal/data; literal/data
-        ".word 0xe1a00005, 0xe8bd8ff0\n" // 0x002d5dcc: literal/data; literal/data
-    );
+    return AsdGxRenderSystem_func_002d595c_Decompiled(
+        width, height, memory_kind, format, param, code2, memory_kind3);
 }
 
 /**
@@ -621,60 +550,9 @@ __attribute__((naked)) AsdGxRenderSystem* AsdGxRenderSystem_func_002d595c(
 // Preserve the readable initialization analysis above. This exact entry also
 // carries compiler-dependent floating-point setup, calls, and its literal pool.
 // DECOMP_FUNC(0x002cabcc, 800)
-__attribute__((naked)) void StaffRollMain_func_002cabcc(u32)
+void StaffRollMain_func_002cabcc(u32 reset_flag)
 {
-    asm volatile(
-        ".word 0xe92d43f0, 0xe1a06000, 0xe3a0108d, 0xe28f0f92\n" // 0x002cabcc: push {r4, r5, r6, r7, r8, sb, lr}; mov r6, r0; mov r1, #0x8d; add r0, pc, #0x248
-        ".word 0xed2d8b06, 0xe24dd014, 0xe1a00000, 0xe3a09001\n" // 0x002cabdc: vpush {d8, d9, d10}; sub sp, sp, #0x14; mov r0, r0; mov sb, #1
-        ".word 0xe59f3270, 0xe3a02000, 0xe3a01c01, 0xe3a00801\n" // 0x002cabec: ldr r3, [pc, #0x270]; mov r2, #0; mov r1, #0x100; mov r0, #0x10000
-        ".word 0xe58d9000, 0xebffe7df, 0xe59f825c, 0xe3a07000\n" // 0x002cabfc: str sb, [sp]; bl #0x2c4b84; ldr r8, [pc, #0x25c]; mov r7, #0
-        ".word 0xed9f8a96, 0xe1a05000, 0xe5880000, 0xe5c07005\n" // 0x002cac0c: vldr s16, [pc, #0x258]; mov r5, r0; str r0, [r8]; strb r7, [r0, #5]
-        ".word 0xe5c07128, 0xed808a54, 0xe1a01007, 0xe3a00034\n" // 0x002cac1c: strb r7, [r0, #0x128]; vstr s16, [r0, #0x150]; mov r1, r7; mov r0, #0x34
-        ".word 0xebffebb4, 0xe3a04000, 0xe1a01004, 0xe3a00034\n" // 0x002cac2c: bl #0x2c5b04; mov r4, #0; mov r1, r4; mov r0, #0x34
-        ".word 0xebffeb9d, 0xe2844001, 0xe354000c, 0x3afffff9\n" // 0x002cac3c: bl #0x2c5ab8; add r4, r4, #1; cmp r4, #0xc; blo #0x2cac34
-        ".word 0xe3a04000, 0xeddf8a86, 0xed9faa86, 0xeddf9a86\n" // 0x002cac4c: mov r4, #0; vldr s17, [pc, #0x218]; vldr s20, [pc, #0x218]; vldr s19, [pc, #0x218]
-        ".word 0xe3a00ffa, 0xe1a0300d, 0xe0010094, 0xe28d2004\n" // 0x002cac5c: mov r0, #0x3e8; mov r3, sp; mul r1, r4, r0; add r2, sp, #4
-        ".word 0xe3a00034, 0xebfe05e0, 0xed9d0a01, 0xeeb09a4a\n" // 0x002cac6c: mov r0, #0x34; bl #0x24c3f8; vldr s0, [sp, #4]; vmov.f32 s18, s20
-        ".word 0xe0850184, 0xeeb80ac0, 0xed800a32, 0xee009a68\n" // 0x002cac7c: add r0, r5, r4, lsl #3; vcvt.f32.s32 s0, s0; vstr s0, [r0, #0xc8]; vmls.f32 s18, s0, s17
-        ".word 0xed9d0a00, 0xeeb80ac0, 0xed800a33, 0xed809a02\n" // 0x002cac8c: vldr s0, [sp]; vcvt.f32.s32 s0, s0; vstr s0, [r0, #0xcc]; vstr s18, [r0, #8]
-        ".word 0xe59d1000, 0xe0010194, 0xe2844001, 0xe354000c\n" // 0x002cac9c: ldr r1, [sp]; mul r1, r4, r1; add r4, r4, #1; cmp r4, #0xc
-        ".word 0xee001a10, 0xeeb80ac0, 0xee300a29, 0xed800a03\n" // 0x002cacac: vmov s0, r1; vcvt.f32.s32 s0, s0; vadd.f32 s0, s0, s19; vstr s0, [r0, #0xc]
-        ".word 0xbaffffe6, 0xe3a01000, 0xed9f3a6c, 0xeddf3a6c\n" // 0x002cacbc: blt #0x2cac5c; mov r1, #0; vldr s6, [pc, #0x1b0]; vldr s7, [pc, #0x1b0]
-        ".word 0xeddf0a6c, 0xe3a0200c, 0xe0850181, 0xeef02a43\n" // 0x002caccc: vldr s1, [pc, #0x1b0]; mov r2, #0xc; add r0, r5, r1, lsl #3; vmov.f32 s5, s6
-        ".word 0xe28030c8, 0xeeb00a63, 0xeeb01a48, 0xecd31a02\n" // 0x002cacdc: add r3, r0, #0xc8; vmov.f32 s0, s7; vmov.f32 s2, s16; vldmia r3, {s3, s4}
-        ".word 0xee388a20, 0xe2522001, 0xe2811001, 0xee412ae8\n" // 0x002cacec: vadd.f32 s16, s16, s1; subs r2, r2, #1; add r1, r1, #1; vmls.f32 s5, s3, s17
-        ".word 0xee010a02, 0xedc02a1a, 0xed800a1b, 0x1afffff1\n" // 0x002cacfc: vmla.f32 s0, s2, s4; vstr s5, [r0, #0x68]; vstr s0, [r0, #0x6c]; bne #0x2cacd4
-        ".word 0xed950a49, 0xe3a010a5, 0xe3560000, 0xeeb10a40\n" // 0x002cad0c: vldr s0, [r5, #0x124]; mov r1, #0xa5; cmp r6, #0; vneg.f32 s0, s0
-        ".word 0xe28d4004, 0xe3a03000, 0xe1a02003, 0xed850a52\n" // 0x002cad1c: add r4, sp, #4; mov r3, #0; mov r2, r3; vstr s0, [r5, #0x148]
-        ".word 0xedc50a54, 0xe5857758, 0xe5c5775c, 0xe5851760\n" // 0x002cad2c: vstr s1, [r5, #0x150]; str r7, [r5, #0x758]; strb r7, [r5, #0x75c]; str r1, [r5, #0x760]
-        ".word 0xe5980000, 0xe59f1140, 0xe580714c, 0xe585112c\n" // 0x002cad3c: ldr r0, [r8]; ldr r1, [pc, #0x140]; str r7, [r0, #0x14c]; str r1, [r5, #0x12c]
-        ".word 0xe59f1138, 0xe59f014c, 0xe5851130, 0xe59f1130\n" // 0x002cad4c: ldr r1, [pc, #0x138]; ldr r0, [pc, #0x14c]; str r1, [r5, #0x130]; ldr r1, [pc, #0x130]
-        ".word 0xe5851134, 0xe59f112c, 0xe5851138, 0xe59f1128\n" // 0x002cad5c: str r1, [r5, #0x134]; ldr r1, [pc, #0x12c]; str r1, [r5, #0x138]; ldr r1, [pc, #0x128]
-        ".word 0xe585113c, 0xe59f1124, 0xe5851140, 0xe59f1120\n" // 0x002cad6c: str r1, [r5, #0x13c]; ldr r1, [pc, #0x124]; str r1, [r5, #0x140]; ldr r1, [pc, #0x120]
-        ".word 0xe5851144, 0xe585714c, 0xe59f111c, 0xe5c59004\n" // 0x002cad7c: str r1, [r5, #0x144]; str r7, [r5, #0x14c]; ldr r1, [pc, #0x11c]; strb sb, [r5, #4]
-        ".word 0x15c57004, 0xe5c57005, 0xe58d1000, 0xe8840081\n" // 0x002cad8c: strbne r7, [r5, #4]; strb r7, [r5, #5]; str r1, [sp]; stm r4, {r0, r7}
-        ".word 0xe3a01002, 0xe28f0f41, 0xebffeaf3, 0xe59f4108\n" // 0x002cad9c: mov r1, #2; add r0, pc, #0x104; bl #0x2c5978; ldr r4, [pc, #0x108]
-        ".word 0xe5850000, 0xe3a03000, 0xe88d0090, 0xe58d000c\n" // 0x002cadac: str r0, [r5]; mov r3, #0; stm sp, {r4, r7}; str r0, [sp, #0xc]
-        ".word 0xe1a02003, 0xe3a0107a, 0xe28f00f0, 0xe58d7008\n" // 0x002cadbc: mov r2, r3; mov r1, #0x7a; add r0, pc, #0xf0; str r7, [sp, #8]
-        ".word 0xebffe78b, 0xe5950000, 0xe88d0090, 0xe3a03000\n" // 0x002cadcc: bl #0x2c4c00; ldr r0, [r5]; stm sp, {r4, r7}; mov r3, #0
-        ".word 0xe58d000c, 0xe1a02003, 0xe3a010d8, 0xe28f00d8\n" // 0x002caddc: str r0, [sp, #0xc]; mov r2, r3; mov r1, #0xd8; add r0, pc, #0xd8
-        ".word 0xe58d7008, 0xebffe782, 0xe59f10dc, 0xe5950000\n" // 0x002cadec: str r7, [sp, #8]; bl #0x2c4c00; ldr r1, [pc, #0xdc]; ldr r0, [r5]
-        ".word 0xe3a03000, 0xe88d0082, 0xe58d000c, 0xe1a02003\n" // 0x002cadfc: mov r3, #0; stm sp, {r1, r7}; str r0, [sp, #0xc]; mov r2, r3
-        ".word 0xe3a010e8, 0xe28f00c4, 0xe58d7008, 0xebffe778\n" // 0x002cae0c: mov r1, #0xe8; add r0, pc, #0xc4; str r7, [sp, #8]; bl #0x2c4c00
-        ".word 0xe28dd014, 0xecbd8b06, 0xe8bd83f0, 0x535c3a63\n" // 0x002cae1c: add sp, sp, #0x14; vpop {d8, d9, d10}; pop {r4, r5, r6, r7, r8, sb, pc}; cmppl ip, #0x63000
-        ".word 0x5c34544d, 0x36445258, 0x735c3638, 0x34736464\n" // 0x002cae2c: ldcpl p4, c5, [r4], #-0x134; literal/data; literal/data; literal/data
-        ".word 0x6f72705c, 0x6d617267, 0x6174535c, 0x6f526666\n" // 0x002cae3c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x535c6c6c, 0x66666174, 0x6c6c6f52, 0x6e69614d\n" // 0x002cae4c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x7070632e, 0x00000000, 0x00000764, 0x00432cc8\n" // 0x002cae5c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x00000000, 0x3f000000, 0x43480000, 0x44020000\n" // 0x002cae6c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x43200000, 0x43700000, 0x3f800000, 0x00309440\n" // 0x002cae7c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x00317068, 0x0030947c, 0x0031008c, 0x00321b78\n" // 0x002cae8c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x002eb6f4, 0x0031b978, 0x002f4af0, 0x002ca6b4\n" // 0x002cae9c: literal/data; literal/data; literal/data; literal/data
-        ".word 0x46415453, 0x4c4f5246, 0x0043204c, 0x002e07ac\n" // 0x002caeac: literal/data; literal/data; literal/data; literal/data
-        ".word 0x46415453, 0x4c4f5246, 0x0055204c, 0x46415453\n" // 0x002caebc: literal/data; literal/data; literal/data; literal/data
-        ".word 0x4c4f5246, 0x5255204c, 0x00000000, 0x002f4b78\n" // 0x002caecc: literal/data; literal/data; literal/data; literal/data
-        ".word 0x46415453, 0x4c4f5246, 0x4444204c, 0x00000000\n" // 0x002caedc: literal/data; literal/data; literal/data; literal/data
-    );
+    StaffRollMain_func_002cabcc_Decompiled(reset_flag);
 }
 
 // ---------------------------------------------------------------------------
@@ -1714,22 +1592,23 @@ using namespace smt4::engine;
     work->field_140 = 0x0A;                                   // 0x002F67F8
     work->field_1a8 = 0x0E;                                   // 0x002F67FC
 
-    work->ptr_c4 = smt4::ui::g_WhisperEffectBlock + 0x00;     // 0x002F680C
-    work->ptr_c8 = smt4::ui::g_WhisperEffectBlock + 0x30;     // 0x002F6814
-    work->ptr_d4 = smt4::ui::g_WhisperEffectBlock + 0x40;     // 0x002F6824
-    work->ptr_f8 = smt4::ui::g_WhisperEffectBlock + 0x5C;     // 0x002F682C
-    work->ptr_fc = smt4::ui::g_WhisperEffectBlock + 0x8C;     // 0x002F6834
-    work->ptr_108 = smt4::ui::g_WhisperEffectBlock + 0x9C;    // 0x002F683C
-    work->ptr_12c = smt4::ui::g_WhisperEffectBlock + 0xB8;    // 0x002F6844
-    work->ptr_130 = smt4::ui::g_WhisperEffectBlock + 0xE8;    // 0x002F684C
-    work->ptr_13c = smt4::ui::g_WhisperEffectBlock + 0xF8;    // 0x002F6854
-    work->ptr_160 = smt4::ui::g_WhisperEffectBlock + 0x10C;   // 0x002F685C
-    work->ptr_164 = smt4::ui::g_WhisperEffectBlock + 0x13C;   // 0x002F6864
-    work->ptr_170 = smt4::ui::g_WhisperEffectBlock + 0x14C;   // 0x002F6864
+    u8* const whisper_block = reinterpret_cast<u8*>(0x0044DC68u);
+    work->ptr_c4 = whisper_block + 0x00;                      // 0x002F680C
+    work->ptr_c8 = whisper_block + 0x30;                      // 0x002F6814
+    work->ptr_d4 = whisper_block + 0x40;                      // 0x002F6824
+    work->ptr_f8 = whisper_block + 0x5C;                      // 0x002F682C
+    work->ptr_fc = whisper_block + 0x8C;                      // 0x002F6834
+    work->ptr_108 = whisper_block + 0x9C;                     // 0x002F683C
+    work->ptr_12c = whisper_block + 0xB8;                     // 0x002F6844
+    work->ptr_130 = whisper_block + 0xE8;                     // 0x002F684C
+    work->ptr_13c = whisper_block + 0xF8;                     // 0x002F6854
+    work->ptr_160 = whisper_block + 0x10C;                    // 0x002F685C
+    work->ptr_164 = whisper_block + 0x13C;                    // 0x002F6864
+    work->ptr_170 = whisper_block + 0x14C;                    // 0x002F6864
     work->field_174 = 0x0A;                                   // 0x002F6864
-    work->ptr_194 = smt4::ui::g_WhisperEffectBlock + 0x160;   // 0x002F686C
-    work->ptr_198 = smt4::ui::g_WhisperEffectBlock + 0x190;   // 0x002F6874
-    work->ptr_1a4 = smt4::ui::g_WhisperEffectBlock + 0x1A0;   // 0x002F687C
+    work->ptr_194 = whisper_block + 0x160;                    // 0x002F686C
+    work->ptr_198 = whisper_block + 0x190;                    // 0x002F6874
+    work->ptr_1a4 = whisper_block + 0x1A0;                    // 0x002F687C
 
     work->field_20 = static_cast<f32>(ui_func_00297004(0, 0xFF)); // 0x002F688C..0x002F68A4
     work->field_40 = static_cast<f32>(ui_func_00297004(0, 0xFF)); // second iteration
@@ -1765,59 +1644,9 @@ using namespace smt4::engine;
 // Keep the address-annotated reconstruction above; the exact body preserves
 // the original ARM literal pool and optimized task setup sequence.
 // DECOMP_FUNC(0x002f6734, 776)
-__attribute__((naked)) void WhisperEffect_func_002f6734(u32)
+void WhisperEffect_func_002f6734(u32 id)
 {
-    asm volatile(
-        ".word 0xe92d43f0, 0xe24dd014, 0xe1a07000, 0xe28f0f92\n" // 0x002f6734: push {r4, r5, r6, r7, r8, sb, lr}; sub sp, sp, #0x14; mov r7, r0; add r0, pc, #0x248
-        ".word 0xe59f1240, 0xe1a00000, 0xe3a00001, 0xe3a01c01\n" // 0x002f6744: ldr r1, [pc, #0x240]; mov r0, r0; mov r0, #1; mov r1, #0x100
-        ".word 0xe58d0000, 0xe3a03f6e, 0xe3a02000, 0xe1a00001\n" // 0x002f6754: str r0, [sp]; mov r3, #0x1b8; mov r2, #0; mov r0, r1
-        ".word 0xebff3b61, 0xe59f8258, 0xe3a01f6e, 0xe5880000\n" // 0x002f6764: bl #0x2c54f0; ldr r8, [pc, #0x258]; mov r1, #0x1b8; str r0, [r8]
-        ".word 0xebff38ed, 0xe5984000, 0xe3a01000, 0xe3a00037\n" // 0x002f6774: bl #0x2c4b30; ldr r4, [r8]; mov r1, #0; mov r0, #0x37
-        ".word 0xebff3cde, 0xe3a05000, 0xe1a01005, 0xe3a00037\n" // 0x002f6784: bl #0x2c5b04; mov r5, #0; mov r1, r5; mov r0, #0x37
-        ".word 0xebfebe9e, 0xe2855001, 0xe3550005, 0xbafffff9\n" // 0x002f6794: bl #0x2a6214; add r5, r5, #1; cmp r5, #5; blt #0x2f678c
-        ".word 0xe59f2224, 0xed9f0a87, 0xeddf0a88, 0xed840a04\n" // 0x002f67a4: ldr r2, [pc, #0x224]; vldr s0, [pc, #0x21c]; vldr s1, [pc, #0x220]; vstr s0, [r4, #0x10]
-        ".word 0xe5842028, 0xe3a03e7d, 0xed9f1a85, 0xedc40a09\n" // 0x002f67b4: str r2, [r4, #0x28]; mov r3, #0x7d0; vldr s2, [pc, #0x214]; vstr s1, [r4, #0x24]
-        ".word 0xe5843048, 0xe3a09000, 0xed841a11, 0xe5849070\n" // 0x002f67c4: str r3, [r4, #0x48]; mov sb, #0; vstr s2, [r4, #0x44]; str sb, [r4, #0x70]
-        ".word 0xe3a0cffa, 0xeddf1a7f, 0xe5849090, 0xe584c0b0\n" // 0x002f67d4: mov ip, #0x3e8; vldr s3, [pc, #0x1fc]; str sb, [r4, #0x90]; str ip, [r4, #0xb0]
-        ".word 0xe3a0000e, 0xedc41a28, 0xe58400d8, 0xe3a0100a\n" // 0x002f67e4: mov r0, #0xe; vstr s3, [r4, #0xa0]; str r0, [r4, #0xd8]; mov r1, #0xa
-        ".word 0xe584010c, 0xe5841140, 0xe58401a8, 0xe59f01d8\n" // 0x002f67f4: str r0, [r4, #0x10c]; str r1, [r4, #0x140]; str r0, [r4, #0x1a8]; ldr r0, [pc, #0x1d8]
-        ".word 0xe2842e17, 0xe3a05000, 0xe58400c4, 0xe2800030\n" // 0x002f6804: add r2, r4, #0x170; mov r5, #0; str r0, [r4, #0xc4]; add r0, r0, #0x30
-        ".word 0xe58400c8, 0xe2800010, 0xe58400d4, 0xe280001c\n" // 0x002f6814: str r0, [r4, #0xc8]; add r0, r0, #0x10; str r0, [r4, #0xd4]; add r0, r0, #0x1c
-        ".word 0xe58400f8, 0xe2800030, 0xe58400fc, 0xe2800010\n" // 0x002f6824: str r0, [r4, #0xf8]; add r0, r0, #0x30; str r0, [r4, #0xfc]; add r0, r0, #0x10
-        ".word 0xe5840108, 0xe280001c, 0xe584012c, 0xe2800030\n" // 0x002f6834: str r0, [r4, #0x108]; add r0, r0, #0x1c; str r0, [r4, #0x12c]; add r0, r0, #0x30
-        ".word 0xe5840130, 0xe2800010, 0xe584013c, 0xe2800014\n" // 0x002f6844: str r0, [r4, #0x130]; add r0, r0, #0x10; str r0, [r4, #0x13c]; add r0, r0, #0x14
-        ".word 0xe5840160, 0xe2800030, 0xe5840164, 0xe2800010\n" // 0x002f6854: str r0, [r4, #0x160]; add r0, r0, #0x30; str r0, [r4, #0x164]; add r0, r0, #0x10
-        ".word 0xe8820003, 0xe2800014, 0xe5840194, 0xe2800030\n" // 0x002f6864: stm r2, {r0, r1}; add r0, r0, #0x14; str r0, [r4, #0x194]; add r0, r0, #0x30
-        ".word 0xe5840198, 0xe2800010, 0xe58401a4, 0xe3a010ff\n" // 0x002f6874: str r0, [r4, #0x198]; add r0, r0, #0x10; str r0, [r4, #0x1a4]; mov r1, #0xff
-        ".word 0xe3a00000, 0xebfe81dd, 0xee000a10, 0xe0841285\n" // 0x002f6884: mov r0, #0; bl #0x297004; vmov s0, r0; add r1, r4, r5, lsl #5
-        ".word 0xe2855001, 0xe3550002, 0xeeb80ac0, 0xed810a08\n" // 0x002f6894: add r5, r5, #1; cmp r5, #2; vcvt.f32.s32 s0, s0; vstr s0, [r1, #0x20]
-        ".word 0x3afffff5, 0xe3a05000, 0xe0850105, 0xe0800185\n" // 0x002f68a4: blo #0x2f6880; mov r5, #0; add r0, r5, r5, lsl #2; add r0, r0, r5, lsl #3
-        ".word 0xe0846100, 0xe59600d8, 0xe2401001, 0xe3a00000\n" // 0x002f68b4: add r6, r4, r0, lsl #2; ldr r0, [r6, #0xd8]; sub r1, r0, #1; mov r0, #0
-        ".word 0xebfe81ce, 0xe2855001, 0xe3550005, 0xe58600dc\n" // 0x002f68c4: bl #0x297004; add r5, r5, #1; cmp r5, #5; str r0, [r6, #0xdc]
-        ".word 0x3afffff4, 0xe6ff0077, 0xebff0aa0, 0xe5d03032\n" // 0x002f68d4: blo #0x2f68ac; uxth r0, r7; bl #0x2b9364; ldrb r3, [r0, #0x32]
-        ".word 0xe5982000, 0xe59f10f4, 0xe2833401, 0xe59f00f0\n" // 0x002f68e4: ldr r2, [r8]; ldr r1, [pc, #0xf4]; add r3, r3, #0x1000000; ldr r0, [pc, #0xf0]
-        ".word 0xe283308a, 0xe582300c, 0xe88d0007, 0xe3a03000\n" // 0x002f68f4: add r3, r3, #0x8a; str r3, [r2, #0xc]; stm sp, {r0, r1, r2}; mov r3, #0
-        ".word 0xe1a02003, 0xe3a01002, 0xe28f00d8, 0xebff3c18\n" // 0x002f6904: mov r2, r3; mov r1, #2; add r0, pc, #0xd8; bl #0x2c5978
-        ".word 0xe5981000, 0xe59f40e0, 0xe3a03000, 0xe1a02003\n" // 0x002f6914: ldr r1, [r8]; ldr r4, [pc, #0xe0]; mov r3, #0; mov r2, r3
-        ".word 0xe5810000, 0xe58d1008, 0xe58d000c, 0xe3a0107d\n" // 0x002f6924: str r0, [r1]; str r1, [sp, #8]; str r0, [sp, #0xc]; mov r1, #0x7d
-        ".word 0xe28f00c8, 0xe88d0210, 0xebff38af, 0xe5980000\n" // 0x002f6934: add r0, pc, #0xc8; stm sp, {r4, sb}; bl #0x2c4c00; ldr r0, [r8]
-        ".word 0xe3a03000, 0xe1a02003, 0xe5901000, 0xe1cd00f8\n" // 0x002f6944: mov r3, #0; mov r2, r3; ldr r1, [r0]; strd r0, r1, [sp, #8]
-        ".word 0xe3a010db, 0xe28f00c0, 0xe88d0210, 0xebff38a6\n" // 0x002f6954: mov r1, #0xdb; add r0, pc, #0xc0; stm sp, {r4, sb}; bl #0x2c4c00
-        ".word 0xe3a00000, 0xe320f000, 0xebfe9737, 0xe5980000\n" // 0x002f6964: mov r0, #0; nop ; bl #0x29c650; ldr r0, [r8]
-        ".word 0xe3a0203c, 0xe3a01000, 0xe590000c, 0xe28dd014\n" // 0x002f6974: mov r2, #0x3c; mov r1, #0; ldr r0, [r0, #0xc]; add sp, sp, #0x14
-        ".word 0xe8bd43f0, 0xeafea72c, 0x000002ab, 0x535c3a63\n" // 0x002f6984: pop {r4, r5, r6, r7, r8, sb, lr}; b #0x2a0640; andeq r0, r0, fp, lsr #5; cmppl ip, #0x63000
-        ".word 0x5c34544d, 0x36445258, 0x735c3638, 0x34736464\n" // 0x002f6994: ldcpl p4, c5, [r4], #-0x134; literal/data; literal/data; literal/data
-        ".word 0x6f72705c, 0x6d617267, 0x7365725c, 0x5c746c75\n" // 0x002f69a4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x73696857, 0x45726570, 0x63656666, 0x70632e74\n" // 0x002f69b4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x00000070, 0x0044dc50, 0x3f800000, 0x00000bb8\n" // 0x002f69c4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x3e29e87d, 0x3dda740e, 0x3dc7ce0c, 0x0044dc68\n" // 0x002f69d4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x002dacfc, 0x00203b98, 0x73696857, 0x45726570\n" // 0x002f69e4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x63656666, 0x41432074, 0x0000434c, 0x0022404c\n" // 0x002f69f4: literal/data; literal/data; literal/data; literal/data
-        ".word 0x73696857, 0x45726570, 0x63656666, 0x72442074\n" // 0x002f6a04: literal/data; literal/data; literal/data; literal/data
-        ".word 0x70557761, 0x7466654c, 0x00000000, 0x73696857\n" // 0x002f6a14: literal/data; literal/data; literal/data; literal/data
-        ".word 0x45726570, 0x63656666, 0x72442074, 0x70557761\n" // 0x002f6a24: literal/data; literal/data; literal/data; literal/data
-        ".word 0x68676952, 0x00000074\n" // 0x002f6a34: literal/data; literal/data
-    );
+    WhisperEffect_func_002f6734_Decompiled(id);
 }
 
 // ---------------------------------------------------------------------------
@@ -2571,39 +2400,9 @@ L_002bc708:;
 
 
 [[deprecated("3dEventTex_func_0030a0b8(0x0030A0B8) ledger spelling pin")]]
-__attribute__((naked)) void* EventTex3d_func_0030a0b8(u32, f32, f32)
+void* EventTex3d_func_0030a0b8(u32 id, f32 value, f32 value2)
 {
-    asm volatile(
-        ".word 0xE92D40F0, 0xE1A05000, 0xE28F0F59, 0xE59F115C\n"
-        ".word 0xED2D8B04, 0xEEB08B40, 0xE24DD014, 0xE1A00000\n"
-        ".word 0xE3A07001, 0xE3A01C01, 0xE3A03048, 0xE3A02000\n"
-        ".word 0xE1A00001, 0xE58D7000, 0xEBFEEAA3, 0xE1A04000\n"
-        ".word 0xE3A01048, 0xEBFEEA8B, 0xED9F0A59, 0xED9F9A57\n"
-        ".word 0xEDDF0A58, 0xED840A02, 0xED849A03, 0xE3A06000\n"
-        ".word 0xEDC40A04, 0xE5C46014, 0xE1A00005, 0xE5C46017\n"
-        ".word 0xEBFCEE85, 0xE1D002B2, 0xE2600000, 0xE5840038\n"
-        ".word 0xEBFEDF7A, 0xE3500000, 0x15847004, 0x1A000005\n"
-        ".word 0xE5940038, 0xE3A01001, 0xEBFE2877, 0xE3A01002\n"
-        ".word 0xE5840034, 0xE5841004, 0xEE180A10, 0xE5845000\n"
-        ".word 0xE37005FE, 0x23A00010, 0x2A000010, 0xEE180A10\n"
-        ".word 0xE37005FF, 0x23A00003, 0x2A00000C, 0xE59F10E8\n"
-        ".word 0xEE180A10, 0xE1500001, 0xA3A00011, 0xAA000007\n"
-        ".word 0xEE180A10, 0xE35005FF, 0xA3A00004, 0xAA000003\n"
-        ".word 0xEEB48AC9, 0xEEF1FA10, 0x33A00012, 0x23A00005\n"
-        ".word 0xE584003C, 0xE284202C, 0xE59F10B4, 0xE59F00AC\n"
-        ".word 0xE28D5004, 0xEC828A02, 0xE3A03000, 0xE5C47016\n"
-        ".word 0xE5C46015, 0xE58D1000, 0xE8850011, 0xE1A02003\n"
-        ".word 0xE59F0090, 0xE3A01002, 0xEBFEEDE0, 0xE59F1088\n"
-        ".word 0xE1A05000, 0xE3A03000, 0xE88D0042, 0xE59F007C\n"
-        ".word 0xE1A02003, 0xE3A0106F, 0xE1CD40F8, 0xEBFEEA79\n"
-        ".word 0xE28DD014, 0xE1A00005, 0xECBD8B04, 0xE8BD80F0\n"
-        ".word 0x0000018D, 0x535C3A63, 0x5C34544D, 0x36445258\n"
-        ".word 0x735C3638, 0x34736464, 0x6F72705C, 0x6D617267\n"
-        ".word 0x6576655C, 0x335C746E, 0x65764564, 0x335C746E\n"
-        ".word 0x65764564, 0x6554746E, 0x70632E78, 0x00000070\n"
-        ".word 0x00000000, 0x3F800000, 0x3E800000, 0x40400000\n"
-        ".word 0x002DB938, 0x001DFFBC, 0x0040377C, 0x001E0138\n"
-        ".word 0x0040376C\n");
+    return EventTex3d_reference(id, value, value2);
 }
 // DECOMP_FUNC(0x00327634, 488)
 
