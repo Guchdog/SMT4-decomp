@@ -27,6 +27,7 @@ extern u8 smt4_guest_arena_end[];
 }
 
 static u8 g_asd_heap_storage[0x1000];
+static u8 g_asd_mutex_storage[0x100];
 
 static u32 g_svc_calls = 0;
 static u32 g_stub_calls = 0;
@@ -35,6 +36,28 @@ static u32 g_lock_calls = 0;
 static u32 g_trace_events = 0;
 static bool g_boot_trace_active = false;
 static constexpr u32 kMaxBootTraceEvents = 50u;
+
+static u32 g_alloc_calls = 0;
+
+// Host override for low-level AsdMemory block allocator (0x002b2690).
+// Returns real 128-byte aligned zeroed host memory so AsdMemory_func_0010376c
+// and downstream game subsystems initialize cleanly without needing the raw 3DS FCRAM pool.
+extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*/, u32 size, u32 /*pos_align*/) {
+    if (size == 0u) {
+        return 0u;
+    }
+    ++g_alloc_calls;
+    const size_t alloc_sz = static_cast<size_t>(size) + 0x100u;
+    u8* raw = static_cast<u8*>(std::calloc(alloc_sz, 1));
+    const uintptr_t aligned = (reinterpret_cast<uintptr_t>(raw) + 0x7Fu) & ~static_cast<uintptr_t>(0x7Fu);
+    if (g_boot_trace_active && g_trace_events < kMaxBootTraceEvents) {
+        std::printf("[ALLOC] #%u kind=0x%x align=0x%x size=0x%x -> 0x%08lx\n",
+                    g_alloc_calls, heap_kind, align_kind, size, static_cast<unsigned long>(aligned));
+        std::fflush(stdout);
+    }
+    ++g_trace_events;
+    return static_cast<u32>(aligned);
+}
 
 // Host override for nn::os::LightLock::Lock (0x001464f8) which spins forever
 // on non-ARM builds when lifted ldrex/strex sees an uninitialized 0 lock word.
@@ -60,6 +83,37 @@ static u32 host_svc_logger(u32 imm, u32 r0, u32 r1, u32 r2, u32 r3, void* /*user
         std::fflush(stdout);
     }
     ++g_trace_events;
+    auto& mem = smt4::host_memory();
+    if (imm == 0x2du) {
+        // svcConnectToPort(Handle* out, const char* portName)
+        if (r0 >= mem.arena_base && r0 + 4 <= mem.arena_base + mem.arena_size) {
+            const u32 h = 0x00010000u + g_svc_calls;
+            *reinterpret_cast<u32*>(mem.translate(r0, 4)) = h;
+            if (g_boot_trace_active) {
+                std::printf("       -> ConnectToPort OK, out_handle=0x%08x\n", h);
+                std::fflush(stdout);
+            }
+        }
+        return 0u;
+    }
+    if (imm == 0x32u) {
+        // svcSendSyncRequest(Handle session) — populate clean IPC OK response in TLS+0x80.
+        const u32 ipc_va = mem.tls_ptr + 0x80u;
+        if (u8* ipc = mem.translate(ipc_va, 0x40)) {
+            u32* cmd = reinterpret_cast<u32*>(ipc);
+            const u32 req_hdr = cmd[0];
+            if (g_boot_trace_active) {
+                std::printf("       -> SendSyncRequest hdr=0x%08x w1=0x%08x w2=0x%08x -> Result=0\n",
+                            req_hdr, cmd[1], cmd[2]);
+                std::fflush(stdout);
+            }
+            cmd[0] = (req_hdr & 0xFFFF0000u) | 0x00000040u; // generic OK response header
+            cmd[1] = 0u;                                   // Result OK
+            cmd[2] = 0x10u;                                // 1 handle descriptor (for GetServiceHandle)
+            cmd[3] = 0x00020000u + g_svc_calls;            // mock service handle
+        }
+        return 0u;
+    }
     return 0u;
 }
 
@@ -121,6 +175,21 @@ static LONG WINAPI smt4_crash_filter(EXCEPTION_POINTERS* ep) {
                     static_cast<unsigned long>(fault_addr),
                     region,
                     g_svc_calls, g_stub_calls, g_io_calls);
+        if (ep->ContextRecord) {
+            std::printf("[FRAMES]");
+            uint32_t fp = static_cast<uint32_t>(ep->ContextRecord->Ebp);
+            for (int f = 0; f < 16 && fp >= 0x10000u && (fp & 3u) == 0; ++f) {
+                const uint32_t* frame = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(fp));
+                const uint32_t ret = frame[1];
+                const uint32_t rrva = (ret >= base && ret < base + 0x02000000u) ? (ret - static_cast<uint32_t>(base)) : 0u;
+                if (rrva) std::printf(" rva:0x%06x", rrva);
+                else std::printf(" 0x%08x", ret);
+                const uint32_t next_fp = frame[0];
+                if (next_fp <= fp || next_fp - fp > 0x100000u) break;
+                fp = next_fp;
+            }
+            std::printf("\n");
+        }
     }
     std::fflush(stdout);
     ExitProcess(3);
@@ -546,8 +615,13 @@ int main(int argc, char** argv) {
         g_main_thread_id = GetCurrentThreadId();
         CreateThread(nullptr, 0, boot_trace_watchdog, nullptr, 0, nullptr);
 #endif
-        // Seed g_AsdMemory.heap (+0x04) so AsdMemory_func_0010376c_Decompiled does not dereference NULL.
+        // Seed g_AsdMemory.heap (+0x04) both in the C++ symbol AND at literal 3DS VA 0x00465174,
+        // plus the AsdMem mutex pointer at literal 3DS VA 0x00465124.
         *reinterpret_cast<void**>(_ZN4smt46engine11g_AsdMemoryE + 0x04) = g_asd_heap_storage;
+        if (arena_is_pe) {
+            *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465174u)) = g_asd_heap_storage;
+            *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465124u)) = g_asd_mutex_storage;
+        }
         _ZN4smt46engine17crt_func_00101308Ev();
         std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
                     g_svc_calls, g_stub_calls, g_io_calls);
