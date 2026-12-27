@@ -139,6 +139,9 @@ extern "C" inline void smt4_host_register_io_handlers(
 // ---------------------------------------------------------------------------
 #ifndef H18_CFG_HELPERS_H
 #define H18_CFG_HELPERS_H
+#ifndef H18_CFG_SEL_HELPERS_H
+#define H18_CFG_SEL_HELPERS_H
+#endif
 
 static inline float _cfg_f32(u32 v) { float f; std::memcpy(&f, &v, 4); return f; }
 static inline u32 _cfg_u32(float f) { u32 v; std::memcpy(&v, &f, 4); return v; }

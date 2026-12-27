@@ -19,6 +19,8 @@ from build_check import find_clang  # noqa: E402
 
 def classify_error(stderr: str) -> str:
     low = stderr.lower()
+    if "static assertion failed" in low:
+        return "static_assert"
     if "unknown register" in low or "vmov" in low:
         return "vmov"
     if "vsqrt" in low:
@@ -42,7 +44,7 @@ def classify_error(stderr: str) -> str:
     return "other"
 
 
-def compile_one(clang: str, src: Path, host_hdr: Path, mode: str, out_dir: Path) -> dict:
+def compile_one(clang: str, src: Path, host_hdr: Path, mode: str, out_dir: Path, target: str) -> dict:
     cmd = [
         str(clang),
         "-DSMT4_HOST_BUILD",
@@ -52,6 +54,8 @@ def compile_one(clang: str, src: Path, host_hdr: Path, mode: str, out_dir: Path)
         "-Wno-everything",
         "-ferror-limit=5",
     ]
+    if target:
+        cmd.append(f"--target={target}")
     if mode == "syntax":
         cmd.append("-fsyntax-only")
     else:
@@ -79,6 +83,7 @@ def compile_one(clang: str, src: Path, host_hdr: Path, mode: str, out_dir: Path)
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--mode", choices=("syntax", "obj"), default="syntax")
+    ap.add_argument("--target", default="", help="Optional LLVM target triple (e.g. i686-w64-mingw32)")
     ap.add_argument("--limit", type=int, default=0, help="Optional limit on number of TUs")
     ap.add_argument("--pattern", default="", help="Optional substring filter on TU path")
     ap.add_argument("-j", "--jobs", type=int, default=2)
@@ -98,7 +103,7 @@ def main() -> int:
     args.out_dir.mkdir(parents=True, exist_ok=True)
     results = []
     with ThreadPoolExecutor(max_workers=max(1, min(args.jobs, 2))) as ex:
-        for r in ex.map(lambda p: compile_one(clang, p, host_hdr, args.mode, args.out_dir), tus):
+        for r in ex.map(lambda p: compile_one(clang, p, host_hdr, args.mode, args.out_dir, args.target), tus):
             results.append(r)
 
     passed = sum(1 for r in results if r["status"] == "pass")
@@ -106,6 +111,7 @@ def main() -> int:
     cats = Counter(r["category"] for r in results if r["status"] == "fail")
     summary = {
         "clang": str(clang),
+        "target": args.target or "native",
         "mode": args.mode,
         "total_tus": len(results),
         "passed": passed,
