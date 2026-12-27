@@ -265,7 +265,6 @@ namespace smt4::engine {
 // ---------------------------------------------------------------------------
 
 // DECOMP_FUNC(0x002a51dc, 1808)
-#if 0
 EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
 {
     AsdEffect_LockEnter(3);                                     // 0x002a51f0
@@ -331,7 +330,7 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
                 particle->field_0c = template_particle->field_0c; // 0x002a53d0
                 particle->field_1c = template_particle->field_1c; // 0x002a53d8
                 EffPartsTypeEntry* entry =
-                    &g_EffPartsTypeTable[particle->type];       // 0x002a53e4
+                    &reinterpret_cast<EffPartsTypeEntry*>(0x00464110u)[particle->type];       // 0x002a53e4
                 particle->instance = entry->create_instance(
                     template_particle->instance);               // 0x002a53f0/0x002a53f4
                 child->target.particle = particle;              // 0x002a53fc
@@ -346,7 +345,7 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
                 particle->field_0c = template_particle->field_0c; // 0x002a54d8
                 particle->field_1c = template_particle->field_1c; // 0x002a54e0
                 EffPartsTypeEntry* entry =
-                    &g_EffPartsTypeTable[particle->type];       // 0x002a54e8
+                    &reinterpret_cast<EffPartsTypeEntry*>(0x00464110u)[particle->type];       // 0x002a54e8
                 particle->instance = entry->create_record(
                     template_particle);                         // 0x002a54f8
                 child->target.particle = particle;              // 0x002a5500
@@ -400,7 +399,7 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
                     particle->field_0c = template_particle->field_0c; // 0x002a562c
                     particle->field_1c = template_particle->field_1c; // 0x002a563c
                     EffPartsTypeEntry* entry =
-                        &g_EffPartsTypeTable[particle->type];   // 0x002a5644
+                        &reinterpret_cast<EffPartsTypeEntry*>(0x00464110u)[particle->type];   // 0x002a5644
                     particle->instance = entry->create_instance(
                         template_particle->instance);           // 0x002a5650/0x002a5654
                     child->target.particle = particle;          // 0x002a565c
@@ -441,7 +440,7 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
                         particle->field_0c = template_particle->field_0c; // 0x002a57e8
                         particle->field_1c = template_particle->field_1c; // 0x002a57f0
                         EffPartsTypeEntry* entry =
-                            &g_EffPartsTypeTable[particle->type]; // 0x002a57f8
+                            &reinterpret_cast<EffPartsTypeEntry*>(0x00464110u)[particle->type]; // 0x002a57f8
                         particle->instance = entry->create_record(
                             template_particle);                 // 0x002a5808
                         child->target.particle = particle;      // 0x002a5810
@@ -457,7 +456,7 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
                         particle->field_0c = template_particle->field_0c; // 0x002a58a8
                         particle->field_1c = template_particle->field_1c; // 0x002a58b0
                         EffPartsTypeEntry* entry =
-                            &g_EffPartsTypeTable[particle->type]; // 0x002a58b8
+                            &reinterpret_cast<EffPartsTypeEntry*>(0x00464110u)[particle->type]; // 0x002a58b8
                         particle->instance = entry->create_record(
                             template_particle);                 // 0x002a58c8
                         child->target.particle = particle;      // 0x002a58d0
@@ -500,125 +499,6 @@ EffPartsSource* effParts_func_002a51dc(EffPartsSource* source)
         static_cast<std::uintptr_t>(0xFFFFFFFFu)));             // 0x002a5708
     AsdEffect_LockLeave();                                      // 0x002a5714
     return self;
-}
-#endif
-
-// Readable semantic draft above; exact wrapper retained pending instruction-level reconstruction.
-__attribute__((naked)) EffPartsSource* effParts_func_002a51dc(EffPartsSource* source) {
-    asm volatile(
-        ".word 0xe92d4ff0, 0xe1a0a000, 0xe3a00003, 0xed2d8b02\n"
-        ".word 0xe24dd044, 0xebfab6e1, 0xe59f16dc, 0xe59f06dc\n"
-        ".word 0xe1a00000, 0xe3a06001, 0xe3a0b010, 0xe3a03090\n"
-        ".word 0xe3a02000, 0xe3a01c01, 0xe3a00801, 0xe58d6004\n"
-        ".word 0xe58db000, 0xeb00789f, 0xe1a04000, 0xe3a01090\n"
-        ".word 0xeb007e3f, 0xe3a00000, 0xe5840080, 0xe5840084\n"
-        ".word 0xe1a00004, 0xebfffb6c, 0xe89a000f, 0xe2845010\n"
-        ".word 0xe884000f, 0xe89a000f, 0xe885000f, 0xe59a0074\n"
-        ".word 0xe5840074, 0xe59a0068, 0xe5840068, 0xe59a508c\n"
-        ".word 0xe3550000, 0x13a09000, 0x0a0000a3, 0xe59f1660\n"
-        ".word 0xe59f0658, 0xe1a00000, 0xe3a07001, 0xe3a030c0\n"
-        ".word 0xe3a02000, 0xe3a01c01, 0xe3a00801, 0xe58d7004\n"
-        ".word 0xe58db000, 0xeb00787f, 0xe1a06000, 0xe3a010c0\n"
-        ".word 0xeb007e1f, 0xe3a01090, 0xe1a00006, 0xeb007e1c\n"
-        ".word 0xe3a00008, 0xe5867084, 0xe5c60088, 0xe5c69089\n"
-        ".word 0xe1a00006, 0xe5c6908a, 0xebfffb47, 0xe5950098\n"
-        ".word 0xe3100001, 0x0a00005d, 0xe59a008c, 0xe5952090\n"
-        ".word 0xe1b01000, 0x0a000005, 0xe5903090, 0xe1530002\n"
-        ".word 0x0a000003, 0xe59000ac, 0xe3500000, 0x1afffff9\n"
-        ".word 0xe1a00009, 0xe3510000, 0xe3a02000, 0x0a000005\n"
-        ".word 0xe1510000, 0x0a000004, 0xe59110ac, 0xe2822001\n"
-        ".word 0xe3510000, 0x1afffff9, 0xe1a02009, 0xe594008c\n"
-        ".word 0xe3500000, 0x0a000004, 0xe2522001, 0x3a000003\n"
-        ".word 0xe59000ac, 0xe3500000, 0x1afffffa, 0xe1a00009\n"
-        ".word 0xe5908090, 0xe59f0574, 0xe1d810b4, 0xe58d100c\n"
-        ".word 0xe3a0102e, 0xe1a00000, 0xe3a0302c, 0xe3a02000\n"
-        ".word 0xe3a01c01, 0xe3a00801, 0xe58d7004, 0xe58db000\n"
-        ".word 0xeb007844, 0xe5809004, 0xe5809008, 0xe580900c\n"
-        ".word 0xe5809010, 0xe5809014, 0xe5809018, 0xe580901c\n"
-        ".word 0xe5809020, 0xe3a010dc, 0xe5809024, 0xe5801000\n"
-        ".word 0xe5809028, 0xe59d100c, 0xe1a07000, 0xe1c010b4\n"
-        ".word 0xe1d810bc, 0xe1c010bc, 0xe1d811bc, 0xe1c011bc\n"
-        ".word 0xe1d000b4, 0xe59f14fc, 0xe0802200, 0xe5980008\n"
-        ".word 0xe0811102, 0xe5911014, 0xe12fff31, 0xe5870008\n"
-        ".word 0xe5867090, 0xe1a00006, 0xe1a01005, 0xe3a02090\n"
-        ".word 0xeb005ed1, 0xe285109c, 0xe286009c, 0xeb006913\n"
-        ".word 0xe58690ac, 0xe5940088, 0xe3500000, 0x158060ac\n"
-        ".word 0x15940088, 0x158600b0, 0x0584608c, 0x058690b0\n"
-        ".word 0xe5846088, 0xe5940080, 0xe2800001, 0xe5840080\n"
-        ".word 0xe59550ac, 0xe3550000, 0x1affff87, 0xea000098\n"
-        ".word 0xe5958090, 0xe59f0474, 0xe1d810b4, 0xe58d1010\n"
-        ".word 0xe3a0102e, 0xe1a00000, 0xe3a0302c, 0xe3a02000\n"
-        ".word 0xe3a01c01, 0xe3a00801, 0xe58d7004, 0xe58db000\n"
-        ".word 0xeb007804, 0xe5809004, 0xe5809008, 0xe580900c\n"
-        ".word 0xe5809010, 0xe5809014, 0xe5809018, 0xe580901c\n"
-        ".word 0xe5809020, 0xe3a010dc, 0xe5809024, 0xe5801000\n"
-        ".word 0xe5809028, 0xe59d1010, 0xe1a07000, 0xe1c010b4\n"
-        ".word 0xe5981000, 0xe5801000, 0xe1d810bc, 0xe1c010bc\n"
-        ".word 0xe1d811bc, 0xe1c011bc, 0xe1d000b4, 0xe0801200\n"
-        ".word 0xe59f03f0, 0xe7901101, 0xe1a00008, 0xe12fff31\n"
-        ".word 0xe5870008, 0xe5867090, 0xeaffffbd, 0xe59a0080\n"
-        ".word 0xe59a5088, 0xe3a07000, 0xe3500000, 0xe085500a\n"
-        ".word 0xe58d0010, 0xc3a0b000, 0xe58d5038, 0xda000064\n"
-        ".word 0xe59f13ac, 0xe59f03a4, 0xe1a00000, 0xe3a08001\n"
-        ".word 0xe3a00010, 0xe88d0101, 0xe3a030c0, 0xe3a02000\n"
-        ".word 0xe3a01c01, 0xe3a00801, 0xeb0077d2, 0xe1a06000\n"
-        ".word 0xe3a010c0, 0xeb007d72, 0xe3a01090, 0xe1a00006\n"
-        ".word 0xeb007d6f, 0xe3a00008, 0xe5868084, 0xe5c60088\n"
-        ".word 0xe5c6b089, 0xe1a00006, 0xe5c6b08a, 0xebfffa9a\n"
-        ".word 0xe5951098, 0xe3110001, 0x0a000063, 0xe594008c\n"
-        ".word 0xe5951090, 0xe3500000, 0x0a000004, 0xe2511001\n"
-        ".word 0x3a000003, 0xe59000ac, 0xe3500000, 0x1afffffa\n"
-        ".word 0xe1a0000b, 0xe3a0102e, 0xe5909090, 0xe59f030c\n"
-        ".word 0xe1d980b4, 0xe1a00000, 0xe3a01001, 0xe3a00010\n"
-        ".word 0xe1cd00f0, 0xe3a0302c, 0xe3a02000, 0xe3a01c01\n"
-        ".word 0xe3a00801, 0xeb0077ab, 0xe580b004, 0xe580b008\n"
-        ".word 0xe580b00c, 0xe580b010, 0xe580b014, 0xe580b018\n"
-        ".word 0xe580b01c, 0xe580b020, 0xe3a010dc, 0xe580b024\n"
-        ".word 0xe5801000, 0xe580b028, 0xe1c080b4, 0xe1d910bc\n"
-        ".word 0xe1a08000, 0xe59f22ac, 0xe1c010bc, 0xe1d911bc\n"
-        ".word 0xe1c011bc, 0xe1d000b4, 0xe0801200, 0xe5990008\n"
-        ".word 0xe0821101, 0xe5911014, 0xe12fff31, 0xe5880008\n"
-        ".word 0xe5868090, 0xe3a02090, 0xe1a01005, 0xe1a00006\n"
-        ".word 0xeb005e39, 0xe285109c, 0xe286009c, 0xeb00687b\n"
-        ".word 0xe586b0ac, 0xe5940088, 0xe2877001, 0xe28550c0\n"
-        ".word 0xe3500000, 0x158060ac, 0x15940088, 0x158600b0\n"
-        ".word 0x0584608c, 0x0586b0b0, 0xe5940080, 0xe2800001\n"
-        ".word 0xe5840080, 0xe5846088, 0xe59d0010, 0xe1570000\n"
-        ".word 0xbaffff9a, 0xe3a00000, 0xed9f8a87, 0xe58d0028\n"
-        ".word 0xe58d002c, 0xe58d0030, 0xe58d0034, 0xed8d8a0d\n"
-        ".word 0xe28d1028, 0xe1a00004, 0xebfff999, 0xe28d1028\n"
-        ".word 0xe1a00004, 0xebfff940, 0xeeb00a48, 0xe1a00004\n"
-        ".word 0xebfff8a6, 0xe3e01000, 0xe1a00004, 0xebfff833\n"
-        ".word 0xe320f000, 0xe320f000, 0xebfab5a4, 0xe28dd044\n"
-        ".word 0xe1a00004, 0xecbd8b02, 0xe8bd8ff0, 0xe5952090\n"
-        ".word 0xe3110002, 0xe082800a, 0x0a00003e, 0xe5950094\n"
-        ".word 0xe0801080, 0xe59d0038, 0xe0800301, 0xe5900090\n"
-        ".word 0xe080000a, 0xe5901024, 0xe5881024, 0xe5901028\n"
-        ".word 0xe3510000, 0x15900020, 0x0a00002d, 0xe0400008\n"
-        ".word 0xe5880020, 0xe1d890b4, 0xe59f0160, 0xe3a0102e\n"
-        ".word 0xe1a00000, 0xe3a00010, 0xe3a01001, 0xe1cd00f0\n"
-        ".word 0xe3a0302c, 0xe3a02000, 0xe3a01c01, 0xe3a00801\n"
-        ".word 0xeb007740, 0xe1a01000, 0xe3a000dc, 0xe581b004\n"
-        ".word 0xe581b008, 0xe581b00c, 0xe581b010, 0xe581b014\n"
-        ".word 0xe581b018, 0xe581b01c, 0xe581b020, 0xe581b024\n"
-        ".word 0xe5810000, 0xe581b028, 0xe1c190b4, 0xe5980000\n"
-        ".word 0xe1a09001, 0xe5810000, 0xe1d800bc, 0xe1c100bc\n"
-        ".word 0xe1d801bc, 0xe1c101bc, 0xe1d100b4, 0xe0801200\n"
-        ".word 0xe59f00e0, 0xe7901101, 0xe1a00008, 0xe12fff31\n"
-        ".word 0xe5890008, 0xe5869090, 0xe588b024, 0xe588b020\n"
-        ".word 0xeaffff8f, 0xe5901020, 0xe3510000, 0x10800001\n"
-        ".word 0x03a00000, 0xeaffffcc, 0xe1d890b4, 0xe59f009c\n"
-        ".word 0xe3a0102e, 0xe1a00000, 0xe3a01001, 0xe3a00010\n"
-        ".word 0xe1cd00f0, 0xe3a0302c, 0xe3a02000, 0xe3a01c01\n"
-        ".word 0xe3a00801, 0xeb00770f, 0xe580b004, 0xe580b008\n"
-        ".word 0xe580b00c, 0xe580b010, 0xe580b014, 0xe580b018\n"
-        ".word 0xe580b01c, 0xe580b020, 0xe3a010dc, 0xe580b024\n"
-        ".word 0xe5801000, 0xe580b028, 0xe1c090b4, 0xe5981000\n"
-        ".word 0xe1a09000, 0xe5801000, 0xe1d810bc, 0xe1c010bc\n"
-        ".word 0xe1d811bc, 0xe1c011bc, 0xe1d000b4, 0xe0801200\n"
-        ".word 0xe59f0020, 0xe7901101, 0xe1a00008, 0xe12fff31\n"
-        ".word 0xe5890008, 0xe5869090, 0xeaffff61, 0x000005b7\n"
-        ".word 0x004093f8, 0x000005ca, 0x00464110, 0x3f800000\n");
 }
 
 // ---------------------------------------------------------------------------

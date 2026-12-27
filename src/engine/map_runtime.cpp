@@ -261,7 +261,6 @@ static inline u32 TaskUserData(const void* pointer) {
 // Readable semantic draft of the large-map manager initialization. It records
 // the fixed scene-view values, array sweeps, global resets, and task setup; keep
 // it beside the exact ARM wrapper because of the original VFP/pool layout.
-#if 0
 void lmapMain_func_001d2b14() {
     // 0x001D2B1C..0x001D2B40: the ADR source path, line 0x222 and size 0x4F04
     // are the dead debug arguments of the allocation macro.
@@ -379,61 +378,6 @@ void lmapMain_func_001d2b14() {
     work->draw_task = AsdTask_CreateDraw(
         "LMAP U", 0x70, 0, 0, TaskCallback(0x001FD950), 0x002D4FDC, 0,
         work->calc_task);                               // 0x001D2D68
-}
-#endif
-
-// DECOMP_FUNC(0x001d2b14, 760)
-// Verified standalone boundary: the next ledger function starts at 0x001D2E0C.
-__attribute__((naked)) void lmapMain_func_001d2b14() {
-    asm volatile(
-        ".word 0xe92d41f0, 0xe24dd010, 0xe28f0f95, 0xe59f124c\n"
-        ".word 0xe1a00000, 0xe3a07001, 0xe3a01c01, 0xe59f3270\n"
-        ".word 0xe3a02000, 0xe1a00001, 0xe58d7000, 0xeb03c80f\n"
-        ".word 0xe59f8260, 0xe1a04000, 0xe5880000, 0xeb03bff1\n"
-        ".word 0xe1a05000, 0xe3a00001, 0xeb02b873, 0xe3a06000\n"
-        ".word 0xe5c46009, 0xe5c4600a, 0xe5c4600b, 0xe584600c\n"
-        ".word 0xe5846010, 0xe5980000, 0xe1a01006, 0xe59020cc\n"
-        ".word 0xe3520000, 0x0a000002, 0xe28020cc, 0xe8820042\n"
-        ".word 0xe58060d4, 0xed9f0a84, 0xe3a02065, 0xed840a32\n"
-        ".word 0xed840a31, 0xe59f0204, 0xe5842040, 0xe1c464bc\n"
-        ".word 0xe1c464be, 0xe5847048, 0xe5900000, 0xed9f0a7c\n"
-        ".word 0xeddf0a7c, 0xed9f1a7c, 0xe280101c, 0xeef01a40\n"
-        ".word 0xec810a03, 0xe280102c, 0xed9f0a78, 0xed9f2a78\n"
-        ".word 0xedc01a0a, 0xeddf2a77, 0xecc10a03, 0xe2801038\n"
-        ".word 0xed800a13, 0xed800a14, 0xe2800f57, 0xecc10a02\n"
-        ".word 0xec802a02, 0xe28400ec, 0xe5846994, 0xeb070e47\n"
-        ".word 0xed9f0a6d, 0xe2842b02, 0xed840a37, 0xe59f01ac\n"
-        ".word 0xe5c460e0, 0xed820a80, 0xed820a81, 0xed820a82\n"
-        ".word 0xe2841901, 0xeddf0a66, 0xed9f1a66, 0xeddf1a66\n"
-        ".word 0xe2811eeb, 0xe7806004, 0xecc10a03, 0xe3a01000\n"
-        ".word 0xe58469a4, 0xe58469a8, 0xe58469ac, 0xe58469b0\n"
-        ".word 0xe58469b4, 0xe58469b8, 0xe58469e4, 0xe58469e8\n"
-        ".word 0xe58469ec, 0xe58469f0, 0xe5846a0c, 0xe5846a94\n"
-        ".word 0xe5846a98, 0xe5846a9c, 0xe1a00001, 0xe5c46a90\n"
-        ".word 0xe0842101, 0xe2811001, 0xe2800002, 0xe0843101\n"
-        ".word 0xe5826a10, 0xe3500020, 0xe2811001, 0xe5836a10\n"
-        ".word 0xbafffff6, 0xe3a00000, 0xe3a01080, 0xe0803200\n"
-        ".word 0xe2511001, 0xe0842183, 0xe2800001, 0xe5c26b31\n"
-        ".word 0xe5c26b32, 0x1afffff8, 0xe3a00c4f, 0xe5c46990\n"
-        ".word 0xe5c469a0, 0xe7806004, 0xe3a02038, 0xed9f0a3b\n"
-        ".word 0xe5c460e1, 0xe58420e4, 0xed840a3a, 0xebff83e6\n"
-        ".word 0xe59f00dc, 0xe5c56790, 0xe59f10dc, 0xe28d7004\n"
-        ".word 0xe5c0622b, 0xe59f00cc, 0xe5c46008, 0xe58d1000\n"
-        ".word 0xe3a03000, 0xe8870041, 0xe1a02003, 0xe3a01002\n"
-        ".word 0xe28f00b8, 0xeb03cb0e, 0xe59f20bc, 0xe5840000\n"
-        ".word 0xe59f10b0, 0xe58d2000, 0xe58d000c, 0xe3a03000\n"
-        ".word 0xe8870042, 0xe1a02003, 0xe3a01070, 0xe28f009c\n"
-        ".word 0xeb03c7a5, 0xe5840004, 0xe28dd010, 0xe8bd81f0\n"
-        ".word 0x00000222, 0x535c3a63, 0x5c34544d, 0x36445258\n"
-        ".word 0x735c3638, 0x34736464, 0x6f72705c, 0x6d617267\n"
-        ".word 0x70616d5c, 0x616d6c5c, 0x69614d70, 0x70632e6e\n"
-        ".word 0x00000070, 0x00004f04, 0x00447060, 0x3f800000\n"
-        ".word 0x00447e88, 0xc40a8000, 0x3c23d70a, 0xc5956000\n"
-        ".word 0x43340000, 0x447a0000, 0x453b8000, 0x00000000\n"
-        ".word 0x00004eac, 0x42c80000, 0x469c4000, 0x41200000\n"
-        ".word 0x42200000, 0x0049f91c, 0x0021edd4, 0x001d3d40\n"
-        ".word 0x50414d4c, 0x00004320, 0x002d4fdc, 0x001fd950\n"
-        ".word 0x50414d4c, 0x00005520\n");
 }
 
 // ---------------------------------------------------------------------------
@@ -1304,7 +1248,6 @@ L_001a8acc:;
 
 // Readable semantic draft of the depart request's mode handling, shared-state
 // update, and task setup. Preserve it beside the exact ARM wrapper below.
-#if 0
 void mapDepart_func_0027ee6c(const MapDepartRequest* request) {
     MapDepartWork* const work = static_cast<MapDepartWork*>(
         AsdMem_Alloc(0x100, 0x100, 0, 0x80, 1));        // 0x0027EE9C
@@ -1361,49 +1304,6 @@ void mapDepart_func_0027ee6c(const MapDepartRequest* request) {
                        0x002F4AE8, 0, work->calc_task); // 0x0027EFE8
     AsdTask_CreateDraw("SEARCH2D", 0x73, 0, 0, TaskCallback(0x002CA048),
                        0x002F4AE4, 0, work->calc_task); // 0x0027F014
-}
-#endif
-
-// DECOMP_FUNC(0x0027ee6c, 552)
-// Verified standalone span: the next ledger function begins at 0x0027F094,
-// immediately after this function's literals and task-name strings.
-__attribute__((naked)) void mapDepart_func_0027ee6c(const MapDepartRequest*) {
-    asm volatile(
-        ".word 0xe92d43f0, 0xe1a05000, 0xe24dd014, 0xe3a010ad\n"
-        ".word 0xe28f0f67, 0xe1a00000, 0xe3a09001, 0xe3a01c01\n"
-        ".word 0xe3a03080, 0xe3a02000, 0xe1a00001, 0xe58d9000\n"
-        ".word 0xeb011738, 0xe59f11a8, 0xe1a04000, 0xe5810000\n"
-        ".word 0xeb010f1a, 0xe3550000, 0xe1a06000, 0xe3a07000\n"
-        ".word 0x0a000031, 0xe5950000, 0xe59f8188, 0xe3500000\n"
-        ".word 0x0a000004, 0xe3500001, 0x0a00000e, 0xe3500002\n"
-        ".word 0x0a000016, 0xea00002b, 0xe3a01001, 0xe1a00004\n"
-        ".word 0xebff7520, 0xe584700c, 0xe5950004, 0xe5840010\n"
-        ".word 0xe5950004, 0xe5860024, 0xe5980000, 0xe3500064\n"
-        ".word 0xba000020, 0xea000013, 0xe3a01000, 0xe1a00004\n"
-        ".word 0xebff7514, 0xe584900c, 0xe5950008, 0xe5840014\n"
-        ".word 0xe5980000, 0xe3500064, 0xba000016, 0xea000009\n"
-        ".word 0xe3a01000, 0xe1a00004, 0xebff750a, 0xe3a00002\n"
-        ".word 0xe584000c, 0xe5950008, 0xe5840014, 0xe5980000\n"
-        ".word 0xe3500064, 0xba00000b, 0xe5950010, 0xe5840048\n"
-        ".word 0xe5950014, 0xe584004c, 0xe5950018, 0xe5840050\n"
-        ".word 0xe595001c, 0xe5840054, 0xea000002, 0xe3a01001\n"
-        ".word 0xe1a00004, 0xebff74f7, 0xe59f10c0, 0xe59f00b8\n"
-        ".word 0xe5c47008, 0xe28d5004, 0xe58d1000, 0xe3a03000\n"
-        ".word 0xe8850081, 0xe1a02003, 0xe3a01002, 0xe28f00a0\n"
-        ".word 0xeb011a6d, 0xe59f20a8, 0xe5840000, 0xe59f109c\n"
-        ".word 0xe58d2000, 0xe58d000c, 0xe3a03000, 0xe8850082\n"
-        ".word 0xe1a02003, 0xe3a0106f, 0xe28f0088, 0xeb011704\n"
-        ".word 0xe59f2090, 0xe5940000, 0xe59f1084, 0xe58d2000\n"
-        ".word 0xe58d000c, 0xe3a03000, 0xe8850082, 0xe1a02003\n"
-        ".word 0xe3a01073, 0xe28f0070, 0xeb0116f9, 0xe28dd014\n"
-        ".word 0xe8bd83f0, 0x535c3a63, 0x5c34544d, 0x36445258\n"
-        ".word 0x735c3638, 0x34736464, 0x6f72705c, 0x6d617267\n"
-        ".word 0x70616d5c, 0x70616d5c, 0x61706544, 0x632e7472\n"
-        ".word 0x00007070, 0x004475b8, 0x0049f91c, 0x002ca030\n"
-        ".word 0x001e5448, 0x41504544, 0x43205452, 0x00000000\n"
-        ".word 0x002f4ae8, 0x002ca650, 0x52414553, 0x44334843\n"
-        ".word 0x00000000, 0x002f4ae4, 0x002ca048, 0x52414553\n"
-        ".word 0x44324843, 0x00000000\n");
 }
 
 // ---------------------------------------------------------------------------

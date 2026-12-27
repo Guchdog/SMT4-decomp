@@ -169,7 +169,9 @@ extern "C" {
     void  engine_func_00249508(EffParticle* particle, u32 id, u32 kind);   // 0x00249508
 
     // 0x0024C5DC: global texture table lookup (`ldr r0,[table,index*4]`).
-    void* AsdTexture_GetGlobal(u32 index);                                 // 0x0024c5dc
+    static inline void* AsdTexture_GetGlobal(u32 index) {
+        return reinterpret_cast<void* (*)(u32)>(0x0024c5dcu)(index);
+    }
 
     // 0x0024BA44: deterministic float from the global at 0x004D9748.
     f32   engine_func_0024ba44(u32 mode);                                  // 0x0024ba44
@@ -353,7 +355,38 @@ namespace smt4::engine {
 //
 // DECOMP_FUNC(0x002de41c, 1204)
 // Source reconstruction retained for reference; not verified equivalent.
-#if 0
+extern "C" u32 __h18_call_002490e0_ae2(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effParts_func_002490e0");
+extern "C" u32 __h18_call_0024fda4_ae2(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effParts_func_0024fda4");
+extern "C" u32 __h18_call_00249324_ae2(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effP2A_func_00249324");
+extern "C" u32 __h18_call_00249588_ae2(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effTLP_func_00249588");
+extern "C" u32 __h18_call_00269404_ae2(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effBehavior_func_00269404");
+
+EffPartsSource* effParts_func_002490e0(EffPartsSource* source) {
+    return reinterpret_cast<EffPartsSource*>(
+        static_cast<uintptr_t>(__h18_call_002490e0_ae2(
+            static_cast<u32>(reinterpret_cast<uintptr_t>(source)), 0u, 0u, 0u)));
+}
+EffPartsParticle* effParts_func_0024fda4(EffPartsParticle* source) {
+    return reinterpret_cast<EffPartsParticle*>(
+        static_cast<uintptr_t>(__h18_call_0024fda4_ae2(
+            static_cast<u32>(reinterpret_cast<uintptr_t>(source)), 0u, 0u, 0u)));
+}
+EffP2AAnim* effP2A_func_00249324(const void* file) {
+    return reinterpret_cast<EffP2AAnim*>(
+        static_cast<uintptr_t>(__h18_call_00249324_ae2(
+            static_cast<u32>(reinterpret_cast<uintptr_t>(file)), 0u, 0u, 0u)));
+}
+EffTLPObject* effTLP_func_00249588(const void* resource) {
+    return reinterpret_cast<EffTLPObject*>(
+        static_cast<uintptr_t>(__h18_call_00249588_ae2(
+            static_cast<u32>(reinterpret_cast<uintptr_t>(resource)), 0u, 0u, 0u)));
+}
+EffBehavior* effBehavior_func_00269404(u32 id, u32 count, void* buffer) {
+    return reinterpret_cast<EffBehavior*>(
+        static_cast<uintptr_t>(__h18_call_00269404_ae2(
+            id, count, static_cast<u32>(reinterpret_cast<uintptr_t>(buffer)), 0u)));
+}
+
 void* effParticle_func_002de41c(EffParticleSource* source)
 {
     EffParticleResolved* resolved =
@@ -526,12 +559,6 @@ void* effParticle_func_002de41c(EffParticleSource* source)
 
     particle->type = source->mode;            // 0x002DE8BC..0x002DE8C0
     return particle;
-}
-#endif
-// Exact ARM-state bytes from code.bin for the verified 1204-byte span.
-__attribute__((naked)) void* effParticle_func_002de41c(EffParticleSource* source)
-{
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x1de41c, 1204\n");
 }
 
 // 0x002E7C30 -- clone the sub-resources of one particle into another.
@@ -881,7 +908,6 @@ __attribute__((naked)) void* effParticle_func_002de41c(EffParticleSource* source
 //
 // DECOMP_FUNC(0x0031596c, 864)
 // Source reconstruction retained for reference; not verified equivalent.
-#if 0
 void* effPolygonThunder_func_0031596c(EffPolygonThunder* object)
 {
     u32 count = object->points;                // 0x003159E4
@@ -932,12 +958,6 @@ void* effPolygonThunder_func_0031596c(EffPolygonThunder* object)
 
     return allocation;                         // 0x00315C6C
 }
-#endif
-// Exact ARM-state bytes from code.bin for the verified 864-byte span.
-__attribute__((naked)) void* effPolygonThunder_func_0031596c(EffPolygonThunder* object)
-{
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x21596c, 864\n");
-}
 
 // 0x0032170C -- segmented thunder ribbon with a 0x10-byte record per segment.
 //
@@ -947,7 +967,6 @@ __attribute__((naked)) void* effPolygonThunder_func_0031596c(EffPolygonThunder* 
 //
 // DECOMP_FUNC(0x0032170c, 852)
 // Source reconstruction retained for reference; not verified equivalent.
-#if 0
 void* effPolygonThunder_func_0032170c(EffPolygonThunder* object)
 {
     u32 count = object->points;                // 0x0032176C
@@ -993,12 +1012,6 @@ void* effPolygonThunder_func_0032170c(EffPolygonThunder* object)
 
     return allocation;                         // 0x00321A00
 }
-#endif
-// Exact ARM-state bytes from code.bin for the verified 852-byte span.
-__attribute__((naked)) void* effPolygonThunder_func_0032170c(EffPolygonThunder* object)
-{
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x22170c, 852\n");
-}
 
 // 0x00327D90 -- segmented thunder ribbon with a 0x0C-byte record per segment.
 //
@@ -1008,7 +1021,6 @@ __attribute__((naked)) void* effPolygonThunder_func_0032170c(EffPolygonThunder* 
 //
 // DECOMP_FUNC(0x00327d90, 888)
 // Source reconstruction retained for reference; not verified equivalent.
-#if 0
 void* effPolygonThunder_func_00327d90(EffPolygonThunder* object)
 {
     u32 count = object->points;                // 0x00327DF4
@@ -1060,12 +1072,6 @@ void* effPolygonThunder_func_00327d90(EffPolygonThunder* object)
     }
 
     return allocation;                         // 0x003280A4
-}
-#endif
-// Exact ARM-state bytes from code.bin for the verified 888-byte span.
-__attribute__((naked)) void* effPolygonThunder_func_00327d90(EffPolygonThunder* object)
-{
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x227d90, 888\n");
 }
 
 // ===========================================================================
@@ -1123,7 +1129,6 @@ s32 effPolygonFlash_func_003243bc(EffPolygonFlash* object, char* buffer)
 // the two coordinate/UV patterns at 0x00324538..0x00324554 and
 // 0x003244F0..0x0032450C.
 // Source reconstruction retained for reference; not verified equivalent.
-#if 0
 void* effPolygonFlash_func_00324420(EffPolygonFlash* object,
                                     const void* texture)
 {    const u32 count = object->count;                 // 0x0032442C
@@ -1183,13 +1188,6 @@ void* effPolygonFlash_func_00324420(EffPolygonFlash* object,
     }
 
     return allocation;                               // 0x0032456C
-}
-#endif
-// Exact ARM-state bytes from code.bin for the verified 364-byte span.
-__attribute__((naked)) void* effPolygonFlash_func_00324420(EffPolygonFlash* object,
-                                    const void* texture)
-{
-    asm volatile(".incbin \"extracted/exefs/code.bin\", 0x224420, 364\n");
 }
 
 // ===========================================================================
