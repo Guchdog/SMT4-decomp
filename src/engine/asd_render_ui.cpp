@@ -1994,112 +1994,53 @@ L_002fc4dc:;
  *
  *
  */
-__attribute__((naked)) void BustupTex_func_0030ac20(u32, u32)
+extern "C" {
+    u32  bustup_func_002aef6c(void* row, u32 idx);                                  // 0x002aef6c
+    u32  bustup_func_002aec20(void* mgr, u32 group, u32 idx, u32 flag);           // 0x002aec20
+    void* bustup_func_002aeb78(void* mgr, u32 group, u32 idx, u32 arena);         // 0x002aeb78
+}
+
+void BustupTex_func_0030ac20(u32 id, u32 mode)
 {
-    asm volatile(
-        ".word 0xe92d41f0\n" // push {r4, r5, r6, r7, r8, lr}
-        ".word 0xe1a05000\n" // preserve request id
-        ".word 0xe24dd010\n" // reserve task stack arguments
-        ".word 0xe59f0160\n" // event id literal 0x522
-        ".word 0xe1a06001\n" // preserve mode
-        ".word 0xebfed7db\n" // Flag_CheckEventBit (0x002c0ba8)
-        ".word 0xe3500000\n"
-        ".word 0x0a000005\n" // skip row gate when event bit is clear
-        ".word 0xe1a00005\n"
-        ".word 0xebfcebbe\n" // AsdTable_FindNpcRow (0x00245b44)
-        ".word 0xe3a01001\n"
-        ".word 0xebfe90c6\n" // AsdTable_GetRowEntry (0x002aef6c)
-        ".word 0xe3500000\n"
-        ".word 0x0a00004c\n" // null index-1 row exits
-        ".word 0xe59f1138\n"
-        ".word 0xe59f0138\n"
-        ".word 0xe1a00000\n"
-        ".word 0xe3a07001\n"
-        ".word 0xe3a01c01\n"
-        ".word 0xe3a03090\n" // allocate 0x90-byte work record
-        ".word 0xe3a02000\n"
-        ".word 0xe1a00001\n"
-        ".word 0xe58d7000\n"
-        ".word 0xebfee7c0\n" // AsdMem_Alloc (0x002c4b84)
-        ".word 0xe1a04000\n" // preserve work record
-        ".word 0xe3a01090\n"
-        ".word 0xebfee7a8\n" // AsdMem_Zero (0x002c4b30)
-        ".word 0xe3e08000\n" // -1 sentinel
-        ".word 0xe5845000\n" // request_id
-        ".word 0xe5848084\n" // field_84 = -1
-        ".word 0xe1a00005\n"
-        ".word 0xe5848018\n" // field_18 = -1
-        ".word 0xebfceba7\n" // AsdTable_FindNpcRow (0x00245b44)
-        ".word 0xe3560000\n" // choose mode path
-        ".word 0xe1a01000\n"
-        ".word 0xe5840004\n" // row pointer
-        ".word 0x0a000006\n" // mode zero: initialize default row key
-        ".word 0xe320f000\n"
-        ".word 0xebfedc9a\n" // AsdScene_LoadMode (0x002c1f28)
-        ".word 0xe3500000\n"
-        ".word 0xe3a05000\n"
-        ".word 0x15c4707c\n" // busy path sets field_7c = 1
-        ".word 0x1a00001f\n" // busy path joins the task setup
-        ".word 0xea000007\n" // otherwise continue with default-row path
-        ".word 0xe2842010\n"
-        ".word 0xe3a00020\n" // key = 0x20
-        ".word 0xe8820101\n" // key = 0x20, sub = -1
-        ".word 0xed9f0a2f\n" // 25.0f literal
-        ".word 0xe5d1002b\n" // preserve ROM's row[0x2b] read
-        ".word 0xed840a07\n" // field_1c = 25.0f
-        ".word 0xed840a08\n" // field_20 = 25.0f
-        ".word 0xeafffff0\n" // recheck scene-load mode
-        ".word 0xe5942014\n"
-        ".word 0xe3720001\n" // skip load when sub is -1
-        ".word 0x0a000012\n"
-        ".word 0xe59f60a0\n" // g_CampMessageBundle slot
-        ".word 0xe5941010\n" // key
-        ".word 0xe3a03001\n" // row-exists mode
-        ".word 0xe5960000\n" // dereference bundle slot
-        ".word 0xebfe8fc3\n" // AsdRow_Has (0x002aec20)
-        ".word 0xe3500000\n"
-        ".word 0xe320f000\n"
-        ".word 0x0a000007\n" // miss: use synchronous row load
-        ".word 0xe2841010\n"
-        ".word 0xe5960000\n"
-        ".word 0xe8910006\n" // key and sub
-        ".word 0xe3a03801\n" // request flags 0x10000
-        ".word 0xebfe8f91\n" // AsdRow_Request (0x002aeb78)
-        ".word 0xe320f000\n"
-        ".word 0xe320f000\n"
-        ".word 0xea000001\n"
-        ".word 0xe1c401d0\n" // key/sub pair for AsdRow_LoadNow
-        ".word 0xebfeeb5c\n" // AsdRow_LoadNow (0x002c5ab8)
-        ".word 0xe584000c\n" // row_data
-        ".word 0xe5c4507c\n" // pending byte = 0 on normal path
-        ".word 0xed9f0a15\n" // 0.0f literal
-        ".word 0xeddf0a15\n" // 1.0f literal
-        ".word 0xe2842028\n"
-        ".word 0xe59f1054\n" // callback user data 0x002cfabc
-        ".word 0xe59f004c\n" // "EVE_BustupTex"
-        ".word 0xe28d6004\n"
-        ".word 0xec820a02\n" // fields +0x28/+0x2c = 0.0f/1.0f
-        ".word 0xe3a03000\n"
-        ".word 0xe5c45030\n" // field_30 = 0
-        ".word 0xe5c47031\n" // field_31 = 1
-        ".word 0xe58d1000\n"
-        ".word 0xe8860011\n" // callback and work pointer stack args
-        ".word 0xe1a02003\n"
-        ".word 0xe59f0030\n"
-        ".word 0xe3a01002\n"
-        ".word 0xebfeeafa\n" // AsdTask_CreateCalc (0x002c5978)
-        ".word 0xe28dd010\n"
-        ".word 0xe8bd81f0\n"
-        ".word 0x00000522\n"
-        ".word 0x00000484\n"
-        ".word 0x00403850\n"
-        ".word 0x41c80000\n" // 25.0f
-        ".word 0x00433158\n" // g_CampMessageBundle
-        ".word 0x00000000\n" // 0.0f
-        ".word 0x3f800000\n" // 1.0f
-        ".word 0x002cfabc\n"
-        ".word 0x001ce3a4\n"
-        ".word 0x00403840\n"); // task name
+    if (Flag_CheckEventBit(0x522) != 0) {
+        void* row = AsdTable_FindNpcRow(id);
+        if (bustup_func_002aef6c(row, 1) == 0) {
+            return;
+        }
+    }
+    u8* work = static_cast<u8*>(AsdMem_Alloc(0x100, 0x100, 0, 0x90, 1));
+    AsdMem_Zero(work, 0x90);
+    *reinterpret_cast<u32*>(work + 0x00) = id;
+    *reinterpret_cast<s32*>(work + 0x84) = -1;
+    *reinterpret_cast<s32*>(work + 0x18) = -1;
+    void* row = AsdTable_FindNpcRow(id);
+    *reinterpret_cast<void**>(work + 0x04) = row;
+    if (mode == 0) {
+        *reinterpret_cast<u32*>(work + 0x10) = 0x20;
+        *reinterpret_cast<s32*>(work + 0x14) = -1;
+        *reinterpret_cast<f32*>(work + 0x1C) = 25.0f;
+        *reinterpret_cast<f32*>(work + 0x20) = 25.0f;
+    }
+    if (AsdScene_LoadMode() != 0) {
+        work[0x7C] = 1;
+    } else {
+        s32 sub = *reinterpret_cast<s32*>(work + 0x14);
+        if (sub != -1) {
+            u32 group = *reinterpret_cast<u32*>(work + 0x10);
+            void* mgr = *reinterpret_cast<void**>(0x00433158u);
+            void* res = (bustup_func_002aec20(mgr, group, static_cast<u32>(sub), 1) != 0)
+                ? bustup_func_002aeb78(mgr, group, static_cast<u32>(sub), 0x10000)
+                : AsdRow_LoadNow(group, static_cast<u32>(sub));
+            *reinterpret_cast<void**>(work + 0x0C) = res;
+        }
+        work[0x7C] = 0;
+    }
+    *reinterpret_cast<f32*>(work + 0x28) = 0.0f;
+    *reinterpret_cast<f32*>(work + 0x2C) = 1.0f;
+    work[0x30] = 0;
+    work[0x31] = 1;
+    AsdTask_CreateCalc("EVE_BustupTex", 2, 0, 0,
+                       TaskCallback(0x001CE3A4), 0x002CFABC, TaskUserData(work));
 }
 
 }
