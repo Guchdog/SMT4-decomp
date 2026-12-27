@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include "types.h"
 
 #ifndef H18_CFG_HELPERS_H
@@ -2141,15 +2142,15 @@ L_00237c70:;
 }
 
 // DECOMP_FUNC(0x0024df14, 72)
-extern "C" __attribute__((naked)) void engine_func_0024df14() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe92d000f\n.inst 0xe92d4070\n.inst 0xe24ddc02\n.inst 0xe1a04000\n"
-        ".inst 0xe1a05001\n.inst 0xe1a06002\n.inst 0xe59d121c\n.inst 0xe28d2e22\n"
-        ".inst 0xe1a0000d\n.inst 0xfafacb09\n.inst 0xe1a0300d\n.inst 0xe1a02006\n"
-        ".inst 0xe1a01005\n.inst 0xe1a00004\n.inst 0xe1a00000\n.inst 0xe28ddc02\n"
-        ".inst 0xe8bd0070\n.inst 0xe49df014\n"
-    );
+extern "C" void engine_func_0024df14(u32 a0, u32 a1, u32 a2, const char* fmt, ...) {
+    (void)a0; (void)a1; (void)a2;
+    using VsprintfFn = void (*)(char*, const char*, va_list);
+    char buf[0x200];
+    va_list ap;
+    va_start(ap, fmt);
+    // 0x00100b64 is a Thumb function; set bit 0 for interworking blx.
+    reinterpret_cast<VsprintfFn>(0x00100b65u)(buf, fmt, ap);
+    va_end(ap);
 }
 
 // DECOMP_FUNC(0x0024f15c, 72)

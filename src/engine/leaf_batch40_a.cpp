@@ -1979,46 +1979,41 @@ L_002aad08:;
 };
 
 // DECOMP_FUNC(0x002abc9c, 276)
-extern "C" __attribute__((naked)) void func_002abc9c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x000f, 0xe92d, 0x4ff0, 0xe92d\n"
-        ".hword 0xd00c, 0xe24d, 0x8001, 0xe1a0\n"
-        ".hword 0xa003, 0xe1a0, 0xb002, 0xe1a0\n"
-        ".hword 0x000b, 0xe151, 0x0035, 0x0a00\n"
-        ".hword 0x0004, 0xe598, 0x0500, 0xe1b0\n"
-        ".hword 0x0005, 0x5a00, 0x0000, 0xe598\n"
-        ".hword 0x100a, 0xe1a0, 0x2000, 0xe590\n"
-        ".hword 0x2000, 0xe592, 0xff32, 0xe12f\n"
-        ".hword 0x0029, 0xea00, 0x0008, 0xe598\n"
-        ".hword 0x600a, 0xe1a0, 0x0000, 0xe58d\n"
-        ".hword 0x900c, 0xe598, 0x7009, 0xe1a0\n"
-        ".hword 0x1158, 0xe599, 0x40d8, 0xe1c1\n"
-        ".hword 0x0004, 0xe58d, 0x0005, 0xe154\n"
-        ".hword 0x0009, 0x0a00, 0x0000, 0xe594\n"
-        ".hword 0x3006, 0xe1a0, 0x1007, 0xe1a0\n"
-        ".hword 0x2000, 0xe590, 0xc000, 0xe592\n"
-        ".hword 0x2004, 0xe59d, 0xff3c, 0xe12f\n"
-        ".hword 0x4004, 0xe284, 0x0005, 0xe154\n"
-        ".hword 0xfff5, 0x1aff, 0x0040, 0xe59d\n"
-        ".hword 0x1000, 0xe59d, 0x2009, 0xe1a0\n"
-        ".hword 0x7247, 0xebfa, 0x115c, 0xe599\n"
-        ".hword 0x0000, 0xe59d, 0x6009, 0xe1a0\n"
-        ".hword 0x700a, 0xe1a0, 0x40d8, 0xe1c1\n"
-        ".hword 0x9000, 0xe1a0, 0x0005, 0xe154\n"
-        ".hword 0x0009, 0x0a00, 0x0000, 0xe594\n"
-        ".hword 0x3007, 0xe1a0, 0x1006, 0xe1a0\n"
-        ".hword 0x2000, 0xe590, 0xc000, 0xe592\n"
-        ".hword 0x2009, 0xe1a0, 0xff3c, 0xe12f\n"
-        ".hword 0x4004, 0xe284, 0x0005, 0xe154\n"
-        ".hword 0xfff5, 0x1aff, 0x8010, 0xe288\n"
-        ".hword 0x000b, 0xe158, 0xffc9, 0x1aff\n"
-        ".hword 0x0030, 0xe59d, 0xa000, 0xe580\n"
-        ".hword 0x1040, 0xe59d, 0x1004, 0xe580\n"
-        ".hword 0xd00c, 0xe28d, 0x0ff0, 0xe8bd\n"
-        ".hword 0xf014, 0xe49d\n"
-    );
-};
+extern "C" void ui_func_00148660(u32 extra, u32 item_val, void* obj);
+extern "C" void func_002abc9c(u32* out, u8* begin, u8* end, void* ctx, u32 extra) {
+    using CallbackA = void (*)(void*, void*);
+    using CallbackB = void (*)(void*, void*, u32, void*);
+    for (u8* it = begin; it != end; it += 0x10) {
+        u32 flags = *reinterpret_cast<const u32*>(it + 4);
+        if ((flags & 0x00200000u) != 0u) {
+            void* target = *reinterpret_cast<void* const*>(it);
+            void** vtbl = *reinterpret_cast<void***>(target);
+            reinterpret_cast<CallbackA>(vtbl[0])(target, ctx);
+        } else {
+            u32 item_val = *reinterpret_cast<const u32*>(it + 8);
+            u8* obj = *reinterpret_cast<u8* const*>(it + 0x0c);
+            u8* pre_list = *reinterpret_cast<u8* const*>(obj + 0x158);
+            void** pre_begin = *reinterpret_cast<void***>(pre_list + 8);
+            void** pre_end = *reinterpret_cast<void***>(pre_list + 0x0c);
+            for (void** p = pre_begin; p != pre_end; ++p) {
+                void* listener = *p;
+                void** vtbl = *reinterpret_cast<void***>(listener);
+                reinterpret_cast<CallbackB>(vtbl[0])(listener, obj, item_val, ctx);
+            }
+            ui_func_00148660(extra, item_val, obj);
+            u8* post_list = *reinterpret_cast<u8* const*>(obj + 0x15c);
+            void** post_begin = *reinterpret_cast<void***>(post_list + 8);
+            void** post_end = *reinterpret_cast<void***>(post_list + 0x0c);
+            for (void** p = post_begin; p != post_end; ++p) {
+                void* listener = *p;
+                void** vtbl = *reinterpret_cast<void***>(listener);
+                reinterpret_cast<CallbackB>(vtbl[0])(listener, obj, item_val, ctx);
+            }
+        }
+    }
+    out[0] = static_cast<u32>(reinterpret_cast<uintptr_t>(ctx));
+    out[1] = extra;
+}
 
 // DECOMP_FUNC(0x00234160, 280)
 extern "C" u32 __h18_lift_00234160(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00234160");

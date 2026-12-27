@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include "types.h"
 #include "ui/tbb_table.h"
 
@@ -200,31 +201,19 @@ extern "C" u32 ui_func_002c615c(u32 a0, u32 a1, u32 a2, u32 a3); // 0x002c615c
 // Batch 24 B exact ARM encodings; each complete ledger extent is emitted as raw words.
 
 // DECOMP_FUNC(0x0023a2ec, 28)
-extern "C" __attribute__((naked)) void ui_func_0023a2ec() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe92d000f\n"
-        ".inst 0xe92d4010\n"
-        ".inst 0xe28d3014\n"
-        ".inst 0xe59d2010\n"
-        ".inst 0xeb06ff56\n"
-        ".inst 0xe49d4004\n"
-        ".inst 0xe49df014\n"
-    );
+extern "C" void script_vm_func_003fa05c(u32 a0, u32 a1, const char* fmt, va_list ap);
+extern "C" void ui_func_0023a2ec(u32 a0, u32 a1, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    script_vm_func_003fa05c(a0, a1, fmt, ap);
+    va_end(ap);
 }
 // DECOMP_FUNC(0x0023a330, 32)
-extern "C" __attribute__((naked)) void script_vm_func_0023a330() {
-    asm volatile(
-        ".arm\n"
-        ".inst 0xe92d000f\n"
-        ".inst 0xe3e01102\n"
-        ".inst 0xe92d4010\n"
-        ".inst 0xe28d3010\n"
-        ".inst 0xe59d200c\n"
-        ".inst 0xeb06ff44\n"
-        ".inst 0xe49d4004\n"
-        ".inst 0xe49df014\n"
-    );
+extern "C" void script_vm_func_0023a330(u32 a0, const char* fmt, ...) {
+    va_list ap;
+    va_start(ap, fmt);
+    script_vm_func_003fa05c(a0, 0x7fffffffu, fmt, ap);
+    va_end(ap);
 }
 
 // DECOMP_FUNC(0x00258040, 52)

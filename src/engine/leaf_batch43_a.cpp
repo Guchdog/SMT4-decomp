@@ -8703,121 +8703,137 @@ L_003d1930:;
 };
 
 // DECOMP_FUNC(0x003fba74, 876)
-extern "C" __attribute__((naked)) void func_003fba74() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x000f, 0xe92d, 0x4ff0, 0xe92d\n"
-        ".hword 0xd014, 0xe24d, 0x4001, 0xe1a0\n"
-        ".hword 0xa002, 0xe1a0, 0x2048, 0xe28d\n"
-        ".hword 0x0018, 0xe591, 0x0340, 0xe892\n"
-        ".hword 0xb003, 0xe1a0, 0x0000, 0xe350\n"
-        ".hword 0x0010, 0x0591, 0x0010, 0x1591\n"
-        ".hword 0x2001, 0x01a0, 0x1004, 0x1594\n"
-        ".hword 0x7054, 0xe59d, 0x1000, 0x03a0\n"
-        ".hword 0x2004, 0x11a0, 0x1000, 0x1081\n"
-        ".hword 0x0001, 0xe15b, 0x0000, 0x0156\n"
-        ".hword 0x0002, 0x015a, 0x5006, 0xe047\n"
-        ".hword 0x0027, 0x1a00, 0x1018, 0xe594\n"
-        ".hword 0x0005, 0xe151, 0x0009, 0x1a00\n"
-        ".hword 0x0000, 0xe3a0, 0x0018, 0xe584\n"
-        ".hword 0x0014, 0xe584, 0x0010, 0xe584\n"
-        ".hword 0x0038, 0xe59d, 0x1002, 0xe1a0\n"
-        ".hword 0xc0bb, 0xebf8, 0xd014, 0xe28d\n"
-        ".hword 0x0ff0, 0xe8bd, 0xf014, 0xe49d\n"
-        ".hword 0x0010, 0xe594, 0x200c, 0xe594\n"
-        ".hword 0x0005, 0xe080, 0x0000, 0xe152\n"
-        ".hword 0x0010, 0xe584, 0x0002, 0x9040\n"
-        ".hword 0x0010, 0x9584, 0x0005, 0xe051\n"
-        ".hword 0x0018, 0xe584, 0x1038, 0xe59d\n"
-        ".hword 0x0010, 0xe594, 0x0007, 0x0a00\n"
-        ".hword 0x2004, 0xe594, 0x0008, 0xe581\n"
-        ".hword 0x2000, 0xe082, 0x2004, 0xe581\n"
-        ".hword 0x4000, 0xe581, 0xd014, 0xe28d\n"
-        ".hword 0x0ff0, 0xe8bd, 0xf014, 0xe49d\n"
-        ".hword 0x2000, 0xe3a0, 0x0008, 0xe581\n"
-        ".hword 0x2004, 0xe581, 0x4000, 0xe581\n"
-        ".hword 0xd014, 0xe28d, 0x0ff0, 0xe8bd\n"
-        ".hword 0xf014, 0xe49d, 0x1004, 0xe1a0\n"
-        ".hword 0x000d, 0xe1a0, 0xc09a, 0xebf8\n"
-        ".hword 0x3004, 0xe28d, 0x1000, 0xe59d\n"
-        ".hword 0x0005, 0xe893, 0x0000, 0xe159\n"
-        ".hword 0x0010, 0xe594, 0x0002, 0x0157\n"
-        ".hword 0x0001, 0x0158, 0x0010, 0x1a00\n"
-        ".hword 0x100c, 0xe284, 0x0000, 0xe046\n"
-        ".hword 0x0006, 0xe891, 0x0002, 0xe080\n"
-        ".hword 0x0001, 0xe150, 0x0014, 0xe584\n"
-        ".hword 0x0001, 0x8040, 0x0014, 0x8584\n"
-        ".hword 0x0018, 0xe594, 0x1004, 0xe1a0\n"
-        ".hword 0x0005, 0xe040, 0x0018, 0xe584\n"
-        ".hword 0x0038, 0xe59d, 0xc084, 0xebf8\n"
-        ".hword 0xd014, 0xe28d, 0x0ff0, 0xe8bd\n"
-        ".hword 0xf014, 0xe49d, 0x0000, 0xe58d\n"
-        ".hword 0x1004, 0xe1a0, 0x0004, 0xe28d\n"
-        ".hword 0xc07d, 0xebf8, 0x0000, 0xe59d\n"
-        ".hword 0x100c, 0xe59d, 0x0000, 0xe046\n"
-        ".hword 0x1007, 0xe041, 0x0001, 0xe150\n"
-        ".hword 0x300b, 0xc1a0, 0x0037, 0xca00\n"
-        ".hword 0x0004, 0xe59a, 0x3001, 0xe24b\n"
-        ".hword 0x1004, 0xe598, 0x0000, 0xe153\n"
-        ".hword 0x000c, 0x359a, 0xc001, 0xe249\n"
-        ".hword 0xe001, 0xe246, 0x3000, 0x3083\n"
-        ".hword 0x0008, 0xe1a0, 0x0001, 0xe15c\n"
-        ".hword 0x100c, 0x3590, 0xc001, 0x308c\n"
-        ".hword 0x1000, 0xe5d3, 0x1000, 0xe5cc\n"
-        ".hword 0x2018, 0xe594, 0x1004, 0xe1a0\n"
-        ".hword 0x0000, 0xe352, 0x2010, 0xe594\n"
-        ".hword 0x6004, 0x1591, 0x6000, 0x03a0\n"
-        ".hword 0x6002, 0x1086, 0x0006, 0xe153\n"
-        ".hword 0x0002, 0x015e, 0x0004, 0x015a\n"
-        ".hword 0x000e, 0x1a00, 0x100c, 0xe594\n"
-        ".hword 0x0005, 0xe082, 0x0010, 0xe584\n"
-        ".hword 0x0001, 0xe150, 0x0001, 0x2040\n"
-        ".hword 0x0010, 0x2584, 0x0018, 0xe594\n"
-        ".hword 0x0005, 0xe040, 0x0018, 0xe584\n"
-        ".hword 0x0038, 0xe59d, 0x7008, 0xe580\n"
-        ".hword 0x80f0, 0xe1c0, 0xd014, 0xe28d\n"
-        ".hword 0x0ff0, 0xe8bd, 0xf014, 0xe49d\n"
-        ".hword 0x1004, 0xe59a, 0x0001, 0xe153\n"
-        ".hword 0x3001, 0x1243, 0x0002, 0x1a00\n"
-        ".hword 0x200c, 0xe59a, 0x1002, 0xe081\n"
-        ".hword 0x3001, 0xe241, 0x1004, 0xe590\n"
-        ".hword 0xe001, 0xe24e, 0x0001, 0xe15c\n"
-        ".hword 0xc001, 0x124c, 0xffd7, 0x1aff\n"
-        ".hword 0x200c, 0xe590, 0x1002, 0xe081\n"
-        ".hword 0xc001, 0xe241, 0xffd3, 0xeaff\n"
-        ".hword 0x0018, 0xe594, 0x0000, 0xe350\n"
-        ".hword 0x0007, 0x0a00, 0x0014, 0xe594\n"
-        ".hword 0x0000, 0xe350, 0xc00c, 0x1594\n"
-        ".hword 0x000c, 0x1150, 0x0005, 0x1a00\n"
-        ".hword 0x000c, 0xe594, 0x2004, 0xe594\n"
-        ".hword 0x0009, 0xea00, 0x0014, 0xe594\n"
-        ".hword 0x2000, 0xe3a0, 0x0006, 0xea00\n"
-        ".hword 0x1010, 0xe594, 0x2004, 0xe594\n"
-        ".hword 0x0001, 0xe150, 0x2000, 0x8082\n"
-        ".hword 0x0001, 0x8a00, 0x2000, 0xe082\n"
-        ".hword 0x000c, 0xe080, 0x0002, 0xe159\n"
-        ".hword 0x0000, 0x0157, 0x0004, 0x0158\n"
-        ".hword 0x0010, 0x1a00, 0x0014, 0xe594\n"
-        ".hword 0x0005, 0xe150, 0x0005, 0x2040\n"
-        ".hword 0x0002, 0x2a00, 0x100c, 0xe594\n"
-        ".hword 0x1005, 0xe041, 0x0001, 0xe080\n"
-        ".hword 0x0014, 0xe584, 0x0018, 0xe594\n"
-        ".hword 0x0005, 0xe040, 0x0018, 0xe584\n"
-        ".hword 0x0038, 0xe59d, 0x6008, 0xe580\n"
-        ".hword 0xa0f0, 0xe1c0, 0xd014, 0xe28d\n"
-        ".hword 0x0ff0, 0xe8bd, 0xf014, 0xe49d\n"
-        ".hword 0x1004, 0xe59a, 0x200c, 0xe59a\n"
-        ".hword 0x0003, 0xe1a0, 0x3001, 0xe283\n"
-        ".hword 0x2001, 0xe082, 0x0003, 0xe152\n"
-        ".hword 0x3001, 0x01a0, 0x1000, 0xe1a0\n"
-        ".hword 0x200c, 0xe598, 0xc004, 0xe598\n"
-        ".hword 0x0009, 0xe1a0, 0x9001, 0xe289\n"
-        ".hword 0x0000, 0xe5d0, 0x200c, 0xe082\n"
-        ".hword 0x0009, 0xe152, 0x900c, 0x01a0\n"
-        ".hword 0x7001, 0xe287, 0x0000, 0xe5c1\n"
-        ".hword 0xffc2, 0xeaff\n"
-    );
+struct H18RingBuf {
+    u32 pad0;
+    u8* data;
+    u32 pad8;
+    u32 cap;
+    u32 head;
+    u32 tail;
+    u32 size;
 };
+struct H18RingIter {
+    H18RingBuf* buf;
+    u8* ptr;
+    u32 idx;
+};
+extern "C" void func_0022bde8(H18RingIter* out, H18RingBuf* self);
+extern "C" void func_003fba74(H18RingIter* out, H18RingBuf* self, H18RingIter first, H18RingIter last) {
+    u32 count = last.idx - first.idx;
+    H18RingBuf* begin_buf = (self->size != 0u) ? self : self;
+    u8* begin_ptr = (self->size != 0u) ? (self->data + self->head) : nullptr;
+    u32 begin_idx = self->head;
+    if (first.buf == begin_buf && first.ptr == begin_ptr && first.idx == begin_idx) {
+        if (self->size == count) {
+            self->size = 0u;
+            self->tail = 0u;
+            self->head = 0u;
+            func_0022bde8(out, begin_buf);
+            return;
+        }
+        u32 new_head = self->head + count;
+        if (self->cap <= new_head) {
+            new_head -= self->cap;
+        }
+        self->head = new_head;
+        self->size -= count;
+        out->buf = self;
+        out->ptr = (self->size != 0u) ? (self->data + self->head) : nullptr;
+        out->idx = self->head;
+        return;
+    }
+
+    H18RingIter end_it;
+    func_0022bde8(&end_it, self);
+    if (last.buf == end_it.buf && last.ptr == end_it.ptr && last.idx == end_it.idx) {
+        u32 new_tail = (first.idx - self->head) + self->tail;
+        if (new_tail > self->cap) {
+            new_tail -= self->cap;
+        }
+        self->tail = new_tail;
+        self->size -= count;
+        func_0022bde8(out, self);
+        return;
+    }
+
+    H18RingIter end_it2;
+    func_0022bde8(&end_it2, self);
+    s32 dist_front = static_cast<s32>(first.idx - begin_idx);
+    s32 dist_back = static_cast<s32>(end_it2.idx - last.idx);
+    if (dist_front <= dist_back) {
+        u8* dst = first.ptr;
+        u32 cur_idx = first.idx;
+        u8* src = last.ptr;
+        for (;;) {
+            if (dst == first.buf->data) {
+                dst = first.buf->data + first.buf->cap - 1u;
+            } else {
+                --dst;
+            }
+            if (src == last.buf->data) {
+                src = last.buf->data + last.buf->cap - 1u;
+            } else {
+                --src;
+            }
+            *dst = *src;
+            --cur_idx;
+            u32 h = self->head;
+            u8* hp = (self->size != 0u) ? (self->data + h) : nullptr;
+            if (src == hp && cur_idx == h && first.buf == self) {
+                u32 new_head = h + count;
+                if (new_head >= self->cap) {
+                    new_head -= self->cap;
+                }
+                self->head = new_head;
+                self->size -= count;
+                out->buf = last.buf;
+                out->ptr = last.ptr;
+                out->idx = last.idx;
+                return;
+            }
+        }
+    } else {
+        u8* dst = first.ptr;
+        u8* src = last.ptr;
+        u32 cur_idx = last.idx;
+        for (;;) {
+            u8* end_ptr;
+            u32 end_idx;
+            if (self->size == 0u) {
+                end_idx = self->tail;
+                end_ptr = nullptr;
+            } else if (self->tail != 0u && self->tail == self->cap) {
+                end_idx = self->cap;
+                end_ptr = self->data;
+            } else if (self->tail > self->head) {
+                end_idx = self->tail;
+                end_ptr = self->data + self->tail;
+            } else {
+                end_idx = self->tail + self->cap;
+                end_ptr = self->data + self->tail;
+            }
+            if (src == end_ptr && cur_idx == end_idx && last.buf == self) {
+                u32 new_tail = (self->tail >= count) ? (self->tail - count) : (self->tail + self->cap - count);
+                self->tail = new_tail;
+                self->size -= count;
+                out->buf = first.buf;
+                out->ptr = first.ptr;
+                out->idx = first.idx;
+                return;
+            }
+            *dst = *src;
+            ++dst;
+            if (dst == first.buf->data + first.buf->cap) {
+                dst = first.buf->data;
+            }
+            ++src;
+            if (src == last.buf->data + last.buf->cap) {
+                src = last.buf->data;
+            }
+            ++cur_idx;
+        }
+    }
+}
 
 extern "C" u32 __h18_call_0011d9fc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0011d9fc"); // 0x0011d9fc
 extern "C" u32 __h18_call_0011fee0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_0011fee0"); // 0x0011fee0
