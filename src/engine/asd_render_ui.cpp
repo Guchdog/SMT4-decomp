@@ -1531,6 +1531,7 @@ L_002b2b08:;
  *
  *
  */
+extern "C" u32 __h18_call_002a7f04_f4(u32 a0) __asm__("battle_func_002a7f04");
 [[maybe_unused]] static Filter4Poly* Filter4Poly_func_0034b920_reference(
     Filter4PolySource* source, u32 flags, u32 allocate)
 {
@@ -1584,7 +1585,8 @@ L_002b2b08:;
     for (s32 i = 0; i < static_cast<s32>(source->field_2c); ++i) { // 0x0034BA50..0x0034BA90
         void* const block =
             static_cast<u8*>(filter->blocks) + static_cast<u32>(i) * 0x50;
-        const f32* const matrix = battle_func_002a7f04();     // 0x0034BA70
+        const f32* const matrix = reinterpret_cast<const f32*>(
+            __h18_call_002a7f04_f4(static_cast<u32>(i) * 5u));     // 0x0034BA5C..0x0034BA70
         Filter_Submit(block, matrix);                         // 0x0034BA7C
     }
 
@@ -2754,37 +2756,8 @@ L_003277d0:;
     return r0;
 }
 // DECOMP_FUNC(0x0034b920, 432)
-
-
-__attribute__((naked)) Filter4Poly* Filter4Poly_func_0034b920(
-    Filter4PolySource*, u32, u32)
+Filter4Poly* Filter4Poly_func_0034b920(
+    Filter4PolySource* source, u32 flags, u32 allocate)
 {
-    asm volatile(
-        ".word 0xE92D43F8, 0xE3520000, 0xE1A07000, 0xE1A04001\n"
-        ".word 0xE3A06000, 0x0A000008, 0xE3A0000C, 0xEBFDDAAD\n"
-        ".word 0xE3500000, 0x0A00000D, 0xE59F1168, 0xED9F0A58\n"
-        ".word 0xED800A02, 0xE8800042, 0xEA000008, 0xE3A00020\n"
-        ".word 0xEBFDDAA4, 0xE3500000, 0xE320F000, 0x0A000003\n"
-        ".word 0xE59F1148, 0xED9F0A50, 0xED800A02, 0xE8800042\n"
-        ".word 0xE1A08000, 0xE1A01004, 0xE3A00020, 0xEBFDDA99\n"
-        ".word 0xE3500000, 0x03A05000, 0x0A000009, 0xE5806004\n"
-        ".word 0xE59F1120, 0xED9F0A46, 0xE5806008, 0xE580600C\n"
-        ".word 0xED800A04, 0xE5801000, 0xE580601C, 0xE1A05000\n"
-        ".word 0xE5808014, 0xE585701C, 0xE597201C, 0xE1A01004\n"
-        ".word 0xE1A00005, 0xEBFBBF07, 0xE59F00EC, 0xE3A01F4A\n"
-        ".word 0xE1A00000, 0xE3A04001, 0xE3A01C01, 0xE3A03050\n"
-        ".word 0xE3A02000, 0xE1A00001, 0xE58D4000, 0xEBFDE6BB\n"
-        ".word 0xE5850004, 0xE59F00C0, 0xE2841F4A, 0xE1A00000\n"
-        ".word 0xE58D4000, 0xE595001C, 0xE3A01C01, 0xE3A02000\n"
-        ".word 0xE590002C, 0xE0800100, 0xE1A03200, 0xE1A00001\n"
-        ".word 0xEBFDE6AE, 0xE5850018, 0xE1A00005, 0xEB000023\n"
-        ".word 0xE5950000, 0xE5901010, 0xE1A00005, 0xE12FFF31\n"
-        ".word 0xE595001C, 0xE3A04000, 0xE590002C, 0xE3500000\n"
-        ".word 0xDA00000B, 0xE5951018, 0xE0840104, 0xE0816200\n"
-        ".word 0xEBFD7123, 0xE1A01000, 0xE1A00006, 0xEBFDD15F\n"
-        ".word 0xE595001C, 0xE2844001, 0xE590002C, 0xE1500004\n"
-        ".word 0xCAFFFFF3, 0xE5980000, 0xE2877034, 0xE897000E\n"
-        ".word 0xE590C014, 0xE1A00008, 0xE12FFF3C, 0xE1A00005\n"
-        ".word 0xE8BD83F8, 0x3F800000, 0x004204D0, 0x00000000\n"
-        ".word 0x00420358, 0x3C23D70A, 0x00420598, 0x003FF848\n");
+    return Filter4Poly_func_0034b920_reference(source, flags, allocate);
 }
