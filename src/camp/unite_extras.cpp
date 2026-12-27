@@ -157,8 +157,13 @@ extern "C" {
     // 0x003AB0D0 (424 B): fill the result list from table ids 0x79F..0x802.
     void  unite_func_003ab0d0(UniteExtrasWork* work);
 
-    // 0x002B7F0A (152 B): ARM/Thumb qsort helper.
-    void qsort_arm(void* base, s32 nmemb, u32 size, s32 (*compar)(const void*, const void*)); // 0x002B7F0B
+    // 0x002B7F0A (152 B): ARM/Thumb qsort helper (Thumb bit +1 for blx interworking).
+    static inline void qsort_arm(void* base, s32 nmemb, u32 size,
+                                 s32 (*compar)(const void*, const void*)) {
+        reinterpret_cast<void (*)(void*, s32, u32,
+                                  s32 (*)(const void*, const void*))>(0x002b7f0bu)(
+            base, nmemb, size, compar);
+    }
 
     // 0x00219600: ascending by {value at +2, id at +0}.
     s32   func_00219600(const void* a, const void* b);
