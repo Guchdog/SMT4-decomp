@@ -61,6 +61,29 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for HID pad ring-buffer read (0x0011c5ec, called each frame from engine_func_0010b578 -> func_001078d8):
+// guards NULL context (when hid:USER shared memory is not yet mapped) and counts main-loop frames.
+static uint32_t g_frame_count = 0;
+extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) __asm__("func_0011c5ec");
+extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
+    (void)context;
+    if (output) {
+        std::memset(output, 0, 0x30u);
+    }
+    if (g_boot_trace_active) {
+        ++g_frame_count;
+        if (g_frame_count <= 10u || (g_frame_count % 60u) == 0u) {
+            std::printf("[FRAME] #%u (svc=%u stub=%u alloc=%u io=%u)\n",
+                        g_frame_count, g_svc_calls, g_stub_calls, 0u, g_io_calls);
+            std::fflush(stdout);
+        }
+    }
+    return 0;
+}
+extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
+    return __smt4_host_read_input_state(context, output);
+}
+
 // Host override for render-register clear color setup (0x001069bc, nnMain line 900):
 // skips NULL deref during offline boot trace so nnMain enters its 60 FPS main loop (line 916).
 extern "C" u32 __smt4_host_render_clear(u32 base, float r, float g, float b, float a) __asm__("engine_func_001069bc");
