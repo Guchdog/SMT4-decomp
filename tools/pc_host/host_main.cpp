@@ -61,6 +61,12 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for scene-rect getter (0x00104db0, nnMain line 805):
+// returns nullptr while no scene is loaded so nnMain skips rect projection cleanly.
+extern "C" void* func_00104db0(void) {
+    return nullptr;
+}
+
 // Host override for AsdModel shadow-model init (0x0010495c, nnMain line 800):
 // skips binding ShadowModel.bcmdl / nwgfx_ShadowShader.bcsdr when RomFS is not yet extracted.
 extern "C" void __smt4_host_asd_model_init(void) __asm__("__ZN4smt46engine22AsdModel_func_0010495cEv");
