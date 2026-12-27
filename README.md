@@ -24,7 +24,7 @@ python tools/find_candidates.py --include-existing-candidates --limit 20
 ## Full C++ reconstruction and native port progress
 
 <!-- progress:start -->
-**Functions classified as `non_matching`: 87.11%** (9,546 / 10,959).
+**Functions classified as `non_matching`: 87.14%** (9,550 / 10,959).
 <!-- progress:end -->
 
 This percentage tracks the share of callable entries marked `non_matching` in
