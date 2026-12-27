@@ -59,6 +59,28 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host callbacks for raw 3DS GPU allocator/free function pointers installed by
+// battle_func_00105460 (0x0010A940 -> ComWin_GetState/AsdMem_AllocAlign, 0x002C4358 -> free).
+static u32 host_gpu_alloc_cb(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return engine_func_002b2690(a0, a1, a2, a3, 1u);
+}
+
+static void host_gpu_free_cb(u32 /*ptr*/) {
+    // Keep allocations live during boot trace.
+}
+
+static void install_guest_trampoline(u32 guest_va, const void* host_fn) {
+    u8* p = reinterpret_cast<u8*>(static_cast<uintptr_t>(guest_va));
+    const u32 target = static_cast<u32>(reinterpret_cast<uintptr_t>(host_fn));
+    p[0] = 0xB8u; // mov eax, imm32
+    p[1] = static_cast<u8>(target & 0xFFu);
+    p[2] = static_cast<u8>((target >> 8) & 0xFFu);
+    p[3] = static_cast<u8>((target >> 16) & 0xFFu);
+    p[4] = static_cast<u8>((target >> 24) & 0xFFu);
+    p[5] = 0xFFu; // jmp eax
+    p[6] = 0xE0u;
+}
+
 // Host override for APT::ReceiveParameter poll loop (0x0013b508):
 // immediately delivers one APT_WAKEUP (cmd=1, app_id=0x101) so nnMain proceeds into GPU/FS/DSP init.
 extern "C" s32 camp_func_0013b508(u32* first_output, u32* second_output,
@@ -550,12 +572,12 @@ int main(int argc, char** argv) {
     if (pe_arena_end > pe_arena_start) {
         DWORD old_prot = 0;
         const SIZE_T pe_size = static_cast<SIZE_T>(pe_arena_end - pe_arena_start);
-        if (VirtualProtect(smt4_guest_arena_start, pe_size, PAGE_READWRITE, &old_prot)) {
+        if (VirtualProtect(smt4_guest_arena_start, pe_size, PAGE_EXECUTE_READWRITE, &old_prot)) {
             arena = smt4_guest_arena_start;
             arena_base = static_cast<u32>(pe_arena_start);
             arena_size = static_cast<u32>(pe_size);
             arena_is_pe = true;
-            std::printf("HostMemory mapped LITERAL 3DS VA 0x%08x..0x%08x inside PE image (RW enabled)!\n",
+            std::printf("HostMemory mapped LITERAL 3DS VA 0x%08x..0x%08x inside PE image (RWX enabled)!\n",
                         arena_base, arena_base + arena_size);
         } else {
             std::printf("WARN: VirtualProtect(0x%08lx, 0x%lx) failed (err=%lu)\n",
@@ -694,9 +716,12 @@ int main(int argc, char** argv) {
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465174u)) = g_asd_heap_storage;
             *reinterpret_cast<void**>(static_cast<uintptr_t>(0x00465124u)) = g_asd_mutex_storage;
             u32* apt_cb = reinterpret_cast<u32*>(static_cast<uintptr_t>(0x0044E3F8u));
-            std::printf("[HOST] code.bin .data *(u32*)0x0044E3F8 = 0x%08x -> clearing to 0 so APT_WAKEUP breaks func_002c0f28\n", *apt_cb);
-            std::fflush(stdout);
             *apt_cb = 0u;
+            // Install x86 trampolines for raw 3DS GPU alloc/free function pointers called by battle_func_00105460.
+            install_guest_trampoline(0x0010A940u, reinterpret_cast<const void*>(&host_gpu_alloc_cb));
+            install_guest_trampoline(0x002C4358u, reinterpret_cast<const void*>(&host_gpu_free_cb));
+            std::printf("[HOST] Installed GPU trampolines: 0x0010A940->alloc, 0x002C4358->free\n");
+            std::fflush(stdout);
         }
         _ZN4smt46engine17crt_func_00101308Ev();
         std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
