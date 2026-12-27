@@ -1045,13 +1045,16 @@ extern "C" u32 engine_func_003da180(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002c5f58, 36)
-extern "C" __attribute__((naked)) void ui_func_002c5f58() {
-    asm volatile(
-        ".arm\n"
-        ".byte 0xff, 0xb5, 0x81, 0xb0, 0x1c, 0x00, 0x0e, 0x00, 0x17, 0x00, 0x00, 0x29\n"
-        ".byte 0x06, 0xd0, 0x01, 0x9d, 0x02, 0xe0, 0x28, 0x00, 0xb0, 0x47, 0xed, 0x19\n"
-        ".byte 0x64, 0x1e, 0xfa, 0xd2, 0x01, 0x98, 0x05, 0xb0, 0xf0, 0xbd, 0xff, 0xff\n"
-    );
+extern "C" void* ui_func_002c5f58(void* base, void (*fn)(void*), u32 stride, u32 count) {
+    if (fn != nullptr) {
+        u8* p = static_cast<u8*>(base);
+        while (count != 0u) {
+            fn(p);
+            p += stride;
+            --count;
+        }
+    }
+    return base;
 }
 
 // DECOMP_FUNC(0x002cbdc0, 36)

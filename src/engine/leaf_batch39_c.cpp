@@ -1193,21 +1193,29 @@ extern "C" u32 __h18_lift_002a9498(u32 a0, u32 a1, u32 a2, u32 a3) {
 };
 
 // DECOMP_FUNC(0x002acb3c, 80)
-extern "C" __attribute__((naked)) void ui_func_002acb3c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb5fe, 0x0005, 0x000e, 0x0017\n"
-        ".hword 0x2102, 0x2000, 0xf019, 0xfecb\n"
-        ".hword 0x2400, 0x9001, 0xe014, 0x7831\n"
-        ".hword 0x4668, 0x9a01, 0x1c76, 0xf653\n"
-        ".hword 0xfeb5, 0x1c41, 0xd011, 0x1c80\n"
-        ".hword 0xd00a, 0x2d00, 0xd003, 0x4668\n"
-        ".hword 0x8800, 0x0061, 0x5268, 0x4668\n"
-        ".hword 0x1c64, 0x8800, 0x2800, 0xd005\n"
-        ".hword 0x2d00, 0xd0e8, 0x42bc, 0xd3e6\n"
-        ".hword 0x0020, 0xbdfe, 0x1e64, 0xe7fb\n"
-    );
-};
+extern "C" s32 ui_func_002acb3c(u16* dst, const char* src, u32 n) {
+    u32* state = reinterpret_cast<u32* (*)(u32, u32)>(0x002c68e3u)(0u, 2u); // Thumb bl #0x2c68e2
+    using MbrtowcFn = s32 (*)(u16*, u32, u32*);
+    u32 count = 0u;
+    while (dst == nullptr || count < n) {
+        u16 wc = 0;
+        s32 r = reinterpret_cast<MbrtowcFn>(0x001008c9u)(&wc, static_cast<u8>(*src++), state); // Thumb bl #0x1008c8
+        if (r == -1) {
+            return -1;
+        }
+        if (r == -2) {
+            continue;
+        }
+        if (dst != nullptr) {
+            dst[count] = wc;
+        }
+        ++count;
+        if (wc == 0u) {
+            return static_cast<s32>(count - 1u);
+        }
+    }
+    return static_cast<s32>(count);
+}
 
 // DECOMP_FUNC(0x002ad8a8, 80)
 extern "C" u32 __h18_lift_002ad8a8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002ad8a8");
@@ -1250,21 +1258,29 @@ L_002ad8dc:;
 }
 
 // DECOMP_FUNC(0x002b48dc, 80)
-extern "C" __attribute__((naked)) void script_vm_func_002b48dc() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb5ff, 0x000e, 0x0014, 0xb081\n"
-        ".hword 0x2c00, 0xd014, 0x2c01, 0xd00c\n"
-        ".hword 0x9804, 0x0865, 0x9a0a, 0x4368\n"
-        ".hword 0x1987, 0x9801, 0x0039, 0x4790\n"
-        ".hword 0x2800, 0xd00d, 0xda0e, 0x002c\n"
-        ".hword 0xe7ee, 0x9a0a, 0x9801, 0x0031\n"
-        ".hword 0x4790, 0x2800, 0xd002, 0x2000\n"
-        ".hword 0xb005, 0xbdf0, 0x0030, 0xe7fb\n"
-        ".hword 0x0038, 0xe7f9, 0x9804, 0x1b64\n"
-        ".hword 0x183e, 0x1e64, 0xe7dc, 0xffff\n"
-    );
-};
+extern "C" const void* script_vm_func_002b48dc(
+    const void* key, const void* base, u32 nmemb, u32 size,
+    s32 (*cmp)(const void*, const void*)) {
+    const u8* b = static_cast<const u8*>(base);
+    while (nmemb != 0u) {
+        if (nmemb == 1u) {
+            return (cmp(key, b) == 0) ? b : nullptr;
+        }
+        u32 half = nmemb >> 1;
+        const u8* mid = b + half * size;
+        s32 r = cmp(key, mid);
+        if (r == 0) {
+            return mid;
+        }
+        if (r < 0) {
+            nmemb = half;
+        } else {
+            b = mid + size;
+            nmemb = (nmemb - half) - 1u;
+        }
+    }
+    return nullptr;
+}
 
 // DECOMP_FUNC(0x0023d558, 84)
 extern "C" u32 __h18_lift_0023d558(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_0023d558");

@@ -500,29 +500,15 @@ L_001f5dd0:;
 }
 
 // DECOMP_FUNC(0x00100b64, 36)
-extern "C" __attribute__((naked)) void crt_func_00100b64() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb51c\n"
-        ".hword 0x4b07\n"
-        ".hword 0x000c\n"
-        ".hword 0x447b\n"
-        ".hword 0x4669\n"
-        ".hword 0x9000\n"
-        ".hword 0x0020\n"
-        ".hword 0xf1c5\n"
-        ".hword 0xff5c\n"
-        ".hword 0x0004\n"
-        ".hword 0x4669\n"
-        ".hword 0x2000\n"
-        ".hword 0xf1c5\n"
-        ".hword 0xff4d\n"
-        ".hword 0x0020\n"
-        ".hword 0xbd1c\n"
-        ".hword 0x5ead @ tail data\n"
-        ".hword 0x001c @ tail data\n"
-        ".arm\n"
-    );
+extern "C" s32 crt_func_00100b64(char* dst, const char* fmt, va_list ap) {
+    struct OutCtx { char* ptr; };
+    OutCtx ctx = { dst };
+    using Vfn = s32 (*)(const char*, OutCtx*, va_list, u32);
+    using FlushFn = void (*)(u32, OutCtx*);
+    // 0x002c6a2e & 0x002c6a1a are Thumb helpers; set bit 0.
+    s32 n = reinterpret_cast<Vfn>(0x002c6a2fu)(fmt, &ctx, ap, 0x002c6a1bu);
+    reinterpret_cast<FlushFn>(0x002c6a1bu)(0u, &ctx);
+    return n;
 }
 
 // DECOMP_FUNC(0x001384f8, 36)

@@ -546,47 +546,27 @@ L_001fe408:;
 }
 
 // DECOMP_FUNC(0x00100bfc, 72)
-extern "C" __attribute__((naked)) void crt_func_00100bfc() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xbd10 @ pop {r4, pc}\n"
-        ".hword 0xb5fe @ push {r1, r2, r3, r4, r5, r6, r7, lr}\n"
-        ".hword 0x0005 @ movs r5, r0\n"
-        ".hword 0x2000 @ movs r0, #0\n"
-        ".hword 0x000e @ movs r6, r1\n"
-        ".hword 0x2d00 @ cmp r5, #0\n"
-        ".hword 0x9000 @ str r0, [sp]\n"
-        ".hword 0x9001 @ str r0, [sp, #4]\n"
-        ".hword 0xd008 @ beq #0x100c20\n"
-        ".hword 0x7828 @ ldrb r0, [r5]\n"
-        ".hword 0x2800 @ cmp r0, #0\n"
-        ".hword 0xd006 @ beq #0x100c22\n"
-        ".hword 0x2700 @ movs r7, #0\n"
-        ".hword 0x43ff @ mvns r7, r7\n"
-        ".hword 0x2e00 @ cmp r6, #0\n"
-        ".hword 0xd00f @ beq #0x100c3c\n"
-        ".hword 0x2400 @ movs r4, #0\n"
-        ".hword 0xe00b @ b #0x100c38\n"
-        ".hword 0x2000 @ movs r0, #0\n"
-        ".hword 0xbdfe @ pop {r1, r2, r3, r4, r5, r6, r7, pc}\n"
-        ".hword 0x5d29 @ ldrb r1, [r5, r4]\n"
-        ".hword 0x466a @ mov r2, sp\n"
-        ".hword 0x1c64 @ adds r4, r4, #1\n"
-        ".hword 0xa802 @ add r0, sp, #8\n"
-        ".hword 0xf7ff @ bl #0x1008c8\n"
-        ".hword 0xfe4c @ bl #0x1008c8\n"
-        ".hword 0x1c41 @ adds r1, r0, #1\n"
-        ".hword 0xd003 @ beq #0x100c3c\n"
-        ".hword 0x2801 @ cmp r0, #1\n"
-        ".hword 0xd003 @ beq #0x100c40\n"
-        ".hword 0x42b4 @ cmp r4, r6\n"
-        ".hword 0xd3f3 @ blo #0x100c24\n"
-        ".hword 0x0038 @ movs r0, r7\n"
-        ".hword 0xbdfe @ pop {r1, r2, r3, r4, r5, r6, r7, pc}\n"
-        ".hword 0x0020 @ movs r0, r4\n"
-        ".hword 0xbdfe @ pop {r1, r2, r3, r4, r5, r6, r7, pc}\n"
-        ".arm\n"
-    );
+extern "C" s32 crt_func_00100bfc(const char* s, u32 n) {
+    // Entry in code.bin is 0x00100bfe (0x00100bfc is preceding pop {r4, pc} epilogue).
+    if (s == nullptr) {
+        return 0;
+    }
+    if (*s == '\0') {
+        return 0;
+    }
+    u32 state[2] = {0u, 0u};
+    u16 wc = 0;
+    using MbrtowcFn = s32 (*)(u16*, u32, u32*);
+    for (u32 i = 0u; i < n; ++i) {
+        s32 r = reinterpret_cast<MbrtowcFn>(0x001008c9u)(&wc, static_cast<u8>(s[i]), state); // Thumb bl #0x1008c8
+        if (r == -1) {
+            return -1;
+        }
+        if (r == 1) {
+            return static_cast<s32>(i + 1u);
+        }
+    }
+    return -1;
 }
 
 // DECOMP_FUNC(0x001531ac, 72)

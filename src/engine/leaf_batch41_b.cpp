@@ -2359,24 +2359,37 @@ L_00155c2c:;
 }
 
 // DECOMP_FUNC(0x002c607c, 112)
-extern "C" __attribute__((naked)) void script_vm_func_002c607c() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb5f7, 0x000f, 0x2600, 0x9c00\n"
-        ".hword 0x7825, 0x1c64, 0x2d00, 0xd005\n"
-        ".hword 0xf000, 0xedd8, 0x6800, 0x5d40\n"
-        ".hword 0x07c0, 0xd1f5, 0x2d2b, 0xd002\n"
-        ".hword 0x2d2d, 0xd018, 0x1e64, 0x9a02\n"
-        ".hword 0x0039, 0x0020, 0xf63a, 0xfe38\n"
-        ".hword 0x2f00, 0xd004, 0x6839, 0x42a1\n"
-        ".hword 0xd101, 0x9900, 0x6039, 0x0571\n"
-        ".hword 0x2402, 0x2900, 0xda0b, 0x4240\n"
-        ".hword 0x2800, 0xdd03, 0xf000, 0xebba\n"
-        ".hword 0x6004, 0x07a0, 0xbdfe, 0x2001\n"
-        ".hword 0x0280, 0x4306, 0xe7e3, 0x2800\n"
-        ".hword 0xdaf8, 0xf000, 0xebb0, 0x6004\n"
-        ".hword 0x4800, 0xbdfe, 0xffff, 0x7fff\n"
-    );
+extern "C" s32 script_vm_func_002c607c(const char* nptr, char** endptr, s32 base) {
+    const u8* const* ctype = reinterpret_cast<const u8* const* (*)()>(0x002c6c40u)(); // ARM blx #0x2c6c40
+    const char* s = nptr;
+    u8 c;
+    do {
+        c = static_cast<u8>(*s++);
+    } while (c != 0u && ((*ctype)[c] & 0x01u) != 0u);
+    bool neg = false;
+    if (c == '-') {
+        neg = true;
+    } else if (c != '+') {
+        --s;
+    }
+    u32 val = reinterpret_cast<u32 (*)(const char*, char**, s32)>(0x00100d1du)(s, endptr, base); // Thumb bl #0x100d1c
+    if (endptr != nullptr && *endptr == s) {
+        *endptr = const_cast<char*>(nptr);
+    }
+    if (neg) {
+        s32 sv = -static_cast<s32>(val);
+        if (sv > 0) {
+            *reinterpret_cast<s32* (*)()>(0x002c6840u)() = 2; // ERANGE
+            return static_cast<s32>(0x80000000u);
+        }
+        return sv;
+    }
+    s32 sv = static_cast<s32>(val);
+    if (sv < 0) {
+        *reinterpret_cast<s32* (*)()>(0x002c6840u)() = 2; // ERANGE
+        return 0x7fffffff;
+    }
+    return sv;
 }
 
 // DECOMP_FUNC(0x002c60ec, 112)

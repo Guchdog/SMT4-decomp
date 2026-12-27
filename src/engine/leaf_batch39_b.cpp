@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include "types.h"
 
 #ifndef H18_CFG_HELPERS_H
@@ -1970,17 +1971,17 @@ extern "C" u32 __h18_lift_002abdb0(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002b2574, 56)
-extern "C" __attribute__((naked)) void engine_func_002b2574() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb57c, 0x0015, 0x000c, 0x001a\n"
-        ".hword 0x2900, 0x9000, 0xd001, 0x1900\n"
-        ".hword 0x1e40, 0x4b08, 0x447b, 0x4669\n"
-        ".hword 0x9001, 0x0028, 0xf014, 0xfa4d\n"
-        ".hword 0x0005, 0x2c00, 0xd003, 0x4669\n"
-        ".hword 0x2000, 0xf014, 0xfa3c, 0x0028\n"
-        ".hword 0xbd7c, 0x0000, 0xe32d, 0xffe4\n"
-    );
+extern "C" s32 engine_func_002b2574(char* dst, u32 size, const char* fmt, va_list ap) {
+    struct BoundedCtx { char* ptr; char* end; };
+    BoundedCtx ctx = { dst, (size != 0u) ? (dst + size - 1u) : dst };
+    using Vfn = s32 (*)(const char*, BoundedCtx*, va_list, u32);
+    using FlushFn = void (*)(u32, BoundedCtx*);
+    // 0x002c6a2e, 0x001008b8, 0x002c6a1a are Thumb helpers; set bit 0.
+    s32 n = reinterpret_cast<Vfn>(0x002c6a2fu)(fmt, &ctx, ap, 0x001008b9u);
+    if (size != 0u) {
+        reinterpret_cast<FlushFn>(0x002c6a1bu)(0u, &ctx);
+    }
+    return n;
 }
 
 // DECOMP_FUNC(0x002b8584, 56)

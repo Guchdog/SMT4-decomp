@@ -1,3 +1,4 @@
+#include <stdarg.h>
 #include "types.h"
 
 #ifndef H18_CFG_HELPERS_H
@@ -2300,20 +2301,21 @@ extern "C" u32 func_003807a4(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00100b88, 76)
-extern "C" __attribute__((naked)) void crt_func_00100b88() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb40f, 0xb57c, 0x000c, 0xaa09\n"
-        ".hword 0x9000, 0xd002, 0x0061, 0x1808\n"
-        ".hword 0x1e80, 0x4b0d, 0x447b, 0x4669\n"
-        ".hword 0x9001, 0x9808, 0xf000, 0xf89f\n"
-        ".hword 0x0005, 0x2c00, 0xd006, 0x4669\n"
-        ".hword 0x9801, 0x1c80, 0x9001, 0x2000\n"
-        ".hword 0xf000, 0xf8a8, 0x42a5, 0xd305\n"
-        ".hword 0x2000, 0x43c0, 0xbc7c, 0xbc08\n"
-        ".hword 0xb004, 0x4718, 0x0028, 0xe7f9\n"
-        ".hword 0x016d, 0x0000\n"
-    );
+extern "C" s32 crt_func_00100b88(u16* dst, u32 count, const u16* fmt, ...) {
+    struct WideBoundedCtx { u16* ptr; u16* end; };
+    WideBoundedCtx ctx = { dst, (count != 0u) ? (dst + count - 1u) : dst };
+    va_list ap;
+    va_start(ap, fmt);
+    using Vfn = u32 (*)(const u16*, WideBoundedCtx*, va_list, u32);
+    using FlushFn = void (*)(u32, WideBoundedCtx*);
+    // 0x00100ce6 & 0x00100d0c are Thumb helpers; set bit 0.
+    u32 n = reinterpret_cast<Vfn>(0x00100ce7u)(fmt, &ctx, ap, 0x00100d0du);
+    va_end(ap);
+    if (count != 0u) {
+        ++ctx.end;
+        reinterpret_cast<FlushFn>(0x00100d0du)(0u, &ctx);
+    }
+    return (n < count) ? static_cast<s32>(n) : -1;
 }
 
 // DECOMP_FUNC(0x00193adc, 76)
