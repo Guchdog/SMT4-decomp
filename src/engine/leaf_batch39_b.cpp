@@ -92,6 +92,8 @@ static inline void _cfg_vcmp_f(u32 a_bits, u32 b_bits, bool& N, bool& Z, bool& C
 }
 #endif
 
+extern "C" u32 __h18_call_002be828(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_002be828"); // 0x002be828
+
 extern "C" u32 __h18_call_001558f8(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_001558f8"); // 0x001558f8
 
 
@@ -2303,18 +2305,33 @@ L_00212318:;
 }
 
 // DECOMP_FUNC(0x00230e14, 64)
-extern "C" __attribute__((naked)) void shop_func_00230e14() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0x4010, 0xe92d, 0x4000, 0xe1a0\n"
-        ".hword 0x3681, 0xeb02, 0x0000, 0xe350\n"
-        ".hword 0x0004, 0x1a00, 0x0020, 0xe59f\n"
-        ".hword 0x2004, 0xe1a0, 0x1008, 0xe28f\n"
-        ".hword 0x3670, 0xfa02, 0x0010, 0xe59f\n"
-        ".hword 0x8010, 0xe8bd, 0x4183, 0x4383\n"
-        ".hword 0x6583, 0x8083, 0xbc96, 0x6425\n"
-        ".hword 0x0000, 0x0000, 0x5344, 0x004c\n"
-    );
+// DECOMP_FUNC(0x00230e14, 44)
+extern "C" u32 __h18_lift_00230e14(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("shop_func_00230e14");
+extern "C" u32 __h18_lift_00230e14(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[264];
+    _cfg_zero_sp(sp_buf, 264u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 264));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 8u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, lr);
+    r4 = r0;
+    r0 = __h18_call_002be828(r0, r1, r2, r3);
+    (void)_cfg_sub_f(r0, 0x0u, N, Z, C, V);
+    if (!Z) { goto L_00230e3c; }
+    r0 = 0x4c5344u;
+    r2 = r4;
+    r1 = (0x230e38u) + (0x8u);
+    r0 = reinterpret_cast<u32(*)(u32,u32,u32,u32)>(0x002be7fdu)(r0, r1, r2, r3);
+    r0 = 0x4c5344u;
+L_00230e3c:;
+    r4 = _cfg_rd32(sp + 0u);
+    sp += 8u;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00241d88, 64)

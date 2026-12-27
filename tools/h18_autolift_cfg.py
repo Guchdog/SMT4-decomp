@@ -661,10 +661,10 @@ def lift_function_cfg(
                 and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c13,\s*c0,\s*#?3$", ins.op_str.strip())
             ):
                 continue
-            # Allow ARMv6K DMB: `mcr p15, #0, rN, c7, c10, #5`
+            # Allow ARMv6K DSB/DMB: `mcr p15, #0, rN, c7, c10, #4` / `#5`
             if (
                 m.startswith("mcr")
-                and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?5$", ins.op_str.strip())
+                and re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?[45]$", ins.op_str.strip())
             ):
                 continue
             # Allow ARM32/3DS CTR-SDK supervisor calls (`svc #0xNN`, including conditional `svc<cc>`).
@@ -903,9 +903,9 @@ def lift_function_cfg(
             if dst not in _GPR_NAMES:
                 return None, f"unsupported_mrc_dst:{dst}"
             stmts.append(f"{dst} = _cfg_get_tls();")
-        # --- ARMv6K Data Memory Barrier (`mcr p15, #0, rN, c7, c10, #5`) ---
+        # --- ARMv6K Data Synchronization/Memory Barrier (`mcr p15, #0, rN, c7, c10, #4` / `#5`) ---
         elif base_op == "mcr":
-            if not re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?5$", ins.op_str.strip()):
+            if not re.match(r"^p15,\s*#?0,\s*(\w+),\s*c7,\s*c10,\s*#?[45]$", ins.op_str.strip()):
                 return None, f"unsupported_sys:{mnem}"
             stmts.append("__sync_synchronize();")
         # --- 3DS CTR-SDK supervisor call (`svc #0xNN`, incl. conditional `svc<cc>`) ---

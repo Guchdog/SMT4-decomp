@@ -87,8 +87,13 @@ def test_lift_ldrd_strd() -> None:
 
 
 def test_skip_svc_cleanly() -> None:
-    # Non-TLS coproc instruction `mcr p15, #0, r0, c7, c10, #4` (DSB) is still skipped cleanly.
-    words = [0xEE070F9A, 0xE12FFF1E]
+    # ARMv6K DSB `mcr p15, #0, r0, c7, c10, #4` now lowers to `__sync_synchronize();`.
+    dsb_words = [0xEE070F9A, 0xE12FFF1E]
+    dsb_res, dsb_reason = lift_function_cfg(0x00100000, len(dsb_words) * 4, _pad_image(dsb_words), _make_md(), {})
+    assert dsb_res is not None, dsb_reason
+    assert "__sync_synchronize();" in dsb_res["c_code"]
+    # Non-barrier coproc instruction `mcr p15, #0, r0, c7, c10, #1` (cache clean by MVA) is skipped cleanly.
+    words = [0xEE070F3A, 0xE12FFF1E]
     res, reason = lift_function_cfg(0x00100000, len(words) * 4, _pad_image(words), _make_md(), {})
     assert res is None
     assert reason.startswith("unsupported_sys:mcr")
