@@ -1,21 +1,21 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.1** (`ce6f130c` + Step 5.1 commit landing)  
+> Verified milestone: **Goal Step 5.2** (`afbd500f` + Step 5.2 commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~47.0% Overall)
+## Weighted Phase Summary (~49.0% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,555,712 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,556,224 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916` and ran `16` full frames of the 60 FPS main game loop (`EXIT: 0`, `0` crashes, hit 500-event trace cap).** |
-| 4. RomFS / Assets | 10% | **Ready to extract** | `extracted/exefs/icon.bin` (`SMDH` 48×48 RGB565) decoded to `smt4_icon.ppm` / Win32 `--window`. **ALL `6 / 6` boot `rom:/` assets (`26,061 B` total) confirmed indexed in `extracted/romfs_index.json` (`20,126` files)** and ready for selective extraction via `tools/extract.py`. |
+| 4. RomFS / Assets | 10% | **~35% (3.5% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded to `smt4_icon.ppm`. **ALL `6 / 6` boot `rom:/` assets (`26,061 B`) extracted into ignored `extracted/romfs/`** via `tools/extract.py::CIAExtractor`. With `ftell` deferred to real Windows CRT (`crt_deferred=8`), **`3 / 6` are loaded live** into `smt4_host.exe`: `DefaultTextureVS.shbin` (`556 B`, `DVLB`), `nwgfx_DefaultShader.bcsdr` (`10,696 B`, `CGFX`), `tex/sdds4TopDir.dat` (`5,924 B`, `tex\`). Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **In progress** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, and NULL-safe HID input guard (`func_0011c5ec`). Real `fs:USER`, live `hid` input, `dsp::DSP` audio, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **Not started** | Win32 GDI dual-screen `400×240` + `320×240` placeholder shell (`--window`) exists. Real shader/display-list execution, `gsp::Gpu`, and OpenGL/D3D11/Vulkan PICA200 backend remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **Not started** | Win32 GDI dual-screen `400×240` + `320×240` placeholder shell (`--window`) exists. Real `DVLB` shader bytes (`556 B`) now reach `[SHADER] upload`; display-list execution, `gsp::Gpu`, and OpenGL/D3D11/Vulkan PICA200 backend remain. |
 
-## Hard Measurable Counters (Step 5.1)
+## Hard Measurable Counters (Step 5.2)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
@@ -23,16 +23,16 @@
 | Per-frame heartbeat | `svc #0x32` -> `LightLock` -> `func_00138fc0` -> `ALLOC` -> `svc #0x28` -> `ComWin_CheckFlag` -> `func_00147830` -> `2x ALLOC` -> `3x func_002c6264` -> `AsdSound_GetTableEntry` -> `ComWin_GetResult` | Exact verified sequence across `FRAME #1 -> #16` |
 | 3DS OS services connected | **`7`** | `srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U` |
 | `SharedConfig` mapped | **`0x1FF80000..0x1FF82000`** | Mapped RW via `VirtualAlloc` for line `910` tick calibration (`0x1FF81000`) |
-| `rom:/` assets indexed / loaded | **`6/6` boot indexed (`26,061 B`) / `0` loaded** | `DefaultTextureVS.shbin` (`556 B`), `nwgfx_DefaultShader.bcsdr` (`10,696 B`), `nwgfx_ShadowShader.bcsdr` (`2,081 B`), `ShadowModel.bcmdl` (`6,292 B`), `UserRenderCommandShader.shbin` (`512 B`), `tex/sdds4TopDir.dat` (`5,924 B`) |
+| `rom:/` boot assets extracted / loaded live | **`6/6` extracted (`26,061 B`) / `3/6` loaded live** | Live: `DefaultTextureVS.shbin` (`DVLB`, `556 B`), `nwgfx_DefaultShader.bcsdr` (`CGFX`, `10,696 B`), `tex/sdds4TopDir.dat` (`tex\`, `5,924 B`). Extracted & ready to unskip: `nwgfx_ShadowShader.bcsdr` (`2,081 B`), `ShadowModel.bcmdl` (`6,292 B`), `UserRenderCommandShader.shbin` (`512 B`) |
 | Task registrations completed | **`24x CreateCalc` + `21x CreateDraw`** | `AsdTask_CreateCalc` + `AsdTask_CreateDraw` (`23/23` `CreateDrawTask` registrations complete) |
-| Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=7` |
-| Stubbed symbols (total) | `940` | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
+| Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, **`crt_deferred=8`** (added `ftell`) |
+| Stubbed symbols (total) | **`939`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
 | Active `[STUB]` calls (16 frames) | **`249`** | Boot + 16 frames (`+8` stubs/frame) |
 | `[SVC]` calls (16 frames) | **`80`** | Boot + 16 frames (`+2` SVCs/frame) |
 | `[LOCK]` calls (16 frames) | **`57`** | `nn::os::LightLock::Lock` (`+1` lock/frame) |
 | `[ALLOC]` calls (16 frames) | **`115`** | Boot `67` + `16 × 3 × 0x44 B` |
 | `[IO_R/W]` calls | **`0`** | GPU MMIO not yet wired |
-| Executable size (`smt4_host.exe`) | **`29,555,712 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
+| Executable size (`smt4_host.exe`) | **`29,556,224 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
 
 ## Milestone History (`1de699ac` → Step 4.27)
 
@@ -59,7 +59,9 @@
 | `0b5e6d91` | Completed `23/23` `CreateDrawTask` registrations -> `nnMain` line `895` (`AsdCamera_func_00105c50`). |
 | `d430042b` | Overrode `AsdCamera_func_00105c50` + `engine_func_001069bc`, mapped `SharedConfig 0x1FF80000..0x1FF82000` -> **`nnMain` 100% init complete, entered 60 FPS main loop (`line 916+`)**. |
 | `ce6f130c` | Updated `docs/pc-port-progress.md` for `100%` `nnMain` init (`~44.0%`). |
-| Step 5.1 (landing) | Guarded NULL HID context in `func_0011c5ec` -> **`16` full frames of SMT4's 60 FPS main loop (`EXIT: 0`, `0` crashes, `[SVC]=80`, `[LOCK]=57`, `[ALLOC]=115`, `[STUB]=249`)**. |
+| `33bb25e0` | Guarded NULL HID context in `func_0011c5ec` -> **`16` full frames of SMT4's 60 FPS main loop (`EXIT: 0`, `0` crashes, `[SVC]=80`, `[LOCK]=57`, `[ALLOC]=115`, `[STUB]=249`)**. |
+| `afbd500f` | Updated `docs/pc-port-progress.md` for `16`-frame main loop (`~47.0%`). |
+| Step 5.2 (landing) | Deferred `ftell` to CRT (`crt_deferred=8`), extracted `6/6` boot `rom:/` assets (`26,061 B`) into ignored `extracted/romfs/`, loaded `3/6` live (`DVLB`/`CGFX`/`tex\`) + real `556 B` shader bytes into `[SHADER] upload`. |
 
 ## Honest Limits & Remaining Work
 
