@@ -801,51 +801,24 @@ L_002492b8:;
 // ---------------------------------------------------------------------------
 
 //
-__attribute__((naked)) void effParts_func_0024972c(EffPartsParticle*, const void*,
-                                                   s32, u16)
-{
-    asm volatile(
-        ".word 0xE92D40F0\n"
-        ".word 0xE1A04000\n"
-        ".word 0xE24DD00C\n"
-        ".word 0xE5900018\n"
-        ".word 0xE1A07001\n"
-        ".word 0xE1A05002\n"
-        ".word 0xE3500000\n"
-        ".word 0xE1A06003\n"
-        ".word 0x0A000004\n"
-        ".word 0xEB01EB02\n" // AsdMem_Free (0x002C4360)
-        ".word 0xE3A00000\n"
-        ".word 0xE5840010\n"
-        ".word 0xE5840014\n"
-        ".word 0xE5840018\n"
-        ".word 0xE3570000\n"
-        ".word 0x13550000\n"
-        ".word 0xDA000013\n"
-        ".word 0xE59F1050\n"
-        ".word 0xE59F0050\n"
-        ".word 0xE1A00000\n"
-        ".word 0xE3A01001\n"
-        ".word 0xE3A00010\n"
-        ".word 0xE1CD00F0\n"
-        ".word 0xE1A03005\n"
-        ".word 0xE3A02000\n"
-        ".word 0xE3A01C01\n"
-        ".word 0xE3A00801\n"
-        ".word 0xEB01E741\n" // AsdWork_Alloc (0x002C34A4)
-        ".word 0xE1C460BC\n" // key -> part +0x0C
-        ".word 0xE5840018\n" // allocation -> part +0x18
-        ".word 0xE2844010\n"
-        ".word 0xE1A02005\n"
-        ".word 0xE8840021\n" // buffer and size -> part +0x10/+0x14
-        ".word 0xE28DD00C\n"
-        ".word 0xE1A01007\n" // data source for tail copy
-        ".word 0xE8BD40F0\n"
-        ".word 0xEA01F20C\n" // tail branch to AsdMem_Copy (0x002C5FF4)
-        ".word 0xE28DD00C\n"
-        ".word 0xE8BD80F0\n"
-        ".word 0x00000438\n" // Original line marker.
-        ".word 0x004093F8\n"); // Original literal pool word.
+void effParts_func_0024972c(EffPartsParticle* part, const void* data, s32 size, u16 key) {
+    u8* raw = reinterpret_cast<u8*>(part);
+    void* existing = *reinterpret_cast<void**>(raw + 0x18);
+    if (existing != nullptr) {
+        reinterpret_cast<void (*)(void*)>(0x002c4360u)(existing);
+        *reinterpret_cast<u32*>(raw + 0x10) = 0;
+        *reinterpret_cast<u32*>(raw + 0x14) = 0;
+        *reinterpret_cast<u32*>(raw + 0x18) = 0;
+    }
+    if (data != nullptr && size > 0) {
+        void* buf = reinterpret_cast<void* (*)(u32, u32, u32, s32, u32, u32)>(0x002c34a4u)(
+            0x10000u, 0x100u, 0u, size, 0x10u, 1u);
+        *reinterpret_cast<u16*>(raw + 0x0C) = key;
+        *reinterpret_cast<void**>(raw + 0x18) = buf;
+        *reinterpret_cast<void**>(raw + 0x10) = buf;
+        *reinterpret_cast<s32*>(raw + 0x14) = size;
+        reinterpret_cast<void (*)(void*, const void*, s32)>(0x002c5ff4u)(buf, data, size);
+    }
 }
 // DECOMP_FUNC(0x0024fda4, 192)
 

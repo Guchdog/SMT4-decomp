@@ -1319,7 +1319,6 @@ void mapDepart_func_0027ee6c(const MapDepartRequest* request) {
 // Readable semantic draft for the lazy 3D event-opening setup. Retain the
 // documented camera/task/model initialization beside its exact ARM wrapper;
 // the original uses a source-path literal and code-generation-specific layout.
-#if 0
 [[deprecated("3dEventOpening_func_002f62d0(0x002F62D0) ledger spelling pin")]]
 void* EventOpening3d_func_002f62d0() {
     if (g_EventOpeningWork == nullptr) {                // 0x002F62D8..0x002F62E4
@@ -1382,51 +1381,11 @@ void* EventOpening3d_func_002f62d0() {
     // 0x002F645C..0x002F6464: return the singleton's task handle.
     return g_EventOpeningWork->calc_task;
 }
-#endif
 
 // DECOMP_FUNC(0x002f62d0, 552)
 // The next ledger entry starts at 0x002F64F8; the extracted span ends at
 // 0x002F64F8 after the final pool word. Preserve the ARM body and all source,
 // float, callback, and asset-name literals verbatim.
-[[deprecated("3dEventOpening_func_002f62d0(0x002F62D0) ledger spelling pin")]]
-__attribute__((naked)) void* EventOpening3d_func_002f62d0() {
-    asm volatile(
-        ".word 0xe92d47f0, 0xe24dd010, 0xe59f718c, 0xe5970000\n"
-        ".word 0xe3500000, 0x1a00005c, 0xe3a010f7, 0xe28f0f5f\n"
-        ".word 0xe1a00000, 0xe59f51b4, 0xe3a08001, 0xe3a01c01\n"
-        ".word 0xe1a03005, 0xe3a02000, 0xe1a00001, 0xe58d8000\n"
-        ".word 0xebff3a1b, 0xe1a04000, 0xe1a01005, 0xe5870000\n"
-        ".word 0xebff3a02, 0xe3a01001, 0xe2840004, 0xebff2fb7\n"
-        ".word 0xe284ab01, 0xed9f1a5e, 0xe28aaf43, 0xe2846b01\n"
-        ".word 0xed8a1a00, 0xed8a1a01, 0xe2866f46, 0xed8a1a02\n"
-        ".word 0xed9f0a58, 0xed861a00, 0xed861a01, 0xeddf1a57\n"
-        ".word 0xe2845b01, 0xed860a02, 0xeddf0a53, 0xed9f2a54\n"
-        ".word 0xedc51a4c, 0xe2849b01, 0xedc50a4d, 0xe2899f49\n"
-        ".word 0xed852a4e, 0xe2840b01, 0xed891a00, 0xe2800f4a\n"
-        ".word 0xecc00a02, 0xe2840004, 0xed9f1a4a, 0xed851a4f\n"
-        ".word 0xed850a54, 0xebff2cf2, 0xe1a03009, 0xe1a02006\n"
-        ".word 0xe1a0100a, 0xe2840004, 0xebff2f3a, 0xe2855e13\n"
-        ".word 0xe3a01001, 0xec950a04, 0xe2840004, 0xebff2f0a\n"
-        ".word 0xe2840004, 0xebfe8b04, 0xe59f10f0, 0xe59f00e8\n"
-        ".word 0xe28d5004, 0xe58d1000, 0xe3a03000, 0xe8850011\n"
-        ".word 0xe1a02003, 0xe3a01002, 0xe28f00d4, 0xebff3d5d\n"
-        ".word 0xe5840000, 0xebff2ec7, 0xe2842b01, 0xe3500000\n"
-        ".word 0xe2822f59, 0xe3a05000, 0xe3a00001, 0xe8820021\n"
-        ".word 0xe1a01005, 0xe59f00bc, 0xebfeaa09, 0xe59f00b8\n"
-        ".word 0xe5845558, 0xebfdb683, 0xe584055c, 0xe59f00ac\n"
-        ".word 0xebfdb680, 0xe5840560, 0xe59f00a4, 0xe3a01038\n"
-        ".word 0xebfe8f9e, 0xe5a40554, 0xe584801c, 0xe5970000\n"
-        ".word 0xe5900000, 0xe28dd010, 0xe8bd87f0, 0x0043df98\n"
-        ".word 0x535c3a63, 0x5c34544d, 0x36445258, 0x735c3638\n"
-        ".word 0x34736464, 0x6f72705c, 0x6d617267, 0x6576655c\n"
-        ".word 0x335c746e, 0x65764564, 0x335c746e, 0x65764564\n"
-        ".word 0x704f746e, 0x6e696e65, 0x70632e67, 0x00000070\n"
-        ".word 0x00000574, 0x00000000, 0x40a00000, 0x3f800000\n"
-        ".word 0x41f00000, 0x461c4000, 0x3fd55555, 0x002eff30\n"
-        ".word 0x00205020, 0x76456433, 0x4f746e65, 0x696e6570\n"
-        ".word 0x4320676e, 0x00636c61, 0x00403754, 0x0040373c\n"
-        ".word 0x00403724, 0x0040370c\n");
-}
 
 // ---------------------------------------------------------------------------
 // mapEpl.cpp (0x001FA408), 468 B
