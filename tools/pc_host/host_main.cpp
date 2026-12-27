@@ -59,6 +59,41 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
     return static_cast<u32>(aligned);
 }
 
+// Host override for AsdLoadFile (0x002c5e3c): logs every rom:/ asset path requested
+// and loads directly from extracted/romfs/<path> if present, or returns nullptr cleanly.
+extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags, u32 a3) {
+    static u32 s_load_calls = 0;
+    ++s_load_calls;
+    if (g_boot_trace_active && s_load_calls <= 50u) {
+        std::printf("[ROMFS] #%u load path=\"%s\" flags=0x%x a3=0x%x\n",
+                    s_load_calls, path ? path : "<null>", flags, a3);
+        std::fflush(stdout);
+    }
+    if (path && path[0] != '\0') {
+        char host_path[512];
+        const char* rel = (std::strncmp(path, "rom:/", 5) == 0) ? (path + 5) : path;
+        std::snprintf(host_path, sizeof(host_path), "extracted/romfs/%s", rel);
+        FILE* fp = std::fopen(host_path, "rb");
+        if (fp) {
+            std::fseek(fp, 0, SEEK_END);
+            const long sz = std::ftell(fp);
+            std::fseek(fp, 0, SEEK_SET);
+            if (sz > 0) {
+                void* buf = std::calloc(static_cast<size_t>(sz), 1);
+                if (buf && std::fread(buf, 1, static_cast<size_t>(sz), fp) == static_cast<size_t>(sz)) {
+                    std::fclose(fp);
+                    if (out_size) *out_size = static_cast<u32>(sz);
+                    return buf;
+                }
+                std::free(buf);
+            }
+            std::fclose(fp);
+        }
+    }
+    if (out_size) *out_size = 0u;
+    return nullptr;
+}
+
 // Host override for AsdMemory_func_002c23f8 (main aligned game allocator used across 30+ TUs).
 // Redirects all stubbed C/asm/mangled aliases to our real 128-byte-aligned host allocator.
 extern "C" u32 __smt4_host_asd_alloc(u32 size) __asm__("AsdMemory_func_002c23f8");
@@ -282,21 +317,21 @@ static LONG WINAPI smt4_crash_filter(EXCEPTION_POINTERS* ep) {
                     static_cast<unsigned long>(fault_addr),
                     region,
                     g_svc_calls, g_stub_calls, g_io_calls);
-        if (ep->ContextRecord) {
-            std::printf("[FRAMES]");
-            uint32_t fp = static_cast<uint32_t>(ep->ContextRecord->Ebp);
-            for (int f = 0; f < 16 && fp >= 0x10000u && (fp & 3u) == 0; ++f) {
-                const uint32_t* frame = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(fp));
-                const uint32_t ret = frame[1];
-                const uint32_t rrva = (ret >= base && ret < base + 0x02000000u) ? (ret - static_cast<uint32_t>(base)) : 0u;
-                if (rrva) std::printf(" rva:0x%06x", rrva);
-                else std::printf(" 0x%08x", ret);
-                const uint32_t next_fp = frame[0];
-                if (next_fp <= fp || next_fp - fp > 0x100000u) break;
-                fp = next_fp;
-            }
-            std::printf("\n");
+    }
+    if (ep->ContextRecord) {
+        std::printf("[FRAMES]");
+        uint32_t fp = static_cast<uint32_t>(ep->ContextRecord->Ebp);
+        for (int f = 0; f < 16 && fp >= 0x10000u && (fp & 3u) == 0; ++f) {
+            const uint32_t* frame = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(fp));
+            const uint32_t ret = frame[1];
+            const uint32_t rrva = (ret >= base && ret < base + 0x02000000u) ? (ret - static_cast<uint32_t>(base)) : 0u;
+            if (rrva) std::printf(" rva:0x%06x", rrva);
+            else std::printf(" 0x%08x", ret);
+            const uint32_t next_fp = frame[0];
+            if (next_fp <= fp || next_fp - fp > 0x100000u) break;
+            fp = next_fp;
         }
+        std::printf("\n");
     }
     std::fflush(stdout);
     ExitProcess(3);
