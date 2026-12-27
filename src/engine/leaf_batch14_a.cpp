@@ -657,44 +657,66 @@ extern "C" u32 __h18_lift_002a198c(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002a6d94, 124)
-extern "C" __attribute__((naked)) void func_002a6d94() {
-    asm volatile(
-        "push {r4, r5, r6, r7, r8}\n"
-        "mov r5, #0\n"
-        "cmn r2, #1\n"
-        "mov r3, r5\n"
-        "mov ip, r5\n"
-        "moveq r3, ip\n"
-        "beq .Lbatch14a_2a6de8\n"
-        "ldr r6, [r0]\n"
-        "mov ip, #0\n"
-        "add r4, r2, #1\n"
-        "mov r7, #1\n"
-        ".Lbatch14a_2a6dc0:\n"
-        "tst r6, r7, lsl ip\n"
-        "beq .Lbatch14a_2a6dd4\n"
-        "cmp ip, r2\n"
-        "add r3, r3, #1\n"
-        "moveq r5, #1\n"
-        ".Lbatch14a_2a6dd4:\n"
-        "subs r4, r4, #1\n"
-        "add ip, ip, #1\n"
-        "bne .Lbatch14a_2a6dc0\n"
-        "cmp r5, #0\n"
-        "beq .Lbatch14a_2a6e04\n"
-        ".Lbatch14a_2a6de8:\n"
-        "cmp r3, #0\n"
-        "beq .Lbatch14a_2a6e04\n"
-        "ldr r0, [r0, r3, lsl #2]\n"
-        "str r0, [r1]\n"
-        "pop {r4, r5, r6, r7, r8}\n"
-        "mov r0, #1\n"
-        "bx lr\n"
-        ".Lbatch14a_2a6e04:\n"
-        "pop {r4, r5, r6, r7, r8}\n"
-        "mov r0, #0\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_002a6d94(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_002a6d94");
+extern "C" u32 __h18_lift_002a6d94(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    alignas(8) u8 sp_buf[280];
+    _cfg_zero_sp(sp_buf, 280u);
+    u32 sp = static_cast<u32>(reinterpret_cast<uintptr_t>(sp_buf + 280));
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    sp -= 20u;
+    _cfg_wr32(sp + 0u, r4);
+    _cfg_wr32(sp + 4u, r5);
+    _cfg_wr32(sp + 8u, r6);
+    _cfg_wr32(sp + 12u, r7);
+    _cfg_wr32(sp + 16u, r8);
+    r5 = 0x0u;
+    (void)_cfg_add_f(r2, 0x1u, N, Z, C, V);
+    r3 = r5;
+    r12 = r5;
+    if (Z) { r3 = r12; }
+    if (Z) { goto L_002a6de8; }
+    r6 = _cfg_rd32(r0);
+    r12 = 0x0u;
+    r4 = (r2) + (0x1u);
+    r7 = 0x1u;
+L_002a6dc0:;
+    _cfg_logic_f((r6) & ((((r12 & 0xFFu) >= 32u) ? 0u : (r7 << (r12 & 31u)))), N, Z);
+    if (Z) { goto L_002a6dd4; }
+    (void)_cfg_sub_f(r12, r2, N, Z, C, V);
+    r3 = (r3) + (0x1u);
+    if (Z) { r5 = 0x1u; }
+L_002a6dd4:;
+    r4 = _cfg_sub_f(r4, 0x1u, N, Z, C, V);
+    r12 = (r12) + (0x1u);
+    if (!Z) { goto L_002a6dc0; }
+    (void)_cfg_sub_f(r5, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002a6e04; }
+L_002a6de8:;
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (Z) { goto L_002a6e04; }
+    r0 = _cfg_rd32((r0 + (r3 << 2u)));
+    _cfg_wr32(r1, r0);
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    sp += 20u;
+    r0 = 0x1u;
+    return r0;
+L_002a6e04:;
+    r4 = _cfg_rd32(sp + 0u);
+    r5 = _cfg_rd32(sp + 4u);
+    r6 = _cfg_rd32(sp + 8u);
+    r7 = _cfg_rd32(sp + 12u);
+    r8 = _cfg_rd32(sp + 16u);
+    sp += 20u;
+    r0 = 0x0u;
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00347380, 124)
@@ -1381,47 +1403,51 @@ L_0039737c:;
 }
 
 // DECOMP_FUNC(0x00397398, 132)
-extern "C" __attribute__((naked)) void func_00397398() {
-    asm volatile(
-        "ldr r1, [r0]\n"
-        "ldr r2, [r1, #4]\n"
-        "cmp r1, r2\n"
-        "beq .Lbatch14a_3973d0\n"
-        "ldr r3, [r2, #4]\n"
-        "mov r0, r1\n"
-        "cmp r2, r3\n"
-        "beq .Lbatch14a_3973cc\n"
-        ".Lbatch14a_3973b8:\n"
-        "ldr r0, [r0, #4]\n"
-        "ldr r1, [r0, #4]\n"
-        "ldr r2, [r1, #4]\n"
-        "cmp r1, r2\n"
-        "bne .Lbatch14a_3973b8\n"
-        ".Lbatch14a_3973cc:\n"
-        "bx lr\n"
-        ".Lbatch14a_3973d0:\n"
-        "cmp r1, r0\n"
-        "bne .Lbatch14a_397400\n"
-        "mov r1, r0\n"
-        "ldr r0, [r0, #8]\n"
-        "ldr r2, [r0, #4]\n"
-        "cmp r2, r1\n"
-        "beq .Lbatch14a_3973cc\n"
-        ".Lbatch14a_3973ec:\n"
-        "mov r0, r2\n"
-        "ldr r2, [r2, #4]\n"
-        "cmp r2, r1\n"
-        "bne .Lbatch14a_3973ec\n"
-        "bx lr\n"
-        ".Lbatch14a_397400:\n"
-        "mov r1, r0\n"
-        "ldr r0, [r0, #8]\n"
-        "ldr r2, [r0, #4]\n"
-        "cmp r2, r0\n"
-        "cmpne r2, r1\n"
-        "bne .Lbatch14a_397400\n"
-        "bx lr\n"
-    );
+extern "C" u32 __h18_lift_00397398(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func_00397398");
+extern "C" u32 __h18_lift_00397398(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r1 = _cfg_rd32(r0);
+    r2 = _cfg_rd32((r1 + 0x4u));
+    (void)_cfg_sub_f(r1, r2, N, Z, C, V);
+    if (Z) { goto L_003973d0; }
+    r3 = _cfg_rd32((r2 + 0x4u));
+    r0 = r1;
+    (void)_cfg_sub_f(r2, r3, N, Z, C, V);
+    if (Z) { goto L_003973cc; }
+L_003973b8:;
+    r0 = _cfg_rd32((r0 + 0x4u));
+    r1 = _cfg_rd32((r0 + 0x4u));
+    r2 = _cfg_rd32((r1 + 0x4u));
+    (void)_cfg_sub_f(r1, r2, N, Z, C, V);
+    if (!Z) { goto L_003973b8; }
+L_003973cc:;
+    return r0;
+L_003973d0:;
+    (void)_cfg_sub_f(r1, r0, N, Z, C, V);
+    if (!Z) { goto L_00397400; }
+    r1 = r0;
+    r0 = _cfg_rd32((r0 + 0x8u));
+    r2 = _cfg_rd32((r0 + 0x4u));
+    (void)_cfg_sub_f(r2, r1, N, Z, C, V);
+    if (Z) { goto L_003973cc; }
+L_003973ec:;
+    r0 = r2;
+    r2 = _cfg_rd32((r2 + 0x4u));
+    (void)_cfg_sub_f(r2, r1, N, Z, C, V);
+    if (!Z) { goto L_003973ec; }
+    return r0;
+L_00397400:;
+    r1 = r0;
+    r0 = _cfg_rd32((r0 + 0x8u));
+    r2 = _cfg_rd32((r0 + 0x4u));
+    (void)_cfg_sub_f(r2, r0, N, Z, C, V);
+    if (!Z) { (void)_cfg_sub_f(r2, r1, N, Z, C, V); }
+    if (!Z) { goto L_00397400; }
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x003b00e0, 132)

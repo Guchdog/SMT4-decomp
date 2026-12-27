@@ -453,8 +453,38 @@ L_003eabd8:;
 }
 
 // DECOMP_FUNC(0x00144c80, 96)
-extern "C" __attribute__((naked)) void engine_func_00144c80() {
-    asm volatile("ldr r0, [r0, #8]\nldr r0, [r0, #4]\nldr r3, [r0, #0x18]\nmov r0, #0\nldr ip, [r3, #0x20]!\ncmp ip, #0\naddne r3, r3, ip\nmoveq r3, r0\ncmp r3, #0\nmoveq r1, #0\nbeq .L_00144c80_00144cc0\nadd r1, r3, r1, lsl #4\nldr r3, [r1, #0x28]!\ncmp r3, #0\naddne r1, r1, r3\nmoveq r1, r0\n.L_00144c80_00144cc0:\nldr r3, [r1, #0xc8]!\ncmp r3, #0\naddne r1, r1, r3\nmoveq r1, r0\nldr r2, [r1, r2, lsl #2]!\ncmp r2, #0\naddne r0, r2, r1\nbx lr\n");
+extern "C" u32 __h18_lift_00144c80(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_00144c80");
+extern "C" u32 __h18_lift_00144c80(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    bool N = false, Z = false, C = false, V = false;
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    r0 = _cfg_rd32((r0 + 0x8u));
+    r0 = _cfg_rd32((r0 + 0x4u));
+    r3 = _cfg_rd32((r0 + 0x18u));
+    r0 = 0x0u;
+    { u32 _a = (r3 + 0x20u); u32 _wb = (r3 + 0x20u); r12 = _cfg_rd32(_a); r3 = _wb; }
+    (void)_cfg_sub_f(r12, 0x0u, N, Z, C, V);
+    if (!Z) { r3 = (r3) + (r12); }
+    if (Z) { r3 = r0; }
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (Z) { r1 = 0x0u; }
+    if (Z) { goto L_00144cc0; }
+    r1 = (r3) + ((r1 << 4u));
+    { u32 _a = (r1 + 0x28u); u32 _wb = (r1 + 0x28u); r3 = _cfg_rd32(_a); r1 = _wb; }
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (!Z) { r1 = (r1) + (r3); }
+    if (Z) { r1 = r0; }
+L_00144cc0:;
+    { u32 _a = (r1 + 0xc8u); u32 _wb = (r1 + 0xc8u); r3 = _cfg_rd32(_a); r1 = _wb; }
+    (void)_cfg_sub_f(r3, 0x0u, N, Z, C, V);
+    if (!Z) { r1 = (r1) + (r3); }
+    if (Z) { r1 = r0; }
+    { u32 _a = (r1 + (r2 << 2u)); u32 _wb = (r1 + (r2 << 2u)); r2 = _cfg_rd32(_a); r1 = _wb; }
+    (void)_cfg_sub_f(r2, 0x0u, N, Z, C, V);
+    if (!Z) { r0 = (r2) + (r1); }
+    return r0;
+    return r0;
 }
 
 // DECOMP_FUNC(0x00151ff4, 96)

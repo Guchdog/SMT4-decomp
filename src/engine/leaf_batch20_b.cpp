@@ -894,25 +894,41 @@ extern "C" u32 func_0024f1f8(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002526bc, 64)
-extern "C" __attribute__((naked)) void engine_func_002526bc() {
-    asm volatile(
-        "vsub.f32 s3, s3, s0\n"
-        "vsub.f32 s0, s4, s1\n"
-        "vsub.f32 s1, s5, s2\n"
-        "vldr s4, [pc, #0x28]\n"
-        "vmul.f32 s2, s3, s3\n"
-        "vmla.f32 s2, s0, s0\n"
-        "vmla.f32 s2, s1, s1\n"
-        "vsqrt.f32 s5, s2\n"
-        "vdiv.f32 s2, s4, s5\n"
-        "vmul.f32 s3, s3, s2\n"
-        "vmul.f32 s1, s1, s2\n"
-        "vmul.f32 s0, s0, s2\n"
-        "vstmia r0!, {s3}\n"
-        "vstmia r0, {s0, s1}\n"
-        "bx lr\n"
-        ".word 0x3f800000\n"
-    );
+extern "C" u32 __h18_lift_002526bc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("engine_func_002526bc");
+extern "C" u32 __h18_lift_002526bc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    u32 r0 = a0, r1 = a1, r2 = a2, r3 = a3;
+    u32 r4 = 0, r5 = 0, r6 = 0, r7 = 0, r8 = 0, r9 = 0, r10 = 0, r11 = 0, r12 = 0, lr = 0;
+    u32 s[32] = {};
+    __asm__ volatile("vmov %0, s0" : "=r"(s[0]));
+    __asm__ volatile("vmov %0, s1" : "=r"(s[1]));
+    __asm__ volatile("vmov %0, s2" : "=r"(s[2]));
+    __asm__ volatile("vmov %0, s3" : "=r"(s[3]));
+    __asm__ volatile("vmov %0, s4" : "=r"(s[4]));
+    __asm__ volatile("vmov %0, s5" : "=r"(s[5]));
+    (void)r4; (void)r5; (void)r6; (void)r7; (void)r8; (void)r9; (void)r10; (void)r11; (void)r12; (void)lr;
+    s[3] = _cfg_u32(_cfg_f32(s[3]) - _cfg_f32(s[0]));
+    s[0] = _cfg_u32(_cfg_f32(s[4]) - _cfg_f32(s[1]));
+    s[1] = _cfg_u32(_cfg_f32(s[5]) - _cfg_f32(s[2]));
+    s[4] = 0x3f800000u;
+    s[2] = _cfg_u32(_cfg_f32(s[3]) * _cfg_f32(s[3]));
+    s[2] = _cfg_u32(_cfg_f32(s[2]) + (_cfg_f32(s[0]) * _cfg_f32(s[0])));
+    s[2] = _cfg_u32(_cfg_f32(s[2]) + (_cfg_f32(s[1]) * _cfg_f32(s[1])));
+    s[5] = _cfg_u32(_cfg_sqrtf(_cfg_f32(s[2])));
+    s[2] = _cfg_u32(_cfg_f32(s[4]) / _cfg_f32(s[5]));
+    s[3] = _cfg_u32(_cfg_f32(s[3]) * _cfg_f32(s[2]));
+    s[1] = _cfg_u32(_cfg_f32(s[1]) * _cfg_f32(s[2]));
+    s[0] = _cfg_u32(_cfg_f32(s[0]) * _cfg_f32(s[2]));
+    { u32 _b = r0;
+    _cfg_wr32(_b + 0u, s[3]);
+    r0 = _b + 4u;
+    }
+    { u32 _b = r0;
+    _cfg_wr32(_b + 0u, s[0]);
+    _cfg_wr32(_b + 4u, s[1]);
+    }
+    { __asm__ volatile("vmov s0, %0" : : "r"(s[0])); return r0; }
+    __asm__ volatile("vmov s0, %0" : : "r"(s[0]));
+    return r0;
 }
 
 // DECOMP_FUNC(0x00254228, 32)
