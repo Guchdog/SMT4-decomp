@@ -2206,7 +2206,7 @@ address,size,status,category,name,src_file
 0x001b0ae8,24,non_matching,ui,ui_func_001b0ae8,src/engine/leaf_batch21_a.cpp
 0x001b0b00,408,non_matching,engine,aocMain_func_001b0b00,src/engine/aoc.cpp
 0x001b0c98,24,non_matching,unknown,func_001b0c98,src/engine/leaf_batch39_a.cpp
-0x001b0cb0,812,matching,battle,btlMain_Init,src/battle/btl_main.cpp
+0x001b0cb0,812,non_matching,battle,btlMain_Init,src/battle/btl_main.cpp
 0x001b0fdc,4,matching,unknown,func_001b0fdc,src/engine/leaf_matching.cpp
 0x001b0fe0,1476,non_matching,engine,engine_func_001b0fe0,src/engine/leaf_batch45_c.cpp
 0x001b15a4,380,non_matching,camp,camp_func_001b15a4,src/engine/leaf_batch34_c.cpp
@@ -2242,7 +2242,7 @@ address,size,status,category,name,src_file
 0x001b5054,836,non_matching,script_vm,script_vm_func_001b5054,src/engine/leaf_batch34_c.cpp
 0x001b5398,600,non_matching,script_vm,script_vm_func_001b5398,src/engine/leaf_batch34_c.cpp
 0x001b55f0,5288,non_matching,battle,btlMain_Calc,src/battle/btl_main.cpp
-0x001b6a98,1824,matching,battle,btlMain_Setup,src/battle/btl_main.cpp
+0x001b6a98,1824,non_matching,battle,btlMain_Setup,src/battle/btl_main.cpp
 0x001b71b8,40,non_matching,ui,ui_func_001b71b8,src/engine/leaf_batch22_a.cpp
 0x001b71e0,3224,non_matching,battle,btlUI_DrawUp,src/battle/btl_ui.cpp
 0x001b7e78,34684,non_matching,script_vm,FlowScript_DispatchNativeCommands,src/script/script_exec.cpp

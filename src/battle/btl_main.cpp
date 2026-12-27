@@ -208,60 +208,59 @@ BtlMainManager g_BtlMainManager = {nullptr, nullptr, nullptr};
 
 
 //
-__attribute__((naked)) void btlMain_Init(void*, s32) {
-    asm volatile(
-        ".word 0xE92D43F0, 0xE1A05000, 0xE1A06001, 0xE24DD014\n"
-        ".word 0xE3A010F0, 0xE28F0E27, 0xE1A00000, 0xE3A07001\n"
-        ".word 0xE3A01C01, 0xE59F3290, 0xE3A02000, 0xE1A00001\n"
-        ".word 0xE58D7000, 0xEB044FA6, 0xE59F8280, 0xE1A04000\n"
-        ".word 0xE3A010F4, 0xE5880000, 0xE28F0F8F, 0xE1A00000\n"
-        ".word 0xE59F926C, 0xE3A01C01, 0xE3A02000, 0xE1A03009\n"
-        ".word 0xE1A00001, 0xE58D7000, 0xEB044F99, 0xE5880004\n"
-        ".word 0xEB03DF38, 0xE1A01000, 0xE5980004, 0xE1A02009\n"
-        ".word 0xEB043088, 0xE3A010F7, 0xE28F0F7F, 0xE1A00000\n"
-        ".word 0xE59F9230, 0xE3A01C01, 0xE3A02000, 0xE1A03009\n"
-        ".word 0xE1A00001, 0xE58D7000, 0xEB044F89, 0xE5880008\n"
-        ".word 0xEB03483B, 0xE1A01000, 0xE5980008, 0xE1A02009\n"
-        ".word 0xEB04549F, 0xE1A00004, 0xEB001746, 0xE3550000\n"
-        ".word 0x13560000, 0xE3A07000, 0xDA000024, 0xE3560004\n"
-        ".word 0x05950000, 0x058400C0, 0x0A00002A, 0xE3560012\n"
-        ".word 0x1A000028, 0xE5950000, 0xE58D0000, 0xE5950004\n"
-        ".word 0xE58D0004, 0xE5950008, 0xE58D0008, 0xE595000C\n"
-        ".word 0xE58D000C, 0xE1D501B0, 0xE1CD01B0, 0xE1DD00D0\n"
-        ".word 0xE3500000, 0xE1DD00F2, 0x158400C4, 0x058400C0\n"
-        ".word 0xE1DD00F4, 0xE584013C, 0xE1DD00F6, 0xE5840140\n"
-        ".word 0xE1DD00F8, 0xE5840144, 0xE1DD00FA, 0xE5840148\n"
-        ".word 0xE5DD000C, 0xE5C4014C, 0x15C4714C, 0xE1DD00FE\n"
-        ".word 0xE5840150, 0xE1DD01F0, 0xE5840154, 0xEA000009\n"
-        ".word 0xE5980000, 0xE2842B11, 0xE3A01001, 0xE3500000\n"
-        ".word 0xE28220A8, 0x15801068, 0xE5921000, 0xE3811C02\n"
-        ".word 0xE3811002, 0xE5821000, 0xE5C47060, 0xE59F1128\n"
-        ".word 0xE59F0128, 0xE5982000, 0xE3A03000, 0xE88D0007\n"
-        ".word 0xE1A02003, 0xE3A01002, 0xE28F0F45, 0xEB0452C1\n"
-        ".word 0xE59F1118, 0xE5840000, 0xE3A03000, 0xE88D0082\n"
-        ".word 0xE58D000C, 0xE1A02003, 0xE3A01073, 0xE28F0C01\n"
-        ".word 0xE58D7008, 0xEB044F59, 0xE59F1100, 0xE5940000\n"
-        ".word 0xE3A03000, 0xE88D0082, 0xE58D000C, 0xE1A02003\n"
-        ".word 0xE3A010E6, 0xE28F00E8, 0xE58D7008, 0xEB044F4F\n"
-        ".word 0xE59F50E8, 0xE5940000, 0xE3A03000, 0xE88D00A0\n"
-        ".word 0xE58D000C, 0xE1A02003, 0xE3A01080, 0xE28F00D0\n"
-        ".word 0xE58D7008, 0xEB044F45, 0xE5940000, 0xE88D00A0\n"
-        ".word 0xE3A03000, 0xE58D000C, 0xE1A02003, 0xE3A010DE\n"
-        ".word 0xE28F00B8, 0xE58D7008, 0xEB044F3C, 0xE59F10B8\n"
-        ".word 0xE5940000, 0xE3A03000, 0xE88D0082, 0xE58D000C\n"
-        ".word 0xE1A02003, 0xE3A010E9, 0xE28F00A0, 0xE58D7008\n"
-        ".word 0xEB044F32, 0xE28DD014, 0xE8BD83F0, 0x535C3A63\n"
-        ".word 0x5C34544D, 0x36445258, 0x735C3638, 0x34736464\n"
-        ".word 0x6F72705C, 0x6D617267, 0x7461625C, 0x5C656C74\n"
-        ".word 0x4D6C7462, 0x2E6E6961, 0x00707063, 0x00004A58\n"
-        ".word 0x00435D90, 0x000097E8, 0x0000104A, 0x0020EEE8\n"
-        ".word 0x001B55F0, 0x4D4C5442, 0x204E4941, 0x00000043\n"
-        ".word 0x001E49C4, 0x4D4C5442, 0x204E4941, 0x00000055\n"
-        ".word 0x0020F23C, 0x4D4C5442, 0x204E4941, 0x00000044\n"
-        ".word 0x001E49CC, 0x464C5442, 0x20454441, 0x00004C55\n"
-        ".word 0x464C5442, 0x20454441, 0x00005255, 0x0020F244\n"
-        ".word 0x464C5442, 0x20454441, 0x00000044\n"
-    );
+void btlMain_Init(void* arg_data, s32 arg_size) {
+    auto alloc = reinterpret_cast<void* (*)(u32, u32, u32, u32, u32)>(0x002c4b84u);
+    u8** const g_btl = reinterpret_cast<u8**>(0x00435d90u);
+    u8* const work = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x4a58u, 1u));
+    g_btl[0] = work;
+
+    g_btl[1] = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x97e8u, 1u));
+    reinterpret_cast<void (*)(void*, const void*, u32)>(0x002bcf58u)(
+        g_btl[1], reinterpret_cast<const void* (*)()>(0x002a8a08u)(), 0x97e8u);
+
+    g_btl[2] = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x104au, 1u));
+    reinterpret_cast<void (*)(void*, const void*, u32)>(0x002c5ff4u)(
+        g_btl[2], reinterpret_cast<const void* (*)()>(0x00282e54u)(), 0x104au);
+
+    btlMain_Setup(reinterpret_cast<BtlMainWork*>(work));
+
+    if (arg_data != nullptr && arg_size > 0) {
+        const u8* src = static_cast<const u8*>(arg_data);
+        if (arg_size == 4) {
+            *reinterpret_cast<u32*>(work + 0xC0) = *reinterpret_cast<const u32*>(src);
+        } else if (arg_size == 0x12) {
+            const s8 flag = static_cast<s8>(src[0]);
+            const s32 id = *reinterpret_cast<const s16*>(src + 2);
+            if (flag != 0) {
+                *reinterpret_cast<s32*>(work + 0xC4) = id;
+            } else {
+                *reinterpret_cast<s32*>(work + 0xC0) = id;
+            }
+            *reinterpret_cast<s32*>(work + 0x13C) = *reinterpret_cast<const s16*>(src + 4);
+            *reinterpret_cast<s32*>(work + 0x140) = *reinterpret_cast<const s16*>(src + 6);
+            *reinterpret_cast<s32*>(work + 0x144) = *reinterpret_cast<const s16*>(src + 8);
+            *reinterpret_cast<s32*>(work + 0x148) = *reinterpret_cast<const s16*>(src + 10);
+            work[0x14C] = (flag != 0) ? 0u : src[12];
+            *reinterpret_cast<s32*>(work + 0x150) = *reinterpret_cast<const s16*>(src + 14);
+            *reinterpret_cast<s32*>(work + 0x154) = *reinterpret_cast<const s16*>(src + 16);
+        }
+    } else {
+        if (g_btl[0] != nullptr) {
+            *reinterpret_cast<u32*>(g_btl[0] + 0x68) = 1u;
+        }
+        *reinterpret_cast<u32*>(work + 0x44A8) |= 0x202u;
+    }
+
+    work[0x60] = 0u;
+    auto create_calc = reinterpret_cast<void* (*)(const char*, u32, u32, u32, u32, u32, void*)>(0x002c5978u);
+    auto create_draw = reinterpret_cast<void* (*)(const char*, u32, u32, u32, u32, u32, u32, void*)>(0x002c4c00u);
+    void* task = create_calc("BTLMAIN C", 2u, 0u, 0u, 0x001b55f0u, 0x0020eee8u, g_btl[0]);
+    *reinterpret_cast<void**>(work + 0x00) = task;
+    create_draw("BTLMAIN U", 0x73u, 0u, 0u, 0x001e49c4u, 1u, 1u, task);
+    create_draw("BTLMAIN D", 0xE6u, 0u, 0u, 0x0020f23cu, 1u, 1u, *reinterpret_cast<void**>(work + 0x00));
+    create_draw("BTLFADE UL", 0x80u, 0u, 0u, 0x001e49ccu, 1u, 1u, *reinterpret_cast<void**>(work + 0x00));
+    create_draw("BTLFADE UR", 0xDEu, 0u, 0u, 0x001e49ccu, 1u, 1u, *reinterpret_cast<void**>(work + 0x00));
+    create_draw("BTLFADE D", 0xE9u, 0u, 0u, 0x0020f244u, 1u, 1u, *reinterpret_cast<void**>(work + 0x00));
 }
 
 
@@ -280,66 +279,176 @@ void btlMain_Setup(BtlMainWork* work) {
 
 // Exact ARMv6K instruction/literal words for 0x001b6a98; readable draft is retained under #if 0.
 // DECOMP_FUNC(0x001b6a98, 1824)
-__attribute__((naked)) void btlMain_Setup(BtlMainWork* work) {
-    asm volatile(
-        ".word 0xE92D4FF8, 0xE1A04000, 0xEBFF9B69, 0xE5940000, 0xEB04225B, 0xE3A00000, 0xEB031CB7, 0xE3A06000\n"
-        ".word 0xE5846000, 0xE5846004, 0xE5846008, 0xE584600C, 0xE5846010, 0xE5846014, 0xE5846018, 0xE5846020\n"
-        ".word 0xE5846024, 0xE5846028, 0xE584602C, 0xE5846030, 0xE5846034, 0xE5846038, 0xE584603C, 0xE5846044\n"
-        ".word 0xE5846048, 0xE584604C, 0xE5846050, 0xE2845064, 0xE5846054, 0xE3E0B000, 0xE584605C, 0xE8850840\n"
-        ".word 0xE2840B11, 0xE5846070, 0xE5846074, 0xE5846078, 0xE584607C, 0xE28000B4, 0xE2841B11, 0xE5846084\n"
-        ".word 0xE28110B5, 0xE2842B11, 0xE5846088, 0xE28220B6, 0xE2843B11, 0xE5C06000, 0xE28330B7, 0xE5C16000\n"
-        ".word 0xE5C26000, 0xE5C36000, 0xE284CB07, 0xE284AC1F, 0xE58460B8, 0xE28CCFA7, 0xE3A07001, 0xE58460BC\n"
-        ".word 0xE1CA7CBA, 0xE5CC6000, 0xE58461A4, 0xE58461A8, 0xE58461AC, 0xE58461B4, 0xE58463F0, 0xEB077834\n"
-        ".word 0xE59F1410, 0xE2840C49, 0xE2812004, 0xE7816004, 0xE7826004, 0xE1C06FBC, 0xE1C06FBE, 0xE1A00004\n"
-        ".word 0xEB060EA2, 0xE28450C8, 0xE584B0C0, 0xE3A01074, 0xE1A00005, 0xE584B0C4, 0xEB0437D6, 0xE5856000\n"
-        ".word 0xE5856004, 0xE5856008, 0xE585600C, 0xED9F0AF2, 0xE5856010, 0xE5856014, 0xED850A0C, 0xED850A0D\n"
-        ".word 0xE584B144, 0xE584B148, 0xE5C4614C, 0xE584B13C, 0xE5846158, 0xE584B140, 0xE584615C, 0xE5846160\n"
-        ".word 0xE5846164, 0xE3A01F83, 0xE28F0E39, 0xE5846168, 0xE1A00000, 0xE3A01C01, 0xE59F33B0, 0xE3A02000\n"
-        ".word 0xE1A00001, 0xE58D7000, 0xEB0437CF, 0xE2845B07, 0xE2855FA6, 0xE3A07000, 0xE3A09062, 0xE3A08096\n"
-        ".word 0xE5850000, 0xE5950000, 0xE0871107, 0xE0816307, 0xE3A01F45, 0xE0800106, 0xEB0437AE, 0xE5951000\n"
-        ".word 0xE0893106, 0xE3A02060, 0xE3A000F0, 0xE18170B3, 0xE5951000, 0xE0823106, 0xE0802106, 0xE3A000F4\n"
-        ".word 0xE181B0B3, 0xE5951000, 0xE0803106, 0xE3A0009C, 0xE287C001, 0xE781B002, 0xE5951000, 0xE0800106\n"
-        ".word 0xE6FF707C, 0xE3570085, 0xE781B003, 0xE5951000, 0xE7818000, 0x3AFFFFE2, 0xE59F0314, 0xE3A08000\n"
-        ".word 0xE59F1310, 0xE7C08004, 0xE28F0E2D, 0xE1A00000, 0xE3A05001, 0xE3A01C01, 0xE3A03E4B, 0xE3A02000\n"
-        ".word 0xE1A00001, 0xE58D5000, 0xEB04379F, 0xE2843B07, 0xE2833FEF, 0xED9F0AB8, 0xE3A02000, 0xE5830000\n"
-        ".word 0xE5931000, 0xE082C082, 0xE2820001, 0xE081118C, 0xE6FF2070, 0xE1C1B0B0, 0xE1C1B0B2, 0xE1C180B4\n"
-        ".word 0xE581B008, 0xED810A03, 0xED810A04, 0xE3520032, 0xED810A05, 0x3AFFFFF1, 0xE2840B07, 0xE2800FA9\n"
-        ".word 0xE3A01F89, 0xED800A00, 0xED800A01, 0xED800A02, 0xED800A03, 0xED800A04, 0xED800A05, 0xE5808018\n"
-        ".word 0xE28F0F8E, 0xE1A00000, 0xE3A00001, 0xE3A01C01, 0xE58D0000, 0xE59F3264, 0xE3A02000, 0xE1A00001\n"
-        ".word 0xEB043779, 0xE2841D7F, 0xE3A09000, 0xE3A0EFA1, 0xE3A0C008, 0xE5810000, 0xE5916000, 0xE0892209\n"
-        ".word 0xE0822309, 0xE3A00000, 0xE0866182, 0xE1A03000, 0xE8860009, 0xE3A0506C, 0xE5913000, 0xE0855182\n"
-        ".word 0xE3A0006E, 0xE0806182, 0xE18380B5, 0xE5913000, 0xE3A00F9E, 0xE0805182, 0xE3A00F9F, 0xE18390B6\n"
-        ".word 0xE5913000, 0xE0806182, 0xE3A00D0A, 0xE0807182, 0xE7838005, 0xE5915000, 0xE08EB182, 0xE3A00000\n"
-        ".word 0xE3A03032, 0xE7858006, 0xE5915000, 0xE7858007, 0xE5915000, 0xE785800B, 0xE3E05000, 0xEA0000D8\n"
-        ".word 0xE3500000, 0x0A0000D6, 0xE5917000, 0xE08C6080, 0xE0877182, 0xE18750B6, 0xE2533001, 0xE2800001\n"
-        ".word 0x1AFFFFF6, 0xE5910000, 0xE3A030D4, 0xE2896001, 0xE0832182, 0xE6FF9076, 0xE359006D, 0xE18050B2\n"
-        ".word 0x3AFFFFCC, 0xE2840A02, 0xE3A010A8, 0xE2800F4D, 0xEB043728, 0xE2840A02, 0xE3A01054, 0xE2800F77\n"
-        ".word 0xEB043724, 0xE2840A01, 0xE3A01EE1, 0xE2800074, 0xEB043720, 0xE2840B07, 0xE2800FA3, 0xEB03C580\n"
-        ".word 0xE59F013C, 0xE1CA8CB4, 0xE59F1138, 0xE3E06000, 0xE1CA8CB6, 0xE1CA6CB8, 0xE7C08004, 0xE2840901\n"
-        ".word 0xE7818004, 0xE5808394, 0xE5808398, 0xE2840B11, 0xE3E02000, 0xE580805C, 0xE5808060, 0xE5808064\n"
-        ".word 0xE5808068, 0xE580806C, 0xE5808070, 0xE5808074, 0xE5808078, 0xE580807C, 0xE5808080, 0xE5808084\n"
-        ".word 0xE5808088, 0xE580808C, 0xE5808090, 0xE5808094, 0xE5808098, 0xE2840A01, 0xE3A01003, 0xE2800EFE\n"
-        ".word 0xEB043544, 0xE2861F9A, 0xE28F0070, 0xE1A00000, 0xE3A00001, 0xE3A01C01, 0xE58D0000, 0xE3A03080\n"
-        ".word 0xE3A02000, 0xE1A00001, 0xEB043707, 0xE2845A02, 0xE3A01080, 0xE5850310, 0xEB0436EE, 0xE2840C2F\n"
-        ".word 0xE5858314, 0xE1C061BE, 0xE2842901, 0xE1C062B0, 0xE3A00000, 0xE2822E4A, 0xE1A01000, 0xE1C200F0\n"
-        ".word 0xE2843B11, 0xE1A02000, 0xE28330A8, 0xE59F0058, 0xE8830006, 0xEA000015, 0x000049F4, 0x3F800000\n"
-        ".word 0x535C3A63, 0x5C34544D, 0x36445258, 0x735C3638, 0x34736464, 0x6F72705C, 0x6D617267, 0x7461625C\n"
-        ".word 0x5C656C74, 0x4D6C7462, 0x2E6E6961, 0x00707063, 0x00008F64, 0x00001E9D, 0x0000021B, 0x00000000\n"
-        ".word 0x000113E8, 0x00002F04, 0x00001E88, 0x000049BC, 0xE5858268, 0xE585826C, 0xE280100C, 0xE7808004\n"
-        ".word 0xE2800008, 0xE7818004, 0xE1801740, 0xE7C08004, 0xE59F017C, 0xE7C18004, 0xE2845901, 0xE281208B\n"
-        ".word 0xE7808004, 0xE2855E9D, 0xE3A00000, 0xE59F3164, 0xE1A01000, 0xE1C500F0, 0xE083C642, 0xE7828004\n"
-        ".word 0xE3A01002, 0xE7836004, 0xE18C0642, 0xE78C1004, 0xE2421044, 0xE7808004, 0xE2810018, 0xE7818004\n"
-        ".word 0xE3A01003, 0xE7801004, 0xE2800008, 0xE2845B12, 0xE7808004, 0xE2800008, 0xE2802008, 0xE7808004\n"
-        ".word 0xE7828004, 0xE2402024, 0xE2855F91, 0xE7828004, 0xE240200C, 0xE7821004, 0xE2401004, 0xE7818004\n"
-        ".word 0xE2801004, 0xE280000C, 0xE7818004, 0xE7808004, 0xE2400E5F, 0xE7C08004, 0xE1800440, 0xE7806004\n"
-        ".word 0xE2410060, 0xE7806004, 0xE2800010, 0xE2401008, 0xE7806004, 0xE7818004, 0xE5950000, 0xE3500000\n"
-        ".word 0x0A000001, 0xEB043497, 0xE5858000, 0xE2845B12, 0xE2855F92, 0xE5950000, 0xE3500000, 0x0A000001\n"
-        ".word 0xEB03C10F, 0xE5858000, 0xE59F008C, 0xE3A05001, 0xE7808004, 0xE584808C, 0xE5848090, 0xE5848094\n"
-        ".word 0xE5848098, 0xE584809C, 0xE58480A0, 0xE58480A4, 0xE58480A8, 0xE58480AC, 0xE58480B0, 0xE1C48BB4\n"
-        ".word 0xE1A00005, 0xEB03DCA3, 0xE3500000, 0x15D0104B, 0x13510000, 0x0A000006, 0xE1D41BF4, 0xE1D002B0\n"
-        ".word 0xE0841081, 0xE1C108BC, 0xE1D40BB4, 0xE2800001, 0xE1C40BB4, 0xE2855001, 0xE3550E19, 0x3AFFFFEF\n"
-        ".word 0xE8BD8FF8, 0xE5916000, 0xE0866182, 0xE1C680B8, 0xEAFFFF28, 0x00002F28, 0x00002F2C, 0x00004A4C\n"
-    );
+void btlMain_Setup(BtlMainWork* work) {
+    u8* const w = reinterpret_cast<u8*>(work);
+    auto zero = reinterpret_cast<void (*)(void*, u32)>(0x002c4b30u);
+    auto alloc = reinterpret_cast<void* (*)(u32, u32, u32, u32, u32)>(0x002c4b84u);
+
+    reinterpret_cast<void (*)()>(0x0019d84cu)();
+    reinterpret_cast<void (*)(u32)>(0x002bf41cu)(*reinterpret_cast<u32*>(w + 0x00));
+    reinterpret_cast<void (*)(u32)>(0x0027dd94u)(0u);
+
+    static const u16 kZeroWords[] = {
+        0x00, 0x04, 0x08, 0x0C, 0x10, 0x14, 0x18, 0x20, 0x24, 0x28, 0x2C, 0x30, 0x34, 0x38, 0x3C,
+        0x44, 0x48, 0x4C, 0x50, 0x54, 0x5C, 0x64, 0x70, 0x74, 0x78, 0x7C, 0x84, 0x88, 0xB8, 0xBC,
+        0x1A4, 0x1A8, 0x1AC, 0x1B4, 0x3F0
+    };
+    for (u16 off : kZeroWords) {
+        *reinterpret_cast<u32*>(w + off) = 0u;
+    }
+    *reinterpret_cast<s32*>(w + 0x68) = -1;
+    w[0x44B4] = 0u; w[0x44B5] = 0u; w[0x44B6] = 0u; w[0x44B7] = 0u;
+    *reinterpret_cast<u16*>(w + 0x1FCA) = 1u;
+    w[0x1E9C] = 0u;
+
+    reinterpret_cast<void (*)()>(0x00394c6cu)();
+    *reinterpret_cast<u32*>(w + 0x49F4) = 0u;
+    *reinterpret_cast<u32*>(w + 0x49F8) = 0u;
+    *reinterpret_cast<u16*>(w + 0x49FC) = 0u;
+    *reinterpret_cast<u16*>(w + 0x49FE) = 0u;
+    reinterpret_cast<void (*)(void*)>(0x0033a648u)(w);
+
+    *reinterpret_cast<s32*>(w + 0xC0) = -1;
+    *reinterpret_cast<s32*>(w + 0xC4) = -1;
+    zero(w + 0xC8, 0x74u);
+    *reinterpret_cast<f32*>(w + 0xF8) = 1.0f;
+    *reinterpret_cast<f32*>(w + 0xFC) = 1.0f;
+    *reinterpret_cast<s32*>(w + 0x13C) = -1;
+    *reinterpret_cast<s32*>(w + 0x140) = -1;
+    *reinterpret_cast<s32*>(w + 0x144) = -1;
+    *reinterpret_cast<s32*>(w + 0x148) = -1;
+    w[0x14C] = 0u;
+    *reinterpret_cast<u32*>(w + 0x158) = 0u;
+    *reinterpret_cast<u32*>(w + 0x15C) = 0u;
+    *reinterpret_cast<u32*>(w + 0x160) = 0u;
+    *reinterpret_cast<u32*>(w + 0x164) = 0u;
+    *reinterpret_cast<u32*>(w + 0x168) = 0u;
+
+    u8* list_a = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x8F64u, 1u));
+    *reinterpret_cast<u8**>(w + 0x1E98) = list_a;
+    for (u32 i = 0; i < 0x85u; ++i) {
+        u8* e = list_a + i * 0x114u;
+        zero(e, 0x114u);
+        *reinterpret_cast<u16*>(e + 0x62) = 0u;
+        *reinterpret_cast<u16*>(e + 0x60) = 0xFFFFu;
+        *reinterpret_cast<s32*>(e + 0xF0) = -1;
+        *reinterpret_cast<s32*>(e + 0xF4) = -1;
+        *reinterpret_cast<u32*>(e + 0x9C) = 0x96u;
+    }
+    w[0x1E9D] = 0u;
+
+    u8* list_b = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x4B0u, 1u));
+    *reinterpret_cast<u8**>(w + 0x1FBC) = list_b;
+    for (u32 i = 0; i < 0x32u; ++i) {
+        u8* e = list_b + i * 0x18u;
+        *reinterpret_cast<u16*>(e + 0x00) = 0xFFFFu;
+        *reinterpret_cast<u16*>(e + 0x02) = 0xFFFFu;
+        *reinterpret_cast<u16*>(e + 0x04) = 0u;
+        *reinterpret_cast<s32*>(e + 0x08) = -1;
+        *reinterpret_cast<f32*>(e + 0x0C) = 0.0f;
+        *reinterpret_cast<f32*>(e + 0x10) = 0.0f;
+        *reinterpret_cast<f32*>(e + 0x14) = 0.0f;
+    }
+
+    for (u32 off = 0x1EA4u; off <= 0x1EB8u; off += 4u) {
+        *reinterpret_cast<u32*>(w + off) = 0u;
+    }
+    *reinterpret_cast<u32*>(w + 0x1EBC) = 0u;
+
+    u8* list_c = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x113E8u, 1u));
+    *reinterpret_cast<u8**>(w + 0x1FC0) = list_c;
+    for (u32 i = 0; i < 0x6Du; ++i) {
+        u8* e = list_c + i * 0x288u;
+        *reinterpret_cast<u32*>(e + 0x00) = 0u;
+        *reinterpret_cast<u32*>(e + 0x04) = 0u;
+        *reinterpret_cast<u16*>(e + 0x6C) = 0u;
+        *reinterpret_cast<u16*>(e + 0x6E) = static_cast<u16>(i);
+        *reinterpret_cast<u32*>(e + 0x278) = 0u;
+        *reinterpret_cast<u32*>(e + 0x27C) = 0u;
+        *reinterpret_cast<u32*>(e + 0x280) = 0u;
+        *reinterpret_cast<u32*>(e + 0x284) = 0u;
+        *reinterpret_cast<u16*>(e + 0x08) = 0u;
+        for (u32 k = 1; k < 0x32u; ++k) {
+            *reinterpret_cast<u16*>(e + 0x08 + k * 2u) = 0xFFFFu;
+        }
+        *reinterpret_cast<u16*>(e + 0xD4) = 0xFFFFu;
+    }
+
+    zero(w + 0x2134, 0xA8u);
+    zero(w + 0x21DC, 0x54u);
+    zero(w + 0x1074, 0xE10u);
+    reinterpret_cast<void (*)(void*)>(0x002a84bcu)(w + 0x1E8C);
+    *reinterpret_cast<u16*>(w + 0x1FC4) = 0u;
+    *reinterpret_cast<u16*>(w + 0x1FC6) = 0u;
+    *reinterpret_cast<u16*>(w + 0x1FC8) = 0xFFFFu;
+    w[0x2F04] = 0u;
+    *reinterpret_cast<u32*>(w + 0x1E88) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4394) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4398) = 0u;
+    for (u32 off = 0x445Cu; off <= 0x4498u; off += 4u) {
+        *reinterpret_cast<u32*>(w + off) = 0u;
+    }
+    reinterpret_cast<void (*)(void*, u32, u32)>(0x002c4450u)(w + 0x1FE0, 3u, 0u);
+    u8* list_d = static_cast<u8*>(alloc(0x100u, 0x100u, 0u, 0x80u, 1u));
+    *reinterpret_cast<u8**>(w + 0x2310) = list_d;
+    zero(list_d, 0x80u);
+    *reinterpret_cast<u32*>(w + 0x2314) = 0u;
+    *reinterpret_cast<u16*>(w + 0x2F1E) = 0xFFFFu;
+    *reinterpret_cast<u16*>(w + 0x2F20) = 0xFFFFu;
+    *reinterpret_cast<u32*>(w + 0x44A0) = 0u;
+    *reinterpret_cast<u32*>(w + 0x44A4) = 0u;
+    *reinterpret_cast<u32*>(w + 0x44A8) = 0u;
+    *reinterpret_cast<u32*>(w + 0x44AC) = 0u;
+    *reinterpret_cast<u32*>(w + 0x2F28) = 0u;
+    *reinterpret_cast<s32*>(w + 0x2F2C) = -1;
+    *reinterpret_cast<u32*>(w + 0x2F30) = 2u;
+    *reinterpret_cast<u32*>(w + 0x2F34) = 0u;
+    *reinterpret_cast<u32*>(w + 0x49BC) = 0u;
+    *reinterpret_cast<u32*>(w + 0x49C8) = 0u;
+    w[0x49C4] = 0u;
+    w[0x49C5] = 0u;
+    *reinterpret_cast<u32*>(w + 0x49D0) = 0u;
+    *reinterpret_cast<u32*>(w + 0x49D4) = 0u;
+    *reinterpret_cast<s32*>(w + 0x49D8) = -1;
+    *reinterpret_cast<u32*>(w + 0x49E0) = 0u;
+    *reinterpret_cast<s32*>(w + 0x49E8) = -1;
+    *reinterpret_cast<u32*>(w + 0x4A0C) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A10) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A24) = 3u;
+    *reinterpret_cast<u32*>(w + 0x4A28) = 3u;
+    *reinterpret_cast<u32*>(w + 0x4A2C) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A30) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A34) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A38) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A3C) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A40) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A4C) = 0u;
+    *reinterpret_cast<u32*>(w + 0x4A50) = 0u;
+    w[0x4450] = 0u;
+    *reinterpret_cast<s32*>(w + 0x4454) = -1;
+
+    void** p4844 = reinterpret_cast<void**>(w + 0x4844);
+    if (*p4844 != nullptr) {
+        reinterpret_cast<void (*)(void*)>(0x002c4360u)(*p4844);
+        *p4844 = nullptr;
+    }
+    void** p4848 = reinterpret_cast<void**>(w + 0x4848);
+    if (*p4848 != nullptr) {
+        reinterpret_cast<void (*)(void*)>(0x002a755cu)(*p4848);
+        *p4848 = nullptr;
+    }
+    for (u32 off = 0x8Cu; off <= 0xB0u; off += 4u) {
+        *reinterpret_cast<u32*>(w + off) = 0u;
+    }
+    *reinterpret_cast<u16*>(w + 0xB4) = 0u;
+    for (u32 i = 1; i < 0x190u; ++i) {
+        u8* row = reinterpret_cast<u8* (*)(u32)>(0x002ae3f0u)(i);
+        if (row != nullptr && row[0x4B] != 0u) {
+            s16 idx = *reinterpret_cast<s16*>(w + 0xB4);
+            *reinterpret_cast<u16*>(w + 0x8C + idx * 2) = *reinterpret_cast<u16*>(row + 0x20);
+            *reinterpret_cast<u16*>(w + 0xB4) = static_cast<u16>(idx + 1);
+        }
+    }
 }
 
 
