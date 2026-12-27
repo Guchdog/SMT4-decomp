@@ -130,35 +130,17 @@ extern "C" u32 __h18_lift_001382cc(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00100c90, 40)
-extern "C" __attribute__((naked)) void crt_func_00100c90() {
-    asm volatile(
-        ".thumb\n"
-        "push {r4, lr}\n"
-        "b .Lbatch16c_00100c9a\n"
-        ".Lbatch16c_00100c94:\n"
-        "subs r2, r2, #1\n"
-        "adds r0, r0, #2\n"
-        "adds r1, r1, #2\n"
-        ".Lbatch16c_00100c9a:\n"
-        "cmp r2, #0\n"
-        "beq .Lbatch16c_00100cb4\n"
-        "ldrh r3, [r0]\n"
-        "cmp r3, #0\n"
-        "beq .Lbatch16c_00100caa\n"
-        "ldrh r4, [r1]\n"
-        "cmp r3, r4\n"
-        "beq .Lbatch16c_00100c94\n"
-        ".Lbatch16c_00100caa:\n"
-        "ldrh r1, [r1]\n"
-        "lsls r0, r3, #0x10\n"
-        "lsrs r0, r0, #0x10\n"
-        "subs r0, r0, r1\n"
-        "pop {r4, pc}\n"
-        ".Lbatch16c_00100cb4:\n"
-        "movs r0, #0\n"
-        "pop {r4, pc}\n"
-        ".arm\n"
-    );
+extern "C" s32 crt_func_00100c90(const u16* s1, const u16* s2, u32 n) {
+    while (n != 0u) {
+        u16 c1 = *s1;
+        if (c1 == 0u || c1 != *s2) {
+            return static_cast<s32>(c1) - static_cast<s32>(*s2);
+        }
+        ++s1;
+        ++s2;
+        --n;
+    }
+    return 0;
 }
 
 // DECOMP_FUNC(0x00240618, 56)

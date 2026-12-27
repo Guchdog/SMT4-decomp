@@ -198,71 +198,43 @@ extern "C" u32 __h18_call_003ae91c(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("func
 // Batch 35 A: byte-exact ARM/Thumb encodings with complete decode, explicit terminal returns, and bounded tails.
 
 // DECOMP_FUNC(0x002b4d6c, 12)
-extern "C" __attribute__((naked)) void func_002b4d6c() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb510\n"
-        ".hword 0xf64b\n"
-        ".hword 0xfc35\n"
-        ".hword 0xf011\n"
-        ".hword 0xef46\n"
-        ".hword 0xbd10\n"
-    );
+extern "C" void script_vm_func_002c6c00();
+extern "C" void func_002b4d6c() {
+    reinterpret_cast<void (*)()>(0x001005ddu)(); // Thumb bl #0x1005dc
+    script_vm_func_002c6c00(); // ARM blx #0x2c6c00
 }
 
 // DECOMP_FUNC(0x002b9424, 20)
-extern "C" __attribute__((naked)) void engine_func_002b9424() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xbd70\n"
-        ".hword 0x2800\n"
-        ".hword 0xd004\n"
-        ".hword 0x6800\n"
-        ".hword 0x2800\n"
-        ".hword 0xd001\n"
-        ".hword 0x2000\n"
-        ".hword 0x4770\n"
-        ".hword 0x2001\n"
-        ".hword 0x4770\n"
-    );
+extern "C" u32 engine_func_002b9424(void* const* p) {
+    // Entry in code.bin is 0x002b9426 (0x002b9424 is preceding function's pop epilogue).
+    return (p == nullptr || *p == nullptr) ? 1u : 0u;
 }
 
 // DECOMP_FUNC(0x00252520, 24)
-extern "C" __attribute__((naked)) void engine_func_00252520() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0x060b\n"
-        ".hword 0x2200\n"
-        ".hword 0x0e1b\n"
-        ".hword 0x7801\n"
-        ".hword 0x1c40\n"
-        ".hword 0x4299\n"
-        ".hword 0xd100\n"
-        ".hword 0x1e42\n"
-        ".hword 0x2900\n"
-        ".hword 0xd1f8\n"
-        ".hword 0x0010\n"
-        ".hword 0x4770\n"
-    );
+extern "C" const char* engine_func_00252520(const char* s, s32 c) {
+    const u8 target = static_cast<u8>(c);
+    const char* last = nullptr;
+    for (;;) {
+        const u8 ch = static_cast<u8>(*s);
+        if (ch == target) {
+            last = s;
+        }
+        if (ch == 0u) {
+            return last;
+        }
+        ++s;
+    }
 }
 
 // DECOMP_FUNC(0x002b67e0, 24)
-extern "C" __attribute__((naked)) void engine_func_002b67e0() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0x1e42\n"
-        ".hword 0x1c52\n"
-        ".hword 0x7813\n"
-        ".hword 0x2b00\n"
-        ".hword 0xd1fb\n"
-        ".hword 0x780b\n"
-        ".hword 0x1c49\n"
-        ".hword 0x7013\n"
-        ".hword 0x1c52\n"
-        ".hword 0x2b00\n"
-        ".hword 0xd1f9\n"
-        ".hword 0x4770\n"
-    );
+extern "C" char* engine_func_002b67e0(char* dst, const char* src) {
+    char* d = dst;
+    while (*d != '\0') {
+        ++d;
+    }
+    while ((*d++ = *src++) != '\0') {
+    }
+    return dst;
 }
 
 // DECOMP_FUNC(0x002adb14, 32)
@@ -290,28 +262,21 @@ extern "C" u32 __h18_lift_002adb14(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002a23d8, 36)
-extern "C" __attribute__((naked)) void func_002a23d8() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb510\n"
-        ".hword 0x1e43\n"
-        ".hword 0x1c5b\n"
-        ".hword 0x781c\n"
-        ".hword 0x2c00\n"
-        ".hword 0xd1fb\n"
-        ".hword 0xe005\n"
-        ".hword 0x780c\n"
-        ".hword 0x1c49\n"
-        ".hword 0x701c\n"
-        ".hword 0x1c5b\n"
-        ".hword 0x2c00\n"
-        ".hword 0xd003\n"
-        ".hword 0x1e52\n"
-        ".hword 0xd2f7\n"
-        ".hword 0x2100\n"
-        ".hword 0x7019\n"
-        ".hword 0xbd10\n"
-    );
+extern "C" char* func_002a23d8(char* dst, const char* src, u32 n) {
+    char* d = dst;
+    while (*d != '\0') {
+        ++d;
+    }
+    while (n != 0u) {
+        --n;
+        char ch = *src++;
+        *d++ = ch;
+        if (ch == '\0') {
+            return dst;
+        }
+    }
+    *d = '\0';
+    return dst;
 }
 
 // DECOMP_FUNC(0x0023a308, 40)
@@ -3659,68 +3624,17 @@ L_002bd1a0:;
 }
 
 // DECOMP_FUNC(0x002c1a48, 116)
-extern "C" __attribute__((naked)) void engine_func_002c1a48() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0x0003\n"
-        ".hword 0x430b\n"
-        ".hword 0xb510\n"
-        ".hword 0x079b\n"
-        ".hword 0xd11c\n"
-        ".hword 0x2a04\n"
-        ".hword 0xd31a\n"
-        ".hword 0xc808\n"
-        ".hword 0xc910\n"
-        ".hword 0x1f12\n"
-        ".hword 0x42a3\n"
-        ".hword 0xd0f8\n"
-        ".hword 0x0618\n"
-        ".hword 0x0621\n"
-        ".hword 0x0e00\n"
-        ".hword 0x0e09\n"
-        ".hword 0x1a40\n"
-        ".hword 0xd10e\n"
-        ".hword 0x0418\n"
-        ".hword 0x0421\n"
-        ".hword 0x0c00\n"
-        ".hword 0x0c09\n"
-        ".hword 0x1a40\n"
-        ".hword 0xd108\n"
-        ".hword 0x0218\n"
-        ".hword 0x0221\n"
-        ".hword 0x0a00\n"
-        ".hword 0x0a09\n"
-        ".hword 0x1a40\n"
-        ".hword 0xd102\n"
-        ".hword 0x0e18\n"
-        ".hword 0x0e21\n"
-        ".hword 0x1a40\n"
-        ".hword 0xbd10\n"
-        ".hword 0x2a00\n"
-        ".hword 0xd003\n"
-        ".hword 0x07d3\n"
-        ".hword 0xd003\n"
-        ".hword 0x1c52\n"
-        ".hword 0xe007\n"
-        ".hword 0x2000\n"
-        ".hword 0xbd10\n"
-        ".hword 0x7803\n"
-        ".hword 0x780c\n"
-        ".hword 0x1c40\n"
-        ".hword 0x1c49\n"
-        ".hword 0x1b1b\n"
-        ".hword 0xd107\n"
-        ".hword 0x7803\n"
-        ".hword 0x780c\n"
-        ".hword 0x1c40\n"
-        ".hword 0x1c49\n"
-        ".hword 0x1b1b\n"
-        ".hword 0xd101\n"
-        ".hword 0x1e92\n"
-        ".hword 0xd1f1\n"
-        ".hword 0x0018\n"
-        ".hword 0xbd10\n"
-    );
+extern "C" s32 engine_func_002c1a48(const void* s1, const void* s2, u32 n) {
+    const u8* p1 = static_cast<const u8*>(s1);
+    const u8* p2 = static_cast<const u8*>(s2);
+    while (n != 0u) {
+        s32 diff = static_cast<s32>(*p1++) - static_cast<s32>(*p2++);
+        if (diff != 0) {
+            return diff;
+        }
+        --n;
+    }
+    return 0;
 }
 
 // DECOMP_FUNC(0x00201234, 120)

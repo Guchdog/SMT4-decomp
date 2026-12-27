@@ -320,13 +320,12 @@ extern "C" u32 __h18_lift_002bdaac(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x00100bd4, 24)
-extern "C" __attribute__((naked)) void crt_func_00100bd4() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb570, 0x0006, 0xf1c5, 0xee32\n"
-        ".hword 0x6804, 0x0005, 0x220a, 0x2100\n"
-        ".hword 0x0030, 0xf1c5, 0xfa49, 0x602c\n"
-    );
+extern "C" s32 crt_func_00100bd4(const char* s) {
+    s32* err_ptr = reinterpret_cast<s32* (*)()>(0x002c6840u)(); // ARM blx #0x2c6840
+    s32 saved_err = *err_ptr;
+    s32 val = reinterpret_cast<s32 (*)(const char*, char**, s32)>(0x002c607du)(s, nullptr, 10); // Thumb bl #0x2c607c
+    *err_ptr = saved_err;
+    return val;
 }
 
 // DECOMP_FUNC(0x00103c08, 24)
@@ -1075,25 +1074,20 @@ extern "C" u32 __h18_lift_002b2504(u32 a0, u32 a1, u32 a2, u32 a3) {
 }
 
 // DECOMP_FUNC(0x002b9408, 28)
-extern "C" __attribute__((naked)) void engine_func_002b9408() {
-    asm volatile(
-        ".arm\n"
-        ".hword 0xb570, 0x0004, 0x000d, 0x0010\n"
-        ".hword 0xd102, 0x2104, 0xf00d, 0xfa65\n"
-        ".hword 0x0003, 0x002a, 0x0021, 0x2000\n"
-        ".hword 0xf00c, 0xffb2\n"
-    );
+extern "C" u32 engine_func_002b9408(u32 a0, u32 a1, u32 a2) {
+    if (a2 == 0u) {
+        a2 = reinterpret_cast<u32 (*)(u32, u32)>(0x002c68e3u)(0u, 4u); // Thumb bl #0x2c68e2
+    }
+    return reinterpret_cast<u32 (*)(u32, u32, u32, u32)>(0x002c6389u)(0u, a0, a1, a2); // Thumb bl #0x2c6388
 }
 
 // DECOMP_FUNC(0x00100b44, 32)
-extern "C" __attribute__((naked)) void crt_func_00100b44() {
-    asm volatile(
-        ".thumb\n"
-        ".hword 0xb510, 0x0004, 0xf1c6, 0xe87a\n"
-        ".hword 0x6800, 0x5d00, 0x0700, 0xd504\n"
-        ".hword 0x2cdf, 0xd002, 0x0020, 0x3820\n"
-        ".hword 0xbd10, 0x0020, 0xbd10, 0xffff\n"
-    );
+extern "C" s32 crt_func_00100b44(s32 c) {
+    const u8* const* tbl = reinterpret_cast<const u8* const* (*)()>(0x002c6c40u)(); // ARM blx #0x2c6c40
+    if (((*tbl)[c] & 0x08u) != 0u && c != 0xdf) {
+        return c - 0x20;
+    }
+    return c;
 }
 
 // DECOMP_FUNC(0x00106d58, 32)

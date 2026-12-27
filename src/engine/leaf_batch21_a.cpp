@@ -112,15 +112,8 @@ extern "C" u32 ui_func_00131420(u32 a0, u32 a1, u32 a2, u32 a3); // 0x00131420
 // Bounded literal-pool/padding bytes after each return are emitted as data.
 
 // DECOMP_FUNC(0x00100c44, 8)
-extern "C" __attribute__((naked)) void crt_func_00100c44() {
-    asm volatile(
-        ".thumb\n"
-        "push {r4, lr}\n"
-        ".hword 0xf000 @ bl#0x10108c\n"
-        ".hword 0xfa21 @ bl (continued)\n"
-        "pop {r4, pc}\n"
-        ".arm\n"
-    );
+extern "C" void crt_func_00100c44() {
+    reinterpret_cast<void (*)()>(0x0010108du)(); // Thumb bl #0x10108c
 }
 
 // DECOMP_FUNC(0x0011c368, 12)
@@ -369,21 +362,8 @@ extern "C" u32 func_001db7f4() {
 }
 
 // DECOMP_FUNC(0x00100238, 20)
-extern "C" __attribute__((naked)) void crt_func_00100238() {
-    asm volatile(
-        ".thumb\n"
-        "movs r2, r1\n"
-        "movs r1, r0\n"
-        "push {r4, lr}\n"
-        "ldr r0, [pc, #8]\n"
-        ".hword 0xf1c6 @ bl#0x2c6af2\n"
-        ".hword 0xfc57 @ bl (continued)\n"
-        "pop {r4, pc}\n"
-        ".hword 0x0000 @ tail data\n"
-        ".hword 0xfcb4 @ tail data\n"
-        ".hword 0x004e @ tail data\n"
-        ".arm\n"
-    );
+extern "C" u32 crt_func_00100238(u32 a0, u32 a1) {
+    return reinterpret_cast<u32 (*)(u32, u32, u32)>(0x002c6af3u)(0x004efcb4u, a0, a1); // Thumb bl #0x2c6af2
 }
 
 // DECOMP_FUNC(0x0010fa60, 20)
