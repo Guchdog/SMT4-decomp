@@ -21,9 +21,12 @@ uint32_t engine_svc_002addd4(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3)
 typedef void (*smt4_host_stub_fn)(const char* name, uint32_t addr, void* user);
 void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void* user);
 void _ZN4smt46engine17crt_func_00101308Ev(void); // real nnMain (0x00101308)
+extern u8 _ZN4smt46engine11g_AsdMemoryE[];       // AsdMemoryGlobal (heap* at +0x04)
 extern u8 smt4_guest_arena_start[];
 extern u8 smt4_guest_arena_end[];
 }
+
+static u8 g_asd_heap_storage[0x1000];
 
 static u32 g_svc_calls = 0;
 static u32 g_stub_calls = 0;
@@ -236,6 +239,21 @@ static void load_smdh_icon_48x48(const char* icon_path) {
                 g_icon_bgra[py * 48 + px] = (0xFFu << 24) | (r << 16) | (g << 8) | b;
             }
         }
+    }
+    // Save decoded 48x48 RGB icon as PPM for visual verification.
+    FILE* ppm = std::fopen("build/agent-work/pc-host-link/smt4_icon.ppm", "wb");
+    if (ppm) {
+        std::fprintf(ppm, "P6\n48 48\n255\n");
+        for (int i = 0; i < 48 * 48; ++i) {
+            const u32 px = g_icon_bgra[i];
+            const u8 rgb[3] = {
+                static_cast<u8>((px >> 16) & 0xFFu),
+                static_cast<u8>((px >> 8) & 0xFFu),
+                static_cast<u8>(px & 0xFFu),
+            };
+            std::fwrite(rgb, 1, 3, ppm);
+        }
+        std::fclose(ppm);
     }
     g_icon_loaded = true;
 }
@@ -528,6 +546,8 @@ int main(int argc, char** argv) {
         g_main_thread_id = GetCurrentThreadId();
         CreateThread(nullptr, 0, boot_trace_watchdog, nullptr, 0, nullptr);
 #endif
+        // Seed g_AsdMemory.heap (+0x04) so AsdMemory_func_0010376c_Decompiled does not dereference NULL.
+        *reinterpret_cast<void**>(_ZN4smt46engine11g_AsdMemoryE + 0x04) = g_asd_heap_storage;
         _ZN4smt46engine17crt_func_00101308Ev();
         std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
                     g_svc_calls, g_stub_calls, g_io_calls);
