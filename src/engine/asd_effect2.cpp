@@ -1483,47 +1483,9 @@ __attribute__((naked)) void* effPolygonFlash_func_00324420(EffPolygonFlash* obje
 
 namespace smt4::engine {
 // DECOMP_FUNC(0x0030efb0, 572)
-
-
-__attribute__((naked)) void* effPolygonRing_func_0030efb0(EffPolygonRing*)
+void* effPolygonRing_func_0030efb0(EffPolygonRing* object)
 {
-    asm volatile(
-        ".word 0xE92D4FF0, 0xE3A01F47, 0xE1A08000, 0xED2D8B02\n"
-        ".word 0xE24DD00C, 0xE590B038, 0xE28F0F75, 0xE35B0003\n"
-        ".word 0x93A0B003, 0xE588B038, 0xE1A0410B, 0xE1A00000\n"
-        ".word 0xE3A01001, 0xE3A00010, 0xE1CD00F0, 0xE2843010\n"
-        ".word 0xE3A02000, 0xE3A01C01, 0xE3A00801, 0xEBFED128\n"
-        ".word 0xE080110B, 0xE58D1004, 0xE5810000, 0xE59D1004\n"
-        ".word 0xE1A06000, 0xE3A0205C, 0xE581000C, 0xE1A01008\n"
-        ".word 0xE288005C, 0xEBFEB7CB, 0xE288105C, 0xE3A00001\n"
-        ".word 0xEBFEE287, 0xE59D1004, 0xE3A02048, 0xE59F319C\n"
-        ".word 0xE5810004, 0xE58D2000, 0xE6FF007B, 0xE3A02004\n"
-        ".word 0xE3A01002, 0xEBFCE111, 0xE59D1004, 0xE35B0000\n"
-        ".word 0xE3A07000, 0xE5810008, 0xE5901008, 0xE5914038\n"
-        ".word 0xE5901054, 0xE3811020, 0xE5801054, 0xE5980048\n"
-        ".word 0xE5985044, 0x9A000042, 0xE59F2154, 0xE0251000\n"
-        ".word 0xE0000005, 0xE0011002, 0xED9F8A52, 0xE08000A1\n"
-        ".word 0xE58D0000, 0xE6BF1F35, 0xE6BF3F35, 0xE6BF9F35\n"
-        ".word 0xE1A0AC21, 0xE5C4A000, 0xE1A03823, 0xE5C43001\n"
-        ".word 0xE1A09429, 0xE6BFAF35, 0xE5C49002, 0xE6BFCF35\n"
-        ".word 0xE6BF3F35, 0xE2840004, 0xE1A0AC2A, 0xE5C4C003\n"
-        ".word 0xE6BF9F35, 0xE1A03823, 0xE5C0A000, 0xE5C03001\n"
-        ".word 0xE59D3000, 0xE1A09429, 0xE5C09002, 0xE6BFCF35\n"
-        ".word 0xE6BF9F33, 0xE5C0C003, 0xE6BF0F33, 0xE2841008\n"
-        ".word 0xE1A0CC29, 0xE5C1C000, 0xE6BFCF33, 0xE1A00820\n"
-        ".word 0xE5C10001, 0xE6BF0F33, 0xE1A0342C, 0xE5C13002\n"
-        ".word 0xE5C10003, 0xE6BF0F35, 0xE284200C, 0xE1A00C20\n"
-        ".word 0xE5C20000, 0xE6BF0F35, 0xE1A00820, 0xE5C20001\n"
-        ".word 0xE6BF0F35, 0xE1A00420, 0xE5C20002, 0xE6BF0F35\n"
-        ".word 0xE5C20003, 0xE3A00000, 0xEBFCF235, 0xEDD80A33\n"
-        ".word 0xE2877001, 0xE157000B, 0xEE381A60, 0xE2844010\n"
-        ".word 0xEE001A20, 0xED980A32, 0xEE210A00, 0xECA60A01\n"
-        ".word 0x3AFFFFC3, 0xE59D0004, 0xE28DD00C, 0xECBD8B02\n"
-        ".word 0xE8BD8FF0, 0x535C3A63, 0x5C34544D, 0x36445258\n"
-        ".word 0x415C3638, 0x44536473, 0x6F535C4B, 0x65637275\n"
-        ".word 0x7866475C, 0x6666455C, 0x5C746365, 0x50666665\n"
-        ".word 0x67796C6F, 0x69526E6F, 0x632E676E, 0x00007070\n"
-        ".word 0x0047375C, 0xFEFEFEFF, 0x3F800000\n");
+    return effPolygonRing_func_0030efb0_reference(object);
 }
 // DECOMP_FUNC(0x0024fab8, 600)
 
@@ -2020,40 +1982,9 @@ L_00313a84:;
     return r0;
 }
 // DECOMP_FUNC(0x0031551c, 456)
-
-
-__attribute__((naked)) void* effPolygonRing_func_0031551c(EffPolygonRing*)
+void* effPolygonRing_func_0031551c(EffPolygonRing* object)
 {
-    asm volatile(
-        ".word 0xE92D4FF0, 0xE1A04000, 0xE24DD00C, 0xE28F0F5D\n"
-        ".word 0xE59F116C, 0xE1A00000, 0xE3A01001, 0xE3A00010\n"
-        ".word 0xE1CD00F0, 0xE3A03004, 0xE3A02000, 0xE3A01C01\n"
-        ".word 0xE3A00801, 0xEBFEB7D3, 0xE1A01000, 0xE5940038\n"
-        ".word 0xE58D1000, 0xE59F1178, 0xE3500003, 0x93A00003\n"
-        ".word 0xE5840038, 0xE6FF0070, 0xE3A03048, 0xE3A02004\n"
-        ".word 0xEBFCBF11, 0xE59D1000, 0xE3A06000, 0xE5810000\n"
-        ".word 0xE1D010F2, 0xE1A02FC1, 0xE0811F22, 0xE5902054\n"
-        ".word 0xE1A07141, 0xE5901008, 0xE3822020, 0xE3570000\n"
-        ".word 0xE5911038, 0xE5802054, 0xE5B45044, 0xE2844004\n"
-        ".word 0xE8940804, 0x9A000033, 0xE6BF8F35, 0xE1A00001\n"
-        ".word 0xE6BF9F35, 0xE1A08C28, 0xE6BFAF35, 0xE5C08000\n"
-        ".word 0xE1A09829, 0xE6BFEF35, 0xE1A0A42A, 0xE5C09001\n"
-        ".word 0xE5C0A002, 0xE6BF8F32, 0xE5C0E003, 0xE2813004\n"
-        ".word 0xE6BF0F32, 0xE1A08C28, 0xE5C38000, 0xE6BF8F32\n"
-        ".word 0xE1A00820, 0xE5C30001, 0xE6BF0F32, 0xE1A08428\n"
-        ".word 0xE5C38002, 0xE5C30003, 0xE6BF0F32, 0xE281C008\n"
-        ".word 0xE281400C, 0xE1A00C20, 0xE5CC0000, 0xE6BF0F32\n"
-        ".word 0xE2866001, 0xE1570006, 0xE1A00820, 0xE5CC0001\n"
-        ".word 0xE6BF0F32, 0xE2811010, 0xE1A00420, 0xE5CC0002\n"
-        ".word 0xE6BF0F32, 0xE5CC0003, 0xE6BF0F3B, 0xE1A00C20\n"
-        ".word 0xE5C40000, 0xE6BF0F3B, 0xE1A00820, 0xE5C40001\n"
-        ".word 0xE6BF0F3B, 0xE1A00420, 0xE5C40002, 0xE6BF0F3B\n"
-        ".word 0xE5C40003, 0x8AFFFFCB, 0xE59D0000, 0xE28DD00C\n"
-        ".word 0xE8BD8FF0, 0x000001F7, 0x535C3A63, 0x5C34544D\n"
-        ".word 0x36445258, 0x415C3638, 0x44536473, 0x6F535C4B\n"
-        ".word 0x65637275, 0x7866475C, 0x6666455C, 0x5C746365\n"
-        ".word 0x50666665, 0x67796C6F, 0x69526E6F, 0x632E676E\n"
-        ".word 0x00007070, 0x00473708\n");
+    return effPolygonRing_func_0031551c_reference(object);
 }
 // DECOMP_FUNC(0x00315700, 452)
 void* effPolygonRing_func_00315700(EffPolygonRing* object)
@@ -2094,47 +2025,18 @@ void* effPolygonRing_func_00315700(EffPolygonRing* object)
 
 namespace smt4::engine {
 // DECOMP_FUNC(0x002691f0, 532)
-
-
-__attribute__((naked)) EffGeometry* effGeometry_func_002691f0(
-    const EffGeometrySource*)
+EffGeometry* effGeometry_func_002691f0(
+    const EffGeometrySource* source)
 {
-    asm volatile(
-        ".word 0xE92D43F0, 0xE24DD00C, 0xE1A04000, 0xE3A05001\n"
-        ".word 0xE1D060B0, 0xE3A08010, 0xE3160C02, 0x0A00002D\n"
-        ".word 0xE594000C, 0xE5B01004, 0xE5906010, 0xE59F01D4\n"
-        ".word 0xE6FF7071, 0xE3A010DD, 0xE1A00000, 0xE3A03058\n"
-        ".word 0xE3A02000, 0xE3A01C01, 0xE3A00801, 0xE58D5004\n"
-        ".word 0xE58D8000, 0xEB016896, 0xE3A01C03, 0xE3A08000\n"
-        ".word 0xE1C010B0, 0xE1A05000, 0xE1C080B2, 0xE1A02008\n"
-        ".word 0xE1A01006, 0xE1A00007, 0xEBFE3590, 0xE1A01000\n"
-        ".word 0xE3160702, 0xE585100C, 0x0A000006, 0xE59F0178\n"
-        ".word 0xE2802010, 0xE590001C, 0xE892100C, 0xE581004C\n"
-        ".word 0xE2811040, 0xE881100C, 0xE595000C, 0xE5808060\n"
-        ".word 0xE594000C, 0xE59000B4, 0xE3500000, 0x0A00004E\n"
-        ".word 0xE595100C, 0xE58100B4, 0xEB000126, 0xE320F000\n"
-        ".word 0xE320F000, 0xEA000048, 0xE5940008, 0xE3A01070\n"
-        ".word 0xE5B0700C, 0xE5909008, 0xE59F0118, 0xE1A00000\n"
-        ".word 0xE3A03058, 0xE3A02000, 0xE3A01C01, 0xE3A00801\n"
-        ".word 0xE58D5004, 0xE58D8000, 0xEB016869, 0xE1A05000\n"
-        ".word 0xE59F00F8, 0xE1A01004, 0xEB01643A, 0xE3500000\n"
-        ".word 0x03A08000, 0x0A000001, 0xEB0000C9, 0xE1A08000\n"
-        ".word 0xE0892089, 0xE1A03007, 0xE3A01025, 0xE1A00008\n"
-        ".word 0xEB0000B7, 0xE1C560B0, 0xE5858008, 0xE3A000A5\n"
-        ".word 0xE1C570B2, 0xE5850054, 0xE5940004, 0xE3500000\n"
-        ".word 0x15850004, 0x1B0000FF, 0xE5941008, 0xE5910018\n"
-        ".word 0xE3500000, 0x0A000007, 0xE2000001, 0xE3500001\n"
-        ".word 0x1A000004, 0xE5952008, 0xE5911048, 0xE5922048\n"
-        ".word 0xE1D110B0, 0xE1C210B0, 0xE5941008, 0xE5911018\n"
-        ".word 0xE1510000, 0x83A02002, 0x9A000013, 0xE5941008\n"
-        ".word 0xE5953008, 0xE591C048, 0xE5933048, 0xE0821080\n"
-        ".word 0xE08CC080, 0xE0833080, 0xE1DCC0B0, 0xE2800002\n"
-        ".word 0xE1C3C0B0, 0xE5943008, 0xE595C008, 0xE5933048\n"
-        ".word 0xE19360B1, 0xE59C3048, 0xE18360B1, 0xE5941008\n"
-        ".word 0xE5911018, 0xE1510000, 0x8AFFFFEB, 0xE28DD00C\n"
-        ".word 0xE1A00005, 0xE8BD83F0, 0x004145A8, 0x004737F8\n"
-        ".word 0x000007E8\n");
+    return effGeometry_func_002691f0_reference(source);
 }
+// Forwarding wrapper so C++ callers in this namespace reach the lifted 0x001f68b0 body.
+extern "C" u32 __h18_lift_001f68b0(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("effGeomEngine_func_001f68b0");
+EffGeomEngine* effGeomEngine_func_001f68b0(u32 count, u32 flags, u32 mode)
+{
+    return reinterpret_cast<EffGeomEngine*>(__h18_lift_001f68b0(count, flags, mode, 0u));
+}
+
 // DECOMP_FUNC(0x001f68b0, 532)
 
 

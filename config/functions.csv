@@ -4204,7 +4204,7 @@ address,size,status,category,name,src_file
 0x00267420,2888,matching,battle,battle_func_00267420,src/engine/block_batch.cpp
 0x00267f68,72,non_matching,battle,battle_func_00267f68,src/engine/leaf_batch39_c.cpp
 0x00267fb0,4672,non_matching,ui,ui_func_00267fb0,src/ui/ui_runtime.cpp
-0x002691f0,532,matching,engine,effGeometry_func_002691f0,src/engine/asd_effect2.cpp
+0x002691f0,532,non_matching,engine,effGeometry_func_002691f0,src/engine/asd_effect2.cpp
 0x00269404,400,non_matching,engine,effBehavior_func_00269404,src/engine/asd_render_ui.cpp
 0x00269594,8,non_matching,engine,engine_func_00269594,src/engine/leaf_batch36_a.cpp
 0x0026959c,120,matching,unknown,func_0026959c,src/engine/leaf_batch35_a.cpp
@@ -7034,7 +7034,7 @@ address,size,status,category,name,src_file
 0x0030ee5c,108,non_matching,engine,engine_func_0030ee5c,src/engine/leaf_batch41_b.cpp
 0x0030eec8,204,non_matching,engine,effPolygonFlash_func_0030eec8,src/engine/leaf_batch42_c.cpp
 0x0030ef94,28,non_matching,unknown,func_0030ef94,src/engine/leaf_batch37_b.cpp
-0x0030efb0,572,matching,engine,effPolygonRing_func_0030efb0,src/engine/asd_effect2.cpp
+0x0030efb0,572,non_matching,engine,effPolygonRing_func_0030efb0,src/engine/asd_effect2.cpp
 0x0030f1ec,72,matching,engine,engine_func_0030f1ec,src/engine/leaf_batch40_c.cpp
 0x0030f234,16,matching,unknown,func_0030f234,src/engine/leaf_matching.cpp
 0x0030f244,348,non_matching,engine,engine_func_0030f244,src/engine/leaf_batch34_a.cpp
@@ -7155,7 +7155,7 @@ address,size,status,category,name,src_file
 0x003153fc,64,non_matching,unknown,func_003153fc,src/engine/leaf_batch15_c.cpp
 0x0031543c,196,non_matching,engine,effPolygonFlash_func_0031543c,src/engine/leaf_batch42_c.cpp
 0x00315500,28,non_matching,unknown,func_00315500,src/engine/leaf_batch37_b.cpp
-0x0031551c,456,matching,engine,effPolygonRing_func_0031551c,src/engine/asd_effect2.cpp
+0x0031551c,456,non_matching,engine,effPolygonRing_func_0031551c,src/engine/asd_effect2.cpp
 0x003156e4,28,non_matching,unknown,func_003156e4,src/engine/leaf_batch37_b.cpp
 0x00315700,452,non_matching,engine,effPolygonRing_func_00315700,src/engine/asd_effect2.cpp
 0x003158c4,28,non_matching,unknown,func_003158c4,src/engine/leaf_batch37_b.cpp
