@@ -30,6 +30,9 @@ typedef void (*smt4_host_stub_fn)(const char* name, uint32_t addr, void* user);
 void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void* user);
 void _ZN4smt46engine17crt_func_00101308Ev(void); // real nnMain (0x00101308)
 void _ZN4smt44camp23titleMain_func_001eb02cEPKh(const u8* arg); // real titleMain (0x001eb02c)
+extern u8* _ZN4smt44camp15g_TitleMainWorkE; // titleMain work pointer
+u32 __smt4_real_title_calc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_001e989c"); // TITLE C (3,924 B)
+u32 __smt4_real_title_draw(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002ca7a8"); // TITLE D (968 B)
 extern u8 _ZN4smt46engine11g_AsdMemoryE[];       // AsdMemoryGlobal (heap* at +0x04)
 extern u8* _ZN4smt46engine20g_RenderRegisterBaseE; // render register base pointer
 extern u8 smt4_guest_arena_start[];
@@ -59,8 +62,30 @@ struct HostTaskEntry {
     u32  prio;
     u32  fn_addr;
     void* arg;
+    u32 (*resolved_fn)(u32, u32, u32, u32);
     bool is_host_x86;
 };
+
+static u32 title_udraw_cb(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    u8* work = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u));
+    if (!work) work = _ZN4smt44camp15g_TitleMainWorkE;
+    if (work) work[4] = 1u;
+    return 0u;
+}
+
+static u32 (*resolve_host_task_fn(u32 fn_addr))(u32, u32, u32, u32) {
+    switch (fn_addr) {
+        case 0x001e989cu: return &__smt4_real_title_calc;
+        case 0x002ca7a8u: return &__smt4_real_title_draw;
+        case 0x0020fd5cu:
+        case 0x0021f36cu: return &title_udraw_cb;
+        default: break;
+    }
+    if (fn_addr >= 0x00801000u && fn_addr < 0x01D00000u) {
+        return reinterpret_cast<u32(*)(u32, u32, u32, u32)>(static_cast<uintptr_t>(fn_addr));
+    }
+    return nullptr;
+}
 static HostTaskEntry g_calc_tasks[64]{};
 static uint32_t g_calc_task_count = 0;
 static HostTaskEntry g_draw_tasks[64]{};
@@ -613,9 +638,37 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         std::printf("[TITLE] invoking real smt4::camp::titleMain_func_001eb02c(nullptr)...\n");
         std::fflush(stdout);
         _ZN4smt44camp23titleMain_func_001eb02cEPKh(nullptr);
-        std::printf("[TITLE] titleMain_func_001eb02c returned cleanly! (+%u calc, +%u draw tasks)\n",
-                    g_calc_task_count - c_before, g_draw_task_count - d_before);
+        if (_ZN4smt44camp15g_TitleMainWorkE != nullptr) {
+            *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = _ZN4smt44camp15g_TitleMainWorkE;
+        }
+        std::printf("[TITLE] titleMain_func_001eb02c returned cleanly! (+%u calc, +%u draw tasks, work=0x%08lx)\n",
+                    g_calc_task_count - c_before, g_draw_task_count - d_before,
+                    static_cast<unsigned long>(reinterpret_cast<uintptr_t>(_ZN4smt44camp15g_TitleMainWorkE)));
         std::fflush(stdout);
+    }
+    if (g_boot_title && g_title_invoked && g_frame_count >= 2u && g_frame_count <= 10u) {
+        std::printf("[TITLE_TICK] frame #%u start\n", g_frame_count);
+        std::fflush(stdout);
+        for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) {
+            if (g_calc_tasks[i].resolved_fn && std::strncmp(g_calc_tasks[i].name, "TITLE ", 6) == 0) {
+                std::printf("[TITLE_TICK]   calc \"%s\" (0x%08x)...\n", g_calc_tasks[i].name, g_calc_tasks[i].fn_addr);
+                std::fflush(stdout);
+                const u32 r = g_calc_tasks[i].resolved_fn(
+                    static_cast<u32>(reinterpret_cast<uintptr_t>(g_calc_tasks[i].arg)), 0u, 0u, 0u);
+                std::printf("[TITLE_TICK]   calc \"%s\" -> 0x%x\n", g_calc_tasks[i].name, r);
+                std::fflush(stdout);
+            }
+        }
+        for (uint32_t i = 0; i < g_draw_task_count && i < 64u; ++i) {
+            if (g_draw_tasks[i].resolved_fn && std::strncmp(g_draw_tasks[i].name, "TITLE ", 6) == 0) {
+                std::printf("[TITLE_TICK]   draw \"%s\" (0x%08x)...\n", g_draw_tasks[i].name, g_draw_tasks[i].fn_addr);
+                std::fflush(stdout);
+                const u32 r = g_draw_tasks[i].resolved_fn(
+                    static_cast<u32>(reinterpret_cast<uintptr_t>(g_draw_tasks[i].arg)), 0u, 0u, 0u);
+                std::printf("[TITLE_TICK]   draw \"%s\" -> 0x%x\n", g_draw_tasks[i].name, r);
+                std::fflush(stdout);
+            }
+        }
     }
     if (g_boot_trace_active && !g_tasks_summarized) {
         g_tasks_summarized = true;
@@ -646,13 +699,15 @@ extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
 static void record_host_task(HostTaskEntry* table, uint32_t& count, const char* kind_tag,
                              const char* name, u32 prio, void* fn_ptr, void* arg) {
     const u32 fn_addr = static_cast<u32>(reinterpret_cast<uintptr_t>(fn_ptr));
-    const bool is_host = (fn_addr >= 0x00801000u && fn_addr < 0x01D00000u);
+    u32 (*resolved)(u32, u32, u32, u32) = resolve_host_task_fn(fn_addr);
+    const bool is_host = (resolved != nullptr);
     if (count < 64u) {
         HostTaskEntry& e = table[count];
         std::snprintf(e.name, sizeof(e.name), "%s", name ? name : "<null>");
         e.prio = prio;
         e.fn_addr = fn_addr;
         e.arg = arg;
+        e.resolved_fn = resolved;
         e.is_host_x86 = is_host;
     }
     ++count;
