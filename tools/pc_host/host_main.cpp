@@ -16,6 +16,7 @@
 #include "pica200_cmdlist.h"
 #include "mbm_parser.h"
 #include "flw0_vm.h"
+#include "atbc_parser.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -146,7 +147,24 @@ static size_t g_user_vs_size = 0;
 static smt4::nw4c::DvlbInfo g_user_vs_dvlb{};
 static uint8_t g_shadow_cmdl_raw[8192]{};
 static smt4::cgfx::MeshData g_shadow_mesh{};
+static u32 g_3d_mode = 0; // 0=OFF, 1=ShadowModel, 2=title_1.bam (15,384 tris)
 static bool g_show_3d_preview = false;
+static uint8_t g_title_bam_raw[2000000]{};
+static size_t g_title_bam_cgfx_off = 0;
+static uint32_t g_title_bam_mesh_count = 0;
+static uint32_t g_title_bam_tris = 0;
+static bool g_title_bam_loaded = false;
+static float g_title_bam_cx = 0.0f, g_title_bam_cy = 0.0f, g_title_bam_cz = 0.0f, g_title_bam_scale = 1.0f;
+struct TitleBamMesh {
+    size_t   vb_abs;
+    uint32_t v_cnt;
+    uint32_t v_stride;
+    size_t   idx_abs;
+    uint32_t idx_cnt;
+    uint32_t idx_elem_sz;
+};
+static TitleBamMesh g_title_bam_meshes[32]{};
+static float g_title_zbuf[400 * 240]{};
 static float g_model_yaw = 0.45f;
 // Static decoded BCSTM audio buffer (in-memory RIFF PCM16 WAV for live winmm.dll PlaySoundA).
 static uint8_t g_bcstm_raw[8192]{};
@@ -325,6 +343,8 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
 
 // Host override for HID pad ring-buffer read (0x0011c5ec, called each frame from engine_func_0010b578 -> func_001078d8):
 // guards NULL context (when hid:USER shared memory is not yet mapped) and counts main-loop frames.
+static void load_title_bam_once(void);
+static uint32_t render_title_bam_3d(uint32_t* color_argb, float yaw);
 static uint32_t g_frame_count = 0;
 #if defined(_WIN32)
 static uint32_t poll_win32_hid_buttons(void) {
@@ -418,9 +438,10 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     }
                 }
             }
-            // Space / Start edge press toggles real ShadowModel.bcmdl 3D preview.
+            // Space / Start edge press cycles 3D mode: 0=OFF, 1=ShadowModel, 2=title_1.bam (15,384 tris).
             if (g_hid_pressed & (1u << 3)) {
-                g_show_3d_preview = !g_show_3d_preview;
+                g_3d_mode = (g_3d_mode + 1u) % 3u;
+                g_show_3d_preview = (g_3d_mode != 0u);
             }
             // C / V (X / Y edge press) cycles protagonist portrait: Flynn/Isabeau/Walter/Jonathan/Off.
             if (g_portrait_count > 0u) {
@@ -519,7 +540,7 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     emit(6u, smt4::pica::kRegNumVertices);
                     emit(2u, smt4::pica::kRegDrawArrays); // layer 2: rogo.stex logo
                 }
-                if (g_show_3d_preview && g_shadow_mesh.valid && g_user_vs_dvlb.valid && g_user_vs_size > 0u) {
+                if (g_3d_mode == 1u && g_shadow_mesh.valid && g_user_vs_dvlb.valid && g_user_vs_size > 0u) {
                     emit(0u, smt4::pica::kRegBlendEnable);
                     emit(g_shadow_mesh.index_count, smt4::pica::kRegNumVertices);
                     emit(3u, smt4::pica::kRegDrawElements); // layer 3: 3D ShadowModel.bcmdl
@@ -615,6 +636,10 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
 
             std::memset(&g_pica_cmd_state, 0, sizeof(g_pica_cmd_state));
             smt4::pica::execute_cmdlist(g_pica_cmd_words, cw, g_pica_cmd_state, on_host_draw, &dctx);
+            if (g_3d_mode == 2u) {
+                load_title_bam_once();
+                dctx.total_px = render_title_bam_3d(g_pica_color, static_cast<float>(g_frame_count) * 0.025f);
+            }
             g_pica_last_px = dctx.total_px;
             g_pica_last_vs_steps = dctx.total_steps;
             g_cmd_last_draws = g_pica_cmd_state.draw_calls;
@@ -640,11 +665,12 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s cmd_draws=%u cmd_verts=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s title1_tris=%u cmd_draws=%u cmd_verts=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
                         g_nw4c_count, g_tmtex_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
                         g_audio_bcstm_ok ? "OK" : "missing",
                         g_shadow_mesh.valid ? "OK" : "missing",
+                        g_title_bam_tris,
                         g_cmd_last_draws, g_cmd_last_verts,
                         g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
@@ -924,6 +950,171 @@ extern "C" u32 __smt4_host_menu_prep_275e58(u32 /*a0*/) {
 extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) __asm__("script_vm_func_002a7604");
 extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) {
     return 0u;
+}
+
+static void load_title_bam_once(void) {
+    if (g_title_bam_loaded) return;
+    FILE* fp = std::fopen("extracted/romfs/title/title_1.bam", "rb");
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz <= 0 || static_cast<size_t>(sz) > sizeof(g_title_bam_raw)) {
+        std::fclose(fp);
+        return;
+    }
+    const size_t got = std::fread(g_title_bam_raw, 1, static_cast<size_t>(sz), fp);
+    std::fclose(fp);
+    if (got != static_cast<size_t>(sz)) return;
+
+    smt4::atbc::AtbcInfo atbc{};
+    if (!smt4::atbc::parse_atbc(g_title_bam_raw, got, atbc)) return;
+    const uint8_t* cgfx = g_title_bam_raw + atbc.cgfx_offset;
+    const size_t cgfx_sz = atbc.cgfx_size;
+
+    float min_x = 0.0f, max_x = 0.0f, min_y = 0.0f, max_y = 0.0f, min_z = 0.0f, max_z = 0.0f;
+    bool has_bbox = false;
+    uint32_t mcnt = 0u, tcnt = 0u;
+
+    for (size_t off = 0x20u; off + 0x160u <= cgfx_sz; off += 4u) {
+        if (std::memcmp(cgfx + off, "SOBJ", 4) != 0) continue;
+        uint32_t idx_gl = 0, idx_cnt = 0, vb_sz = 0, v_stride = 0, attr_cnt = 0;
+        int32_t idx_rel = 0, vb_rel = 0;
+        if (!smt4::nw4c::read_u32_le(cgfx, cgfx_sz, off + 0xC4u, idx_gl) ||
+            !smt4::nw4c::read_u32_le(cgfx, cgfx_sz, off + 0xCCu, idx_cnt) ||
+            !smt4::nw4c::read_i32_le(cgfx, cgfx_sz, off + 0xD0u, idx_rel)) continue;
+        if ((idx_gl != 0x1401u && idx_gl != 0x1403u) || idx_cnt == 0u || idx_cnt > 100000u) continue;
+        const int64_t ia64 = static_cast<int64_t>(off + 0xD0u) + static_cast<int64_t>(idx_rel);
+        const size_t elem_sz = (idx_gl == 0x1401u) ? 1u : 2u;
+        if (ia64 < 0 || static_cast<size_t>(ia64) > cgfx_sz ||
+            static_cast<size_t>(idx_cnt) * elem_sz > cgfx_sz - static_cast<size_t>(ia64)) continue;
+
+        if (!smt4::nw4c::read_u32_le(cgfx, cgfx_sz, off + 0x104u, vb_sz) ||
+            !smt4::nw4c::read_i32_le(cgfx, cgfx_sz, off + 0x108u, vb_rel) ||
+            !smt4::nw4c::read_u32_le(cgfx, cgfx_sz, off + 0x114u, v_stride) ||
+            !smt4::nw4c::read_u32_le(cgfx, cgfx_sz, off + 0x118u, attr_cnt)) continue;
+        if (attr_cnt == 0u || attr_cnt > 8u || v_stride < 12u || vb_sz < v_stride) continue;
+        const size_t a0 = off + 0x11Cu + static_cast<size_t>(attr_cnt) * 4u + 0x28u;
+        uint32_t v_gl = 0, v_comps = 0;
+        if (!smt4::nw4c::read_u32_le(cgfx, cgfx_sz, a0, v_gl) ||
+            !smt4::nw4c::read_u32_le(cgfx, cgfx_sz, a0 + 4u, v_comps) ||
+            v_gl != 0x1406u || v_comps != 3u) continue;
+        const int64_t va64 = static_cast<int64_t>(off + 0x108u) + static_cast<int64_t>(vb_rel);
+        if (va64 < 0 || static_cast<size_t>(va64) > cgfx_sz ||
+            static_cast<size_t>(vb_sz) > cgfx_sz - static_cast<size_t>(va64)) continue;
+        if (mcnt >= 32u) break;
+
+        const uint32_t v_cnt = vb_sz / v_stride;
+        const size_t vb_abs = static_cast<size_t>(va64);
+        for (uint32_t vi = 0; vi < v_cnt; ++vi) {
+            float vx = 0.0f, vy = 0.0f, vz = 0.0f;
+            std::memcpy(&vx, cgfx + vb_abs + static_cast<size_t>(vi) * v_stride + 0u, 4);
+            std::memcpy(&vy, cgfx + vb_abs + static_cast<size_t>(vi) * v_stride + 4u, 4);
+            std::memcpy(&vz, cgfx + vb_abs + static_cast<size_t>(vi) * v_stride + 8u, 4);
+            if (!has_bbox) { has_bbox = true; min_x = max_x = vx; min_y = max_y = vy; min_z = max_z = vz; }
+            else {
+                if (vx < min_x) min_x = vx; if (vx > max_x) max_x = vx;
+                if (vy < min_y) min_y = vy; if (vy > max_y) max_y = vy;
+                if (vz < min_z) min_z = vz; if (vz > max_z) max_z = vz;
+            }
+        }
+        g_title_bam_meshes[mcnt++] = { vb_abs, v_cnt, v_stride, static_cast<size_t>(ia64), idx_cnt, static_cast<uint32_t>(elem_sz) };
+        tcnt += (idx_cnt / 3u);
+    }
+    if (mcnt > 0u && has_bbox) {
+        g_title_bam_cgfx_off = atbc.cgfx_offset;
+        g_title_bam_mesh_count = mcnt;
+        g_title_bam_tris = tcnt;
+        g_title_bam_cx = 0.5f * (min_x + max_x);
+        g_title_bam_cy = 0.5f * (min_y + max_y);
+        g_title_bam_cz = 0.5f * (min_z + max_z);
+        float span = max_x - min_x;
+        if (max_y - min_y > span) span = max_y - min_y;
+        if (max_z - min_z > span) span = max_z - min_z;
+        g_title_bam_scale = (span > 1.0f) ? (1.0f / span) : 1.0f;
+        g_title_bam_loaded = true;
+    }
+}
+
+static uint32_t render_title_bam_3d(uint32_t* color_argb, float yaw) {
+    if (!g_title_bam_loaded || !color_argb) return 0u;
+    const uint8_t* cgfx = g_title_bam_raw + g_title_bam_cgfx_off;
+    for (int i = 0; i < kPicaW * kPicaH; ++i) {
+        g_title_zbuf[i] = 1e30f;
+        const int y = i / kPicaW;
+        const uint32_t r = static_cast<uint32_t>(14 + (y * 28) / kPicaH);
+        const uint32_t g = static_cast<uint32_t>(10 + (y * 10) / kPicaH);
+        const uint32_t b = static_cast<uint32_t>(18 + (y * 20) / kPicaH);
+        color_argb[i] = 0xFF000000u | (r << 16) | (g << 8) | b;
+    }
+    const float cy = std::cos(yaw), sy = std::sin(yaw);
+    const float cp = 0.96f, sp = 0.28f;
+    uint32_t painted = 0u;
+    auto edge = [](float ax, float ay, float bx, float by, float px, float py) {
+        return (px - ax) * (by - ay) - (py - ay) * (bx - ax);
+    };
+    for (uint32_t mi = 0; mi < g_title_bam_mesh_count; ++mi) {
+        const auto& m = g_title_bam_meshes[mi];
+        const float br = 0.45f + 0.45f * static_cast<float>((mi * 37u) % 10u) / 10.0f;
+        const float bg = 0.35f + 0.45f * static_cast<float>((mi * 53u) % 10u) / 10.0f;
+        const float bb = 0.40f + 0.45f * static_cast<float>((mi * 71u) % 10u) / 10.0f;
+        for (uint32_t ti = 0; ti + 2u < m.idx_cnt; ti += 3u) {
+            uint32_t ids[3]{};
+            for (int k = 0; k < 3; ++k) {
+                const uint8_t* ip = cgfx + m.idx_abs + static_cast<size_t>(ti + k) * m.idx_elem_sz;
+                ids[k] = (m.idx_elem_sz == 1u) ? static_cast<uint32_t>(ip[0])
+                                               : static_cast<uint32_t>(ip[0] | (ip[1] << 8));
+            }
+            if (ids[0] >= m.v_cnt || ids[1] >= m.v_cnt || ids[2] >= m.v_cnt) continue;
+            float vx[3], vy[3], vz[3], sx[3], sy2[3], sz[3];
+            bool ok = true;
+            for (int k = 0; k < 3; ++k) {
+                const uint8_t* vp = cgfx + m.vb_abs + static_cast<size_t>(ids[k]) * m.v_stride;
+                std::memcpy(&vx[k], vp + 0, 4); std::memcpy(&vy[k], vp + 4, 4); std::memcpy(&vz[k], vp + 8, 4);
+                const float px = (vx[k] - g_title_bam_cx) * g_title_bam_scale;
+                const float py = (vy[k] - g_title_bam_cy) * g_title_bam_scale;
+                const float pz = (vz[k] - g_title_bam_cz) * g_title_bam_scale;
+                const float rx = px * cy + pz * sy;
+                const float rz = -px * sy + pz * cy;
+                const float ry = py * cp - rz * sp;
+                const float rz2 = py * sp + rz * cp + 1.35f;
+                if (rz2 < 0.05f) { ok = false; break; }
+                sx[k] = (kPicaW * 0.5f) + (rx / rz2) * 320.0f;
+                sy2[k] = (kPicaH * 0.5f) - (ry / rz2) * 320.0f;
+                sz[k] = rz2;
+            }
+            if (!ok) continue;
+            const float area = edge(sx[0], sy2[0], sx[1], sy2[1], sx[2], sy2[2]);
+            if (area > -0.01f && area < 0.01f) continue;
+            const float inv_a = 1.0f / area;
+            const float lum = 0.55f + 0.35f * static_cast<float>((ti / 3u) % 3u) * 0.3f;
+            const uint32_t cr = static_cast<uint32_t>((br * lum * 255.0f) > 255.0f ? 255.0f : (br * lum * 255.0f));
+            const uint32_t cg = static_cast<uint32_t>((bg * lum * 255.0f) > 255.0f ? 255.0f : (bg * lum * 255.0f));
+            const uint32_t cb = static_cast<uint32_t>((bb * lum * 255.0f) > 255.0f ? 255.0f : (bb * lum * 255.0f));
+            const uint32_t col = 0xFF000000u | (cr << 16) | (cg << 8) | cb;
+            int x0 = static_cast<int>(sx[0] < sx[1] ? (sx[0] < sx[2] ? sx[0] : sx[2]) : (sx[1] < sx[2] ? sx[1] : sx[2]));
+            int x1 = static_cast<int>(sx[0] > sx[1] ? (sx[0] > sx[2] ? sx[0] : sx[2]) : (sx[1] > sx[2] ? sx[1] : sx[2])) + 1;
+            int y0 = static_cast<int>(sy2[0] < sy2[1] ? (sy2[0] < sy2[2] ? sy2[0] : sy2[2]) : (sy2[1] < sy2[2] ? sy2[1] : sy2[2]));
+            int y1 = static_cast<int>(sy2[0] > sy2[1] ? (sy2[0] > sy2[2] ? sy2[0] : sy2[2]) : (sy2[1] > sy2[2] ? sy2[1] : sy2[2])) + 1;
+            if (x0 < 0) x0 = 0; if (x1 >= kPicaW) x1 = kPicaW - 1;
+            if (y0 < 0) y0 = 0; if (y1 >= kPicaH) y1 = kPicaH - 1;
+            for (int y = y0; y <= y1; ++y) {
+                for (int x = x0; x <= x1; ++x) {
+                    const float w0 = edge(sx[1], sy2[1], sx[2], sy2[2], x + 0.5f, y + 0.5f) * inv_a;
+                    const float w1 = edge(sx[2], sy2[2], sx[0], sy2[0], x + 0.5f, y + 0.5f) * inv_a;
+                    if (w0 < 0.0f || w1 < 0.0f || (1.0f - w0 - w1) < 0.0f) continue;
+                    const float z = w0 * sz[0] + w1 * sz[1] + (1.0f - w0 - w1) * sz[2];
+                    const int zi = y * kPicaW + x;
+                    if (z < g_title_zbuf[zi]) {
+                        if (g_title_zbuf[zi] > 1e20f) ++painted;
+                        g_title_zbuf[zi] = z;
+                        color_argb[zi] = col;
+                    }
+                }
+            }
+        }
+    }
+    return painted;
 }
 
 static void load_config_mbm_once(void) {
@@ -2124,7 +2315,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
                                  g_romfs_loaded, g_nw4c_count,
                                  g_active_bg + 1u, g_bg_loaded_count,
-                                 g_show_3d_preview ? "ON" : "OFF",
+                                 (g_3d_mode == 0u) ? "OFF" : ((g_3d_mode == 1u) ? "ShadowModel" : "title_1 15k tris"),
                                  kPortraitNames[g_active_portrait % 5u], g_portrait_count,
                                  g_cmd_last_draws, g_cmd_last_verts,
                                  g_pica_last_px, g_pica_last_vs_steps,
@@ -2394,6 +2585,7 @@ int main(int argc, char** argv) {
         g_window_mode = (open_window && !self_test);
         if (g_window_mode) {
             g_boot_title = true;
+            load_title_bam_once();
         }
 #if defined(_WIN32)
         if (g_window_mode) {
