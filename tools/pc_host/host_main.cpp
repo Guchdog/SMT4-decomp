@@ -7,6 +7,8 @@
 
 #include "smt4/host_memory.h"
 #include "nw4c_parser.h"
+#include "pica200_vs.h"
+#include "pica200_rast.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -44,6 +46,22 @@ static u32 g_alloc_calls = 0;
 static u32 g_romfs_loaded = 0;
 static u32 g_nw4c_count = 0;
 static char g_nw4c_summaries[8][96]{};
+// Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
+static uint8_t g_default_vs_bytes[1024]{};
+static size_t g_default_vs_size = 0;
+static smt4::nw4c::DvlbInfo g_default_vs_dvlb{};
+static smt4::pica::VsState g_pica_vs_state{};
+static constexpr int kPicaW = 400;
+static constexpr int kPicaH = 240;
+static uint32_t g_pica_color[kPicaW * kPicaH]{};
+static float g_pica_depth[kPicaW * kPicaH]{};
+static uint32_t g_icon_bgra[48 * 48];
+static bool g_icon_loaded = false;
+static uint32_t g_pica_last_px = 0;
+static uint32_t g_pica_last_vs_steps = 0;
+static float g_quad_tx = 0.0f;
+static float g_quad_ty = 0.0f;
+static float g_quad_scale = 1.0f;
 static bool g_window_mode = false;
 static uint32_t g_window_max_frames = 0;
 static uint32_t g_clear_r = 28, g_clear_g = 38, g_clear_b = 56;
@@ -149,9 +167,68 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             UpdateWindow(g_hwnd);
         }
 
+        // Execute SMT4's REAL DefaultTextureVS.shbin PICA200 vertex shader + rasterize icon.bin into g_pica_color.
+        if (g_default_vs_dvlb.valid && g_default_vs_size > 0u && g_icon_loaded) {
+            const float move_step = 0.03f;
+            if (g_hid_curr & (1u << 4)) g_quad_tx += move_step; // Right
+            if (g_hid_curr & (1u << 5)) g_quad_tx -= move_step; // Left
+            if (g_hid_curr & (1u << 6)) g_quad_ty += move_step; // Up
+            if (g_hid_curr & (1u << 7)) g_quad_ty -= move_step; // Down
+            if (g_hid_curr & (1u << 8)) g_quad_scale += 0.02f;  // R
+            if (g_hid_curr & (1u << 9)) g_quad_scale -= 0.02f;  // L
+            if (g_quad_tx < -0.6f) g_quad_tx = -0.6f;
+            if (g_quad_tx >  0.6f) g_quad_tx =  0.6f;
+            if (g_quad_ty < -0.5f) g_quad_ty = -0.5f;
+            if (g_quad_ty >  0.5f) g_quad_ty =  0.5f;
+            if (g_quad_scale < 0.4f) g_quad_scale = 0.4f;
+            if (g_quad_scale > 1.3f) g_quad_scale = 1.3f;
+            const uint32_t phase = g_frame_count % 60u;
+            const float tri = (phase < 30u) ? (static_cast<float>(phase) / 30.0f)
+                                            : (static_cast<float>(60u - phase) / 30.0f);
+            const float idle_pulse = 0.96f + 0.08f * tri;
+            const float s = g_quad_scale * idle_pulse;
+
+            smt4::pica::Framebuffer fb{ g_pica_color, g_pica_depth, kPicaW, kPicaH };
+            smt4::pica::clear_framebuffer(fb, static_cast<uint8_t>(g_clear_r),
+                                          static_cast<uint8_t>(g_clear_g),
+                                          static_cast<uint8_t>(g_clear_b), 1.0f);
+            static const struct { float x, y, u, v; } kQuad[4] = {
+                { -0.45f,  0.65f, 0.0f, 1.0f },
+                {  0.45f,  0.65f, 1.0f, 1.0f },
+                {  0.45f, -0.65f, 1.0f, 0.0f },
+                { -0.45f, -0.65f, 0.0f, 0.0f },
+            };
+            smt4::pica::VertexOut vout[4]{};
+            uint32_t total_steps = 0u;
+            for (int vi = 0; vi < 4; ++vi) {
+                std::memset(&g_pica_vs_state, 0, sizeof(g_pica_vs_state));
+                smt4::pica::load_dvle_constants(g_default_vs_bytes, g_default_vs_size,
+                                                g_default_vs_dvlb, 0u, g_pica_vs_state);
+                g_pica_vs_state.c[0]  = { s, 0.0f, 0.0f, g_quad_tx };
+                g_pica_vs_state.c[1]  = { 0.0f, s, 0.0f, g_quad_ty };
+                g_pica_vs_state.c[2]  = { 0.0f, 0.0f, 1.0f, 0.0f };
+                g_pica_vs_state.c[3]  = { 0.0f, 0.0f, 0.0f, 1.0f };
+                g_pica_vs_state.c[80] = { 1.0f, 1.0f, 1.0f, 1.0f };
+                g_pica_vs_state.v[0]  = { kQuad[vi].x, kQuad[vi].y, 0.0f, 1.0f };
+                g_pica_vs_state.v[1]  = { 1.0f, 1.0f, 1.0f, 1.0f };
+                g_pica_vs_state.v[2]  = { kQuad[vi].u, kQuad[vi].v, 0.0f, 0.0f };
+                uint32_t steps = 0u;
+                smt4::pica::execute_vs(g_default_vs_bytes, g_default_vs_size,
+                                       g_default_vs_dvlb, 0u, g_pica_vs_state, 256u, &steps);
+                total_steps += steps;
+                vout[vi] = { g_pica_vs_state.o[0], g_pica_vs_state.o[1], g_pica_vs_state.o[2] };
+            }
+            smt4::pica::Texture2D tex{ g_icon_bgra, 48, 48 };
+            const uint32_t s0 = smt4::pica::rasterize_triangle(fb, vout[0], vout[1], vout[2], &tex);
+            const uint32_t s1 = smt4::pica::rasterize_triangle(fb, vout[0], vout[2], vout[3], &tex);
+            g_pica_last_px = s0 + s1;
+            g_pica_last_vs_steps = total_steps;
+        }
+
         if (g_window_max_frames > 0u && g_frame_count >= g_window_max_frames) {
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
+                        g_nw4c_count, g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
             std::fflush(stdout);
             ExitProcess(0);
@@ -422,6 +499,12 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                                           "%s: DVLB insns=%u uni=%u out=%u",
                                           rel, dv.insn_count, e.uniform_count, e.out_reg_count);
                             parsed_nw4c = true;
+                            if (std::strcmp(rel, "DefaultTextureVS.shbin") == 0 &&
+                                static_cast<size_t>(sz) <= sizeof(g_default_vs_bytes)) {
+                                std::memcpy(g_default_vs_bytes, bytes, static_cast<size_t>(sz));
+                                g_default_vs_size = static_cast<size_t>(sz);
+                                g_default_vs_dvlb = dv;
+                            }
                         }
                     } else if (sz >= 20 && std::memcmp(bytes, "CGFX", 4) == 0) {
                         static smt4::nw4c::CgfxInfo cg;
@@ -771,8 +854,7 @@ static bool read_file_slice(FILE* fp, long offset, u8* dst, size_t size) {
 
 #if defined(_WIN32)
 // Decoded 48x48 BGRA image from extracted/exefs/icon.bin (SMDH offset 0x24C0).
-static uint32_t g_icon_bgra[48 * 48];
-static bool g_icon_loaded = false;
+// (g_icon_bgra and g_icon_loaded moved to top for PICA200 renderer access.)
 
 static void load_smdh_icon_48x48(const char* icon_path) {
     FILE* fp = std::fopen(icon_path, "rb");
@@ -872,7 +954,21 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         DeleteObject(screen_bot);
         DeleteObject(border);
 
-        if (g_icon_loaded) {
+        if (g_pica_last_px > 0u) {
+            BITMAPINFO bmi = {};
+            bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
+            bmi.bmiHeader.biWidth = kPicaW;
+            bmi.bmiHeader.biHeight = -kPicaH; // top-down
+            bmi.bmiHeader.biPlanes = 1;
+            bmi.bmiHeader.biBitCount = 32;
+            bmi.bmiHeader.biCompression = BI_RGB;
+            StretchDIBits(
+                hdc,
+                top_x, top_y, 400, 240,
+                0, 0, kPicaW, kPicaH,
+                g_pica_color, &bmi, DIB_RGB_COLORS, SRCCOPY
+            );
+        } else if (g_icon_loaded) {
             BITMAPINFO bmi = {};
             bmi.bmiHeader.biSize = sizeof(BITMAPINFOHEADER);
             bmi.bmiHeader.biWidth = 48;
@@ -917,10 +1013,12 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "FRAME: %u   FPS: %.1f\n"
                                  "SVC: %u   ALLOC: %u   STUB: %u\n"
                                  "ROMFS: %u | NW4C: %u parsed\n"
+                                 "PICA200: DefaultTextureVS (px=%u, vs=%u)\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
-                                 g_romfs_loaded, g_nw4c_count, hid_str);
+                                 g_romfs_loaded, g_nw4c_count,
+                                 g_pica_last_px, g_pica_last_vs_steps, hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),

@@ -45,6 +45,7 @@ CRT_DEFERRED_SYMS: frozenset[str] = frozenset({
     "fwrite",
     "fseek",
     "ftell",
+    "ceilf",
     "printf",
     "fprintf",
     "puts",
