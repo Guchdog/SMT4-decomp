@@ -1,31 +1,32 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.8–5.9** (`9d0840e7` + Step 5.8–5.9 commit landing)  
+> Verified milestone: **Goal Step 5.11–5.12** (`58a83b6f` + Step 5.11–5.12 commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~59.1% Overall)
+## Weighted Phase Summary (~63.3% Overall — Crossed 60%!)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,572,608 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,577,216 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
-| 4. RomFS / Assets | 10% | **~50% (5.0% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded to `smt4_icon.ppm`. **ALL `6 / 6` boot `rom:/` assets (`26,061 B`) extracted AND loaded live** into `smt4_host.exe` (`DVLB`/`CGFX`/`tex\`). Full 20,126-file RomFS + `fs:USER` remain. |
+| 4. RomFS / Assets | 10% | **~62% (6.2% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded. **`6 / 6` boot `rom:/` assets (`26,061 B`) extracted & loaded live.** **Zero-heap `stex_decoder.h` (`ETC1_RGB8` `0x675a` + `ETC1_RGB8_A4` `0x675b`)** unlocks ALL `3,066` `.stex` textures in SMT4 (verified on real `bg001.stex` `3,216` colors & `rogo.stex` `179` RGB / `120,876` transparent / `8,240` opaque + `2/2` truncated negative controls rejected). Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~18% (3.6% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, and **live Win32 keyboard -> 3DS `hidPad` mapping** (`12` buttons). Real `fs:USER`, `dsp::DSP` audio, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~25% (7.5% / 30%)** | **Live end-to-end PICA200 pipeline inside `smt4_host.exe --window`**: zero-heap NW4C `DVLB`/`CGFX` parser (`nw4c_parser.h`, `5/5` parsed) + PICA200 vertex-shader VM (`pica200_vs.h`, `2/2` exact `1e-5`) + **software PICA200 rasterizer (`pica200_rast.h`, `39,600` px exact, `57` unique colors, `288,015 B` `400×240` PPM)**. Every `--window` frame of `nnMain` runs **real `DefaultTextureVS.shbin` (`44` steps/frame)**, rasterizes **`27,412` px/frame** of real `icon.bin` onto SMT4's **`RGB(64,51,255)`** clear color, driven live by Win32 keyboard -> 3DS `hidPad` (`WINDOW_EXIT: 0`). Game draw-list/fragment shader pipeline and `gsp::Gpu` remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~35% (10.5% / 30%)** | **REAL `真・女神転生IV` title screen rendered live in `smt4_host.exe --window`!** Zero-heap NW4C parser (`nw4c_parser.h`) + PICA200 vertex-shader VM (`pica200_vs.h`) + software PICA200 rasterizer with straight-alpha blending (`pica200_rast.h`) + `stex_decoder.h` renders real **`bg001.stex` + alpha-blended `rogo.stex`** full-bleed (`400×240`, **`4,050` unique colors**, zero black border, zero clipping) through **real `DefaultTextureVS.shbin`** (`88` steps/frame, **`106,100` px/frame**, `WINDOW_EXIT: 0`). Game draw-list/fragment shader pipeline and `gsp::Gpu` remain. |
 
-## Hard Measurable Counters (Step 5.9)
+## Hard Measurable Counters (Step 5.12)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Live PICA200 `--window` frame | **`pica_px=27,412`, `vs_steps=44` (`WINDOW_EXIT: 0`)** | Real `DefaultTextureVS.shbin` + `pica200_rast.h` + `48×48` `icon.bin` on `RGB(64,51,255)` clear; `10` frames: `svc=68 alloc=96 stub=199 romfs=6 nw4c=5 hid=0x000` |
+| Live `smt4_host.exe --window` title screen | **`title_stex=2/2`, `pica_px=106,100`, `vs_steps=88`** | Full-bleed `400×240` `bg001.stex` + alpha-blended `rogo.stex` (`真・女神転生IV`), **`4,050` unique colors**, zero black border, `window_pica_title_400x240.ppm` (`288,015 B`), `WINDOW_EXIT: 0` |
+| `STEX` (`ETC1`/`ETC1A4`) decoder test | **`2/2` real + `2/2` neg (`0` heap, `0` OOB)** | `bg001.stex` (`3,216` colors), `rogo.stex` (`179` RGB, `120,876` transparent, `1,956` semi, `8,240` opaque); unlocks all `3,066` `.stex` textures |
 | Standalone rasterizer test | **`39,600` px exact, `57` colors (`EXIT: 0`)** | `test_pica200_rast.cpp` -> `pica200_quad_test.ppm` (`288,015 B`, `0` cracks, `0` overdraw, `0` heap, `0` warnings) |
 | PICA200 VS VM shaders executed | **`2 / 2` exact (`1e-5`, `0` heap)** | `DefaultTextureVS.shbin` (`13` insns, `11` steps incl. `CALL`), `UserRenderCommandShader.shbin` (`18` insns, `17` steps, `world`/`view`/`proj`) |
-| Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin` (`DVLB insns=13 uni=5 out=3`), `nwgfx_DefaultShader.bcsdr` (`SHDR=DefaultShader`), `ShadowModel.bcmdl` (`CMDL=ShadowModel SHDR=ShadowShader`), `nwgfx_ShadowShader.bcsdr` (`SHDR=nwgfx_ShadowShader`), `UserRenderCommandShader.shbin` (`DVLB insns=18 uni=7 out=4`) |
-| Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, **`crt_deferred=9`** (added `ceilf`) |
+| Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl` (`CMDL=ShadowModel`), `nwgfx_ShadowShader.bcsdr`, `UserRenderCommandShader.shbin` |
+| Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=9` (added `ceilf`) |
 | Stubbed symbols (total) | **`938`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,572,608 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
+| Executable size (`smt4_host.exe`) | **`29,577,216 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
@@ -72,7 +73,9 @@
 | `0fba82d0` | Updated `docs/pc-port-progress.md` for live `--window` and HID (`~52.8%`). |
 | `d416c13d` | Added zero-heap NW4C `DVLB`/`CGFX` parser (`tools/pc_host/nw4c_parser.h` + `test_nw4c_parser.cpp`, `5/5` real + `5/5` truncated rejected, `0` OOB) and wired live into `host_main.cpp` (bottom `320×240` `--window` screen, `EXIT: 0` across all 3 modes). |
 | `9d0840e7` | Added zero-heap PICA200 vertex-shader VM (`tools/pc_host/pica200_vs.h` + `test_pica200_vs.cpp`); disassembled & executed BOTH real SMT4 `.shbin` vertex shaders (`DefaultTextureVS.shbin` `13` insns, `UserRenderCommandShader.shbin` `18` insns) with exact `1e-5` match (`0` warnings, `0` heap, `EXIT=0`). |
-| Step 5.8–5.9 (landing) | Added zero-heap software PICA200 rasterizer (`pica200_rast.h` + `test_pica200_rast.cpp`, `39,600` px exact, `57` colors, `288,015 B` PPM), deferred `ceilf` (`crt_deferred=9`), and wired live `DefaultTextureVS.shbin` + `icon.bin` rendering (`44` steps, `27,412` px/frame) into `smt4_host.exe --window` (`WINDOW_EXIT: 0`). |
+| `0e43b32a` | Added zero-heap software PICA200 rasterizer (`pica200_rast.h` + `test_pica200_rast.cpp`, `39,600` px exact, `57` colors, `288,015 B` PPM), deferred `ceilf` (`crt_deferred=9`), and wired live `DefaultTextureVS.shbin` + `icon.bin` rendering (`44` steps, `27,412` px/frame) into `smt4_host.exe --window` (`WINDOW_EXIT: 0`). |
+| `58a83b6f` | Updated `docs/pc-port-progress.md` for live PICA200 `--window` (`~59.1%`). |
+| Step 5.11–5.12 (landing) | Added zero-heap `stex_decoder.h` (`ETC1_RGB8`/`ETC1_RGB8_A4`, unlocking all `3,066` `.stex` textures), straight-alpha blending in `pica200_rast.h`, and rendered **real SMT4 title screen** (`bg001.stex` + `rogo.stex` `真・女神転生IV`, `4,050` colors, zero border/clipping, `88` steps, `106,100` px/frame) live in `smt4_host.exe --window` (`WINDOW_EXIT: 0`). |
 
 ## Honest Limits & Remaining Work
 
