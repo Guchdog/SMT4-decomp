@@ -52,6 +52,19 @@ static u32 g_romfs_loaded = 0;
 static u32 g_nw4c_count = 0;
 static u32 g_tmtex_count = 0;
 static char g_nw4c_summaries[8][96]{};
+// Zero-heap host task registry for AsdTask_CreateCalc / AsdTask_CreateDraw.
+struct HostTaskEntry {
+    char name[48];
+    u32  prio;
+    u32  fn_addr;
+    void* arg;
+    bool is_host_x86;
+};
+static HostTaskEntry g_calc_tasks[64]{};
+static uint32_t g_calc_task_count = 0;
+static HostTaskEntry g_draw_tasks[64]{};
+static uint32_t g_draw_task_count = 0;
+static bool g_tasks_summarized = false;
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -590,6 +603,15 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         Sleep(g_window_max_frames > 0u ? 1u : 16u);
     }
 #endif
+    if (g_boot_trace_active && !g_tasks_summarized) {
+        g_tasks_summarized = true;
+        uint32_t host_c = 0, host_d = 0;
+        for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) if (g_calc_tasks[i].is_host_x86) ++host_c;
+        for (uint32_t i = 0; i < g_draw_task_count && i < 64u; ++i) if (g_draw_tasks[i].is_host_x86) ++host_d;
+        std::printf("[TASK] summary at frame #1: calc=%u (host_x86=%u) draw=%u (host_x86=%u)\n",
+                    g_calc_task_count, host_c, g_draw_task_count, host_d);
+        std::fflush(stdout);
+    }
     if (g_boot_trace_active && (g_frame_count <= 10u || (g_frame_count % 60u) == 0u)) {
         std::printf("[FRAME] #%u (svc=%u stub=%u alloc=%u io=%u)\n",
                     g_frame_count, g_svc_calls, g_stub_calls, g_alloc_calls, g_io_calls);
@@ -605,6 +627,41 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
 }
 extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
     return __smt4_host_read_input_state(context, output);
+}
+
+static void record_host_task(HostTaskEntry* table, uint32_t& count, const char* kind_tag,
+                             const char* name, u32 prio, void* fn_ptr, void* arg) {
+    const u32 fn_addr = static_cast<u32>(reinterpret_cast<uintptr_t>(fn_ptr));
+    const bool is_host = (fn_addr >= 0x00801000u && fn_addr < 0x01D00000u);
+    if (count < 64u) {
+        HostTaskEntry& e = table[count];
+        std::snprintf(e.name, sizeof(e.name), "%s", name ? name : "<null>");
+        e.prio = prio;
+        e.fn_addr = fn_addr;
+        e.arg = arg;
+        e.is_host_x86 = is_host;
+    }
+    ++count;
+    if (g_boot_trace_active) {
+        std::printf("[%s] #%u name=\"%s\" prio=0x%x fn=0x%08x kind=%s\n",
+                    kind_tag, count, name ? name : "<null>", prio, fn_addr,
+                    is_host ? "HOST_X86" : "3DS_ARM");
+        std::fflush(stdout);
+    }
+}
+
+extern "C" void* AsdTask_CreateCalc(const char* name, u32 prio, u32 /*a2*/, u32 /*a3*/,
+                                    void* fn_ptr, void* arg, u32 /*a6*/) {
+    record_host_task(g_calc_tasks, g_calc_task_count, "TASK_CALC", name, prio, fn_ptr, arg);
+    const uint32_t idx = (g_calc_task_count > 0u && g_calc_task_count <= 64u) ? (g_calc_task_count - 1u) : 0u;
+    return &g_calc_tasks[idx];
+}
+
+extern "C" void* AsdTask_CreateDraw(const char* name, u32 prio, u32 /*a2*/, u32 /*a3*/,
+                                    void* fn_ptr, void* arg, u32 /*a6*/) {
+    record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", name, prio, fn_ptr, arg);
+    const uint32_t idx = (g_draw_task_count > 0u && g_draw_task_count <= 64u) ? (g_draw_task_count - 1u) : 0u;
+    return &g_draw_tasks[idx];
 }
 
 // Host override for AsdSound_GetTableEntry (0x0022d92c):
