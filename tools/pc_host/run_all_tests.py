@@ -20,6 +20,7 @@ TESTS = [
     ("pica200_pipeline", "tools/pc_host/test_pica200_pipeline.cpp"),
     ("pica200_3d_scene", "tools/pc_host/test_pica200_3d_scene.cpp"),
     ("mbm_parser", "tools/pc_host/test_mbm_parser.cpp"),
+    ("atbc_parser", "tools/pc_host/test_atbc_parser.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
