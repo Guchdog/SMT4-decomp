@@ -10,6 +10,8 @@
 #include "pica200_vs.h"
 #include "pica200_rast.h"
 #include "stex_decoder.h"
+#include "cgfx_cmdl_parser.h"
+#include "bcstm_decoder.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -67,6 +69,101 @@ static uint32_t g_bg_loaded_count = 0;
 static uint32_t g_active_bg = 0;
 static bool g_rogo_loaded = false;
 static uint32_t g_title_stex_count = 0;
+// Static 3D ShadowModel.bcmdl + UserRenderCommandShader.shbin preview state (zero heap / zero _alloca).
+static uint8_t g_user_vs_bytes[1024]{};
+static size_t g_user_vs_size = 0;
+static smt4::nw4c::DvlbInfo g_user_vs_dvlb{};
+static uint8_t g_shadow_cmdl_raw[8192]{};
+static smt4::cgfx::MeshData g_shadow_mesh{};
+static bool g_show_3d_preview = false;
+static float g_model_yaw = 0.45f;
+// Static decoded BCSTM audio buffer (in-memory RIFF PCM16 WAV for live winmm.dll PlaySoundA).
+static uint8_t g_bcstm_raw[8192]{};
+static int16_t g_bcstm_pcm[16384]{};
+static uint8_t g_sfx_wav[32768]{};
+static uint32_t g_sfx_wav_size = 0;
+static bool g_audio_bcstm_ok = false;
+
+static void load_audio_bcstm_sample(void) {
+    FILE* fp = std::fopen("extracted/romfs/snd/stream/STRM_EVT036.bcstm", "rb");
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz <= 0 || static_cast<size_t>(sz) > sizeof(g_bcstm_raw)) {
+        std::fclose(fp);
+        return;
+    }
+    const size_t n = std::fread(g_bcstm_raw, 1, static_cast<size_t>(sz), fp);
+    std::fclose(fp);
+    if (n != static_cast<size_t>(sz)) return;
+    static smt4::audio::BcstmInfo info;
+    if (!smt4::audio::parse_bcstm_info(g_bcstm_raw, n, info)) return;
+    const uint32_t want = info.last_block_samples;
+    if (want == 0u || want > 16384u) return;
+    const uint32_t got = smt4::audio::decode_bcstm_dsp_adpcm(g_bcstm_raw, n, info, g_bcstm_pcm, want);
+    if (got == 0u) return;
+    // Build in-memory RIFF PCM16 WAV header + payload in g_sfx_wav.
+    const uint32_t data_bytes = got * info.channel_count * 2u;
+    if (44u + data_bytes > sizeof(g_sfx_wav)) return;
+    const uint32_t riff_size = 36u + data_bytes;
+    const uint32_t fmt_sz = 16u;
+    const uint16_t audio_fmt = 1u, bits = 16u, ch16 = static_cast<uint16_t>(info.channel_count);
+    const uint32_t byte_rate = info.sample_rate * info.channel_count * 2u;
+    const uint16_t block_align = static_cast<uint16_t>(info.channel_count * 2u);
+    std::memcpy(g_sfx_wav + 0,  "RIFF", 4);
+    std::memcpy(g_sfx_wav + 4,  &riff_size, 4);
+    std::memcpy(g_sfx_wav + 8,  "WAVEfmt ", 8);
+    std::memcpy(g_sfx_wav + 16, &fmt_sz, 4);
+    std::memcpy(g_sfx_wav + 20, &audio_fmt, 2);
+    std::memcpy(g_sfx_wav + 22, &ch16, 2);
+    std::memcpy(g_sfx_wav + 24, &info.sample_rate, 4);
+    std::memcpy(g_sfx_wav + 28, &byte_rate, 4);
+    std::memcpy(g_sfx_wav + 32, &block_align, 2);
+    std::memcpy(g_sfx_wav + 34, &bits, 2);
+    std::memcpy(g_sfx_wav + 36, "data", 4);
+    std::memcpy(g_sfx_wav + 40, &data_bytes, 4);
+    std::memcpy(g_sfx_wav + 44, g_bcstm_pcm, data_bytes);
+    g_sfx_wav_size = 44u + data_bytes;
+    g_audio_bcstm_ok = true;
+}
+
+static void load_shadow_model_3d(void) {
+    FILE* fp = std::fopen("extracted/romfs/ShadowModel.bcmdl", "rb");
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz <= 0 || static_cast<size_t>(sz) > sizeof(g_shadow_cmdl_raw)) {
+        std::fclose(fp);
+        return;
+    }
+    const size_t n = std::fread(g_shadow_cmdl_raw, 1, static_cast<size_t>(sz), fp);
+    std::fclose(fp);
+    if (n == static_cast<size_t>(sz)) {
+        smt4::cgfx::parse_cmdl_mesh(g_shadow_cmdl_raw, n, g_shadow_mesh);
+    }
+}
+
+#if defined(_WIN32)
+static void play_host_sfx_wav_async(void) {
+    if (!g_audio_bcstm_ok || g_sfx_wav_size == 0u) return;
+    typedef BOOL (WINAPI *PlaySoundAFn)(LPCSTR, HMODULE, DWORD);
+    static PlaySoundAFn s_play = nullptr;
+    static bool s_tried = false;
+    if (!s_tried) {
+        s_tried = true;
+        HMODULE mod = LoadLibraryA("winmm.dll");
+        if (mod) {
+            s_play = reinterpret_cast<PlaySoundAFn>(GetProcAddress(mod, "PlaySoundA"));
+        }
+    }
+    if (s_play) {
+        // SND_ASYNC=0x0001 | SND_NODEFAULT=0x0002 | SND_MEMORY=0x0004
+        s_play(reinterpret_cast<LPCSTR>(g_sfx_wav), nullptr, 0x0007u);
+    }
+}
+#endif
 
 static bool load_one_stex(const char* path, uint32_t* out_argb, size_t out_pixels) {
     FILE* fp = std::fopen(path, "rb");
@@ -232,6 +329,14 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     }
                 }
             }
+            // Space / Start edge press toggles real ShadowModel.bcmdl 3D preview.
+            if (g_hid_pressed & (1u << 3)) {
+                g_show_3d_preview = !g_show_3d_preview;
+            }
+            // Z / Enter (A edge press) plays decoded BCSTM DSP-ADPCM sample in interactive mode only.
+            if (g_window_max_frames == 0u && (g_hid_pressed & (1u << 0))) {
+                play_host_sfx_wav_async();
+            }
             if (g_quad_tx < -0.6f) g_quad_tx = -0.6f;
             if (g_quad_tx >  0.6f) g_quad_tx =  0.6f;
             if (g_quad_ty < -0.5f) g_quad_ty = -0.5f;
@@ -300,11 +405,55 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                              1.0f, 1.0f, 0.0f, 0.0f, false, total_steps);
                 }
                 // Alpha-blended SMT4 title logo (rogo.stex), movable via HID!
-                if (g_rogo_loaded) {
+                if (g_rogo_loaded && !g_show_3d_preview) {
                     smt4::pica::Texture2D logo_tex{ g_rogo_argb, 512, 256 };
                     total_px += draw_vs_quad(logo_tex, -1.0f, -1.0f, 1.0f, 1.0f,
                                              kU0, kVBot, kU1, kVTop,
                                              s, s, g_quad_tx, g_quad_ty, true, total_steps);
+                }
+                // Optional 3D ShadowModel.bcmdl rotating preview via UserRenderCommandShader.shbin (Space/Start).
+                if (g_show_3d_preview && g_shadow_mesh.valid && g_user_vs_dvlb.valid && g_user_vs_size > 0u) {
+                    g_model_yaw += 0.04f;
+                    const float cy = std::cos(g_model_yaw), sy = std::sin(g_model_yaw);
+                    const float cp = std::cos(0.55f), sp = std::sin(0.55f);
+                    static const smt4::pica::Vec4 kVCols[4] = {
+                        { 1.0f, 0.85f, 0.35f, 1.0f }, { 0.95f, 0.45f, 0.25f, 1.0f },
+                        { 0.30f, 0.90f, 0.95f, 1.0f }, { 0.90f, 0.30f, 0.80f, 1.0f },
+                    };
+                    static smt4::pica::VertexOut mv[smt4::cgfx::kMaxVertices];
+                    for (uint32_t vi = 0; vi < g_shadow_mesh.vertex_count; ++vi) {
+                        std::memset(&g_pica_vs_state, 0, sizeof(g_pica_vs_state));
+                        smt4::pica::load_dvle_constants(g_user_vs_bytes, g_user_vs_size,
+                                                        g_user_vs_dvlb, 0u, g_pica_vs_state);
+                        g_pica_vs_state.c[8]  = {  1.4f * cy, 0.0f, 1.4f * sy, 0.0f };
+                        g_pica_vs_state.c[9]  = {  0.0f,      1.4f, 0.0f,      0.0f };
+                        g_pica_vs_state.c[10] = { -1.4f * sy, 0.0f, 1.4f * cy, 0.0f };
+                        g_pica_vs_state.c[90] = { 1.0f,  0.0f, 0.0f,  0.0f };
+                        g_pica_vs_state.c[91] = { 0.0f,  cp,  -sp,    0.0f };
+                        g_pica_vs_state.c[92] = { 0.0f,  sp,   cp,   -1.8f };
+                        constexpr float f = 1.6f, aspect = 400.0f / 240.0f, zn = 0.2f, zf = 10.0f;
+                        g_pica_vs_state.c[86] = { f / aspect, 0.0f, 0.0f, 0.0f };
+                        g_pica_vs_state.c[87] = { 0.0f, f, 0.0f, 0.0f };
+                        g_pica_vs_state.c[88] = { 0.0f, 0.0f, (zf + zn) / (zn - zf), (2.0f * zf * zn) / (zn - zf) };
+                        g_pica_vs_state.c[89] = { 0.0f, 0.0f, -1.0f, 0.0f };
+                        g_pica_vs_state.c[85] = { 1.0f, 1.0f, 1.0f, 1.0f };
+                        g_pica_vs_state.v[0]  = { g_shadow_mesh.vertices[vi].x, g_shadow_mesh.vertices[vi].y,
+                                                  g_shadow_mesh.vertices[vi].z, 1.0f };
+                        g_pica_vs_state.v[1]  = kVCols[vi % 4u];
+                        g_pica_vs_state.v[2]  = { 0.0f, 0.0f, 0.0f, 0.0f };
+                        uint32_t steps = 0u;
+                        smt4::pica::execute_vs(g_user_vs_bytes, g_user_vs_size,
+                                               g_user_vs_dvlb, 0u, g_pica_vs_state, 256u, &steps);
+                        total_steps += steps;
+                        mv[vi] = { g_pica_vs_state.o[0], g_pica_vs_state.o[1], g_pica_vs_state.o[3] };
+                    }
+                    const uint32_t tris = g_shadow_mesh.index_count / 3u;
+                    for (uint32_t t = 0; t < tris; ++t) {
+                        total_px += smt4::pica::rasterize_triangle(
+                            fb, mv[g_shadow_mesh.indices[t * 3u]],
+                            mv[g_shadow_mesh.indices[t * 3u + 1u]],
+                            mv[g_shadow_mesh.indices[t * 3u + 2u]], nullptr, false);
+                    }
                 }
             } else {
                 smt4::pica::Texture2D icon_tex{ g_icon_bgra, 48, 48 };
@@ -335,9 +484,12 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 title_stex=%u/2 pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
-                        g_nw4c_count, g_bg_loaded_count, g_title_stex_count, g_pica_last_px, g_pica_last_vs_steps,
+                        g_nw4c_count, g_bg_loaded_count, g_title_stex_count,
+                        g_audio_bcstm_ok ? "OK" : "missing",
+                        g_shadow_mesh.valid ? "OK" : "missing",
+                        g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
             std::fflush(stdout);
             ExitProcess(0);
@@ -613,6 +765,11 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                                 std::memcpy(g_default_vs_bytes, bytes, static_cast<size_t>(sz));
                                 g_default_vs_size = static_cast<size_t>(sz);
                                 g_default_vs_dvlb = dv;
+                            } else if (std::strcmp(rel, "UserRenderCommandShader.shbin") == 0 &&
+                                       static_cast<size_t>(sz) <= sizeof(g_user_vs_bytes)) {
+                                std::memcpy(g_user_vs_bytes, bytes, static_cast<size_t>(sz));
+                                g_user_vs_size = static_cast<size_t>(sz);
+                                g_user_vs_dvlb = dv;
                             }
                         }
                     } else if (sz >= 20 && std::memcmp(bytes, "CGFX", 4) == 0) {
@@ -1122,14 +1279,16 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "FRAME: %u   FPS: %.1f\n"
                                  "SVC: %u   ALLOC: %u   STUB: %u\n"
                                  "ROMFS: %u | NW4C: %u parsed\n"
-                                 "BG: bg00%u.stex (Q/E cycle, %u/4)\n"
-                                 "PICA200: DefaultTextureVS (px=%u, vs=%u)\n"
+                                 "BG: bg00%u.stex (Q/E, %u/4) | 3D: Space (%s)\n"
+                                 "PICA200: px=%u vs=%u | Audio: Z/Enter (%s)\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
                                  g_romfs_loaded, g_nw4c_count,
                                  g_active_bg + 1u, g_bg_loaded_count,
-                                 g_pica_last_px, g_pica_last_vs_steps, hid_str);
+                                 g_show_3d_preview ? "ON" : "OFF",
+                                 g_pica_last_px, g_pica_last_vs_steps,
+                                 g_audio_bcstm_ok ? "OK" : "off", hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
@@ -1354,6 +1513,11 @@ int main(int argc, char** argv) {
     load_title_stex_assets();
     std::printf("Title STEX assets decoded: bg=%u/4 rogo=%s\n",
                 g_bg_loaded_count, g_rogo_loaded ? "OK" : "missing");
+    load_shadow_model_3d();
+    load_audio_bcstm_sample();
+    std::printf("3D ShadowModel.bcmdl: %s | Audio BCSTM: %s\n",
+                g_shadow_mesh.valid ? "OK" : "missing",
+                g_audio_bcstm_ok ? "OK" : "missing");
 #endif
     const bool run_nnmain = boot_trace || (open_window && !self_test);
     if (run_nnmain) {
