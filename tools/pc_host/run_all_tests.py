@@ -17,6 +17,7 @@ TESTS = [
     ("bcstm_decoder", "tools/pc_host/test_bcstm_decoder.cpp"),
     ("tmtex_parser", "tools/pc_host/test_tmtex_parser.cpp"),
     ("pica200_cmdlist", "tools/pc_host/test_pica200_cmdlist.cpp"),
+    ("pica200_pipeline", "tools/pc_host/test_pica200_pipeline.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
