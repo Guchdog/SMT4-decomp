@@ -1,26 +1,26 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.14** (`e4a1e0d3` + real title/config assets parsed & live `config.mbm` text, `15/15` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 6.15** (`5556db9f` + zero-heap Atlus `FLW0` FlowScript bytecode VM, `16/16` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~91.1% Overall)
+## Weighted Phase Summary (~91.8% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
 | 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,599,232 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
-| 4. RomFS / Assets | 10% | **~92% (9.2% / 10%)** | `icon.bin`, **`8/8` live `rom:/` assets (`title.bcenv`, `title_1.bccam`)**, **`3/3` title/config assets (`camp/config.bf`, `camp/config.mbm`, multi-table `title/TitleTable.tbb`)**, `tmtex_parser.h` (`59/59` dirs), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` (`1,437` `.bf`). Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~85% (17.0% / 20%)** | **FULL live SMT4 `TITLE -> CONFIG -> TITLE` round-trip (`5->9->titleConfig->10->5`, `SFX 0x100016d`) WITH live decoded `camp/config.mbm` text on bottom `320×240` screen!** Real menu labels (`0=NEW GAME`, `1=LOAD`, `2=CONFIG`, `3=DLC`), real `A` confirm (`ui_func_0026f0d8`), live keyboard cursor, `stub=70/71`, **`5/5` modes `EXIT: 0`**, `0` faults. Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
+| 4. RomFS / Assets | 10% | **~95% (9.5% / 10%)** | `icon.bin`, `8/8` live `rom:/` assets, `3/3` title/config assets, `tmtex_parser.h` (`59/59`), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` + **`flw0_vm.h` (`1,437` `.bf` scripts, `5/5` real procs executed!)**. Full 20,126-file RomFS + `fs:USER` remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~87% (17.4% / 20%)** | **Zero-heap Atlus `FLW0` FlowScript bytecode VM (`flw0_vm.h`: `5/5` real procs executed to `END`, `7` `COMM` calls) + FULL live `TITLE -> CONFIG -> TITLE` round-trip (`5->9->titleConfig->10->5`, `SFX 0x100016d`, live `camp/config.mbm` text)!** All 4 title-menu branches mapped (`NEW GAME`/`LOAD`/`CONFIG`/`DLC` -> `0x002c59b8`). `5/5` modes `EXIT: 0`, `0` faults. Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
 | 6. PICA200 / GSP GPU Backend | 30% | **~70% (21.0% / 30%)** | **`atbc_parser.h` (`7ae2a61d`) decodes SMT4's real 1.90 MiB 3D title scene `title/title_1.bam` (`CMDL=1`, `TXOB=64`, `SHDR=25`, `SOBJ=97`, `CANM=3`, `IMAG=1`) + `12/12 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven directly through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.14)
+## Hard Measurable Counters (Step 6.15)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Live `title/config` assets & `CONFIG` screen | **`3/3` parsed + live `camp/config.mbm` text** | `camp/config.bf` (`3` procs), `camp/config.mbm` (`4` msgs shown live in `CONFIG`), `TitleTable.tbb` (`2` tables: `"New Game"`, `"BGM Volume"`), `exe_bytes=29,599,232`, `BOOT_TITLE_INPUT_EXIT: 0`, `WINDOW_EXIT: 0` |
-| Standalone PC-port regression runner | **`15 / 15 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_config_assets.cpp` (`0` warnings via `-Werror`) |
+| Standalone PC-port regression runner | **`16 / 16 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `flw0_vm` (`0` warnings via `-Werror`) |
+| `FLW0` FlowScript bytecode VM test | **`5/5` real procs to `END`, `7` `COMM` calls** | `Config_Home`, `Config_Change`, `SoundConfig_Change` (`config.bf`) + `Saving_Msg`, `Loading_Msg` (`saveloadUI.bf`), `2/2` neg rejected, `0` heap |
 | `nnMain` host task registry (`564b5829`) | **`45` tasks (`24` Calc + `21` Draw), `stub=67`** | Slashed boot stubs **`112 -> 67`**; `0` stubs/frame in steady-state 60 FPS loop; `exe_bytes=29,594,112` |
 | Standalone PC-port regression runner | **`11 / 11 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` (`-std=c++17 -O2 -Wall -Wextra -Werror -static`, `0` warnings) |
 | `MSG2` (`.mbm`) dialogue parser test | **`6/6` strings + `2/2` neg (`0` heap, `0` OOB)** | `mbm_parser.h` unlocks all **`1,170` `.mbm` message files** (`saveloadUI.mbm`, `0` warnings, `EXIT=0`) |
@@ -131,7 +131,9 @@
 | `f0182114` | Added zero-heap `TBCR`/`TBL1` (`.tbb`) + Atlus `FLW0` FlowScript (`.bf`, unlocking all **`1,437` `.bf` scripts**) parsers (`tbb_parser.h`, `flw0_parser.h` + tests, `2/2` neg each, `0` warnings) expanding `run_all_tests.py` to **`14/14 PASS, 0 FAIL`**. |
 | `4984d8a9` | Fixed real menu labels (`0=NEW GAME`, `1=LOAD`, `2=CONFIG`, `3=DLC`), wired real `A` confirm (`ui_func_0026f0d8`) — **FULL live `TITLE -> CONFIG -> TITLE` round-trip (`state: 5->9->enter titleConfig(0x002f4ca0)->10->5`, `SFX 0x100016d`, `5/5` modes `EXIT: 0`, `0` faults, `exe_bytes=29,597,696`)!** |
 | `e4a1e0d3` | Updated `docs/pc-port-progress.md` for `TITLE -> CONFIG -> TITLE` round-trip (`~90.1%`). |
-| Step 6.14 (landing) | Fixed multi-table `TBCR` offset in `tbb_parser.h`, added `test_title_config_assets.cpp` (`camp/config.bf` `3` procs, `camp/config.mbm` `4` msgs, `TitleTable.tbb` `2` tables) expanding `run_all_tests.py` to **`15/15 PASS, 0 FAIL`**, and wired live decoded `camp/config.mbm` text into `CONFIG` (`exe_bytes=29,599,232`, `BOOT_TITLE_INPUT_EXIT: 0`, `WINDOW_EXIT: 0`). |
+| `9fd1a093` | Fixed multi-table `TBCR` offset in `tbb_parser.h`, added `test_title_config_assets.cpp` (`camp/config.bf` `3` procs, `camp/config.mbm` `4` msgs, `TitleTable.tbb` `2` tables) expanding `run_all_tests.py` to **`15/15 PASS, 0 FAIL`**, and wired live decoded `camp/config.mbm` text into `CONFIG` (`exe_bytes=29,599,232`, `BOOT_TITLE_INPUT_EXIT: 0`, `WINDOW_EXIT: 0`). |
+| `5556db9f` | Updated `docs/pc-port-progress.md` for title/config assets and `15/15` tests (`~91.1%`). |
+| Step 6.15 (landing) | Added zero-heap Atlus `FLW0` FlowScript bytecode VM (`tools/pc_host/flw0_vm.h` + `test_flw0_vm.cpp`: executed `5/5` real SMT4 procs — `Config_Home`, `Config_Change`, `SoundConfig_Change`, `Saving_Msg`, `Loading_Msg` — to `END` with `7` `COMM` calls, `2/2` neg rejected, `0` warnings, `0` heap) expanding `run_all_tests.py` to **`16/16 PASS, 0 FAIL`**. |
 
 ## Honest Limits & Remaining Work
 
