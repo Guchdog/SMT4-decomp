@@ -1,26 +1,26 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.10–6.11** (`7ae2a61d` + live keyboard-driven `titleMain` cursor & `ATBC` `title_1.bam` parser, `12/12` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 6.12–6.13** (`f0182114` + full live `TITLE->CONFIG->TITLE` round-trip, `14/14` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~88.5% Overall)
+## Weighted Phase Summary (~90.1% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,596,672 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,597,696 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
-| 4. RomFS / Assets | 10% | **~82% (8.2% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded. **`6 / 6` boot `rom:/` assets (`26,061 B`) extracted & loaded live.** `tmtex_parser.h` parses all **`59/59`** dirs of `tex/sdds4TopDir.dat`. **ALL `4 / 4` title BGs + `4 / 4` `512×512` protagonist portraits + `rogo.stex`** decoded via `stex_decoder.h`. `bcstm_decoder.h` unlocks all **`8,406` audio assets**. **`mbm_parser.h` unlocks all `1,170` `.mbm` dialogue files (`6/6` strings decoded from `saveloadUI.mbm`).** `TBCR`/`TBL1` + `FLW0` layouts mapped. Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~78% (15.6% / 20%)** | **Real keyboard-driven `titleMain` menu cursor LIVE (`sel: 1 -> 2 -> 3 -> 2`, `[TITLE_SFX] id=0x100016c` ×3, `5/5` modes `EXIT: 0`, `0` stubs/frame)!** `ui_func_002b902c` / `script_vm_func_00289924` / `ui_func_0025a2bc` / `script_vm_func_002b91c4` drive SMT4's own `work + 0x08` selection directly from Win32 keys, rendered live on the bottom `320×240` screen (`MENU: ITEM0 >NEW GAME LOAD CONFIG`). Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
+| 4. RomFS / Assets | 10% | **~88% (8.8% / 10%)** | `icon.bin`, **`8/8` live `rom:/` assets (`title.bcenv`, `title_1.bccam`)**, `tmtex_parser.h` (`59/59` dirs), **ALL `4/4` title BGs + `4/4` `512×512` portraits + `rogo.stex`**, `bcstm_decoder.h` (**`8,406` audio assets**), `mbm_parser.h` (**`1,170` `.mbm` files**), `atbc_parser.h` (`title_1.bam`), **`tbb_parser.h` (`TBCR`/`TBL1`) + `flw0_parser.h` (`FLW0`, unlocking all `1,437` `.bf` scripts!)**. Full 20,126-file RomFS + `fs:USER` remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~82% (16.4% / 20%)** | **FULL live SMT4 `TITLE -> CONFIG -> TITLE` round-trip (`state: 5->9->enter titleConfig(0x002f4ca0)->10->5`, `SFX 0x100016d`, `5/5` modes `EXIT: 0`, `0` faults)!** Real menu labels (`0=NEW GAME`, `1=LOAD`, `2=CONFIG`, `3=DLC`), real `A` confirm (`ui_func_0026f0d8`), live keyboard cursor (`DOWN->sel=2->DOWN->sel=3->UP->sel=2`), `stub=70/71`. Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
 | 6. PICA200 / GSP GPU Backend | 30% | **~70% (21.0% / 30%)** | **`atbc_parser.h` (`7ae2a61d`) decodes SMT4's real 1.90 MiB 3D title scene `title/title_1.bam` (`CMDL=1`, `TXOB=64`, `SHDR=25`, `SOBJ=97`, `CANM=3`, `IMAG=1`) + `12/12 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven directly through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.11)
+## Hard Measurable Counters (Step 6.13)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Live keyboard-driven `titleMain` cursor | **`sel: 1->2->3->2`, `SFX 0x100016c` ×3 (`5/5` modes `EXIT: 0`)** | `--boot-title-input` proves `ui_func_001e989c` handles real `DOWN`/`UP` (`stub=70` locked `#5..#60`, `59` live ticks, `exe_bytes=29,596,672`) |
-| Standalone PC-port regression runner | **`12 / 12 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `atbc_parser` (`title_1.bam`: `CMDL=1 TXOB=64 SHDR=25 SOBJ=97 CANM=3`, `3/3` neg, `0` warnings) |
+| Live `TITLE -> CONFIG -> TITLE` round-trip | **`5->9->titleConfig(0x002f4ca0)->10->5` (`5/5` modes `EXIT: 0`)** | Real labels (`NEW GAME`/`LOAD`/`CONFIG`/`DLC`), `DOWN->2->DOWN->3->UP->2->A->SFX 0x100016d`, `0` faults, `exe_bytes=29,597,696` |
+| Standalone PC-port regression runner | **`14 / 14 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `tbb_parser` (`SaveLoadUITable.tbb`) + `flw0_parser` (`saveloadUI.bf`, unlocking **`1,437` `.bf` scripts**), `0` warnings |
 | `nnMain` host task registry (`564b5829`) | **`45` tasks (`24` Calc + `21` Draw), `stub=67`** | Slashed boot stubs **`112 -> 67`**; `0` stubs/frame in steady-state 60 FPS loop; `exe_bytes=29,594,112` |
 | Standalone PC-port regression runner | **`11 / 11 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` (`-std=c++17 -O2 -Wall -Wextra -Werror -static`, `0` warnings) |
 | `MSG2` (`.mbm`) dialogue parser test | **`6/6` strings + `2/2` neg (`0` heap, `0` OOB)** | `mbm_parser.h` unlocks all **`1,170` `.mbm` message files** (`saveloadUI.mbm`, `0` warnings, `EXIT=0`) |
@@ -39,7 +39,7 @@
 | Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl` (`CMDL=ShadowModel`), `nwgfx_ShadowShader.bcsdr`, `UserRenderCommandShader.shbin` |
 | Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=9` (added `ceilf`) |
 | Stubbed symbols (total) | **`938`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,596,672 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers + `HostTaskEntry` registry + `g_TitleMainWork` mirror at `0x007e0000` |
+| Executable size (`smt4_host.exe`) | **`29,597,696 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers + `HostTaskEntry` registry + `g_TitleMainWork` mirror at `0x007e0000` |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
@@ -126,7 +126,10 @@
 | `fc6a0d3d` | Guarded NULL manager in `ui_func_0029d8fc` (`0x0043DCB4`) — **FULL `60`-frame `BOOT_TITLE_EXIT: 0` at TRUE `0` stubs/frame (`stub=70` locked `#5..#60`, `59` live ticks in `state=5 sel=1 f10=0`, `0` faults, `WINDOW_EXIT: 0`)!** |
 | `6d256c33` | Updated `docs/pc-port-progress.md` for 60-frame `titleMain` `0 -> 5` (`~86.7%`). |
 | `7ae2a61d` | Added zero-heap Atlus `ATBC` parser (`tools/pc_host/atbc_parser.h` + `test_atbc_parser.cpp`) decoding real `title/title_1.bam` (`1,990,016 B`: `CMDL=1 TXOB=64 SHDR=25 SOBJ=97 CANM=3 IMAG=1`, `3/3` neg rejected, `0` warnings) expanding `run_all_tests.py` to **`12/12 PASS, 0 FAIL`**. |
-| Step 6.11 (landing) | Wired real keyboard menu navigation & SFX (`ui_func_002b902c`, `script_vm_func_00289924`, `ui_func_0025a2bc`, `script_vm_func_002b91c4`) into live `titleMain` — **`sel: 1 -> 2 -> 3 -> 2` + `[TITLE_SFX] id=0x100016c` ×3**, live `MENU:` cursor on bottom `320×240` screen, **`5/5` modes `EXIT: 0`**, `stub=70` locked `#5..#60`, `exe_bytes=29,596,672`. |
+| `07b7d0e2` | Wired real keyboard menu navigation & SFX (`ui_func_002b902c`, `script_vm_func_00289924`, `ui_func_0025a2bc`, `script_vm_func_002b91c4`) into live `titleMain` — **`sel: 1 -> 2 -> 3 -> 2` + `[TITLE_SFX] id=0x100016c` ×3**, live `MENU:` cursor on bottom `320×240` screen, **`5/5` modes `EXIT: 0`**, `stub=70` locked `#5..#60`, `exe_bytes=29,596,672`. |
+| `5d27c2b0` | Updated `docs/pc-port-progress.md` for live `titleMain` cursor and `ATBC` (`~88.5%`). |
+| `f0182114` | Added zero-heap `TBCR`/`TBL1` (`.tbb`) + Atlus `FLW0` FlowScript (`.bf`, unlocking all **`1,437` `.bf` scripts**) parsers (`tbb_parser.h`, `flw0_parser.h` + tests, `2/2` neg each, `0` warnings) expanding `run_all_tests.py` to **`14/14 PASS, 0 FAIL`**. |
+| Step 6.13 (landing) | Fixed real menu labels (`0=NEW GAME`, `1=LOAD`, `2=CONFIG`, `3=DLC`), wired real `A` confirm (`ui_func_0026f0d8`) — **FULL live `TITLE -> CONFIG -> TITLE` round-trip (`state: 5->9->enter titleConfig(0x002f4ca0)->10->5`, `SFX 0x100016d`, `5/5` modes `EXIT: 0`, `0` faults, `exe_bytes=29,597,696`)!** |
 
 ## Honest Limits & Remaining Work
 
