@@ -60,13 +60,17 @@ static uint32_t g_pica_color[kPicaW * kPicaH]{};
 static float g_pica_depth[kPicaW * kPicaH]{};
 static uint32_t g_icon_bgra[48 * 48];
 static bool g_icon_loaded = false;
-// Static decoded SMT4 title screen STEX textures (512x256, zero heap / zero _alloca).
-static uint8_t g_stex_raw[140000]{};
+// Static decoded SMT4 title screen STEX textures (zero heap / zero _alloca).
+static uint8_t g_stex_raw[270000]{};
 static uint32_t g_bg_argb[4][512 * 256]{};
 static uint32_t g_rogo_argb[512 * 256]{};
+static uint32_t g_portrait_argb[4][512 * 512]{};
 static bool g_bg_slot_loaded[4]{};
 static uint32_t g_bg_loaded_count = 0;
 static uint32_t g_active_bg = 0;
+static bool g_portrait_loaded[4]{};
+static uint32_t g_portrait_count = 0;
+static uint32_t g_active_portrait = 0; // 0=Flynn, 1=Isabeau, 2=Walter, 3=Jonathan, 4=Off
 static bool g_rogo_loaded = false;
 static uint32_t g_title_stex_count = 0;
 // Static 3D ShadowModel.bcmdl + UserRenderCommandShader.shbin preview state (zero heap / zero _alloca).
@@ -195,6 +199,20 @@ static void load_title_stex_assets(void) {
         if (g_bg_slot_loaded[i]) ++g_bg_loaded_count;
     }
     g_active_bg = 0u;
+
+    static const char* const kPortraitPaths[4] = {
+        "extracted/romfs/tex/stex/title/frin.stex",
+        "extracted/romfs/tex/stex/title/isa.stex",
+        "extracted/romfs/tex/stex/title/wal.stex",
+        "extracted/romfs/tex/stex/title/yona.stex",
+    };
+    g_portrait_count = 0u;
+    for (uint32_t i = 0; i < 4u; ++i) {
+        g_portrait_loaded[i] = load_one_stex(kPortraitPaths[i], g_portrait_argb[i], 512u * 512u);
+        if (g_portrait_loaded[i]) ++g_portrait_count;
+    }
+    g_active_portrait = 0u;
+
     g_rogo_loaded = load_one_stex("extracted/romfs/tex/stex/title/rogo.stex", g_rogo_argb, 512u * 256u);
     g_title_stex_count = (g_bg_slot_loaded[0] ? 1u : 0u) + (g_rogo_loaded ? 1u : 0u);
 }
@@ -333,6 +351,14 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             if (g_hid_pressed & (1u << 3)) {
                 g_show_3d_preview = !g_show_3d_preview;
             }
+            // C / V (X / Y edge press) cycles protagonist portrait: Flynn/Isabeau/Walter/Jonathan/Off.
+            if (g_portrait_count > 0u) {
+                if (g_hid_pressed & (1u << 11)) { // V / Y -> next
+                    g_active_portrait = (g_active_portrait + 1u) % 5u;
+                } else if (g_hid_pressed & (1u << 10)) { // C / X -> prev
+                    g_active_portrait = (g_active_portrait + 4u) % 5u;
+                }
+            }
             // Z / Enter (A edge press) plays decoded BCSTM DSP-ADPCM sample in interactive mode only.
             if (g_window_max_frames == 0u && (g_hid_pressed & (1u << 0))) {
                 play_host_sfx_wav_async();
@@ -404,7 +430,14 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                              kU0, kVBot, kU1, kVTop,
                                              1.0f, 1.0f, 0.0f, 0.0f, false, total_steps);
                 }
-                // Alpha-blended SMT4 title logo (rogo.stex), movable via HID!
+                // Layer 2: protagonist portrait (512x512 ETC1A4, 1:1 square aspect centered on 400x240).
+                if (g_active_portrait < 4u && g_portrait_loaded[g_active_portrait] && !g_show_3d_preview) {
+                    smt4::pica::Texture2D p_tex{ g_portrait_argb[g_active_portrait], 512, 512 };
+                    total_px += draw_vs_quad(p_tex, -0.60f, -1.0f, 0.60f, 1.0f,
+                                             0.0f, 0.0f, 1.0f, 1.0f,
+                                             1.0f, 1.0f, 0.0f, 0.0f, true, total_steps);
+                }
+                // Layer 3: alpha-blended SMT4 title logo (rogo.stex), movable via HID!
                 if (g_rogo_loaded && !g_show_3d_preview) {
                     smt4::pica::Texture2D logo_tex{ g_rogo_argb, 512, 256 };
                     total_px += draw_vs_quad(logo_tex, -1.0f, -1.0f, 1.0f, 1.0f,
@@ -467,7 +500,7 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
 
         if (g_window_max_frames > 0u && g_frame_count >= g_window_max_frames) {
             if (g_pica_last_px > 0u) {
-                FILE* ppm = std::fopen("build/agent-work/pc-host-link/window_pica_title_400x240.ppm", "wb");
+                FILE* ppm = std::fopen("build/agent-work/pc-host-link/window_pica_portrait_400x240.ppm", "wb");
                 if (ppm) {
                     std::fprintf(ppm, "P6\n%d %d\n255\n", kPicaW, kPicaH);
                     for (int pi = 0; pi < kPicaW * kPicaH; ++pi) {
@@ -480,13 +513,13 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                         std::fwrite(rgb, 1, 3, ppm);
                     }
                     std::fclose(ppm);
-                    std::printf("[WINDOW] dumped build/agent-work/pc-host-link/window_pica_title_400x240.ppm (%dx%d)\n",
+                    std::printf("[WINDOW] dumped build/agent-work/pc-host-link/window_pica_portrait_400x240.ppm (%dx%d)\n",
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
-                        g_nw4c_count, g_bg_loaded_count, g_title_stex_count,
+                        g_nw4c_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
                         g_audio_bcstm_ok ? "OK" : "missing",
                         g_shadow_mesh.valid ? "OK" : "missing",
                         g_pica_last_px, g_pica_last_vs_steps,
@@ -1274,12 +1307,14 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         DrawTextA(hdc, top_buf, -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
         char bot_buf[1024];
+        static const char* const kPortraitNames[5] = { "Flynn", "Isabeau", "Walter", "Jonathan", "Off" };
         int bpos = std::snprintf(bot_buf, sizeof(bot_buf),
                                  "Bottom Screen (320 x 240)\n"
                                  "FRAME: %u   FPS: %.1f\n"
                                  "SVC: %u   ALLOC: %u   STUB: %u\n"
                                  "ROMFS: %u | NW4C: %u parsed\n"
                                  "BG: bg00%u.stex (Q/E, %u/4) | 3D: Space (%s)\n"
+                                 "Portrait: %s (C/V, %u/4)\n"
                                  "PICA200: px=%u vs=%u | Audio: Z/Enter (%s)\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
@@ -1287,6 +1322,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  g_romfs_loaded, g_nw4c_count,
                                  g_active_bg + 1u, g_bg_loaded_count,
                                  g_show_3d_preview ? "ON" : "OFF",
+                                 kPortraitNames[g_active_portrait % 5u], g_portrait_count,
                                  g_pica_last_px, g_pica_last_vs_steps,
                                  g_audio_bcstm_ok ? "OK" : "off", hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
@@ -1511,8 +1547,8 @@ int main(int argc, char** argv) {
     load_smdh_icon_48x48("extracted/exefs/icon.bin");
     std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
     load_title_stex_assets();
-    std::printf("Title STEX assets decoded: bg=%u/4 rogo=%s\n",
-                g_bg_loaded_count, g_rogo_loaded ? "OK" : "missing");
+    std::printf("Title STEX assets decoded: bg=%u/4 portraits=%u/4 rogo=%s\n",
+                g_bg_loaded_count, g_portrait_count, g_rogo_loaded ? "OK" : "missing");
     load_shadow_model_3d();
     load_audio_bcstm_sample();
     std::printf("3D ShadowModel.bcmdl: %s | Audio BCSTM: %s\n",
