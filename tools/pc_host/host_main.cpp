@@ -13,6 +13,7 @@
 #include "cgfx_cmdl_parser.h"
 #include "bcstm_decoder.h"
 #include "tmtex_parser.h"
+#include "pica200_cmdlist.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -220,6 +221,10 @@ static void load_title_stex_assets(void) {
 }
 static uint32_t g_pica_last_px = 0;
 static uint32_t g_pica_last_vs_steps = 0;
+static uint32_t g_cmd_last_draws = 0;
+static uint32_t g_cmd_last_verts = 0;
+static smt4::pica::PicaState g_pica_cmd_state{};
+static uint32_t g_pica_cmd_words[64]{};
 static float g_quad_tx = 0.0f;
 static float g_quad_ty = 0.0f;
 static float g_quad_scale = 1.0f;
@@ -417,37 +422,84 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                 return s0 + s1;
             };
 
-            uint32_t total_px = 0u;
-            uint32_t total_steps = 0u;
-            if (g_bg_loaded_count > 0u || g_rogo_loaded) {
-                // Exact centered 400x240 active region inside 512x256 POT textures:
-                // x=[56..456] (w=400), y=[8..248] (h=240). DefaultTextureVS.shbin flips V (1 - v).
+            // Build a real binary PICA200 command list for this frame and dispatch every layer via on_draw!
+            auto make_cmd_hdr = [](uint16_t id) -> uint32_t {
+                return static_cast<uint32_t>(id) | (0xFu << 16);
+            };
+            size_t cw = 0;
+            auto emit = [&](uint32_t val, uint16_t reg) {
+                if (cw + 2u <= 64u) {
+                    g_pica_cmd_words[cw++] = val;
+                    g_pica_cmd_words[cw++] = make_cmd_hdr(reg);
+                }
+            };
+            emit(static_cast<uint32_t>(kPicaW), smt4::pica::kRegViewportWidth);
+            emit(static_cast<uint32_t>(kPicaH), smt4::pica::kRegViewportHeight);
+            emit(0x1F000000u, smt4::pica::kRegColorBufAddr);
+            emit(0x1F04B000u, smt4::pica::kRegDepthBufAddr);
+
+            const bool use_title = (g_bg_loaded_count > 0u || g_rogo_loaded);
+            if (use_title) {
+                if (g_bg_slot_loaded[g_active_bg]) {
+                    emit(0u, smt4::pica::kRegBlendEnable);
+                    emit(6u, smt4::pica::kRegNumVertices);
+                    emit(0u, smt4::pica::kRegDrawArrays); // layer 0: bg001..bg004
+                }
+                if (g_active_portrait < 4u && g_portrait_loaded[g_active_portrait] && !g_show_3d_preview) {
+                    emit(1u, smt4::pica::kRegBlendEnable);
+                    emit(6u, smt4::pica::kRegNumVertices);
+                    emit(1u, smt4::pica::kRegDrawArrays); // layer 1: protagonist portrait
+                }
+                if (g_rogo_loaded && !g_show_3d_preview) {
+                    emit(1u, smt4::pica::kRegBlendEnable);
+                    emit(6u, smt4::pica::kRegNumVertices);
+                    emit(2u, smt4::pica::kRegDrawArrays); // layer 2: rogo.stex logo
+                }
+                if (g_show_3d_preview && g_shadow_mesh.valid && g_user_vs_dvlb.valid && g_user_vs_size > 0u) {
+                    emit(0u, smt4::pica::kRegBlendEnable);
+                    emit(g_shadow_mesh.index_count, smt4::pica::kRegNumVertices);
+                    emit(3u, smt4::pica::kRegDrawElements); // layer 3: 3D ShadowModel.bcmdl
+                }
+            } else {
+                emit(0u, smt4::pica::kRegBlendEnable);
+                emit(6u, smt4::pica::kRegNumVertices);
+                emit(4u, smt4::pica::kRegDrawArrays); // fallback: icon.bin
+            }
+            emit(1u, smt4::pica::kRegFinish);
+
+            struct HostDrawCtx {
+                decltype(draw_vs_quad)* draw_quad;
+                smt4::pica::Framebuffer* fb;
+                float s;
+                uint32_t total_px;
+                uint32_t total_steps;
+            };
+            HostDrawCtx dctx{ &draw_vs_quad, &fb, s, 0u, 0u };
+            auto on_host_draw = [](const smt4::pica::PicaState& pst, uint32_t is_indexed,
+                                   uint32_t /*count*/, void* user) {
+                HostDrawCtx* c = static_cast<HostDrawCtx*>(user);
                 constexpr float kU0 = 56.0f / 512.0f;
                 constexpr float kU1 = 456.0f / 512.0f;
                 constexpr float kVBot = 1.0f - (248.0f / 256.0f);
                 constexpr float kVTop = 1.0f - (8.0f / 256.0f);
-                if (g_bg_slot_loaded[g_active_bg]) {
+                const uint32_t tag = is_indexed ? pst.regs[smt4::pica::kRegDrawElements]
+                                                : pst.regs[smt4::pica::kRegDrawArrays];
+                if (tag == 0u) {
                     smt4::pica::Texture2D bg_tex{ g_bg_argb[g_active_bg], 512, 256 };
-                    total_px += draw_vs_quad(bg_tex, -1.0f, -1.0f, 1.0f, 1.0f,
-                                             kU0, kVBot, kU1, kVTop,
-                                             1.0f, 1.0f, 0.0f, 0.0f, false, total_steps);
-                }
-                // Layer 2: protagonist portrait (512x512 ETC1A4, 1:1 square aspect centered on 400x240).
-                if (g_active_portrait < 4u && g_portrait_loaded[g_active_portrait] && !g_show_3d_preview) {
+                    c->total_px += (*c->draw_quad)(bg_tex, -1.0f, -1.0f, 1.0f, 1.0f,
+                                                   kU0, kVBot, kU1, kVTop,
+                                                   1.0f, 1.0f, 0.0f, 0.0f, false, c->total_steps);
+                } else if (tag == 1u) {
                     smt4::pica::Texture2D p_tex{ g_portrait_argb[g_active_portrait], 512, 512 };
-                    total_px += draw_vs_quad(p_tex, -0.60f, -1.0f, 0.60f, 1.0f,
-                                             0.0f, 0.0f, 1.0f, 1.0f,
-                                             1.0f, 1.0f, 0.0f, 0.0f, true, total_steps);
-                }
-                // Layer 3: alpha-blended SMT4 title logo (rogo.stex), movable via HID!
-                if (g_rogo_loaded && !g_show_3d_preview) {
+                    c->total_px += (*c->draw_quad)(p_tex, -0.60f, -1.0f, 0.60f, 1.0f,
+                                                   0.0f, 0.0f, 1.0f, 1.0f,
+                                                   1.0f, 1.0f, 0.0f, 0.0f, true, c->total_steps);
+                } else if (tag == 2u) {
                     smt4::pica::Texture2D logo_tex{ g_rogo_argb, 512, 256 };
-                    total_px += draw_vs_quad(logo_tex, -1.0f, -1.0f, 1.0f, 1.0f,
-                                             kU0, kVBot, kU1, kVTop,
-                                             s, s, g_quad_tx, g_quad_ty, true, total_steps);
-                }
-                // Optional 3D ShadowModel.bcmdl rotating preview via UserRenderCommandShader.shbin (Space/Start).
-                if (g_show_3d_preview && g_shadow_mesh.valid && g_user_vs_dvlb.valid && g_user_vs_size > 0u) {
+                    c->total_px += (*c->draw_quad)(logo_tex, -1.0f, -1.0f, 1.0f, 1.0f,
+                                                   kU0, kVBot, kU1, kVTop,
+                                                   c->s, c->s, g_quad_tx, g_quad_ty, true, c->total_steps);
+                } else if (tag == 3u) {
                     g_model_yaw += 0.04f;
                     const float cy = std::cos(g_model_yaw), sy = std::sin(g_model_yaw);
                     const float cp = std::cos(0.55f), sp = std::sin(0.55f);
@@ -479,25 +531,30 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                         uint32_t steps = 0u;
                         smt4::pica::execute_vs(g_user_vs_bytes, g_user_vs_size,
                                                g_user_vs_dvlb, 0u, g_pica_vs_state, 256u, &steps);
-                        total_steps += steps;
+                        c->total_steps += steps;
                         mv[vi] = { g_pica_vs_state.o[0], g_pica_vs_state.o[1], g_pica_vs_state.o[3] };
                     }
                     const uint32_t tris = g_shadow_mesh.index_count / 3u;
                     for (uint32_t t = 0; t < tris; ++t) {
-                        total_px += smt4::pica::rasterize_triangle(
-                            fb, mv[g_shadow_mesh.indices[t * 3u]],
+                        c->total_px += smt4::pica::rasterize_triangle(
+                            *c->fb, mv[g_shadow_mesh.indices[t * 3u]],
                             mv[g_shadow_mesh.indices[t * 3u + 1u]],
                             mv[g_shadow_mesh.indices[t * 3u + 2u]], nullptr, false);
                     }
+                } else {
+                    smt4::pica::Texture2D icon_tex{ g_icon_bgra, 48, 48 };
+                    c->total_px += (*c->draw_quad)(icon_tex, -0.45f, -0.65f, 0.45f, 0.65f,
+                                                   0.0f, 0.0f, 1.0f, 1.0f,
+                                                   c->s, c->s, g_quad_tx, g_quad_ty, false, c->total_steps);
                 }
-            } else {
-                smt4::pica::Texture2D icon_tex{ g_icon_bgra, 48, 48 };
-                total_px += draw_vs_quad(icon_tex, -0.45f, -0.65f, 0.45f, 0.65f,
-                                         0.0f, 0.0f, 1.0f, 1.0f,
-                                         s, s, g_quad_tx, g_quad_ty, false, total_steps);
-            }
-            g_pica_last_px = total_px;
-            g_pica_last_vs_steps = total_steps;
+            };
+
+            std::memset(&g_pica_cmd_state, 0, sizeof(g_pica_cmd_state));
+            smt4::pica::execute_cmdlist(g_pica_cmd_words, cw, g_pica_cmd_state, on_host_draw, &dctx);
+            g_pica_last_px = dctx.total_px;
+            g_pica_last_vs_steps = dctx.total_steps;
+            g_cmd_last_draws = g_pica_cmd_state.draw_calls;
+            g_cmd_last_verts = g_pica_cmd_state.vertices_submitted;
         }
 
         if (g_window_max_frames > 0u && g_frame_count >= g_window_max_frames) {
@@ -519,11 +576,12 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s cmd_draws=%u cmd_verts=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
                         g_nw4c_count, g_tmtex_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
                         g_audio_bcstm_ok ? "OK" : "missing",
                         g_shadow_mesh.valid ? "OK" : "missing",
+                        g_cmd_last_draws, g_cmd_last_verts,
                         g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
             std::fflush(stdout);
@@ -1392,7 +1450,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "ROMFS: %u | NW4C: %u parsed\n"
                                  "BG: bg00%u.stex (Q/E, %u/4) | 3D: Space (%s)\n"
                                  "Portrait: %s (C/V, %u/4)\n"
-                                 "PICA200: px=%u vs=%u | Audio: Z/Enter (%s)\n"
+                                 "PICA200: d=%u v=%u px=%u vs=%u | Z/Enter=SFX\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
@@ -1400,8 +1458,8 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  g_active_bg + 1u, g_bg_loaded_count,
                                  g_show_3d_preview ? "ON" : "OFF",
                                  kPortraitNames[g_active_portrait % 5u], g_portrait_count,
-                                 g_pica_last_px, g_pica_last_vs_steps,
-                                 g_audio_bcstm_ok ? "OK" : "off", hid_str);
+                                 g_cmd_last_draws, g_cmd_last_verts,
+                                 g_pica_last_px, g_pica_last_vs_steps, hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
