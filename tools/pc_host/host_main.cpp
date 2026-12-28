@@ -40,6 +40,17 @@ static bool g_boot_trace_active = false;
 static constexpr u32 kMaxBootTraceEvents = 500u;
 
 static u32 g_alloc_calls = 0;
+static u32 g_romfs_loaded = 0;
+static bool g_window_mode = false;
+static uint32_t g_window_max_frames = 0;
+static uint32_t g_clear_r = 28, g_clear_g = 38, g_clear_b = 56;
+static uint32_t g_hid_prev = 0, g_hid_curr = 0, g_hid_pressed = 0, g_hid_released = 0;
+static double g_fps = 0.0;
+#if defined(_WIN32)
+static HWND g_hwnd = nullptr;
+static DWORD g_fps_start_tick = 0;
+static uint32_t g_fps_frames = 0;
+#endif
 
 // Host override for low-level AsdMemory block allocator (0x002b2690).
 // Returns real 128-byte aligned zeroed host memory so AsdMemory_func_0010376c
@@ -64,30 +75,110 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
 // Host override for HID pad ring-buffer read (0x0011c5ec, called each frame from engine_func_0010b578 -> func_001078d8):
 // guards NULL context (when hid:USER shared memory is not yet mapped) and counts main-loop frames.
 static uint32_t g_frame_count = 0;
+#if defined(_WIN32)
+static uint32_t poll_win32_hid_buttons(void) {
+    uint32_t mask = 0;
+    if ((GetAsyncKeyState('Z') & 0x8000) || (GetAsyncKeyState(VK_RETURN) & 0x8000)) mask |= (1u << 0);  // A
+    if ((GetAsyncKeyState('X') & 0x8000) || (GetAsyncKeyState(VK_BACK) & 0x8000))   mask |= (1u << 1);  // B
+    if (GetAsyncKeyState(VK_TAB) & 0x8000)                                          mask |= (1u << 2);  // Select
+    if (GetAsyncKeyState(VK_SPACE) & 0x8000)                                        mask |= (1u << 3);  // Start
+    if ((GetAsyncKeyState(VK_RIGHT) & 0x8000) || (GetAsyncKeyState('D') & 0x8000))  mask |= (1u << 4);  // Right
+    if ((GetAsyncKeyState(VK_LEFT) & 0x8000) || (GetAsyncKeyState('A') & 0x8000))   mask |= (1u << 5);  // Left
+    if ((GetAsyncKeyState(VK_UP) & 0x8000) || (GetAsyncKeyState('W') & 0x8000))     mask |= (1u << 6);  // Up
+    if ((GetAsyncKeyState(VK_DOWN) & 0x8000) || (GetAsyncKeyState('S') & 0x8000))   mask |= (1u << 7);  // Down
+    if (GetAsyncKeyState('E') & 0x8000)                                             mask |= (1u << 8);  // R
+    if (GetAsyncKeyState('Q') & 0x8000)                                             mask |= (1u << 9);  // L
+    if (GetAsyncKeyState('C') & 0x8000)                                             mask |= (1u << 10); // X
+    if (GetAsyncKeyState('V') & 0x8000)                                             mask |= (1u << 11); // Y
+    return mask;
+}
+#endif
+
 extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) __asm__("func_0011c5ec");
 extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
     (void)context;
+    ++g_frame_count;
     if (output) {
         std::memset(output, 0, 0x30u);
     }
-    if (g_boot_trace_active) {
-        ++g_frame_count;
-        if (g_frame_count <= 10u || (g_frame_count % 60u) == 0u) {
-            std::printf("[FRAME] #%u (svc=%u stub=%u alloc=%u io=%u)\n",
-                        g_frame_count, g_svc_calls, g_stub_calls, g_alloc_calls, g_io_calls);
-            std::fflush(stdout);
+    int32_t has_sample = 0;
+#if defined(_WIN32)
+    if (g_window_mode) {
+        g_hid_prev = g_hid_curr;
+        g_hid_curr = poll_win32_hid_buttons();
+        g_hid_pressed = g_hid_curr & ~g_hid_prev;
+        g_hid_released = g_hid_prev & ~g_hid_curr;
+        if (output) {
+            *reinterpret_cast<uint32_t*>(output + 0x00) = g_hid_curr;
+            *reinterpret_cast<uint32_t*>(output + 0x04) = g_hid_pressed;
+            *reinterpret_cast<uint32_t*>(output + 0x08) = g_hid_released;
         }
+        has_sample = (g_hid_curr != 0u || g_hid_pressed != 0u || g_hid_released != 0u) ? 1 : 0;
+
+        // Rolling FPS telemetry.
+        const DWORD now = GetTickCount();
+        if (g_fps_start_tick == 0) {
+            g_fps_start_tick = now;
+            g_fps_frames = 0;
+        }
+        ++g_fps_frames;
+        const DWORD dt = now - g_fps_start_tick;
+        if (dt >= 250u) {
+            g_fps = (static_cast<double>(g_fps_frames) * 1000.0) / static_cast<double>(dt);
+            g_fps_start_tick = now;
+            g_fps_frames = 0;
+        }
+
+        // Pump Win32 messages without blocking the game loop.
+        MSG msg = {};
+        while (PeekMessageA(&msg, nullptr, 0, 0, PM_REMOVE)) {
+            if (msg.message == WM_QUIT) {
+                std::printf("[WINDOW] closed after %u frames (rc=0)\n", g_frame_count);
+                std::fflush(stdout);
+                ExitProcess(0);
+            }
+            TranslateMessage(&msg);
+            DispatchMessageA(&msg);
+        }
+
+        if (g_hwnd) {
+            InvalidateRect(g_hwnd, nullptr, FALSE);
+            UpdateWindow(g_hwnd);
+        }
+
+        if (g_window_max_frames > 0u && g_frame_count >= g_window_max_frames) {
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+                        g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
+                        g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
+            std::fflush(stdout);
+            ExitProcess(0);
+        }
+        Sleep(g_window_max_frames > 0u ? 1u : 16u);
     }
-    return 0;
+#endif
+    if (g_boot_trace_active && (g_frame_count <= 10u || (g_frame_count % 60u) == 0u)) {
+        std::printf("[FRAME] #%u (svc=%u stub=%u alloc=%u io=%u)\n",
+                    g_frame_count, g_svc_calls, g_stub_calls, g_alloc_calls, g_io_calls);
+        std::fflush(stdout);
+    }
+    return has_sample;
 }
 extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
     return __smt4_host_read_input_state(context, output);
 }
 
 // Host override for render-register clear color setup (0x001069bc, nnMain line 900):
-// skips NULL deref during offline boot trace so nnMain enters its 60 FPS main loop (line 916).
+// skips NULL deref during offline boot trace and captures the RGBA clear color for --window mode.
 extern "C" u32 __smt4_host_render_clear(u32 base, float r, float g, float b, float a) __asm__("engine_func_001069bc");
 extern "C" u32 __smt4_host_render_clear(u32 base, float r, float g, float b, float a) {
+    auto clamp_u8 = [](float v) -> uint32_t {
+        if (v < 0.0f) return 0u;
+        if (v > 1.0f) return 255u;
+        return static_cast<uint32_t>(v * 255.0f + 0.5f);
+    };
+    g_clear_r = clamp_u8(r);
+    g_clear_g = clamp_u8(g);
+    g_clear_b = clamp_u8(b);
     if (g_boot_trace_active) {
         std::printf("[GPU] engine_func_001069bc(base=0x%08x, rgba=%.2f,%.2f,%.2f,%.2f)\n", base, r, g, b, a);
         std::fflush(stdout);
@@ -303,6 +394,7 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                 if (buf && std::fread(buf, 1, static_cast<size_t>(sz), fp) == static_cast<size_t>(sz)) {
                     std::fclose(fp);
                     if (out_size) *out_size = static_cast<u32>(sz);
+                    ++g_romfs_loaded;
                     if (g_boot_trace_active && s_load_calls <= 50u) {
                         const unsigned char* b = static_cast<const unsigned char*>(buf);
                         char m[5] = { '.', '.', '.', '.', 0 };
@@ -728,7 +820,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         const int bot_y = top_y + 240 + 20;
         RECT bot_rc = { bot_x, bot_y, bot_x + 320, bot_y + 240 };
 
-        HBRUSH screen_top = CreateSolidBrush(RGB(28, 38, 56));
+        HBRUSH screen_top = CreateSolidBrush(RGB(g_clear_r, g_clear_g, g_clear_b));
         HBRUSH screen_bot = CreateSolidBrush(RGB(22, 30, 44));
         HBRUSH border = CreateSolidBrush(RGB(96, 140, 200));
 
@@ -758,14 +850,40 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         }
 
         SetBkMode(hdc, TRANSPARENT);
-        SetTextColor(hdc, RGB(220, 232, 248));
+        SetTextColor(hdc, RGB(240, 246, 255));
+        char hid_str[96] = {};
+        int pos = 0;
+        static const struct { uint32_t bit; const char* name; } kHidNames[] = {
+            { 1u << 0, "A" }, { 1u << 1, "B" }, { 1u << 2, "SEL" }, { 1u << 3, "STA" },
+            { 1u << 4, "RGT" }, { 1u << 5, "LFT" }, { 1u << 6, "UP" }, { 1u << 7, "DN" },
+            { 1u << 8, "R" }, { 1u << 9, "L" }, { 1u << 10, "X" }, { 1u << 11, "Y" },
+        };
+        for (size_t i = 0; i < sizeof(kHidNames) / sizeof(kHidNames[0]); ++i) {
+            if (g_hid_curr & kHidNames[i].bit) {
+                pos += std::snprintf(hid_str + pos, sizeof(hid_str) - static_cast<size_t>(pos), "%s ", kHidNames[i].name);
+            }
+        }
+        if (pos == 0) std::snprintf(hid_str, sizeof(hid_str), "(none)");
+
+        char top_buf[256];
+        std::snprintf(top_buf, sizeof(top_buf),
+                      "SMT4 Native PC Host (400x240 Top)\nClear RGB(%u,%u,%u) | icon.bin %s",
+                      g_clear_r, g_clear_g, g_clear_b, g_icon_loaded ? "OK" : "missing");
         RECT top_txt = { top_x + 12, top_y + 180, top_x + 388, top_y + 234 };
-        DrawTextA(hdc,
-                  "SMT4 Native PC Host (i686-w64-mingw32)\n400x240 Top | real SMDH icon.bin loaded",
-                  -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
-        DrawTextA(hdc,
-                  "Bottom Screen (320 x 240)\n204 TUs linked | 0 unresolved\nnnMain live boot trace enabled",
-                  -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
+        DrawTextA(hdc, top_buf, -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
+
+        char bot_buf[384];
+        std::snprintf(bot_buf, sizeof(bot_buf),
+                      "Bottom Screen (320 x 240)\n"
+                      "FRAME: %u   FPS: %.1f\n"
+                      "SVC: %u   ALLOC: %u   STUB: %u\n"
+                      "ROMFS: %u loaded\n"
+                      "HID: %s\n"
+                      "Keys: Z/Enter=A X=B WASD/Arrows C/V=X/Y Q/E=L/R",
+                      g_frame_count, g_fps,
+                      g_svc_calls, g_alloc_calls, g_stub_calls,
+                      g_romfs_loaded, hid_str);
+        DrawTextA(hdc, bot_buf, -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
         EndPaint(hwnd, &ps);
         return 0;
@@ -785,15 +903,15 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
     return DefWindowProcA(hwnd, msg, wp, lp);
 }
 
-static int run_win32_window(void) {
+static HWND create_win32_window(void) {
     WNDCLASSA wc = {};
     wc.lpfnWndProc = smt4_host_wndproc;
     wc.hInstance = GetModuleHandleA(nullptr);
     wc.hCursor = LoadCursorA(nullptr, IDC_ARROW);
     wc.lpszClassName = "SMT4NativeHostWnd";
-    if (!RegisterClassA(&wc)) {
+    if (!RegisterClassA(&wc) && GetLastError() != ERROR_CLASS_ALREADY_EXISTS) {
         std::fprintf(stderr, "ERROR: RegisterClassA failed\n");
-        return 10;
+        return nullptr;
     }
 
     HWND hwnd = CreateWindowExA(
@@ -807,18 +925,12 @@ static int run_win32_window(void) {
     );
     if (!hwnd) {
         std::fprintf(stderr, "ERROR: CreateWindowExA failed\n");
-        return 11;
+        return nullptr;
     }
 
     ShowWindow(hwnd, SW_SHOW);
     UpdateWindow(hwnd);
-
-    MSG msg = {};
-    while (GetMessageA(&msg, nullptr, 0, 0) > 0) {
-        TranslateMessage(&msg);
-        DispatchMessageA(&msg);
-    }
-    return 0;
+    return hwnd;
 }
 #endif
 
@@ -831,6 +943,8 @@ int main(int argc, char** argv) {
     for (int i = 1; i < argc; ++i) {
         if (std::strcmp(argv[i], "--window") == 0) {
             open_window = true;
+        } else if (std::strcmp(argv[i], "--window-frames") == 0 && i + 1 < argc) {
+            g_window_max_frames = static_cast<uint32_t>(std::strtoul(argv[++i], nullptr, 10));
         } else if (std::strcmp(argv[i], "--self-test") == 0) {
             self_test = true;
         } else if (std::strcmp(argv[i], "--boot-trace") == 0) {
@@ -982,17 +1096,37 @@ int main(int argc, char** argv) {
     }
 
     int rc = 0;
-    if (boot_trace) {
-        std::printf("=== Starting live nnMain boot trace: smt4::engine::crt_func_00101308() (0x00101308) ===\n");
-        std::fflush(stdout);
+#if defined(_WIN32)
+    load_smdh_icon_48x48("extracted/exefs/icon.bin");
+    std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
+#endif
+    const bool run_nnmain = boot_trace || (open_window && !self_test);
+    if (run_nnmain) {
         g_svc_calls = 0;
         g_stub_calls = 0;
         g_io_calls = 0;
+        g_alloc_calls = 0;
+        g_romfs_loaded = 0;
+        g_frame_count = 0;
         g_trace_events = 0;
-        g_boot_trace_active = true;
+        g_boot_trace_active = boot_trace;
+        g_window_mode = (open_window && !self_test);
 #if defined(_WIN32)
-        g_main_thread_id = GetCurrentThreadId();
-        CreateThread(nullptr, 0, boot_trace_watchdog, nullptr, 0, nullptr);
+        if (g_window_mode) {
+            g_hwnd = create_win32_window();
+            if (!g_hwnd) {
+                free_arena();
+                return 10;
+            }
+            std::printf("[WINDOW] live 60 FPS nnMain loop started (max_frames=%u)\n", g_window_max_frames);
+            std::fflush(stdout);
+        }
+        if (boot_trace) {
+            std::printf("=== Starting live nnMain boot trace: smt4::engine::crt_func_00101308() (0x00101308) ===\n");
+            std::fflush(stdout);
+            g_main_thread_id = GetCurrentThreadId();
+            CreateThread(nullptr, 0, boot_trace_watchdog, nullptr, 0, nullptr);
+        }
 #endif
         // Seed g_AsdMemory.heap (+0x04) both in the C++ symbol AND at literal 3DS VA 0x00465174,
         // plus the AsdMem mutex pointer at literal 3DS VA 0x00465124.
@@ -1010,24 +1144,21 @@ int main(int argc, char** argv) {
             // Map the 3DS shared config page (0x1FF80000..0x1FF82000) used by nnMain line 910 tick calibration.
             if (VirtualAlloc(reinterpret_cast<LPVOID>(static_cast<uintptr_t>(0x1FF80000u)),
                              0x2000u, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) != nullptr) {
-                std::printf("[HOST] Mapped 3DS SharedConfig page at 0x1FF80000..0x1FF82000\n");
+                if (boot_trace) {
+                    std::printf("[HOST] Mapped 3DS SharedConfig page at 0x1FF80000..0x1FF82000\n");
+                }
             }
-            std::printf("[HOST] Installed trampolines: 0x0010A940->alloc, 0x002C4358->free, 0x0010716C->dl_item\n");
-            std::fflush(stdout);
+            if (boot_trace) {
+                std::printf("[HOST] Installed trampolines: 0x0010A940->alloc, 0x002C4358->free, 0x0010716C->dl_item\n");
+                std::fflush(stdout);
+            }
         }
         _ZN4smt46engine17crt_func_00101308Ev();
         std::printf("=== nnMain returned normally! (svc=%u stub=%u io=%u) ===\n",
                     g_svc_calls, g_stub_calls, g_io_calls);
         std::fflush(stdout);
     }
-#if defined(_WIN32)
-    load_smdh_icon_48x48("extracted/exefs/icon.bin");
-    std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
-    if (open_window && !self_test) {
-        std::fflush(stdout);
-        rc = run_win32_window();
-    }
-#else
+#if !defined(_WIN32)
     (void)open_window;
     (void)self_test;
 #endif
