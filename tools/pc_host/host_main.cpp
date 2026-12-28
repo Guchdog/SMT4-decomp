@@ -99,6 +99,8 @@ static u32 g_title_sel = 0;
 static int g_title_rdy = 0;
 static u32 g_title_f10 = 0;
 static bool g_title_state_valid = false;
+static bool g_title_bcenv_loaded = false;
+static bool g_title_bccam_loaded = false;
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -676,6 +678,14 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     static_cast<u32>(reinterpret_cast<uintptr_t>(g_calc_tasks[i].arg)), 0u, 0u, 0u);
                 if (saved_work != nullptr) {
                     std::memcpy(saved_work, mirror, 0x180u);
+                    // Once both real 3D title scene CGFX assets (title.bcenv + title_1.bccam)
+                    // have loaded & parsed via nw4c_parser.h, mark async load ready (+0x17 = 1)
+                    // so ui_func_001e989c transitions state 1 -> 2 on its own next tick.
+                    u32 cur_st = 0u;
+                    std::memcpy(&cur_st, saved_work + 0x9cu, 4);
+                    if (cur_st == 1u && g_title_bcenv_loaded && g_title_bccam_loaded && saved_work[0x17u] == 0u) {
+                        saved_work[0x17u] = 1u;
+                    }
                     *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = saved_work;
                 }
                 if (verbose) {
@@ -691,6 +701,10 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                 if (g_draw_tasks[i].fn_addr == 0x002ca7a8u && saved_work != nullptr) {
                     u8* mirror = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e0000u));
                     std::memcpy(mirror, saved_work, 0x180u);
+                    // Guard raw 3DS ARM render-state callbacks in *(u32*)0x44ea00 (0x002e1250/0x00309650)
+                    // which live outside HostMemory once TITLE C clears f10=0 in state 2.
+                    const u32 rctx = *reinterpret_cast<const u32*>(static_cast<uintptr_t>(0x0044ea00u));
+                    if (rctx >= 0x00801000u) mirror[0x10u] = 1u;
                     *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = mirror;
                 }
                 if (verbose) {
@@ -795,6 +809,57 @@ extern "C" void* AsdTask_CreateDraw(const char* name, u32 prio, u32 /*a2*/, u32 
     record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", name, prio, fn_ptr, arg);
     const uint32_t idx = (g_draw_task_count > 0u && g_draw_task_count <= 64u) ? (g_draw_task_count - 1u) : 0u;
     return &g_draw_tasks[idx];
+}
+
+// Host overrides for Tbb_GetGlobalSubTable (0x002c0ec4) and Tbb_GetPayloadData (0x002c0e9c),
+// called by TITLE C state 2 when reading title menu string/layout rows before .tbb tables are loaded.
+static u8 g_empty_tbb_payload[0x2000];
+extern "C" void* __smt4_host_tbb_subtable(u32 /*idx*/, u32 /*sub*/) __asm__("Tbb_GetGlobalSubTable");
+extern "C" void* __smt4_host_tbb_subtable(u32 /*idx*/, u32 /*sub*/) {
+    return g_empty_tbb_payload;
+}
+extern "C" void* Tbb_GetGlobalSubTable(u32 idx, u32 sub) {
+    return __smt4_host_tbb_subtable(idx, sub);
+}
+extern "C" void* __smt4_host_tbb_payload(void* /*tbl*/) __asm__("Tbb_GetPayloadData");
+extern "C" void* __smt4_host_tbb_payload(void* /*tbl*/) {
+    return g_empty_tbb_payload;
+}
+extern "C" void* Tbb_GetPayloadData(void* tbl) {
+    return __smt4_host_tbb_payload(tbl);
+}
+
+// Host override for ButtonHelp_Init (0x0028d974, called by TITLE C state 2 entering interactive menu loop):
+// no-op while button-help bar UI is not yet initialized.
+extern "C" void __smt4_host_button_help_init(void) __asm__("ButtonHelp_Init");
+extern "C" void __smt4_host_button_help_init(void) {
+}
+extern "C" void ButtonHelp_Init(void) {
+}
+
+// Host override for engine_func_002c1a48 (0x002c1a48, called by TITLE C state 3 interactive menu loop):
+// guards NULL pointer dereference while title UI menu resource is unpopulated.
+extern "C" u32 engine_func_002c1a48(void* ptr, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    if (ptr == nullptr) return 0u;
+    return 0u;
+}
+
+// Host override for camp_func_002b88c4 (0x002b88c4, reads save/flag table inside TITLE C state 2):
+// returns 0 while no save-data buffer is loaded (avoids READ NULL+0x64a).
+extern "C" u32 camp_func_002b88c4(u32 /*flag_id*/) {
+    return 0u;
+}
+
+// Host override for script_vm_func_002b8b78 (0x002b8b78, checks save/flag bit inside TITLE C state 2):
+// returns 0 (flag unset) while no save-data flag buffer is loaded (avoids READ NULL+0x4c9).
+extern "C" u32 script_vm_func_002b8b78(u32 /*flag_id*/) {
+    return 0u;
+}
+
+// Host override for CommonBg_func_00289b4c (called by TITLE C state 2 L_001e9a3c):
+// skips raw 3DS ARM function pointer 0x002c4b84 during live PC execution.
+extern "C" u32 CommonBg_func_00289b4c(void) {
+    return 0u;
 }
 
 // Host override for PlaceWin_IsActive (0x0026394c, polled every frame by TITLE C state 1 -> ui_func_003bcbf8):
@@ -1239,6 +1304,8 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                         }
                     }
                     if (parsed_nw4c) {
+                        if (std::strcmp(rel, "title/title.bcenv") == 0) g_title_bcenv_loaded = true;
+                        else if (std::strcmp(rel, "title/title_1.bccam") == 0) g_title_bccam_loaded = true;
                         if (g_nw4c_count < 8u) {
                             std::snprintf(g_nw4c_summaries[g_nw4c_count], sizeof(g_nw4c_summaries[0]), "%s", summary);
                         }
