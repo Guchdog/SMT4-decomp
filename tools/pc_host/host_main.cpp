@@ -93,6 +93,12 @@ static uint32_t g_draw_task_count = 0;
 static bool g_tasks_summarized = false;
 static bool g_boot_title = false;
 static bool g_title_invoked = false;
+static u32 g_title_ticks = 0;
+static u32 g_title_state = 0;
+static u32 g_title_sub = 0;
+static u32 g_title_f04 = 0;
+static u32 g_title_f10 = 0;
+static bool g_title_state_valid = false;
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -690,8 +696,28 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                 }
             }
         }
+        if (g_title_invoked) {
+            ++g_title_ticks;
+            u8* work = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u));
+            if (work) {
+                const u32 st = work[0x00];
+                const u32 sub = work[0x01];
+                const u32 f04 = work[0x04];
+                const u32 f10 = work[0x10];
+                if (!g_title_state_valid || st != g_title_state || sub != g_title_sub || f04 != g_title_f04 || f10 != g_title_f10) {
+                    g_title_state_valid = true;
+                    g_title_state = st;
+                    g_title_sub = sub;
+                    g_title_f04 = f04;
+                    g_title_f10 = f10;
+                    std::printf("[TITLE_STATE] frame=%u tick=%u state=%u sub=%u f04=%u f10=%u\n",
+                                g_frame_count, g_title_ticks, st, sub, f04, f10);
+                    std::fflush(stdout);
+                }
+            }
+        }
         if (g_frame_count == 60u) {
-            std::printf("[TITLE_TICK] completed 59 live ticks (frames #2..#60) across all 4/4 TITLE tasks!\n");
+            std::printf("[TITLE_TICK] completed %u live ticks (frames #2..#60) across all 4/4 TITLE tasks!\n", g_title_ticks);
             std::fflush(stdout);
         }
     }
@@ -756,6 +782,26 @@ extern "C" void* AsdTask_CreateDraw(const char* name, u32 prio, u32 /*a2*/, u32 
     record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", name, prio, fn_ptr, arg);
     const uint32_t idx = (g_draw_task_count > 0u && g_draw_task_count <= 64u) ? (g_draw_task_count - 1u) : 0u;
     return &g_draw_tasks[idx];
+}
+
+// Host override for AsdTMTexTable_func_002c4e28 (0x002c4e28, called by TITLE C):
+// returns nullptr while .tgd group tables are not yet loaded.
+extern "C" void* __smt4_host_tmtex_table_2c4e28(u32 /*group_id*/) __asm__("AsdTMTexTable_func_002c4e28");
+extern "C" void* __smt4_host_tmtex_table_2c4e28(u32 /*group_id*/) {
+    return nullptr;
+}
+extern "C" void* AsdTMTexTable_func_002c4e28(u32 group_id) {
+    return __smt4_host_tmtex_table_2c4e28(group_id);
+}
+
+// Host override for func_002a6458 (called by TITLE C after AsdTMTexTable_func_002c4e28):
+// no-op while .tgd group tables are not yet loaded.
+extern "C" u32 __smt4_host_tgd_path_2a6458(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("func_002a6458");
+extern "C" u32 __smt4_host_tgd_path_2a6458(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    return 0u;
+}
+extern "C" u32 func_002a6458(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_tgd_path_2a6458(a0, a1, a2, a3);
 }
 
 // Host override for ui_func_002ae2c4 (raw .rodata 0x003ff0bd vtable call inside TITLE C -> ui_func_002bc2c4):
@@ -1328,7 +1374,7 @@ static void host_stub_logger(const char* name, uint32_t addr, void* /*user*/) {
         std::fflush(stdout);
     }
     ++g_trace_events;
-    if (g_boot_trace_active && g_trace_events >= kMaxBootTraceEvents) {
+    if (g_boot_trace_active && !g_boot_title && g_trace_events >= kMaxBootTraceEvents) {
         std::printf("[TRACE] reached %u events limit; stopping boot trace cleanly.\n", kMaxBootTraceEvents);
         std::fflush(stdout);
         std::exit(0);
@@ -1642,6 +1688,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "BG: bg00%u.stex (Q/E, %u/4) | 3D: Space (%s)\n"
                                  "Portrait: %s (C/V, %u/4)\n"
                                  "PICA200: d=%u v=%u px=%u vs=%u | Z/Enter=SFX\n"
+                                 "TITLE: st=%u sub=%u f4=%u f10=%u ticks=%u\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
@@ -1650,7 +1697,9 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  g_show_3d_preview ? "ON" : "OFF",
                                  kPortraitNames[g_active_portrait % 5u], g_portrait_count,
                                  g_cmd_last_draws, g_cmd_last_verts,
-                                 g_pica_last_px, g_pica_last_vs_steps, hid_str);
+                                 g_pica_last_px, g_pica_last_vs_steps,
+                                 g_title_state, g_title_sub, g_title_f04, g_title_f10, g_title_ticks,
+                                 hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
@@ -1896,6 +1945,9 @@ int main(int argc, char** argv) {
         g_trace_events = 0;
         g_boot_trace_active = boot_trace;
         g_window_mode = (open_window && !self_test);
+        if (g_window_mode) {
+            g_boot_title = true;
+        }
 #if defined(_WIN32)
         if (g_window_mode) {
             g_hwnd = create_win32_window();
