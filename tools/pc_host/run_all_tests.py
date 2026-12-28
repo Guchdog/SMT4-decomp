@@ -30,6 +30,7 @@ TESTS = [
     ("txob_all", "tools/pc_host/test_txob_all.cpp"),
     ("title_sobj_scan", "tools/pc_host/test_title_sobj_scan.cpp"),
     ("pica200_tev", "tools/pc_host/test_pica200_tev.cpp"),
+    ("pica200_tev_rast", "tools/pc_host/test_pica200_tev_rast.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
