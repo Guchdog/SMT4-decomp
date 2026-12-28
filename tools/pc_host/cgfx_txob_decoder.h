@@ -91,8 +91,8 @@ inline bool list_cgfx_txobs(const uint8_t* cgfx, size_t cgfx_size, TxobList& out
         auto& info = out.entries[out.count++];
         copy_cstr(cgfx, cgfx_size, name_off, info.name, sizeof(info.name));
         info.obj_offset = static_cast<uint32_t>(obj_off);
-        info.width = rd_u32_le(cgfx + obj_off + 0x18u);
-        info.height = rd_u32_le(cgfx + obj_off + 0x1Cu);
+        info.height = rd_u32_le(cgfx + obj_off + 0x18u);
+        info.width = rd_u32_le(cgfx + obj_off + 0x1Cu);
         info.gl_format = rd_u32_le(cgfx + obj_off + 0x20u);
         info.data_size = rd_u32_le(cgfx + obj_off + 0x44u);
         size_t pix_off = 0u;
