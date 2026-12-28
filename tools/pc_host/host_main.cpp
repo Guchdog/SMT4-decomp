@@ -14,6 +14,7 @@
 #include "bcstm_decoder.h"
 #include "tmtex_parser.h"
 #include "pica200_cmdlist.h"
+#include "mbm_parser.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -103,6 +104,11 @@ static u32 g_title_f10 = 0;
 static bool g_title_state_valid = false;
 static bool g_title_bcenv_loaded = false;
 static bool g_title_bccam_loaded = false;
+static bool g_config_entered = false;
+static u32 g_config_mbm_count = 0;
+static char g_config_mbm_preview[96]{};
+static uint8_t g_config_mbm_bytes[2048]{};
+static smt4::mbm::MbmFile g_config_mbm_info{};
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -901,10 +907,37 @@ extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) {
     return 0u;
 }
 
+static void load_config_mbm_once(void) {
+    if (g_config_mbm_count > 0u) return;
+    FILE* fp = std::fopen("extracted/romfs/camp/config.mbm", "rb");
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz > 0 && static_cast<size_t>(sz) <= sizeof(g_config_mbm_bytes)) {
+        const size_t got = std::fread(g_config_mbm_bytes, 1, static_cast<size_t>(sz), fp);
+        if (got == static_cast<size_t>(sz) &&
+            smt4::mbm::parse_mbm(g_config_mbm_bytes, got, g_config_mbm_info)) {
+            g_config_mbm_count = g_config_mbm_info.decoded_count;
+            if (g_config_mbm_count > 0u) {
+                std::snprintf(g_config_mbm_preview, sizeof(g_config_mbm_preview),
+                              "%s", g_config_mbm_info.entries[0].text);
+            }
+        }
+    }
+    std::fclose(fp);
+}
+
 extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) __asm__("titleConfig_func_002f4ca0");
 extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) {
+    g_config_entered = true;
+    load_config_mbm_once();
     if (g_boot_trace_active || g_window_mode) {
         std::printf("[TITLE_ACTION] enter titleConfig (0x002f4ca0)!\n");
+        std::printf("[TITLE_CONFIG] loaded camp/config.mbm (%u msgs)\n", g_config_mbm_count);
+        for (u32 i = 0; i < g_config_mbm_count && i < 8u; ++i) {
+            std::printf("[TITLE_CONFIG]   [%u] %s\n", i, g_config_mbm_info.entries[i].text);
+        }
         std::fflush(stdout);
     }
     return 0u;
@@ -1985,6 +2018,10 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
                                   "%s\n", g_nw4c_summaries[i]);
+        }
+        if (g_config_entered && g_config_mbm_count > 0u && bpos < static_cast<int>(sizeof(bot_buf)) - 2) {
+            bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
+                                  "CONFIG: %s\n", g_config_mbm_preview);
         }
         DrawTextA(hdc, bot_buf, -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 

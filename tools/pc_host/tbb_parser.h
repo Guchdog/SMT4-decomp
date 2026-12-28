@@ -51,12 +51,16 @@ inline bool parse_tbb(const uint8_t* data, size_t size, TbbInfo& out) {
     if (hdr_size < 0x10u || hdr_size > size) return false;
     if (table_count == 0u) return false;
 
+    if (0x0Cu + static_cast<size_t>(table_count) * 4u > hdr_size) return false;
+
     out.header_size = hdr_size;
     out.table_count = table_count;
 
-    size_t cur = hdr_size;
     for (uint32_t i = 0; i < table_count; ++i) {
-        if (cur > size || (size - cur) < 0x10u) return false;
+        const uint32_t rel_off = read_u32_le(data + 0x0Cu + static_cast<size_t>(i) * 4u);
+        if (rel_off > (size - hdr_size)) return false;
+        const size_t cur = static_cast<size_t>(hdr_size) + static_cast<size_t>(rel_off);
+        if ((size - cur) < 0x10u) return false;
         const uint8_t* tp = data + cur;
         if (std::memcmp(tp, "TBL1", 4) != 0) return false;
 
@@ -73,7 +77,6 @@ inline bool parse_tbb(const uint8_t* data, size_t size, TbbInfo& out) {
             e.payload_size = payload_sz;
             e.flags = flags;
         }
-        cur += static_cast<size_t>(data_off) + static_cast<size_t>(payload_sz);
     }
     return true;
 }
