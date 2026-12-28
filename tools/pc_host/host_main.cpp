@@ -15,6 +15,7 @@
 #include "tmtex_parser.h"
 #include "pica200_cmdlist.h"
 #include "mbm_parser.h"
+#include "flw0_vm.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -94,6 +95,7 @@ static uint32_t g_draw_task_count = 0;
 static bool g_tasks_summarized = false;
 static bool g_boot_title = false;
 static bool g_boot_title_input = false;
+static bool g_boot_title_actions = false;
 static u32 g_title_synth_pressed = 0;
 static bool g_title_invoked = false;
 static u32 g_title_ticks = 0;
@@ -109,6 +111,11 @@ static u32 g_config_mbm_count = 0;
 static char g_config_mbm_preview[96]{};
 static uint8_t g_config_mbm_bytes[2048]{};
 static smt4::mbm::MbmFile g_config_mbm_info{};
+static uint8_t g_config_bf_bytes[2048]{};
+static size_t g_config_bf_size = 0;
+static smt4::flw0::Flw0Info g_config_bf_info{};
+static bool g_config_bf_loaded = false;
+static char g_config_flw0_msg[128]{};
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -668,7 +675,19 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             std::printf("[TITLE_TICK] frame #%u start\n", g_frame_count);
             std::fflush(stdout);
         }
-        if (g_boot_title_input) {
+        if (g_boot_title_actions) {
+            if (g_frame_count == 10u) {
+                g_title_synth_pressed = (1u << 6); // Up: sel 1 -> 0 (NEW GAME)
+                std::printf("[TITLE_INPUT] frame=%u inject=UP\n", g_frame_count);
+                std::fflush(stdout);
+            } else if (g_frame_count == 15u) {
+                g_title_synth_pressed = (1u << 0); // A: confirm NEW GAME
+                std::printf("[TITLE_INPUT] frame=%u inject=A\n", g_frame_count);
+                std::fflush(stdout);
+            } else {
+                g_title_synth_pressed = 0u;
+            }
+        } else if (g_boot_title_input) {
             if (g_frame_count == 10u || g_frame_count == 15u) {
                 g_title_synth_pressed = (1u << 7); // Down
                 std::printf("[TITLE_INPUT] frame=%u inject=DOWN\n", g_frame_count);
@@ -928,10 +947,43 @@ static void load_config_mbm_once(void) {
     std::fclose(fp);
 }
 
+static int32_t on_config_flw0_comm(uint32_t comm_id, const int32_t* args, uint32_t argc, void* /*user*/) {
+    const int32_t msg_idx = (argc > 0u) ? args[0] : -1;
+    const char* text = "<none>";
+    if (msg_idx >= 0 && static_cast<u32>(msg_idx) < g_config_mbm_count) {
+        text = g_config_mbm_info.entries[msg_idx].text;
+        std::snprintf(g_config_flw0_msg, sizeof(g_config_flw0_msg), "%s", text);
+    }
+    if (g_boot_trace_active || g_window_mode) {
+        std::printf("[FLW0_COMM] 0x%x msg[%d]=\"%s\"\n", comm_id, msg_idx, text);
+        std::fflush(stdout);
+    }
+    return 1;
+}
+
+static void load_config_bf_once(void) {
+    if (g_config_bf_loaded) return;
+    FILE* fp = std::fopen("extracted/romfs/camp/config.bf", "rb");
+    if (!fp) return;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz > 0 && static_cast<size_t>(sz) <= sizeof(g_config_bf_bytes)) {
+        const size_t got = std::fread(g_config_bf_bytes, 1, static_cast<size_t>(sz), fp);
+        if (got == static_cast<size_t>(sz) &&
+            smt4::flw0::parse_flw0(g_config_bf_bytes, got, g_config_bf_info)) {
+            g_config_bf_size = got;
+            g_config_bf_loaded = true;
+        }
+    }
+    std::fclose(fp);
+}
+
 extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) __asm__("titleConfig_func_002f4ca0");
 extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) {
     g_config_entered = true;
     load_config_mbm_once();
+    load_config_bf_once();
     if (g_boot_trace_active || g_window_mode) {
         std::printf("[TITLE_ACTION] enter titleConfig (0x002f4ca0)!\n");
         std::printf("[TITLE_CONFIG] loaded camp/config.mbm (%u msgs)\n", g_config_mbm_count);
@@ -940,8 +992,76 @@ extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) {
         }
         std::fflush(stdout);
     }
+    if (g_config_bf_loaded) {
+        const int idx = smt4::flw0::find_proc_index(g_config_bf_info, "Config_Home");
+        if (idx >= 0) {
+            (void)smt4::flw0::run_proc(g_config_bf_bytes, g_config_bf_size, g_config_bf_info,
+                                       static_cast<uint32_t>(idx), on_config_flw0_comm, nullptr);
+        }
+    }
     return 0u;
 }
+
+// Host override for battle_func_002c45b8 (0x002c45b8, title UI teardown before Scene_Change in state 12):
+// avoids READ NULL+0xe0 in _func_002c45c0 while scene teardown pool is uninitialized.
+extern "C" u32 __smt4_host_title_teardown_2c45b8(u32 /*a0*/) __asm__("battle_func_002c45b8");
+extern "C" u32 __smt4_host_title_teardown_2c45b8(u32 /*a0*/) {
+    return 0u;
+}
+extern "C" u32 battle_func_002c45b8(u32 a0) {
+    return __smt4_host_title_teardown_2c45b8(a0);
+}
+
+// Host overrides for remaining 3 titleMain menu actions (NEW GAME, LOAD, DLC):
+static u32 g_last_scene_logged = 0xFFFFFFFFu;
+extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 /*params*/, u32 /*sz*/, u32 /*a3*/) __asm__("AsdSequence_func_002c59b8");
+extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 /*params*/, u32 /*sz*/, u32 /*a3*/) {
+    if ((g_boot_trace_active || g_window_mode) && scene != g_last_scene_logged) {
+        g_last_scene_logged = scene;
+        std::printf("[TITLE_ACTION] %s -> Scene_Change(scene=%u)!\n",
+                    (g_title_sel == 0u) ? "NEW GAME" : "LOAD", scene);
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 AsdSequence_func_002c59b8(u32 scene, u32 params, u32 sz, u32 a3) {
+    return __smt4_host_scene_change_2c59b8(scene, params, sz, a3);
+}
+
+extern "C" u32 __smt4_host_load_begin_30a9a4(u32 /*a0*/) __asm__("ui_func_0030a9a4");
+extern "C" u32 __smt4_host_load_begin_30a9a4(u32 /*a0*/) {
+    if (g_boot_trace_active || g_window_mode) {
+        std::printf("[TITLE_ACTION] LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)!\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 ui_func_0030a9a4(u32 a0) {
+    return __smt4_host_load_begin_30a9a4(a0);
+}
+
+extern "C" u32 __smt4_host_dlc_loading_19203c(void) __asm__("engine_func_0019203c");
+extern "C" u32 __smt4_host_dlc_loading_19203c(void) {
+    if (g_boot_trace_active || g_window_mode) {
+        std::printf("[TITLE_ACTION] DLC -> 0x0019203c!\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 engine_func_0019203c(void) {
+    return __smt4_host_dlc_loading_19203c();
+}
+
+extern "C" u32 __smt4_host_save_flag_2b85bc(u32 /*a0*/) __asm__("ui_func_002b85bc");
+extern "C" u32 __smt4_host_save_flag_2b85bc(u32 /*a0*/) { return 0u; }
+extern "C" u32 ui_func_002b85bc(u32 a0) { return __smt4_host_save_flag_2b85bc(a0); }
+
+extern "C" u32 __smt4_host_ng_26fa94(u32 /*a0*/) __asm__("script_vm_func_0026fa94");
+extern "C" u32 __smt4_host_ng_26fa94(u32 /*a0*/) { return 0u; }
+extern "C" u32 __smt4_host_ng_26e594(u32 /*a0*/) __asm__("ui_func_0026e594");
+extern "C" u32 __smt4_host_ng_26e594(u32 /*a0*/) { return 0u; }
+extern "C" u32 __smt4_host_ng_287e9c(u32 /*a0*/) __asm__("engine_func_00287e9c");
+extern "C" u32 __smt4_host_ng_287e9c(u32 /*a0*/) { return 0u; }
 extern "C" u32 titleConfig_func_002f4ca0(u32 arg) {
     return __smt4_host_title_config_2f4ca0(arg);
 }
@@ -2021,7 +2141,8 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         }
         if (g_config_entered && g_config_mbm_count > 0u && bpos < static_cast<int>(sizeof(bot_buf)) - 2) {
             bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
-                                  "CONFIG: %s\n", g_config_mbm_preview);
+                                  "CONFIG: %s\n",
+                                  g_config_flw0_msg[0] ? g_config_flw0_msg : g_config_mbm_preview);
         }
         DrawTextA(hdc, bot_buf, -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
@@ -2096,6 +2217,10 @@ int main(int argc, char** argv) {
             boot_trace = true;
             g_boot_title = true;
             g_boot_title_input = true;
+        } else if (std::strcmp(argv[i], "--boot-title-actions") == 0) {
+            boot_trace = true;
+            g_boot_title = true;
+            g_boot_title_actions = true;
         } else if (std::strcmp(argv[i], "--code-bin") == 0 && i + 1 < argc) {
             code_bin_path = argv[++i];
         } else {
