@@ -1,10 +1,10 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.22** (`1938f85d` + zero-heap PICA200 GPU command-list parser, `8/8` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 5.23** (`21e38ff6` + full PICA200 `cmdlist->VS->rast->400×240` pipeline, `9/9` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~76.7% Overall)
+## Weighted Phase Summary (~78.5% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
@@ -13,13 +13,14 @@
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~75% (7.5% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded. **`6 / 6` boot `rom:/` assets (`26,061 B`) extracted & loaded live.** **`tmtex_parser.h` (`7b4f38a1`) parses all `59/59` directories of `tex/sdds4TopDir.dat` live (`camp=1 event=45 title=53 dlc=58`).** **ALL `4 / 4` title backgrounds (`bg001..bg004.stex`), ALL `4 / 4` protagonist portraits (`frin`/`isa`/`wal`/`yona.stex`, `512×512` `ETC1_RGB8_A4`), + `rogo.stex`** decoded via zero-heap `stex_decoder.h`. `bcstm_decoder.h` unlocks all **`8,406` SMT4 audio assets** (`368` `.bcstm` + `8,038` `.bcwav`). Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~50% (10.0% / 20%)** | **`0` stubs/frame inside `nnMain`'s steady-state 60 FPS loop!** (`stub=112` locked across frames `#1–#60`; `58,980+` continuous frames in 1.5s, `0` crashes.) HLE covers **`7` services**, `LightLock::Lock`/`Unlock`, `GSPGPU_FlushDataCache`, exact `__aeabi_uidivmod` 2-bit tail, `AsdSound_GetTableEntry`, `ComWin_CheckFlag`/`GetResult`, `GetSystemTick`, `SleepThread`, `SendSyncRequest`, `SharedConfig`, **12-button Win32 -> 3DS `hidPad`**, and **overflow-hardened `BCSTM`+`BCWAV` DSP-ADPCM decoder** (live WinMM async `PlaySoundA`). Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~54% (16.2% / 30%)** | **Zero-heap PICA200 GPU command-list parser (`pica200_cmdlist.h`: `regs[0x300]`, viewport `400×240`, color/depth bufs, cull/blend, `uMatrix`, `DRAWARRAYS`/`DRAWELEMENTS` `on_draw` callbacks, `FINISH`) + live 3-layer PICA200 `真・女神転生IV` title screen (`5,308` colors, `128,797` px/frame, `132` steps/frame)!** Layer 1: `bg001..bg004.stex` (`Q`/`E`). Layer 2: `4/4` protagonist portraits (`C`/`V`, alpha-blended). Layer 3: `rogo.stex` (`WASD`/Arrows). Layer 4 (optional): live rotating `ShadowModel.bcmdl` 3D mesh (`Space`). Live `gsp::Gpu` command-list execution and fragment shader pipeline remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~60% (18.0% / 30%)** | **Full end-to-end PICA200 `cmdlist -> nw4c -> DefaultTextureVS.shbin -> pica200_rast -> 400×240` pipeline (`test_pica200_pipeline.cpp`: `2` draws, `4,067` unique colors, `106,211` px, full-bleed borders, `0` warnings)!** Zero-heap `pica200_cmdlist.h` + live 3-layer `真・女神転生IV` title screen (`5,308` colors, `128,797` px/frame, `132` steps/frame): `bg001..bg004.stex` (`Q`/`E`), `4/4` protagonist portraits (`C`/`V`), `rogo.stex` (`WASD`/Arrows), optional rotating 3D `ShadowModel.bcmdl` (`Space`). Live `gsp::Gpu` command-list execution and fragment shader pipeline remain. |
 
-## Hard Measurable Counters (Step 5.22)
+## Hard Measurable Counters (Step 5.23)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Standalone PC-port regression runner | **`8 / 8 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` (`-std=c++17 -O2 -Wall -Wextra -Werror -static`, `0` warnings) |
+| Standalone PC-port regression runner | **`9 / 9 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` (`-std=c++17 -O2 -Wall -Wextra -Werror -static`, `0` warnings) |
+| End-to-end PICA200 pipeline test | **`2` draws, `4,067` colors, `106,211` px** | `test_pica200_pipeline.cpp`: `cmdlist -> nw4c -> DefaultTextureVS.shbin -> pica200_rast -> 400×240` (full-bleed, `0` warnings, `EXIT=0`) |
 | PICA200 command-list parser test | **`2` draws / `12` verts + `2/2` neg (`0` heap, `0` OOB)** | `pica200_cmdlist.h` (`400×240` viewport, color/depth bufs, cull/blend, `uMatrix`, `DRAWARRAYS`/`DRAWELEMENTS`, `FINISH`) |
 | `sdds4TopDir.dat` parser (`7b4f38a1`) | **`59/59` dirs + `2/2` neg (`0` heap, `0` OOB)** | `tmtex_parser.h` (`camp=1 event=45 title=53 dlc=58`, `0` warnings, `EXIT=0`) |
 | `BCSTM` + `BCWAV` DSP-ADPCM decoder (`83a6fe59`) | **`2/2` real + `4/4` neg (`0` heap, `0` OOB)** | Overflow-hardened parser unlocks all **`8,406` audio assets** (`368` `.bcstm` + `8,038` `.bcwav`); `STRM_EVT036.bcstm` (`17,990 B` WAV) + `206005.bcwav` (`27,240 B` WAV, `sr=22050 Hz`, `peak=31779`, `rms=8858.1`) |
@@ -98,7 +99,9 @@
 | `3289a6dc` | Updated `docs/pc-port-progress.md` for `tmtex=59` and `-62.5%` stubs (`~72.7%`). |
 | `b93a0e79` | Added final `3` per-frame overrides (`AsdSound_GetTableEntry`, `ComWin_CheckFlag`, `ComWin_GetResult`) reaching **`0` stubs/frame** in `nnMain`'s 60 FPS loop (`stub=112` frames `#1–#60`, **`58,980+` frames in 1.5s**, `exe_bytes=29,589,504`, `EXIT: 0` across all 3 modes) + added `tools/pc_host/run_all_tests.py` (`7/7 PASS, 0 FAIL`, `0` warnings). |
 | `1938f85d` | Updated `docs/pc-port-progress.md` for `0` stubs/frame and `7/7` tests (`~73.7%`). |
-| Step 5.22 (landing) | Added zero-heap PICA200 GPU command-list parser & register-state machine (`tools/pc_host/pica200_cmdlist.h` + `test_pica200_cmdlist.cpp`: `regs[0x300]`, viewport `400×240`, color/depth bufs, cull/blend, `uMatrix`, `DRAWARRAYS`/`DRAWELEMENTS` `on_draw` callbacks, `FINISH`, `2/2` truncated/misaligned neg rejected, `0` warnings, `0` heap) and expanded `run_all_tests.py` to **`8/8 PASS, 0 FAIL`**. |
+| `d491e2e9` | Added zero-heap PICA200 GPU command-list parser & register-state machine (`tools/pc_host/pica200_cmdlist.h` + `test_pica200_cmdlist.cpp`: `regs[0x300]`, viewport `400×240`, color/depth bufs, cull/blend, `uMatrix`, `DRAWARRAYS`/`DRAWELEMENTS` `on_draw` callbacks, `FINISH`, `2/2` truncated/misaligned neg rejected, `0` warnings, `0` heap) and expanded `run_all_tests.py` to **`8/8 PASS, 0 FAIL`**. |
+| `21e38ff6` | Updated `docs/pc-port-progress.md` for PICA200 command-list parser (`~76.7%`). |
+| Step 5.23 (landing) | Added end-to-end PICA200 `cmdlist -> nw4c -> DefaultTextureVS.shbin -> pica200_rast -> 400×240` pipeline test (`tools/pc_host/test_pica200_pipeline.cpp`: `2` draws, `4,067` unique colors, `106,211` px, full-bleed borders, `0` warnings) and expanded `run_all_tests.py` to **`9/9 PASS, 0 FAIL`**. |
 
 ## Honest Limits & Remaining Work
 
