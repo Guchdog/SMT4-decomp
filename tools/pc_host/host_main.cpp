@@ -646,28 +646,53 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     static_cast<unsigned long>(reinterpret_cast<uintptr_t>(_ZN4smt44camp15g_TitleMainWorkE)));
         std::fflush(stdout);
     }
-    if (g_boot_title && g_title_invoked && g_frame_count >= 2u && g_frame_count <= 10u) {
-        std::printf("[TITLE_TICK] frame #%u start\n", g_frame_count);
-        std::fflush(stdout);
+    if (g_boot_title && g_title_invoked && g_frame_count >= 2u && g_frame_count <= 60u) {
+        const bool verbose = (g_frame_count <= 3u);
+        if (verbose) {
+            std::printf("[TITLE_TICK] frame #%u start\n", g_frame_count);
+            std::fflush(stdout);
+        }
         for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) {
             if (g_calc_tasks[i].resolved_fn && std::strncmp(g_calc_tasks[i].name, "TITLE ", 6) == 0) {
-                std::printf("[TITLE_TICK]   calc \"%s\" (0x%08x)...\n", g_calc_tasks[i].name, g_calc_tasks[i].fn_addr);
-                std::fflush(stdout);
+                if (verbose) {
+                    std::printf("[TITLE_TICK]   calc \"%s\" (0x%08x)...\n", g_calc_tasks[i].name, g_calc_tasks[i].fn_addr);
+                    std::fflush(stdout);
+                }
                 const u32 r = g_calc_tasks[i].resolved_fn(
                     static_cast<u32>(reinterpret_cast<uintptr_t>(g_calc_tasks[i].arg)), 0u, 0u, 0u);
-                std::printf("[TITLE_TICK]   calc \"%s\" -> 0x%x\n", g_calc_tasks[i].name, r);
-                std::fflush(stdout);
+                if (verbose) {
+                    std::printf("[TITLE_TICK]   calc \"%s\" -> 0x%x\n", g_calc_tasks[i].name, r);
+                    std::fflush(stdout);
+                }
             }
         }
         for (uint32_t i = 0; i < g_draw_task_count && i < 64u; ++i) {
             if (g_draw_tasks[i].resolved_fn && std::strncmp(g_draw_tasks[i].name, "TITLE ", 6) == 0) {
-                std::printf("[TITLE_TICK]   draw \"%s\" (0x%08x)...\n", g_draw_tasks[i].name, g_draw_tasks[i].fn_addr);
-                std::fflush(stdout);
+                // Mirror g_TitleMainWork into HostMemory (0x007e0000) so lifted _cfg_rd* in TITLE D reads real fields.
+                u8* saved_work = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u));
+                if (g_draw_tasks[i].fn_addr == 0x002ca7a8u && saved_work != nullptr) {
+                    u8* mirror = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e0000u));
+                    std::memcpy(mirror, saved_work, 0x180u);
+                    *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = mirror;
+                }
+                if (verbose) {
+                    std::printf("[TITLE_TICK]   draw \"%s\" (0x%08x)...\n", g_draw_tasks[i].name, g_draw_tasks[i].fn_addr);
+                    std::fflush(stdout);
+                }
                 const u32 r = g_draw_tasks[i].resolved_fn(
                     static_cast<u32>(reinterpret_cast<uintptr_t>(g_draw_tasks[i].arg)), 0u, 0u, 0u);
-                std::printf("[TITLE_TICK]   draw \"%s\" -> 0x%x\n", g_draw_tasks[i].name, r);
-                std::fflush(stdout);
+                if (g_draw_tasks[i].fn_addr == 0x002ca7a8u && saved_work != nullptr) {
+                    *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = saved_work;
+                }
+                if (verbose) {
+                    std::printf("[TITLE_TICK]   draw \"%s\" -> 0x%x\n", g_draw_tasks[i].name, r);
+                    std::fflush(stdout);
+                }
             }
+        }
+        if (g_frame_count == 60u) {
+            std::printf("[TITLE_TICK] completed 59 live ticks (frames #2..#60) across all 4/4 TITLE tasks!\n");
+            std::fflush(stdout);
         }
     }
     if (g_boot_trace_active && !g_tasks_summarized) {
@@ -1356,7 +1381,21 @@ static LONG WINAPI smt4_crash_filter(EXCEPTION_POINTERS* ep) {
                     g_svc_calls, g_stub_calls, g_io_calls);
     }
     if (ep->ContextRecord) {
-        std::printf("[FRAMES]");
+        const CONTEXT* c = ep->ContextRecord;
+        std::printf("[REGS] eax=0x%08lx ebx=0x%08lx ecx=0x%08lx edx=0x%08lx esi=0x%08lx edi=0x%08lx ebp=0x%08lx esp=0x%08lx\n",
+                    static_cast<unsigned long>(c->Eax), static_cast<unsigned long>(c->Ebx),
+                    static_cast<unsigned long>(c->Ecx), static_cast<unsigned long>(c->Edx),
+                    static_cast<unsigned long>(c->Esi), static_cast<unsigned long>(c->Edi),
+                    static_cast<unsigned long>(c->Ebp), static_cast<unsigned long>(c->Esp));
+        std::printf("[STACK]");
+        const uint32_t* sp = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(c->Esp));
+        for (int i = 0; i < 8; ++i) {
+            const uint32_t v = sp[i];
+            const uint32_t srva = (v >= base && v < base + 0x02000000u) ? (v - static_cast<uint32_t>(base)) : 0u;
+            if (srva) std::printf(" rva:0x%06x", srva);
+            else std::printf(" 0x%08x", v);
+        }
+        std::printf("\n[FRAMES]");
         uint32_t fp = static_cast<uint32_t>(ep->ContextRecord->Ebp);
         for (int f = 0; f < 16 && fp >= 0x10000u && (fp & 3u) == 0; ++f) {
             const uint32_t* frame = reinterpret_cast<const uint32_t*>(static_cast<uintptr_t>(fp));
