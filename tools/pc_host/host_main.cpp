@@ -671,6 +671,10 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                 g_title_synth_pressed = (1u << 6); // Up
                 std::printf("[TITLE_INPUT] frame=%u inject=UP\n", g_frame_count);
                 std::fflush(stdout);
+            } else if (g_frame_count == 25u) {
+                g_title_synth_pressed = (1u << 0); // A (confirm CONFIG)
+                std::printf("[TITLE_INPUT] frame=%u inject=A\n", g_frame_count);
+                std::fflush(stdout);
             } else {
                 g_title_synth_pressed = 0u;
             }
@@ -850,6 +854,63 @@ extern "C" void __smt4_host_button_help_init(void) __asm__("ButtonHelp_Init");
 extern "C" void __smt4_host_button_help_init(void) {
 }
 extern "C" void ButtonHelp_Init(void) {
+}
+
+// Host override for camp_func_002b9008 (0x002b9008, sibling touch-manager check after A confirm):
+// guards NULL manager at 0x0043DCB4 (avoids READ NULL+0x64a).
+extern "C" u32 __smt4_host_touch_mgr_2b9008(u32 /*a0*/, u32 /*a1*/) __asm__("camp_func_002b9008");
+extern "C" u32 __smt4_host_touch_mgr_2b9008(u32 /*a0*/, u32 /*a1*/) {
+    auto* const manager = *reinterpret_cast<void* volatile*>(static_cast<uintptr_t>(0x0043DCB4u));
+    if (manager == nullptr) return 0u;
+    return 0u;
+}
+extern "C" u32 camp_func_002b9008(u32 a0, u32 a1) {
+    return __smt4_host_touch_mgr_2b9008(a0, a1);
+}
+
+// Host overrides for titleMain confirm (L_001ea121) and state 6..12 submenu transitions:
+//   0=NEW GAME (state 5->6->12), 1=LOAD (5->7->8), 2=CONFIG (5->9->10 titleConfig), 3=DLC (5->11->12).
+extern "C" u32 __smt4_host_confirm_26f0d8(u32 mask) __asm__("ui_func_0026f0d8");
+extern "C" u32 __smt4_host_confirm_26f0d8(u32 mask) {
+    if (mask != 1u) return 0u;
+    const u32 pad = g_hid_pressed | g_title_synth_pressed;
+    return (pad & (1u << 0)) ? 1u : 0u;
+}
+extern "C" u32 ui_func_0026f0d8(u32 mask) {
+    return __smt4_host_confirm_26f0d8(mask);
+}
+
+extern "C" u32 __smt4_host_touch_hit_2bffbc(u32 /*idx*/) __asm__("ui_func_002bffbc");
+extern "C" u32 __smt4_host_touch_hit_2bffbc(u32 /*idx*/) {
+    return 0u;
+}
+extern "C" u32 ui_func_002bffbc(u32 idx) {
+    return __smt4_host_touch_hit_2bffbc(idx);
+}
+
+extern "C" u32 __smt4_host_prep_cursor_276034(u32 /*a0*/) __asm__("script_vm_func_00276034");
+extern "C" u32 __smt4_host_prep_cursor_276034(u32 /*a0*/) {
+    return 0u;
+}
+extern "C" u32 __smt4_host_menu_prep_275e58(u32 /*a0*/) __asm__("script_vm_func_00275e58");
+extern "C" u32 __smt4_host_menu_prep_275e58(u32 /*a0*/) {
+    return 0u;
+}
+extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) __asm__("script_vm_func_002a7604");
+extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) {
+    return 0u;
+}
+
+extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) __asm__("titleConfig_func_002f4ca0");
+extern "C" u32 __smt4_host_title_config_2f4ca0(u32 /*arg*/) {
+    if (g_boot_trace_active || g_window_mode) {
+        std::printf("[TITLE_ACTION] enter titleConfig (0x002f4ca0)!\n");
+        std::fflush(stdout);
+    }
+    return 0u;
+}
+extern "C" u32 titleConfig_func_002f4ca0(u32 arg) {
+    return __smt4_host_title_config_2f4ca0(arg);
 }
 
 // Host overrides for titleMain state == 5 menu navigation (src/ui/ui_runtime2.cpp:3854-3913):
@@ -1893,7 +1954,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
 
         char bot_buf[1024];
         static const char* const kPortraitNames[5] = { "Flynn", "Isabeau", "Walter", "Jonathan", "Off" };
-        static const char* const kMenuLabels[4] = { "ITEM0", "NEW GAME", "LOAD", "CONFIG" };
+        static const char* const kMenuLabels[4] = { "NEW GAME", "LOAD", "CONFIG", "DLC" };
         const uint32_t cur_sel = g_title_sel & 3u;
         int bpos = std::snprintf(bot_buf, sizeof(bot_buf),
                                  "Bottom Screen (320 x 240)\n"
