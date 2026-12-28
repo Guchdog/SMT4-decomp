@@ -60,9 +60,11 @@ static uint32_t g_icon_bgra[48 * 48];
 static bool g_icon_loaded = false;
 // Static decoded SMT4 title screen STEX textures (512x256, zero heap / zero _alloca).
 static uint8_t g_stex_raw[140000]{};
-static uint32_t g_bg_argb[512 * 256]{};
+static uint32_t g_bg_argb[4][512 * 256]{};
 static uint32_t g_rogo_argb[512 * 256]{};
-static bool g_bg_loaded = false;
+static bool g_bg_slot_loaded[4]{};
+static uint32_t g_bg_loaded_count = 0;
+static uint32_t g_active_bg = 0;
 static bool g_rogo_loaded = false;
 static uint32_t g_title_stex_count = 0;
 
@@ -84,9 +86,20 @@ static bool load_one_stex(const char* path, uint32_t* out_argb, size_t out_pixel
 }
 
 static void load_title_stex_assets(void) {
-    g_bg_loaded = load_one_stex("extracted/romfs/tex/stex/title/bg001.stex", g_bg_argb, 512u * 256u);
+    static const char* const kBgPaths[4] = {
+        "extracted/romfs/tex/stex/title/bg001.stex",
+        "extracted/romfs/tex/stex/title/bg002.stex",
+        "extracted/romfs/tex/stex/title/bg003.stex",
+        "extracted/romfs/tex/stex/title/bg004.stex",
+    };
+    g_bg_loaded_count = 0u;
+    for (uint32_t i = 0; i < 4u; ++i) {
+        g_bg_slot_loaded[i] = load_one_stex(kBgPaths[i], g_bg_argb[i], 512u * 256u);
+        if (g_bg_slot_loaded[i]) ++g_bg_loaded_count;
+    }
+    g_active_bg = 0u;
     g_rogo_loaded = load_one_stex("extracted/romfs/tex/stex/title/rogo.stex", g_rogo_argb, 512u * 256u);
-    g_title_stex_count = (g_bg_loaded ? 1u : 0u) + (g_rogo_loaded ? 1u : 0u);
+    g_title_stex_count = (g_bg_slot_loaded[0] ? 1u : 0u) + (g_rogo_loaded ? 1u : 0u);
 }
 static uint32_t g_pica_last_px = 0;
 static uint32_t g_pica_last_vs_steps = 0;
@@ -199,14 +212,26 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         }
 
         // Execute SMT4's REAL DefaultTextureVS.shbin PICA200 vertex shader + rasterize title STEX (or icon.bin fallback).
-        if (g_default_vs_dvlb.valid && g_default_vs_size > 0u && (g_bg_loaded || g_rogo_loaded || g_icon_loaded)) {
+        if (g_default_vs_dvlb.valid && g_default_vs_size > 0u && (g_bg_loaded_count > 0u || g_rogo_loaded || g_icon_loaded)) {
             const float move_step = 0.03f;
             if (g_hid_curr & (1u << 4)) g_quad_tx += move_step; // Right
             if (g_hid_curr & (1u << 5)) g_quad_tx -= move_step; // Left
             if (g_hid_curr & (1u << 6)) g_quad_ty += move_step; // Up
             if (g_hid_curr & (1u << 7)) g_quad_ty -= move_step; // Down
-            if (g_hid_curr & (1u << 8)) g_quad_scale += 0.02f;  // R
-            if (g_hid_curr & (1u << 9)) g_quad_scale -= 0.02f;  // L
+            // Cycle title background bg001..bg004 on Q/E (L/R) edge press.
+            if (g_bg_loaded_count > 0u) {
+                if (g_hid_pressed & (1u << 8)) { // E / R -> next bg
+                    for (uint32_t step = 1u; step <= 4u; ++step) {
+                        const uint32_t cand = (g_active_bg + step) % 4u;
+                        if (g_bg_slot_loaded[cand]) { g_active_bg = cand; break; }
+                    }
+                } else if (g_hid_pressed & (1u << 9)) { // Q / L -> prev bg
+                    for (uint32_t step = 1u; step <= 4u; ++step) {
+                        const uint32_t cand = (g_active_bg + 4u - step) % 4u;
+                        if (g_bg_slot_loaded[cand]) { g_active_bg = cand; break; }
+                    }
+                }
+            }
             if (g_quad_tx < -0.6f) g_quad_tx = -0.6f;
             if (g_quad_tx >  0.6f) g_quad_tx =  0.6f;
             if (g_quad_ty < -0.5f) g_quad_ty = -0.5f;
@@ -261,15 +286,15 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
 
             uint32_t total_px = 0u;
             uint32_t total_steps = 0u;
-            if (g_bg_loaded || g_rogo_loaded) {
+            if (g_bg_loaded_count > 0u || g_rogo_loaded) {
                 // Exact centered 400x240 active region inside 512x256 POT textures:
                 // x=[56..456] (w=400), y=[8..248] (h=240). DefaultTextureVS.shbin flips V (1 - v).
                 constexpr float kU0 = 56.0f / 512.0f;
                 constexpr float kU1 = 456.0f / 512.0f;
                 constexpr float kVBot = 1.0f - (248.0f / 256.0f);
                 constexpr float kVTop = 1.0f - (8.0f / 256.0f);
-                if (g_bg_loaded) {
-                    smt4::pica::Texture2D bg_tex{ g_bg_argb, 512, 256 };
+                if (g_bg_slot_loaded[g_active_bg]) {
+                    smt4::pica::Texture2D bg_tex{ g_bg_argb[g_active_bg], 512, 256 };
                     total_px += draw_vs_quad(bg_tex, -1.0f, -1.0f, 1.0f, 1.0f,
                                              kU0, kVBot, kU1, kVTop,
                                              1.0f, 1.0f, 0.0f, 0.0f, false, total_steps);
@@ -310,9 +335,9 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u title_stex=%u/2 pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 title_stex=%u/2 pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
-                        g_nw4c_count, g_title_stex_count, g_pica_last_px, g_pica_last_vs_steps,
+                        g_nw4c_count, g_bg_loaded_count, g_title_stex_count, g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
             std::fflush(stdout);
             ExitProcess(0);
@@ -1097,11 +1122,13 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "FRAME: %u   FPS: %.1f\n"
                                  "SVC: %u   ALLOC: %u   STUB: %u\n"
                                  "ROMFS: %u | NW4C: %u parsed\n"
+                                 "BG: bg00%u.stex (Q/E cycle, %u/4)\n"
                                  "PICA200: DefaultTextureVS (px=%u, vs=%u)\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
                                  g_romfs_loaded, g_nw4c_count,
+                                 g_active_bg + 1u, g_bg_loaded_count,
                                  g_pica_last_px, g_pica_last_vs_steps, hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
@@ -1325,8 +1352,8 @@ int main(int argc, char** argv) {
     load_smdh_icon_48x48("extracted/exefs/icon.bin");
     std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
     load_title_stex_assets();
-    std::printf("Title STEX assets decoded: %u/2 (bg001=%s rogo=%s)\n",
-                g_title_stex_count, g_bg_loaded ? "OK" : "missing", g_rogo_loaded ? "OK" : "missing");
+    std::printf("Title STEX assets decoded: bg=%u/4 rogo=%s\n",
+                g_bg_loaded_count, g_rogo_loaded ? "OK" : "missing");
 #endif
     const bool run_nnmain = boot_trace || (open_window && !self_test);
     if (run_nnmain) {
