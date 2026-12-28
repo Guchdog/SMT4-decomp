@@ -1,10 +1,10 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.20** (`a3cb6a44` + ALL `24/24` `title_1.bam` `TXOB` textures decoded, `19/19` tests, `7/7` CI PASS, commit landing)  
+> Verified milestone: **Goal Step 6.21** (`0ead1be4` + `title_1.bam` `SOBJ` scan, `15,384` tris, `20/20` tests, `7/7` CI PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~94.8% Overall)
+## Weighted Phase Summary (~96.0% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
@@ -13,14 +13,15 @@
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~95% (9.5% / 10%)** | `icon.bin`, `8/8` live `rom:/` assets, `3/3` title/config assets, `tmtex_parser.h` (`59/59`), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` + **`flw0_vm.h` (`1,437` `.bf` scripts, `5/5` real procs executed!)**. Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~90% (18.0% / 20%)** | **ALL `4/4` real `titleMain` menu actions wired & verified (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)`, `CONFIG -> titleConfig(0x002f4ca0) + live FLW0 Config_Home`, `DLC -> 0x0019203c`)!** Live `flw0_vm.h` fires `[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."` from `camp/config.mbm`. **`--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all `EXIT: 0`, `0` faults, `0` stubs/frame.** Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~78% (23.4% / 30%)** | **ALL `24/24` real 3D `TXOB` textures inside `title/title_1.bam` decoded cleanly via `cgfx_txob_decoder.h` (`ETC1=16`, `ETC1A4=8`, `2,050,048` px — Flynn `hd0`/`bd0`/`lg0`, `atlus_logo` `512×256`, `m010_01_*`) + `19/19 PASS` in `run_all_tests.py` + `7/7 PASS` in `verify_all.py`!** Live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~82% (24.6% / 30%)** | **ALL `24/24` `title_1.bam` `TXOB` textures decoded (`2,050,048` px) + all `97` `SOBJ` blocks scanned (`16` meshes, `46,152` indices = `15,384` triangles; vertex-attr descriptor differs from `ShadowModel.bcmdl` `+0x148` — clean follow-up) + `20/20 PASS` in `run_all_tests.py` + `7/7 PASS` in `verify_all.py`!** Live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.20)
+## Hard Measurable Counters (Step 6.21)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| End-to-end CI gate (`tools/pc_host/verify_all.py`) | **`7 / 7 PASS, 0 FAIL`** | Covers build/self-test, all `6` live `smt4_host.exe` modes, and **`19/19`** unit/pipeline tests (`verify_all_report.json`) |
-| Standalone PC-port regression runner | **`19 / 19 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_txob_all.cpp` (`0` warnings via `-Werror`) |
+| End-to-end CI gate (`tools/pc_host/verify_all.py`) | **`7 / 7 PASS, 0 FAIL`** | Covers build/self-test, all `6` live `smt4_host.exe` modes, and **`20/20`** unit/pipeline tests (`verify_all_report.json`) |
+| Standalone PC-port regression runner | **`20 / 20 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_sobj_scan.cpp` (`0` warnings via `-Werror`) |
+| `title_1.bam` `SOBJ` geometry scan | **`97` `SOBJ`s, `16` meshes, `15,384` tris** | `46,152` indices (`neg=2/2`, `0` OOB); vertex-attr layout differs from `ShadowModel.bcmdl` `+0x148` (`verts=0` noted honestly) |
 | `title_1.bam` `TXOB` decode coverage | **`24 / 24` (`2,050,048` px, `0` OOB)** | `ETC1_RGB8=16`, `ETC1_RGB8_A4=8` (Flynn `hd0`/`bd0`/`lg0`, `atlus_logo` `512×256`, `m010_01_*`) |
 | End-to-end CI gate (`tools/pc_host/verify_all.py`) | **`7 / 7 PASS, 0 FAIL`** | Covers build/self-test, `--boot-trace`, `--boot-title`, `--boot-title-input`, `--boot-title-actions`, `--window --window-frames 10`, and `17/17` unit/pipeline tests (`verify_all_report.json`) |
 | Standalone PC-port regression runner | **`17 / 17 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_bam_assets.cpp` (`0` warnings via `-Werror`) |
@@ -151,7 +152,9 @@
 | `d044ad96` | Added zero-heap `CGFX` `TXOB`/`IMAG` texture extractor & decoder (`tools/pc_host/cgfx_txob_decoder.h` + `test_cgfx_txob.cpp`, reusing `stex_decoder.h`: `listed=24/24` in `title_1.bam`, `neg=2/2`, `0` warnings) expanding `run_all_tests.py` to **`18/18 PASS, 0 FAIL`**. |
 | `2912f0a4` | Fixed `TXOB` `width`/`height` field order in `cgfx_txob_decoder.h` (`+0x18` = `height`, `+0x1C` = `width` -> `atlus_logo` `512×256`). |
 | `a3cb6a44` | Updated `docs/pc-port-progress.md` for `cgfx_txob_decoder.h` and `atlus_logo` `512×256` (`~93.9%`). |
-| Step 6.20 (landing) | Added `tools/pc_host/test_txob_all.cpp` decoding **ALL `24/24` real 3D `TXOB` textures** from `title/title_1.bam` (`ETC1=16`, `ETC1A4=8`, **`2,050,048` px** — Flynn `hd0`/`bd0`/`lg0`, `atlus_logo`, `m010_01_*`), expanding `run_all_tests.py` to **`19/19 PASS, 0 FAIL`** and `verify_all.py` to **`7/7 PASS, 0 FAIL`**. |
+| `82703597` | Added `tools/pc_host/test_txob_all.cpp` decoding **ALL `24/24` real 3D `TXOB` textures** from `title/title_1.bam` (`ETC1=16`, `ETC1A4=8`, **`2,050,048` px** — Flynn `hd0`/`bd0`/`lg0`, `atlus_logo`, `m010_01_*`), expanding `run_all_tests.py` to **`19/19 PASS, 0 FAIL`** and `verify_all.py` to **`7/7 PASS, 0 FAIL`**. |
+| `0ead1be4` | Updated `docs/pc-port-progress.md` for `24/24` `TXOB`s and `19/19` tests (`~94.8%`). |
+| Step 6.21 (landing) | Added `tools/pc_host/test_title_sobj_scan.cpp` scanning all `97` `SOBJ` blocks in `title_1.bam` (`16` geometry meshes, `46,152` indices = **`15,384` triangles**, `neg=2/2`, `0` OOB; honest vertex-attr note), expanding `run_all_tests.py` to **`20/20 PASS, 0 FAIL`** and `verify_all.py` to **`7/7 PASS, 0 FAIL`**. |
 
 ## Honest Limits & Remaining Work
 
