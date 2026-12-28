@@ -9,6 +9,7 @@
 #include "nw4c_parser.h"
 #include "pica200_vs.h"
 #include "pica200_rast.h"
+#include "stex_decoder.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -57,6 +58,36 @@ static uint32_t g_pica_color[kPicaW * kPicaH]{};
 static float g_pica_depth[kPicaW * kPicaH]{};
 static uint32_t g_icon_bgra[48 * 48];
 static bool g_icon_loaded = false;
+// Static decoded SMT4 title screen STEX textures (512x256, zero heap / zero _alloca).
+static uint8_t g_stex_raw[140000]{};
+static uint32_t g_bg_argb[512 * 256]{};
+static uint32_t g_rogo_argb[512 * 256]{};
+static bool g_bg_loaded = false;
+static bool g_rogo_loaded = false;
+static uint32_t g_title_stex_count = 0;
+
+static bool load_one_stex(const char* path, uint32_t* out_argb, size_t out_pixels) {
+    FILE* fp = std::fopen(path, "rb");
+    if (!fp) return false;
+    std::fseek(fp, 0, SEEK_END);
+    const long sz = std::ftell(fp);
+    std::fseek(fp, 0, SEEK_SET);
+    if (sz <= 0 || static_cast<size_t>(sz) > sizeof(g_stex_raw)) {
+        std::fclose(fp);
+        return false;
+    }
+    const size_t n = std::fread(g_stex_raw, 1, static_cast<size_t>(sz), fp);
+    std::fclose(fp);
+    if (n != static_cast<size_t>(sz)) return false;
+    smt4::stex::StexHeader hdr{};
+    return smt4::stex::decode_stex_to_bgra(g_stex_raw, n, out_argb, out_pixels, hdr);
+}
+
+static void load_title_stex_assets(void) {
+    g_bg_loaded = load_one_stex("extracted/romfs/tex/stex/title/bg001.stex", g_bg_argb, 512u * 256u);
+    g_rogo_loaded = load_one_stex("extracted/romfs/tex/stex/title/rogo.stex", g_rogo_argb, 512u * 256u);
+    g_title_stex_count = (g_bg_loaded ? 1u : 0u) + (g_rogo_loaded ? 1u : 0u);
+}
 static uint32_t g_pica_last_px = 0;
 static uint32_t g_pica_last_vs_steps = 0;
 static float g_quad_tx = 0.0f;
@@ -167,8 +198,8 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             UpdateWindow(g_hwnd);
         }
 
-        // Execute SMT4's REAL DefaultTextureVS.shbin PICA200 vertex shader + rasterize icon.bin into g_pica_color.
-        if (g_default_vs_dvlb.valid && g_default_vs_size > 0u && g_icon_loaded) {
+        // Execute SMT4's REAL DefaultTextureVS.shbin PICA200 vertex shader + rasterize title STEX (or icon.bin fallback).
+        if (g_default_vs_dvlb.valid && g_default_vs_size > 0u && (g_bg_loaded || g_rogo_loaded || g_icon_loaded)) {
             const float move_step = 0.03f;
             if (g_hid_curr & (1u << 4)) g_quad_tx += move_step; // Right
             if (g_hid_curr & (1u << 5)) g_quad_tx -= move_step; // Left
@@ -192,43 +223,96 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             smt4::pica::clear_framebuffer(fb, static_cast<uint8_t>(g_clear_r),
                                           static_cast<uint8_t>(g_clear_g),
                                           static_cast<uint8_t>(g_clear_b), 1.0f);
-            static const struct { float x, y, u, v; } kQuad[4] = {
-                { -0.45f,  0.65f, 0.0f, 1.0f },
-                {  0.45f,  0.65f, 1.0f, 1.0f },
-                {  0.45f, -0.65f, 1.0f, 0.0f },
-                { -0.45f, -0.65f, 0.0f, 0.0f },
+
+            auto draw_vs_quad = [&](const smt4::pica::Texture2D& tex,
+                                    float qx0, float qy0, float qx1, float qy1,
+                                    float u0, float v0, float u1, float v1,
+                                    float sx, float sy, float tx, float ty,
+                                    bool alpha_blend, uint32_t& out_steps) -> uint32_t {
+                const struct { float x, y, u, v; } kQ[4] = {
+                    { qx0, qy1, u0, v1 }, // top-left
+                    { qx1, qy1, u1, v1 }, // top-right
+                    { qx1, qy0, u1, v0 }, // bot-right
+                    { qx0, qy0, u0, v0 }, // bot-left
+                };
+                smt4::pica::VertexOut vout[4]{};
+                for (int vi = 0; vi < 4; ++vi) {
+                    std::memset(&g_pica_vs_state, 0, sizeof(g_pica_vs_state));
+                    smt4::pica::load_dvle_constants(g_default_vs_bytes, g_default_vs_size,
+                                                    g_default_vs_dvlb, 0u, g_pica_vs_state);
+                    g_pica_vs_state.c[0]  = { sx, 0.0f, 0.0f, tx };
+                    g_pica_vs_state.c[1]  = { 0.0f, sy, 0.0f, ty };
+                    g_pica_vs_state.c[2]  = { 0.0f, 0.0f, 1.0f, 0.0f };
+                    g_pica_vs_state.c[3]  = { 0.0f, 0.0f, 0.0f, 1.0f };
+                    g_pica_vs_state.c[80] = { 1.0f, 1.0f, 1.0f, 1.0f };
+                    g_pica_vs_state.v[0]  = { kQ[vi].x, kQ[vi].y, 0.0f, 1.0f };
+                    g_pica_vs_state.v[1]  = { 1.0f, 1.0f, 1.0f, 1.0f };
+                    g_pica_vs_state.v[2]  = { kQ[vi].u, kQ[vi].v, 0.0f, 0.0f };
+                    uint32_t steps = 0u;
+                    smt4::pica::execute_vs(g_default_vs_bytes, g_default_vs_size,
+                                           g_default_vs_dvlb, 0u, g_pica_vs_state, 256u, &steps);
+                    out_steps += steps;
+                    vout[vi] = { g_pica_vs_state.o[0], g_pica_vs_state.o[1], g_pica_vs_state.o[2] };
+                }
+                const uint32_t s0 = smt4::pica::rasterize_triangle(fb, vout[0], vout[1], vout[2], &tex, alpha_blend);
+                const uint32_t s1 = smt4::pica::rasterize_triangle(fb, vout[0], vout[2], vout[3], &tex, alpha_blend);
+                return s0 + s1;
             };
-            smt4::pica::VertexOut vout[4]{};
+
+            uint32_t total_px = 0u;
             uint32_t total_steps = 0u;
-            for (int vi = 0; vi < 4; ++vi) {
-                std::memset(&g_pica_vs_state, 0, sizeof(g_pica_vs_state));
-                smt4::pica::load_dvle_constants(g_default_vs_bytes, g_default_vs_size,
-                                                g_default_vs_dvlb, 0u, g_pica_vs_state);
-                g_pica_vs_state.c[0]  = { s, 0.0f, 0.0f, g_quad_tx };
-                g_pica_vs_state.c[1]  = { 0.0f, s, 0.0f, g_quad_ty };
-                g_pica_vs_state.c[2]  = { 0.0f, 0.0f, 1.0f, 0.0f };
-                g_pica_vs_state.c[3]  = { 0.0f, 0.0f, 0.0f, 1.0f };
-                g_pica_vs_state.c[80] = { 1.0f, 1.0f, 1.0f, 1.0f };
-                g_pica_vs_state.v[0]  = { kQuad[vi].x, kQuad[vi].y, 0.0f, 1.0f };
-                g_pica_vs_state.v[1]  = { 1.0f, 1.0f, 1.0f, 1.0f };
-                g_pica_vs_state.v[2]  = { kQuad[vi].u, kQuad[vi].v, 0.0f, 0.0f };
-                uint32_t steps = 0u;
-                smt4::pica::execute_vs(g_default_vs_bytes, g_default_vs_size,
-                                       g_default_vs_dvlb, 0u, g_pica_vs_state, 256u, &steps);
-                total_steps += steps;
-                vout[vi] = { g_pica_vs_state.o[0], g_pica_vs_state.o[1], g_pica_vs_state.o[2] };
+            if (g_bg_loaded || g_rogo_loaded) {
+                // Exact centered 400x240 active region inside 512x256 POT textures:
+                // x=[56..456] (w=400), y=[8..248] (h=240). DefaultTextureVS.shbin flips V (1 - v).
+                constexpr float kU0 = 56.0f / 512.0f;
+                constexpr float kU1 = 456.0f / 512.0f;
+                constexpr float kVBot = 1.0f - (248.0f / 256.0f);
+                constexpr float kVTop = 1.0f - (8.0f / 256.0f);
+                if (g_bg_loaded) {
+                    smt4::pica::Texture2D bg_tex{ g_bg_argb, 512, 256 };
+                    total_px += draw_vs_quad(bg_tex, -1.0f, -1.0f, 1.0f, 1.0f,
+                                             kU0, kVBot, kU1, kVTop,
+                                             1.0f, 1.0f, 0.0f, 0.0f, false, total_steps);
+                }
+                // Alpha-blended SMT4 title logo (rogo.stex), movable via HID!
+                if (g_rogo_loaded) {
+                    smt4::pica::Texture2D logo_tex{ g_rogo_argb, 512, 256 };
+                    total_px += draw_vs_quad(logo_tex, -1.0f, -1.0f, 1.0f, 1.0f,
+                                             kU0, kVBot, kU1, kVTop,
+                                             s, s, g_quad_tx, g_quad_ty, true, total_steps);
+                }
+            } else {
+                smt4::pica::Texture2D icon_tex{ g_icon_bgra, 48, 48 };
+                total_px += draw_vs_quad(icon_tex, -0.45f, -0.65f, 0.45f, 0.65f,
+                                         0.0f, 0.0f, 1.0f, 1.0f,
+                                         s, s, g_quad_tx, g_quad_ty, false, total_steps);
             }
-            smt4::pica::Texture2D tex{ g_icon_bgra, 48, 48 };
-            const uint32_t s0 = smt4::pica::rasterize_triangle(fb, vout[0], vout[1], vout[2], &tex);
-            const uint32_t s1 = smt4::pica::rasterize_triangle(fb, vout[0], vout[2], vout[3], &tex);
-            g_pica_last_px = s0 + s1;
+            g_pica_last_px = total_px;
             g_pica_last_vs_steps = total_steps;
         }
 
         if (g_window_max_frames > 0u && g_frame_count >= g_window_max_frames) {
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            if (g_pica_last_px > 0u) {
+                FILE* ppm = std::fopen("build/agent-work/pc-host-link/window_pica_title_400x240.ppm", "wb");
+                if (ppm) {
+                    std::fprintf(ppm, "P6\n%d %d\n255\n", kPicaW, kPicaH);
+                    for (int pi = 0; pi < kPicaW * kPicaH; ++pi) {
+                        const uint32_t px = g_pica_color[pi];
+                        const uint8_t rgb[3] = {
+                            static_cast<uint8_t>((px >> 16) & 0xFFu),
+                            static_cast<uint8_t>((px >> 8) & 0xFFu),
+                            static_cast<uint8_t>(px & 0xFFu),
+                        };
+                        std::fwrite(rgb, 1, 3, ppm);
+                    }
+                    std::fclose(ppm);
+                    std::printf("[WINDOW] dumped build/agent-work/pc-host-link/window_pica_title_400x240.ppm (%dx%d)\n",
+                                kPicaW, kPicaH);
+                }
+            }
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u title_stex=%u/2 pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
-                        g_nw4c_count, g_pica_last_px, g_pica_last_vs_steps,
+                        g_nw4c_count, g_title_stex_count, g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
             std::fflush(stdout);
             ExitProcess(0);
@@ -1240,6 +1324,9 @@ int main(int argc, char** argv) {
 #if defined(_WIN32)
     load_smdh_icon_48x48("extracted/exefs/icon.bin");
     std::printf("SMDH icon.bin 48x48 decoded: %s\n", g_icon_loaded ? "OK" : "not found");
+    load_title_stex_assets();
+    std::printf("Title STEX assets decoded: %u/2 (bg001=%s rogo=%s)\n",
+                g_title_stex_count, g_bg_loaded ? "OK" : "missing", g_rogo_loaded ? "OK" : "missing");
 #endif
     const bool run_nnmain = boot_trace || (open_window && !self_test);
     if (run_nnmain) {

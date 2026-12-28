@@ -86,7 +86,8 @@ inline uint32_t rasterize_triangle(Framebuffer& fb,
                                    const VertexOut& v0,
                                    const VertexOut& v1,
                                    const VertexOut& v2,
-                                   const Texture2D* tex = nullptr) {
+                                   const Texture2D* tex = nullptr,
+                                   bool alpha_blend = false) {
     if (!fb.bgra || fb.width <= 0 || fb.height <= 0) return 0u;
     if (std::fabs(v0.pos.w) < 1e-6f || std::fabs(v1.pos.w) < 1e-6f || std::fabs(v2.pos.w) < 1e-6f) {
         return 0u;
@@ -142,8 +143,7 @@ inline uint32_t rasterize_triangle(Framebuffer& fb,
 
             const float z = b0 * sz0 + b1 * sz1 + b2 * sz2;
             const size_t idx = static_cast<size_t>(y) * static_cast<size_t>(fb.width) + static_cast<size_t>(x);
-            if (fb.depth && (z < 0.0f || z > 1.0f || z >= fb.depth[idx])) continue;
-            if (fb.depth) fb.depth[idx] = z;
+            if (!alpha_blend && fb.depth && (z < 0.0f || z > 1.0f || z >= fb.depth[idx])) continue;
 
             // Perspective-correct interpolation factor.
             const float iw = b0 * inv_w0 + b1 * inv_w1 + b2 * inv_w2;
@@ -166,6 +166,22 @@ inline uint32_t rasterize_triangle(Framebuffer& fb,
                 col.y *= t.y;
                 col.z *= t.z;
                 col.w *= t.w;
+            }
+            if (alpha_blend) {
+                const float a = (col.w < 0.0f) ? 0.0f : (col.w > 1.0f ? 1.0f : col.w);
+                if (a <= 0.001f) continue;
+                const float ia = 1.0f - a;
+                const uint32_t dst = fb.bgra[idx];
+                constexpr float kInv255 = 1.0f / 255.0f;
+                const float dr = static_cast<float>((dst >> 16) & 0xFFu) * kInv255;
+                const float dg = static_cast<float>((dst >> 8) & 0xFFu) * kInv255;
+                const float db = static_cast<float>(dst & 0xFFu) * kInv255;
+                col.x = col.x * a + dr * ia;
+                col.y = col.y * a + dg * ia;
+                col.z = col.z * a + db * ia;
+                col.w = 1.0f;
+            } else if (fb.depth) {
+                fb.depth[idx] = z;
             }
             fb.bgra[idx] = (static_cast<uint32_t>(clamp_to_u8(col.w)) << 24) |
                            (static_cast<uint32_t>(clamp_to_u8(col.x)) << 16) |
