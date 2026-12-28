@@ -1,10 +1,10 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.17** (`8f0700d2` + `title_1.bam` 3D asset dump & `docs/pc-port-quickstart.md`, `17/17` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 6.18** (`353f83d5` + `verify_all.py` `7/7` end-to-end CI gate, `17/17` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~93.0% Overall)
+## Weighted Phase Summary (~93.5% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
@@ -15,10 +15,11 @@
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~90% (18.0% / 20%)** | **ALL `4/4` real `titleMain` menu actions wired & verified (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)`, `CONFIG -> titleConfig(0x002f4ca0) + live FLW0 Config_Home`, `DLC -> 0x0019203c`)!** Live `flw0_vm.h` fires `[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."` from `camp/config.mbm`. **`--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all `EXIT: 0`, `0` faults, `0` stubs/frame.** Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
 | 6. PICA200 / GSP GPU Backend | 30% | **~72% (21.6% / 30%)** | **`test_title_bam_assets.cpp` decodes real `title/title_1.bam` (`1.90 MiB` `ATBC`/`CGFX`) dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`) + `17/17 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.17)
+## Hard Measurable Counters (Step 6.18)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
+| End-to-end CI gate (`tools/pc_host/verify_all.py`) | **`7 / 7 PASS, 0 FAIL`** | Covers build/self-test, `--boot-trace`, `--boot-title`, `--boot-title-input`, `--boot-title-actions`, `--window --window-frames 10`, and `17/17` unit/pipeline tests (`verify_all_report.json`) |
 | Standalone PC-port regression runner | **`17 / 17 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_bam_assets.cpp` (`0` warnings via `-Werror`) |
 | `title_1.bam` 3D scene dictionary dump | **`CMDL=1 TXOB=24/64 SHDR=25 SOBJ=97 CANM=3`** | `"title_1"`, `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `"chara_lookupset"`, `0` OOB, `0` heap |
 | Documentation quickstart | **`docs/pc-port-quickstart.md`** | One-page build, test, 6 CLI modes, live controls, and honest scope summary |
@@ -140,7 +141,9 @@
 | `295a2712` | Updated `docs/pc-port-progress.md` for `FLW0` VM and `16/16` tests (`~91.8%`). |
 | `41c2a077` | Wired ALL **`4/4` real `titleMain` menu actions** (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> titleConfig(0x002f4ca0)`, `DLC -> 0x0019203c`) + live `flw0_vm.h` executing **`camp/config.bf::Config_Home`** (`[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`); `--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all **`EXIT: 0`**, `exe_bytes=29,603,328`, `0` faults, `0` stubs/frame. |
 | `8f0700d2` | Updated `docs/pc-port-progress.md` for `4/4` `titleMain` actions and live `FLW0` (`~92.4%`). |
-| Step 6.17 (landing) | Added `tools/pc_host/test_title_bam_assets.cpp` dumping real `title/title_1.bam` dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`), expanding `run_all_tests.py` to **`17/17 PASS, 0 FAIL`** (`0` warnings), + added `docs/pc-port-quickstart.md`. |
+| `6665d383` | Added `tools/pc_host/test_title_bam_assets.cpp` dumping real `title/title_1.bam` dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`), expanding `run_all_tests.py` to **`17/17 PASS, 0 FAIL`** (`0` warnings), + added `docs/pc-port-quickstart.md`. |
+| `353f83d5` | Updated `docs/pc-port-progress.md` for `title_1.bam` dump and `17/17` tests (`~93.0%`). |
+| Step 6.18 (landing) | Added one-command CI gate `tools/pc_host/verify_all.py` (**`7/7 PASS, 0 FAIL`**: build/self-test, all `6` live `smt4_host.exe` modes, and `17/17` unit/pipeline tests; emits `verify_all_report.json`). |
 
 ## Honest Limits & Remaining Work
 
