@@ -1,10 +1,10 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.18** (`353f83d5` + `verify_all.py` `7/7` end-to-end CI gate, `17/17` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 6.19** (`a63948b6` + zero-heap `CGFX` `TXOB`/`IMAG` texture decoder, `18/18` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~93.5% Overall)
+## Weighted Phase Summary (~93.9% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
@@ -13,12 +13,14 @@
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~95% (9.5% / 10%)** | `icon.bin`, `8/8` live `rom:/` assets, `3/3` title/config assets, `tmtex_parser.h` (`59/59`), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` + **`flw0_vm.h` (`1,437` `.bf` scripts, `5/5` real procs executed!)**. Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~90% (18.0% / 20%)** | **ALL `4/4` real `titleMain` menu actions wired & verified (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)`, `CONFIG -> titleConfig(0x002f4ca0) + live FLW0 Config_Home`, `DLC -> 0x0019203c`)!** Live `flw0_vm.h` fires `[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."` from `camp/config.mbm`. **`--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all `EXIT: 0`, `0` faults, `0` stubs/frame.** Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~72% (21.6% / 30%)** | **`test_title_bam_assets.cpp` decodes real `title/title_1.bam` (`1.90 MiB` `ATBC`/`CGFX`) dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`) + `17/17 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~75% (22.5% / 30%)** | **`cgfx_txob_decoder.h` decodes real 3D textures straight from `title/title_1.bam` (`listed=24/24`; `atlus_logo` `512×256` `550` colors, `pl01_000bd0` Flynn 3D body `256×256` `1,099` colors, `0` warnings) + `18/18 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.18)
+## Hard Measurable Counters (Step 6.19)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
+| Standalone PC-port regression runner | **`18 / 18 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `cgfx_txob` (`0` warnings via `-Werror`) |
+| `CGFX` `TXOB`/`IMAG` decoder test | **`listed=24/24`, `2/2` real + `2/2` neg (`0` heap)** | `atlus_logo` (`512×256` `ETC1A4`, `550` colors) + `pl01_000bd0` (`256×256` `ETC1`, `1,099` colors) from `title_1.bam` |
 | End-to-end CI gate (`tools/pc_host/verify_all.py`) | **`7 / 7 PASS, 0 FAIL`** | Covers build/self-test, `--boot-trace`, `--boot-title`, `--boot-title-input`, `--boot-title-actions`, `--window --window-frames 10`, and `17/17` unit/pipeline tests (`verify_all_report.json`) |
 | Standalone PC-port regression runner | **`17 / 17 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_bam_assets.cpp` (`0` warnings via `-Werror`) |
 | `title_1.bam` 3D scene dictionary dump | **`CMDL=1 TXOB=24/64 SHDR=25 SOBJ=97 CANM=3`** | `"title_1"`, `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `"chara_lookupset"`, `0` OOB, `0` heap |
@@ -143,7 +145,9 @@
 | `8f0700d2` | Updated `docs/pc-port-progress.md` for `4/4` `titleMain` actions and live `FLW0` (`~92.4%`). |
 | `6665d383` | Added `tools/pc_host/test_title_bam_assets.cpp` dumping real `title/title_1.bam` dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`), expanding `run_all_tests.py` to **`17/17 PASS, 0 FAIL`** (`0` warnings), + added `docs/pc-port-quickstart.md`. |
 | `353f83d5` | Updated `docs/pc-port-progress.md` for `title_1.bam` dump and `17/17` tests (`~93.0%`). |
-| Step 6.18 (landing) | Added one-command CI gate `tools/pc_host/verify_all.py` (**`7/7 PASS, 0 FAIL`**: build/self-test, all `6` live `smt4_host.exe` modes, and `17/17` unit/pipeline tests; emits `verify_all_report.json`). |
+| `046190a8` | Added one-command CI gate `tools/pc_host/verify_all.py` (**`7/7 PASS, 0 FAIL`**: build/self-test, all `6` live `smt4_host.exe` modes, and `17/17` unit/pipeline tests; emits `verify_all_report.json`). |
+| `a63948b6` | Updated `docs/pc-port-progress.md` for `verify_all.py` CI gate (`~93.5%`). |
+| Step 6.19 (landing) | Added zero-heap `CGFX` `TXOB`/`IMAG` texture extractor & decoder (`tools/pc_host/cgfx_txob_decoder.h` + `test_cgfx_txob.cpp`, reusing `stex_decoder.h`: `listed=24/24` in `title_1.bam`, decoded **`atlus_logo`** `512×256` `550` colors + **`pl01_000bd0`** Flynn 3D body `256×256` `1,099` colors, `neg=2/2`, `0` warnings) expanding `run_all_tests.py` to **`18/18 PASS, 0 FAIL`**. |
 
 ## Honest Limits & Remaining Work
 
