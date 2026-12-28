@@ -92,6 +92,8 @@ static HostTaskEntry g_draw_tasks[64]{};
 static uint32_t g_draw_task_count = 0;
 static bool g_tasks_summarized = false;
 static bool g_boot_title = false;
+static bool g_boot_title_input = false;
+static u32 g_title_synth_pressed = 0;
 static bool g_title_invoked = false;
 static u32 g_title_ticks = 0;
 static u32 g_title_state = 0;
@@ -660,6 +662,19 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             std::printf("[TITLE_TICK] frame #%u start\n", g_frame_count);
             std::fflush(stdout);
         }
+        if (g_boot_title_input) {
+            if (g_frame_count == 10u || g_frame_count == 15u) {
+                g_title_synth_pressed = (1u << 7); // Down
+                std::printf("[TITLE_INPUT] frame=%u inject=DOWN\n", g_frame_count);
+                std::fflush(stdout);
+            } else if (g_frame_count == 20u) {
+                g_title_synth_pressed = (1u << 6); // Up
+                std::printf("[TITLE_INPUT] frame=%u inject=UP\n", g_frame_count);
+                std::fflush(stdout);
+            } else {
+                g_title_synth_pressed = 0u;
+            }
+        }
         for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) {
             if (g_calc_tasks[i].resolved_fn && std::strncmp(g_calc_tasks[i].name, "TITLE ", 6) == 0) {
                 // Mirror g_TitleMainWork into HostMemory (0x007e0000) so lifted _cfg_rd*/_cfg_wr*
@@ -835,6 +850,61 @@ extern "C" void __smt4_host_button_help_init(void) __asm__("ButtonHelp_Init");
 extern "C" void __smt4_host_button_help_init(void) {
 }
 extern "C" void ButtonHelp_Init(void) {
+}
+
+// Host overrides for titleMain state == 5 menu navigation (src/ui/ui_runtime2.cpp:3854-3913):
+//   0x00289924 script_vm_func_00289924 -> fade/transition ready (1 = ready)
+//   0x0025a2bc ui_func_0025a2bc        -> blocking overlay check (1 = unblocked)
+//   0x002b902c ui_func_002b902c        -> edge-triggered button poll mapped to live hidPad / synthetic input
+//   0x002b91c4 script_vm_func_002b91c4 -> cursor SFX callback (logs + async winmm chime in interactive mode)
+extern "C" u32 __smt4_host_fade_ready_289924(void) __asm__("script_vm_func_00289924");
+extern "C" u32 __smt4_host_fade_ready_289924(void) {
+    return 1u;
+}
+extern "C" u32 script_vm_func_00289924(void) {
+    return 1u;
+}
+
+extern "C" u32 __smt4_host_overlay_clear_25a2bc(void) __asm__("ui_func_0025a2bc");
+extern "C" u32 __smt4_host_overlay_clear_25a2bc(void) {
+    return 1u;
+}
+extern "C" u32 ui_func_0025a2bc(void) {
+    return 1u;
+}
+
+extern "C" u32 __smt4_host_btn_poll_2b902c(u32 btn_id) __asm__("ui_func_002b902c");
+extern "C" u32 __smt4_host_btn_poll_2b902c(u32 btn_id) {
+    const u32 pad = g_hid_pressed | g_title_synth_pressed;
+    switch (btn_id) {
+        case 0x05u:
+        case 0x0eu: return (pad & (1u << 6)) ? 1u : 0u; // Up / Stick Up
+        case 0x06u:
+        case 0x0fu: return (pad & (1u << 7)) ? 1u : 0u; // Down / Stick Down
+        case 0x00u: return (pad & (1u << 0)) ? 1u : 0u; // A (confirm)
+        case 0x01u: return (pad & (1u << 1)) ? 1u : 0u; // B (cancel)
+        default:    return 0u;
+    }
+}
+extern "C" u32 ui_func_002b902c(u32 btn_id) {
+    return __smt4_host_btn_poll_2b902c(btn_id);
+}
+
+extern "C" u32 __smt4_host_sfx_play_2b91c4(u32 sfx_id) __asm__("script_vm_func_002b91c4");
+extern "C" u32 __smt4_host_sfx_play_2b91c4(u32 sfx_id) {
+    if (g_boot_trace_active || g_window_mode) {
+        std::printf("[TITLE_SFX] id=0x%x\n", sfx_id);
+        std::fflush(stdout);
+    }
+#if defined(_WIN32)
+    if (g_window_mode && g_window_max_frames == 0u) {
+        play_host_sfx_wav_async();
+    }
+#endif
+    return 0u;
+}
+extern "C" u32 script_vm_func_002b91c4(u32 sfx_id) {
+    return __smt4_host_sfx_play_2b91c4(sfx_id);
 }
 
 // Host override for ui_func_0029d8fc (0x0029d8fc, UI touch button state poll in TITLE C state 5+):
@@ -1823,6 +1893,8 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
 
         char bot_buf[1024];
         static const char* const kPortraitNames[5] = { "Flynn", "Isabeau", "Walter", "Jonathan", "Off" };
+        static const char* const kMenuLabels[4] = { "ITEM0", "NEW GAME", "LOAD", "CONFIG" };
+        const uint32_t cur_sel = g_title_sel & 3u;
         int bpos = std::snprintf(bot_buf, sizeof(bot_buf),
                                  "Bottom Screen (320 x 240)\n"
                                  "FRAME: %u   FPS: %.1f\n"
@@ -1832,6 +1904,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "Portrait: %s (C/V, %u/4)\n"
                                  "PICA200: d=%u v=%u px=%u vs=%u | Z/Enter=SFX\n"
                                  "TITLE: st=%u sel=%u rdy=%d f10=%u ticks=%u\n"
+                                 "MENU: %s%s %s%s %s%s %s%s\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
@@ -1842,6 +1915,10 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  g_cmd_last_draws, g_cmd_last_verts,
                                  g_pica_last_px, g_pica_last_vs_steps,
                                  g_title_state, g_title_sel, g_title_rdy, g_title_f10, g_title_ticks,
+                                 cur_sel == 0u ? ">" : " ", kMenuLabels[0],
+                                 cur_sel == 1u ? ">" : " ", kMenuLabels[1],
+                                 cur_sel == 2u ? ">" : " ", kMenuLabels[2],
+                                 cur_sel == 3u ? ">" : " ", kMenuLabels[3],
                                  hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
@@ -1917,6 +1994,10 @@ int main(int argc, char** argv) {
         } else if (std::strcmp(argv[i], "--boot-title") == 0) {
             boot_trace = true;
             g_boot_title = true;
+        } else if (std::strcmp(argv[i], "--boot-title-input") == 0) {
+            boot_trace = true;
+            g_boot_title = true;
+            g_boot_title_input = true;
         } else if (std::strcmp(argv[i], "--code-bin") == 0 && i + 1 < argc) {
             code_bin_path = argv[++i];
         } else {
