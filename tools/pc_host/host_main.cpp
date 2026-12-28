@@ -837,6 +837,21 @@ extern "C" void __smt4_host_button_help_init(void) {
 extern "C" void ButtonHelp_Init(void) {
 }
 
+// Host override for ui_func_0029d8fc (0x0029d8fc, UI touch button state poll in TITLE C state 5+):
+// guards NULL touch manager at 0x0043DCB4 before UI touch subsystem initializes (avoids READ NULL+0x64e).
+extern "C" s32 __smt4_host_ui_touch_poll_29d8fc(s16 handle) __asm__("ui_func_0029d8fc");
+extern "C" s32 __smt4_host_ui_touch_poll_29d8fc(s16 handle) {
+    auto* const manager = *reinterpret_cast<void* volatile*>(static_cast<uintptr_t>(0x0043DCB4u));
+    if (manager == nullptr) return 0;
+    auto* const bytes = static_cast<volatile u8*>(manager);
+    const s16 active_panel = *reinterpret_cast<volatile s16*>(bytes + 0x64Eu);
+    if (active_panel != handle) return 0;
+    return bytes[0x08u];
+}
+extern "C" s32 ui_func_0029d8fc(s16 handle) {
+    return __smt4_host_ui_touch_poll_29d8fc(handle);
+}
+
 // Host override for engine_func_002c1a48 (0x002c1a48, called by TITLE C state 3 interactive menu loop):
 // guards NULL pointer dereference while title UI menu resource is unpopulated.
 extern "C" u32 engine_func_002c1a48(void* ptr, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
