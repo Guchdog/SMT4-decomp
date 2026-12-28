@@ -29,6 +29,7 @@ uint32_t engine_svc_002addd4(uint32_t r0, uint32_t r1, uint32_t r2, uint32_t r3)
 typedef void (*smt4_host_stub_fn)(const char* name, uint32_t addr, void* user);
 void smt4_host_register_stub_handler(smt4_host_stub_fn fn, void* user);
 void _ZN4smt46engine17crt_func_00101308Ev(void); // real nnMain (0x00101308)
+void _ZN4smt44camp23titleMain_func_001eb02cEPKh(const u8* arg); // real titleMain (0x001eb02c)
 extern u8 _ZN4smt46engine11g_AsdMemoryE[];       // AsdMemoryGlobal (heap* at +0x04)
 extern u8* _ZN4smt46engine20g_RenderRegisterBaseE; // render register base pointer
 extern u8 smt4_guest_arena_start[];
@@ -65,6 +66,8 @@ static uint32_t g_calc_task_count = 0;
 static HostTaskEntry g_draw_tasks[64]{};
 static uint32_t g_draw_task_count = 0;
 static bool g_tasks_summarized = false;
+static bool g_boot_title = false;
+static bool g_title_invoked = false;
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
 static size_t g_default_vs_size = 0;
@@ -603,6 +606,17 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         Sleep(g_window_max_frames > 0u ? 1u : 16u);
     }
 #endif
+    if (g_boot_title && !g_title_invoked) {
+        g_title_invoked = true;
+        const uint32_t c_before = g_calc_task_count;
+        const uint32_t d_before = g_draw_task_count;
+        std::printf("[TITLE] invoking real smt4::camp::titleMain_func_001eb02c(nullptr)...\n");
+        std::fflush(stdout);
+        _ZN4smt44camp23titleMain_func_001eb02cEPKh(nullptr);
+        std::printf("[TITLE] titleMain_func_001eb02c returned cleanly! (+%u calc, +%u draw tasks)\n",
+                    g_calc_task_count - c_before, g_draw_task_count - d_before);
+        std::fflush(stdout);
+    }
     if (g_boot_trace_active && !g_tasks_summarized) {
         g_tasks_summarized = true;
         uint32_t host_c = 0, host_d = 0;
@@ -1588,6 +1602,9 @@ int main(int argc, char** argv) {
             self_test = true;
         } else if (std::strcmp(argv[i], "--boot-trace") == 0) {
             boot_trace = true;
+        } else if (std::strcmp(argv[i], "--boot-title") == 0) {
+            boot_trace = true;
+            g_boot_title = true;
         } else if (std::strcmp(argv[i], "--code-bin") == 0 && i + 1 < argc) {
             code_bin_path = argv[++i];
         } else {
