@@ -25,6 +25,7 @@ TESTS = [
     ("flw0_parser", "tools/pc_host/test_flw0_parser.cpp"),
     ("title_config_assets", "tools/pc_host/test_title_config_assets.cpp"),
     ("flw0_vm", "tools/pc_host/test_flw0_vm.cpp"),
+    ("title_bam_assets", "tools/pc_host/test_title_bam_assets.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
