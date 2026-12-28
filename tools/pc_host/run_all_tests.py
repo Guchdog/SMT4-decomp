@@ -27,6 +27,7 @@ TESTS = [
     ("flw0_vm", "tools/pc_host/test_flw0_vm.cpp"),
     ("title_bam_assets", "tools/pc_host/test_title_bam_assets.cpp"),
     ("cgfx_txob", "tools/pc_host/test_cgfx_txob.cpp"),
+    ("txob_all", "tools/pc_host/test_txob_all.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
