@@ -733,6 +733,32 @@ extern "C" void* AsdTask_CreateDraw(const char* name, u32 prio, u32 /*a2*/, u32 
     return &g_draw_tasks[idx];
 }
 
+// Host override for ui_func_002ae2c4 (raw .rodata 0x003ff0bd vtable call inside TITLE C -> ui_func_002bc2c4):
+extern "C" u32 __smt4_host_ui_table_2ae2c4(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("ui_func_002ae2c4");
+extern "C" u32 __smt4_host_ui_table_2ae2c4(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    return 0u;
+}
+extern "C" u32 ui_func_002ae2c4(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_ui_table_2ae2c4(a0, a1, a2, a3);
+}
+
+// Host override for UI/sprite node lookup (0x002bf6d0, called by TITLE C ui_func_001e989c+0x3f1):
+// returns nullptr while group table is unpopulated (avoids READ NULL+0x04).
+extern "C" void* __smt4_host_camp_node_lookup(u32 /*group_id*/, u32 /*entry_id*/) __asm__("camp_func_002bf6d0");
+extern "C" void* __smt4_host_camp_node_lookup(u32 /*group_id*/, u32 /*entry_id*/) {
+    return nullptr;
+}
+extern "C" void* camp_func_002bf6d0(u32 group_id, u32 entry_id) {
+    return __smt4_host_camp_node_lookup(group_id, entry_id);
+}
+
+// Trampoline target for raw 3DS fn 0x00145798 (table[0] + idx * 0x20), called by engine_func_002a61f8 inside TITLE C.
+static u32 host_tex_elem_cb(u32 table, u32 idx) {
+    if (table == 0u) return 0u;
+    const u32 base = *reinterpret_cast<const u32*>(static_cast<uintptr_t>(table));
+    return base ? (base + (idx << 5)) : 0u;
+}
+
 // Host override for AsdSound_GetTableEntry (0x0022d92c):
 // returns nullptr while no sound table bank entry is loaded (checked at nnMain line 988).
 extern "C" void* AsdSound_GetTableEntry(u32 /*idx*/) {
@@ -1861,6 +1887,7 @@ int main(int argc, char** argv) {
             install_guest_trampoline(0x0010A940u, reinterpret_cast<const void*>(&host_gpu_alloc_cb));
             install_guest_trampoline(0x002C4358u, reinterpret_cast<const void*>(&host_gpu_free_cb));
             install_guest_trampoline(0x0010716Cu, reinterpret_cast<const void*>(&host_dl_item_cb));
+            install_guest_trampoline(0x00145798u, reinterpret_cast<const void*>(&host_tex_elem_cb));
             // Map the 3DS shared config page (0x1FF80000..0x1FF82000) used by nnMain line 910 tick calibration.
             if (VirtualAlloc(reinterpret_cast<LPVOID>(static_cast<uintptr_t>(0x1FF80000u)),
                              0x2000u, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) != nullptr) {
