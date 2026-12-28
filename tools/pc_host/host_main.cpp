@@ -95,8 +95,8 @@ static bool g_boot_title = false;
 static bool g_title_invoked = false;
 static u32 g_title_ticks = 0;
 static u32 g_title_state = 0;
-static u32 g_title_sub = 0;
-static u32 g_title_f04 = 0;
+static u32 g_title_sel = 0;
+static int g_title_rdy = 0;
 static u32 g_title_f10 = 0;
 static bool g_title_state_valid = false;
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
@@ -660,12 +660,24 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
         }
         for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) {
             if (g_calc_tasks[i].resolved_fn && std::strncmp(g_calc_tasks[i].name, "TITLE ", 6) == 0) {
+                // Mirror g_TitleMainWork into HostMemory (0x007e0000) so lifted _cfg_rd*/_cfg_wr*
+                // in TITLE C reads and persists real state (+0x9c), sel (+0x08), rdy (+0x17), flag (+0x10).
+                u8* saved_work = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u));
+                u8* mirror = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e0000u));
+                if (saved_work != nullptr) {
+                    std::memcpy(mirror, saved_work, 0x180u);
+                    *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = mirror;
+                }
                 if (verbose) {
                     std::printf("[TITLE_TICK]   calc \"%s\" (0x%08x)...\n", g_calc_tasks[i].name, g_calc_tasks[i].fn_addr);
                     std::fflush(stdout);
                 }
                 const u32 r = g_calc_tasks[i].resolved_fn(
                     static_cast<u32>(reinterpret_cast<uintptr_t>(g_calc_tasks[i].arg)), 0u, 0u, 0u);
+                if (saved_work != nullptr) {
+                    std::memcpy(saved_work, mirror, 0x180u);
+                    *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u)) = saved_work;
+                }
                 if (verbose) {
                     std::printf("[TITLE_TICK]   calc \"%s\" -> 0x%x\n", g_calc_tasks[i].name, r);
                     std::fflush(stdout);
@@ -700,18 +712,19 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             ++g_title_ticks;
             u8* work = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0044e300u));
             if (work) {
-                const u32 st = work[0x00];
-                const u32 sub = work[0x01];
-                const u32 f04 = work[0x04];
-                const u32 f10 = work[0x10];
-                if (!g_title_state_valid || st != g_title_state || sub != g_title_sub || f04 != g_title_f04 || f10 != g_title_f10) {
+                u32 st = 0u, sel = 0u;
+                std::memcpy(&st, work + 0x9cu, 4);
+                std::memcpy(&sel, work + 0x08u, 4);
+                const int rdy = static_cast<int>(static_cast<s8>(work[0x17u]));
+                const u32 f10 = work[0x10u];
+                if (!g_title_state_valid || st != g_title_state || sel != g_title_sel || rdy != g_title_rdy || f10 != g_title_f10) {
                     g_title_state_valid = true;
                     g_title_state = st;
-                    g_title_sub = sub;
-                    g_title_f04 = f04;
+                    g_title_sel = sel;
+                    g_title_rdy = rdy;
                     g_title_f10 = f10;
-                    std::printf("[TITLE_STATE] frame=%u tick=%u state=%u sub=%u f04=%u f10=%u\n",
-                                g_frame_count, g_title_ticks, st, sub, f04, f10);
+                    std::printf("[TITLE_STATE] frame=%u tick=%u state=%u sel=%u rdy=%d f10=%u\n",
+                                g_frame_count, g_title_ticks, st, sel, rdy, f10);
                     std::fflush(stdout);
                 }
             }
@@ -782,6 +795,54 @@ extern "C" void* AsdTask_CreateDraw(const char* name, u32 prio, u32 /*a2*/, u32 
     record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", name, prio, fn_ptr, arg);
     const uint32_t idx = (g_draw_task_count > 0u && g_draw_task_count <= 64u) ? (g_draw_task_count - 1u) : 0u;
     return &g_draw_tasks[idx];
+}
+
+// Host override for PlaceWin_IsActive (0x0026394c, polled every frame by TITLE C state 1 -> ui_func_003bcbf8):
+// returns 0 while no place-name banner window is active.
+extern "C" u32 __smt4_host_placewin_active(u32 /*win*/) __asm__("PlaceWin_IsActive");
+extern "C" u32 __smt4_host_placewin_active(u32 /*win*/) {
+    return 0u;
+}
+extern "C" u32 PlaceWin_IsActive(u32 win) {
+    return __smt4_host_placewin_active(win);
+}
+
+// Host override for engine_func_0029bddc (loads title/title_1.bam inside TITLE C state 1 -> ui_func_003bcbf8):
+// returns nullptr while title/title_1.bam is not yet extracted (avoids WRITE NULL+0x08 after AsdModel_func_001fe470).
+extern "C" void* engine_func_0029bddc(const char* /*path*/, u32 /*flags*/) {
+    return nullptr;
+}
+
+// Host override for ui_func_002a88dc (camera params read inside TITLE C state 1 -> ui_func_003bcbf8):
+// no-op when camera object is NULL (title/title_1.bccam not yet loaded).
+extern "C" u32 __smt4_host_cam_params_2a88dc(u32 /*cam*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("ui_func_002a88dc");
+extern "C" u32 __smt4_host_cam_params_2a88dc(u32 /*cam*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    return 0u;
+}
+extern "C" u32 ui_func_002a88dc(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_cam_params_2a88dc(a0, a1, a2, a3);
+}
+
+// Host override for func_00244f04 (called by TITLE C state 1 -> ui_func_003bcbf8 -> camp_func_002a06dc):
+// guards empty camera/scene slot pointers (0x464b7c/0x464b84) before title/title_1.bccam is loaded.
+extern "C" u32 __smt4_host_cam_slot_244f04(u32 a0, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) __asm__("func_00244f04");
+extern "C" u32 __smt4_host_cam_slot_244f04(u32 a0, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
+    if (a0 > 1u) return 0u;
+    const u32 t0 = *reinterpret_cast<const u32*>(static_cast<uintptr_t>(0x00464b84u + (a0 << 2)));
+    const u32 t1 = *reinterpret_cast<const u32*>(static_cast<uintptr_t>(0x00464b7cu + (a0 << 2)));
+    if (t0 == 0u || t1 == 0u) return 0u;
+    return 0u;
+}
+extern "C" u32 func_00244f04(u32 a0, u32 a1, u32 a2, u32 a3) {
+    return __smt4_host_cam_slot_244f04(a0, a1, a2, a3);
+}
+
+// Host override for camp_func_002cba48 (0x002cba48, called by TITLE C state 1 -> ui_func_003bcbf8):
+// guards NULL slot_info at 0x00464BB4 + slot_idx * 4 when no scene env slot is bound yet.
+extern "C" void camp_func_002cba48(void* /*self*/, u32 slot_idx) {
+    if (slot_idx > 1u) return;
+    u8* slot_info = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x00464BB4u + slot_idx * 4u));
+    if (slot_info == nullptr) return;
 }
 
 // Host override for AsdTMTexTable_func_002c4e28 (0x002c4e28, called by TITLE C):
@@ -1688,7 +1749,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  "BG: bg00%u.stex (Q/E, %u/4) | 3D: Space (%s)\n"
                                  "Portrait: %s (C/V, %u/4)\n"
                                  "PICA200: d=%u v=%u px=%u vs=%u | Z/Enter=SFX\n"
-                                 "TITLE: st=%u sub=%u f4=%u f10=%u ticks=%u\n"
+                                 "TITLE: st=%u sel=%u rdy=%d f10=%u ticks=%u\n"
                                  "HID: %s\n",
                                  g_frame_count, g_fps,
                                  g_svc_calls, g_alloc_calls, g_stub_calls,
@@ -1698,7 +1759,7 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
                                  kPortraitNames[g_active_portrait % 5u], g_portrait_count,
                                  g_cmd_last_draws, g_cmd_last_verts,
                                  g_pica_last_px, g_pica_last_vs_steps,
-                                 g_title_state, g_title_sub, g_title_f04, g_title_f10, g_title_ticks,
+                                 g_title_state, g_title_sel, g_title_rdy, g_title_f10, g_title_ticks,
                                  hid_str);
         const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
         for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
