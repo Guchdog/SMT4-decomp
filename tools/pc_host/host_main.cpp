@@ -12,6 +12,7 @@
 #include "stex_decoder.h"
 #include "cgfx_cmdl_parser.h"
 #include "bcstm_decoder.h"
+#include "tmtex_parser.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -48,6 +49,7 @@ static constexpr u32 kMaxBootTraceEvents = 500u;
 static u32 g_alloc_calls = 0;
 static u32 g_romfs_loaded = 0;
 static u32 g_nw4c_count = 0;
+static u32 g_tmtex_count = 0;
 static char g_nw4c_summaries[8][96]{};
 // Static PICA200 live framebuffer & shader state (zero heap, zero _alloca stack probes).
 static uint8_t g_default_vs_bytes[1024]{};
@@ -517,9 +519,9 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
-                        g_nw4c_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
+                        g_nw4c_count, g_tmtex_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
                         g_audio_bcstm_ok ? "OK" : "missing",
                         g_shadow_mesh.valid ? "OK" : "missing",
                         g_pica_last_px, g_pica_last_vs_steps,
@@ -539,6 +541,42 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
 }
 extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
     return __smt4_host_read_input_state(context, output);
+}
+
+// Host override for nn::os::LightLock::Unlock (0x00138fc0):
+// single-threaded coherent PC host needs no kernel arbiter signal.
+extern "C" u32 __smt4_host_lightlock_unlock(void* /*lock*/) __asm__("func_00138fc0");
+extern "C" u32 __smt4_host_lightlock_unlock(void* /*lock*/) {
+    return 0u;
+}
+extern "C" u32 func_00138fc0(void* lock) {
+    return __smt4_host_lightlock_unlock(lock);
+}
+
+// Host override for GSPGPU_FlushDataCache wrapper (0x00147830):
+// coherent x86 cache needs no GPU flush IPC command (0x00080082).
+extern "C" u32 __smt4_host_gsp_flush_cache(void* /*addr*/, u32 /*size*/) __asm__("func_00147830");
+extern "C" u32 __smt4_host_gsp_flush_cache(void* /*addr*/, u32 /*size*/) {
+    return 0u;
+}
+extern "C" u32 func_00147830(void* addr, u32 size) {
+    return __smt4_host_gsp_flush_cache(addr, size);
+}
+
+// Host override for __aeabi_uidivmod 2-bit restoring division tail (0x002c6264):
+// exact port of ARM instructions 0x002c6264..0x002c627c (rsbs/subhs/adcs/subs/movlo/adc).
+extern "C" u32 __smt4_host_uidivmod_tail(u32 r0, u32 r1, u32 r2, u32 /*r3*/) __asm__("func_002c6264");
+extern "C" u32 __smt4_host_uidivmod_tail(u32 r0, u32 r1, u32 r2, u32 /*r3*/) {
+    if ((r0 >> 1) >= r1) {
+        r0 -= (r1 << 1);
+        r2 = (r2 << 1) | 1u;
+    } else {
+        r2 = (r2 << 1);
+    }
+    return (r0 >= r1) ? ((r2 << 1) | 1u) : (r2 << 1);
+}
+extern "C" u32 func_002c6264(u32 r0, u32 r1, u32 r2, u32 r3) {
+    return __smt4_host_uidivmod_tail(r0, r1, r2, r3);
 }
 
 // Host override for render-register clear color setup (0x001069bc, nnMain line 900):
@@ -817,6 +855,21 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                                 }
                             }
                             parsed_nw4c = true;
+                        }
+                    } else if (sz >= static_cast<long>(smt4::tmtex::kHeaderSize) &&
+                               std::memcmp(bytes, "tex\\", 4) == 0) {
+                        static smt4::tmtex::TopDirTable tmtex;
+                        if (smt4::tmtex::parse_top_dir(bytes, static_cast<size_t>(sz), tmtex)) {
+                            g_tmtex_count = tmtex.entry_count;
+                            if (g_boot_trace_active || g_window_mode) {
+                                std::printf("[TMTEX] parsed %u entries (camp=%d event=%d title=%d dlc=%d)\n",
+                                            tmtex.entry_count,
+                                            smt4::tmtex::find_entry_index(tmtex, "camp"),
+                                            smt4::tmtex::find_entry_index(tmtex, "event"),
+                                            smt4::tmtex::find_entry_index(tmtex, "title"),
+                                            smt4::tmtex::find_entry_index(tmtex, "dlc"));
+                                std::fflush(stdout);
+                            }
                         }
                     }
                     if (parsed_nw4c) {
