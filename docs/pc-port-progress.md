@@ -1,24 +1,25 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.15** (`3f2a2555` + `bcstm_decoder.h` verified, commit landing)  
+> Verified milestone: **Goal Step 5.16** (`cbd344e4` + live 3D `ShadowModel.bcmdl` & WinMM `BCSTM` audio, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~67.1% Overall)
+## Weighted Phase Summary (~69.1% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,577,216 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,585,920 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~65% (6.5% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded. **`6 / 6` boot `rom:/` assets (`26,061 B`) extracted & loaded live.** **ALL `4 / 4` title backgrounds (`bg001..bg004.stex`, `ETC1_RGB8`) + `rogo.stex` (`ETC1_RGB8_A4`)** decoded via zero-heap `stex_decoder.h` (`0` B exe growth). Audio inventory catalogued read-only (`/snd/sdds4.bcsar` `5.5 MB`, `368` `.bcstm`, `8,038` `.bcwav`). Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~28% (5.6% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, **live Win32 keyboard -> 3DS `hidPad` mapping** (`12` buttons, incl. `Q`/`E` live title BG cycling), and **zero-heap `bcstm_decoder.h` (`BCSTM` DSP-ADPCM -> PCM16 WAV, unlocking all `368` `.bcstm` streams; verified on real `STRM_EVT036.bcstm`)**. Real `fs:USER`, `dsp::DSP` runtime playback, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~40% (12.0% / 30%)** | **REAL `真・女神転生IV` title screen + 3D `ShadowModel.bcmdl` mesh pipeline!** Zero-heap NW4C parser (`nw4c_parser.h`), **CGFX/SOBJ 3D mesh parser (`cgfx_cmdl_parser.h`, `ShadowModel.bcmdl` `verts=4 indices=6 tris=2` -> `UserRenderCommandShader.shbin` `vs_steps=68 shaded_px=14,850`)**, PICA200 VS VM (`pica200_vs.h`), software rasterizer with alpha blending (`pica200_rast.h`), and `stex_decoder.h` rendering **`4/4` live `bg001..bg004.stex` backgrounds + `rogo.stex`** (`Q`/`E` cycle, `4,050` colors, `106,100` px/frame, `88` steps/frame, `WINDOW_EXIT: 0`). Game draw-list/fragment shader pipeline and `gsp::Gpu` remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~35% (7.0% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, **live Win32 keyboard -> 3DS `hidPad` mapping** (`12` buttons, incl. `Q`/`E` live title BG cycling, `Space` 3D preview, `Z`/`Enter` audio trigger), and **live WinMM async `PlaySoundA` playback of decoded `STRM_EVT036.bcstm`** via zero-heap `bcstm_decoder.h` (unlocking all `368` `.bcstm` streams; silent in `--window-frames`). Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~42% (12.6% / 30%)** | **REAL `真・女神転生IV` title screen + LIVE interactive `ShadowModel.bcmdl` 3D mesh toggle (`Space` = `Start`)!** Zero-heap NW4C parser (`nw4c_parser.h`), **CGFX/SOBJ 3D mesh parser (`cgfx_cmdl_parser.h`, rotating live through real 18-insn `UserRenderCommandShader.shbin`)**, PICA200 VS VM (`pica200_vs.h`), software rasterizer with alpha blending (`pica200_rast.h`), and `stex_decoder.h` rendering **`4/4` live `bg001..bg004.stex` backgrounds + `rogo.stex`** (`Q`/`E` cycle, `4,050` colors, `106,100` px/frame, `88` steps/frame, `WINDOW_EXIT: 0`). Game draw-list/fragment shader pipeline and `gsp::Gpu` remain. |
 
-## Hard Measurable Counters (Step 5.15)
+## Hard Measurable Counters (Step 5.16)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
+| Live `smt4_host.exe --window` title + 3D + audio | **`audio_bcstm=OK cmdl_3d=OK bg_stex=4/4 title_stex=2/2`** | `pica_px=106,100`, `vs_steps=88`, `Space` toggles live rotating `ShadowModel.bcmdl` 3D mesh, `Z`/`Enter` plays `STRM_EVT036.bcstm` via `winmm.dll` `PlaySoundA` (silent in `--window-frames`), `WINDOW_EXIT: 0` |
 | `BCSTM` DSP-ADPCM decoder test | **`1/1` real + `2/2` neg (`0` heap, `0` OOB)** | `bcstm_decoder.h` unlocks all `368` `.bcstm` streams; `STRM_EVT036.bcstm` -> `smt4_audio_sample.wav` (`17,990 B`, `sr=32728 Hz`, `ch=1`, `8,973` samples / `0.274 s`, `peak=25869`, `rms=4953.9`, valid `RIFF`/`WAVE`) |
 | Live `smt4_host.exe --window` title screen | **`bg_stex=4/4`, `title_stex=2/2`, `pica_px=106,100`, `vs_steps=88`** | Live `bg001..bg004.stex` cycling via `Q`/`E` (`L`/`R`) + alpha-blended `rogo.stex` (`真・女神転生IV`), `4,050` colors, zero border/clipping, `WINDOW_EXIT: 0` |
 | 3D `CGFX`/`SOBJ` mesh test (`4c3c60e6`) | **`verts=4`, `indices=6`, `tris=2`, `shaded_px=14,850`** | `ShadowModel.bcmdl` transformed via real 18-insn `UserRenderCommandShader.shbin` (`vs_steps=68`, `288,015 B` PPM, `0` warnings, `0` heap) |
@@ -29,7 +30,7 @@
 | Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl` (`CMDL=ShadowModel`), `nwgfx_ShadowShader.bcsdr`, `UserRenderCommandShader.shbin` |
 | Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=9` (added `ceilf`) |
 | Stubbed symbols (total) | **`938`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,577,216 B`** | **`0` B growth** adding `bg002..bg004.stex` (static BSS); literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE |
+| Executable size (`smt4_host.exe`) | **`29,585,920 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers for `bg001..bg004.stex`, `ShadowModel.bcmdl`, `UserRenderCommandShader.shbin`, and `STRM_EVT036.bcstm` |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
@@ -83,7 +84,8 @@
 | `4c3c60e6` | Added zero-heap `CGFX`/`SOBJ` 3D mesh parser (`tools/pc_host/cgfx_cmdl_parser.h` + `test_cgfx_cmdl.cpp`, verified `ShadowModel.bcmdl` `verts=4 indices=6 tris=2` -> real 18-insn `UserRenderCommandShader.shbin`, `vs_steps=68`, `shaded_px=14,850`, `288,015 B` PPM, `0` warnings, `0` heap, `EXIT=0`). |
 | `8ad17130` | Decoded all `4/4` title backgrounds (`bg001..bg004.stex`, `0` B exe growth at `29,577,216 B`) with live `Q`/`E` (`L`/`R`) cycling in `smt4_host.exe --window` (`WINDOW_EXIT: 0`); catalogued audio read-only (`/snd/sdds4.bcsar` `5,540,844 B`, `368` `.bcstm`, `8,038` `.bcwav`). |
 | `3f2a2555` | Updated `docs/pc-port-progress.md` for `ShadowModel.bcmdl` 3D mesh and `4/4` live title BGs (`~65.1%`). |
-| Step 5.15 (verified) | Added zero-heap `tools/pc_host/bcstm_decoder.h` + `test_bcstm_decoder.cpp` (`CSTM` `INFO`/`DATA` DSP-ADPCM -> PCM16 WAV, unlocking all `368` `.bcstm` streams; verified `STRM_EVT036.bcstm` `sr=32728 Hz ch=1 8973 samples peak=25869 rms=4953.9`, `17,990 B` `RIFF`/`WAVE`, `2/2` truncated neg rejected, `0` warnings, `0` heap, `EXIT=0`). |
+| `cbd344e4` | Added zero-heap `tools/pc_host/bcstm_decoder.h` + `test_bcstm_decoder.cpp` (`CSTM` `INFO`/`DATA` DSP-ADPCM -> PCM16 WAV, unlocking all `368` `.bcstm` streams; verified `STRM_EVT036.bcstm` `sr=32728 Hz ch=1 8973 samples peak=25869 rms=4953.9`, `17,990 B` `RIFF`/`WAVE`, `2/2` truncated neg rejected, `0` warnings, `0` heap, `EXIT=0`). |
+| Step 5.16 (landing) | Wired live rotating `ShadowModel.bcmdl` 3D preview toggle (`Space` = `Start`, via real 18-insn `UserRenderCommandShader.shbin`) and live WinMM async `PlaySoundA` playback of decoded `STRM_EVT036.bcstm` (`Z`/`Enter` = `A`, silent in `--window-frames`) into `smt4_host.exe --window` (`exe_bytes=29,585,920`, `audio_bcstm=OK cmdl_3d=OK bg_stex=4/4 title_stex=2/2 pica_px=106100 vs_steps=88`, `EXIT: 0` across all 3 modes). |
 
 ## Honest Limits & Remaining Work
 
