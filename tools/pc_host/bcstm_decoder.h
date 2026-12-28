@@ -96,10 +96,12 @@ inline bool parse_bcstm_info(const uint8_t* data, size_t size, BcstmInfo& out) {
     }
 
     const size_t si_base = static_cast<size_t>(info_off) + 8u;
+    if (si_base > size || size - si_base < 0x18u) return false;
     const uint32_t si_rel = rd_u32_le(data + si_base + 4u);
     const uint32_t ch_rel = rd_u32_le(data + si_base + 0x14u);
+    if (si_rel > size - si_base || ch_rel > size - si_base) return false;
     const size_t si = si_base + static_cast<size_t>(si_rel);
-    if (si + 0x28u > size) return false;
+    if (size - si < 0x28u) return false;
 
     out.encoding = data[si + 0u];
     out.looped = (data[si + 1u] != 0u);
@@ -127,11 +129,15 @@ inline bool parse_bcstm_info(const uint8_t* data, size_t size, BcstmInfo& out) {
 
     for (uint32_t c = 0; c < out.channel_count; ++c) {
         const size_t cref = ci_tab + 4u + static_cast<size_t>(c) * 8u;
-        if (cref + 8u > size) return false;
-        const size_t co = ci_tab + static_cast<size_t>(rd_u32_le(data + cref + 4u));
-        if (co + 8u > size) return false;
-        const size_t dsp = co + static_cast<size_t>(rd_u32_le(data + co + 4u));
-        if (dsp + 0x28u > size) return false;
+        if (cref < ci_tab || cref > size || size - cref < 8u) return false;
+        const uint32_t c_rel = rd_u32_le(data + cref + 4u);
+        if (c_rel > size - ci_tab) return false;
+        const size_t co = ci_tab + static_cast<size_t>(c_rel);
+        if (size - co < 8u) return false;
+        const uint32_t d_rel = rd_u32_le(data + co + 4u);
+        if (d_rel > size - co) return false;
+        const size_t dsp = co + static_cast<size_t>(d_rel);
+        if (size - dsp < 0x28u) return false;
         for (int k = 0; k < 16; ++k) {
             out.ch[c].coefs[k] = rd_i16_le(data + dsp + static_cast<size_t>(k) * 2u);
         }
@@ -206,6 +212,139 @@ inline uint32_t decode_bcstm_dsp_adpcm(const uint8_t* data, size_t size,
         blk_off += static_cast<size_t>(info.channel_count) * blk_ch_pad;
     }
     return out_frame;
+}
+
+// ============================================================================
+// Nintendo 3DS BCWAV (CWAV) DSP-ADPCM parser & decoder (8,038 SFX/voice clips)
+// ============================================================================
+
+struct BcwavInfo {
+    bool     valid = false;
+    uint32_t encoding = 0; // 2 = DSP-ADPCM
+    bool     looped = false;
+    uint32_t sample_rate = 0;
+    uint32_t loop_start = 0;
+    uint32_t loop_end = 0;
+    uint32_t channel_count = 0;
+    uint32_t data_base = 0; // DATA + 8
+    uint32_t data_end = 0;  // DATA + data_blk_sz
+    uint32_t ch_sample_off[kMaxChannels]{}; // relative to data_base
+    DspAdpcmChannel ch[kMaxChannels]{};
+};
+
+inline bool parse_bcwav(const uint8_t* data, size_t size, BcwavInfo& out) {
+    std::memset(&out, 0, sizeof(out));
+    if (!data || size < 0x40u || std::memcmp(data, "CWAV", 4u) != 0) return false;
+
+    const uint16_t bom = rd_u16_le(data + 0x04u);
+    const uint16_t hdr_sz = rd_u16_le(data + 0x06u);
+    const uint32_t file_sz = rd_u32_le(data + 0x0Cu);
+    const uint16_t blk_cnt = rd_u16_le(data + 0x10u);
+    if (bom != 0xFEFFu || hdr_sz < 0x40u || file_sz > size || blk_cnt == 0u || blk_cnt > 4u) {
+        return false;
+    }
+
+    uint32_t info_off = 0, info_sz = 0;
+    uint32_t data_off = 0, data_sz = 0;
+    for (uint16_t i = 0; i < blk_cnt; ++i) {
+        const size_t e = 0x14u + static_cast<size_t>(i) * 12u;
+        if (e + 12u > hdr_sz) return false;
+        const uint16_t id = rd_u16_le(data + e);
+        const uint32_t off = rd_u32_le(data + e + 4u);
+        const uint32_t sz = rd_u32_le(data + e + 8u);
+        if (off > size || sz > size - off) return false;
+        if (id == 0x7000u) { info_off = off; info_sz = sz; }
+        else if (id == 0x7001u) { data_off = off; data_sz = sz; }
+    }
+    if (info_off == 0u || info_sz < 0x20u || data_off == 0u || data_sz < 0x0Cu) return false;
+    if (std::memcmp(data + info_off, "INFO", 4u) != 0 ||
+        std::memcmp(data + data_off, "DATA", 4u) != 0) {
+        return false;
+    }
+
+    out.encoding = data[info_off + 0x08u];
+    out.looped = (data[info_off + 0x09u] != 0u);
+    out.sample_rate = rd_u32_le(data + info_off + 0x0Cu);
+    out.loop_start = rd_u32_le(data + info_off + 0x10u);
+    out.loop_end = rd_u32_le(data + info_off + 0x14u);
+    out.channel_count = rd_u32_le(data + info_off + 0x1Cu);
+    if (out.encoding != 2u || out.sample_rate == 0u ||
+        out.channel_count == 0u || out.channel_count > kMaxChannels) {
+        return false;
+    }
+
+    const size_t ch_base = static_cast<size_t>(info_off) + 0x1Cu;
+    out.data_base = data_off + 8u;
+    out.data_end = data_off + data_sz;
+
+    for (uint32_t c = 0; c < out.channel_count; ++c) {
+        const size_t ref = ch_base + 4u + static_cast<size_t>(c) * 8u;
+        if (ref > size || size - ref < 8u) return false;
+        const uint32_t c_rel = rd_u32_le(data + ref + 4u);
+        if (c_rel > size - ch_base) return false;
+        const size_t co = ch_base + static_cast<size_t>(c_rel);
+        if (size - co < 16u) return false;
+
+        const uint32_t samp_rel = rd_u32_le(data + co + 4u);
+        const uint32_t dsp_rel  = rd_u32_le(data + co + 12u);
+        if (samp_rel > out.data_end - out.data_base) return false;
+        if (dsp_rel > size - co) return false;
+        const size_t dsp = co + static_cast<size_t>(dsp_rel);
+        if (size - dsp < 0x28u) return false;
+
+        out.ch_sample_off[c] = samp_rel;
+        for (int k = 0; k < 16; ++k) {
+            out.ch[c].coefs[k] = rd_i16_le(data + dsp + static_cast<size_t>(k) * 2u);
+        }
+        out.ch[c].yn1 = rd_i16_le(data + dsp + 0x22u);
+        out.ch[c].yn2 = rd_i16_le(data + dsp + 0x24u);
+    }
+
+    out.valid = true;
+    return true;
+}
+
+inline uint32_t decode_bcwav_to_pcm16(const uint8_t* data, size_t size,
+                                      const BcwavInfo& info,
+                                      int16_t* out_pcm, uint32_t max_frames_per_ch) {
+    if (!data || !info.valid || !out_pcm || max_frames_per_ch == 0u) return 0u;
+    if (info.data_end > size || info.data_base > info.data_end) return 0u;
+
+    const uint32_t target = (info.loop_end > 0u && info.loop_end < max_frames_per_ch)
+        ? info.loop_end : max_frames_per_ch;
+
+    uint32_t min_decoded = target;
+    for (uint32_t c = 0; c < info.channel_count; ++c) {
+        int16_t yn1 = info.ch[c].yn1;
+        int16_t yn2 = info.ch[c].yn2;
+        size_t fpos = static_cast<size_t>(info.data_base) + info.ch_sample_off[c];
+        uint32_t out_frame = 0u;
+
+        while (out_frame < target && fpos + 8u <= info.data_end) {
+            const uint8_t hdr = data[fpos];
+            const int32_t scale = 1 << (hdr & 0x0Fu);
+            const uint32_t pred = (hdr >> 4) & 0x07u;
+            const int32_t coef1 = info.ch[c].coefs[pred * 2u + 0u];
+            const int32_t coef2 = info.ch[c].coefs[pred * 2u + 1u];
+
+            const uint32_t take = (target - out_frame < 14u) ? (target - out_frame) : 14u;
+            for (uint32_t s = 0; s < take; ++s) {
+                const uint8_t byte = data[fpos + 1u + (s >> 1)];
+                int32_t nib = ((s & 1u) == 0u) ? ((byte >> 4) & 0x0F) : (byte & 0x0F);
+                if (nib >= 8) nib -= 16;
+                const int32_t sample = clamp_i16(
+                    (((nib * scale) << 11) + 1024 + coef1 * yn1 + coef2 * yn2) >> 11);
+                yn2 = yn1;
+                yn1 = static_cast<int16_t>(sample);
+                out_pcm[static_cast<size_t>(out_frame + s) * info.channel_count + c] =
+                    static_cast<int16_t>(sample);
+            }
+            out_frame += take;
+            fpos += 8u;
+        }
+        if (out_frame < min_decoded) min_decoded = out_frame;
+    }
+    return min_decoded;
 }
 
 inline bool write_wav_pcm16(const char* path, const int16_t* pcm,

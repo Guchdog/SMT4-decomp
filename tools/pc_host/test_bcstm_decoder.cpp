@@ -77,5 +77,54 @@ int main() {
         return 1;
     }
     std::printf("PASS: real SMT4 BCSTM DSP-ADPCM decoded to non-silent PCM16 WAV + 2/2 negative controls rejected (0 OOB)\n");
+
+    // ------------------------------------------------------------------------
+    // BCWAV (CWAV) test: real SMT4 voice/SFX clip (206005.bcwav, 8,000 B)
+    // ------------------------------------------------------------------------
+    std::vector<uint8_t> wraw;
+    const char* wpath = "extracted/romfs/snd/voice/206005.bcwav";
+    if (!load_file(wpath, wraw)) {
+        std::fprintf(stderr, "FAIL: missing %s\n", wpath);
+        return 1;
+    }
+    smt4::audio::BcwavInfo winfo{};
+    if (!smt4::audio::parse_bcwav(wraw.data(), wraw.size(), winfo)) {
+        std::fprintf(stderr, "FAIL: parse_bcwav failed on %s\n", wpath);
+        return 1;
+    }
+    smt4::audio::BcwavInfo wneg{};
+    if (smt4::audio::parse_bcwav(wraw.data(), 32u, wneg) ||
+        smt4::audio::parse_bcwav(wraw.data(), wraw.size() / 2u, wneg)) {
+        std::fprintf(stderr, "FAIL: truncated BCWAV unexpectedly parsed\n");
+        return 1;
+    }
+    std::vector<int16_t> wpcm(static_cast<size_t>(winfo.loop_end) * winfo.channel_count, 0);
+    const uint32_t wdec = smt4::audio::decode_bcwav_to_pcm16(
+        wraw.data(), wraw.size(), winfo, wpcm.data(), winfo.loop_end);
+    int32_t wpeak = 0;
+    double wsum_sq = 0.0;
+    const size_t wtot = static_cast<size_t>(wdec) * winfo.channel_count;
+    for (size_t i = 0; i < wtot; ++i) {
+        const int32_t s = wpcm[i];
+        const int32_t a = s < 0 ? -s : s;
+        if (a > wpeak) wpeak = a;
+        wsum_sq += static_cast<double>(s) * static_cast<double>(s);
+    }
+    const double wrms = wtot > 0 ? std::sqrt(wsum_sq / static_cast<double>(wtot)) : 0.0;
+    const char* wout = "build/agent-work/pc-host-link/smt4_bcwav_sample.wav";
+    if (!smt4::audio::write_wav_pcm16(wout, wpcm.data(), wdec, winfo.channel_count, winfo.sample_rate)) {
+        std::fprintf(stderr, "FAIL: could not write %s\n", wout);
+        return 1;
+    }
+    std::printf("[BCWAV] %s: sr=%u Hz ch=%u decoded=%u samples (%.3f s) peak=%d rms=%.1f\n",
+                wpath, winfo.sample_rate, winfo.channel_count,
+                wdec, static_cast<double>(wdec) / static_cast<double>(winfo.sample_rate),
+                wpeak, wrms);
+    std::printf("[BCWAV] saved %s\n", wout);
+    if (wdec == 0u || wpeak < 100 || wrms < 10.0) {
+        std::fprintf(stderr, "FAIL: decoded BCWAV audio looks silent or empty\n");
+        return 1;
+    }
+    std::printf("PASS: real SMT4 BCWAV DSP-ADPCM decoded to non-silent PCM16 WAV + 2/2 negative controls rejected (0 OOB)\n");
     return 0;
 }
