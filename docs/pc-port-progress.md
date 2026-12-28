@@ -1,10 +1,10 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.16** (`295a2712` + ALL `4/4` real `titleMain` menu actions & live `FLW0` `Config_Home`, commit landing)  
+> Verified milestone: **Goal Step 6.17** (`8f0700d2` + `title_1.bam` 3D asset dump & `docs/pc-port-quickstart.md`, `17/17` tests PASS, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~92.4% Overall)
+## Weighted Phase Summary (~93.0% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
@@ -13,13 +13,15 @@
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~95% (9.5% / 10%)** | `icon.bin`, `8/8` live `rom:/` assets, `3/3` title/config assets, `tmtex_parser.h` (`59/59`), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` + **`flw0_vm.h` (`1,437` `.bf` scripts, `5/5` real procs executed!)**. Full 20,126-file RomFS + `fs:USER` remain. |
 | 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~90% (18.0% / 20%)** | **ALL `4/4` real `titleMain` menu actions wired & verified (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)`, `CONFIG -> titleConfig(0x002f4ca0) + live FLW0 Config_Home`, `DLC -> 0x0019203c`)!** Live `flw0_vm.h` fires `[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."` from `camp/config.mbm`. **`--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all `EXIT: 0`, `0` faults, `0` stubs/frame.** Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~70% (21.0% / 30%)** | **`atbc_parser.h` (`7ae2a61d`) decodes SMT4's real 1.90 MiB 3D title scene `title/title_1.bam` (`CMDL=1`, `TXOB=64`, `SHDR=25`, `SOBJ=97`, `CANM=3`, `IMAG=1`) + `12/12 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven directly through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment shader pipeline remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~72% (21.6% / 30%)** | **`test_title_bam_assets.cpp` decodes real `title/title_1.bam` (`1.90 MiB` `ATBC`/`CGFX`) dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`) + `17/17 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment/TEV shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.16)
+## Hard Measurable Counters (Step 6.17)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Live `titleMain` menu actions + `FLW0` VM | **`4/4` actions wired + live `Config_Home` (`EXIT: 0`)** | `NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> [FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`, `DLC -> 0x0019203c`; `exe_bytes=29,603,328`, `0` faults |
+| Standalone PC-port regression runner | **`17 / 17 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `test_title_bam_assets.cpp` (`0` warnings via `-Werror`) |
+| `title_1.bam` 3D scene dictionary dump | **`CMDL=1 TXOB=24/64 SHDR=25 SOBJ=97 CANM=3`** | `"title_1"`, `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `"chara_lookupset"`, `0` OOB, `0` heap |
+| Documentation quickstart | **`docs/pc-port-quickstart.md`** | One-page build, test, 6 CLI modes, live controls, and honest scope summary |
 | Standalone PC-port regression runner | **`16 / 16 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `flw0_vm` (`0` warnings via `-Werror`) |
 | `FLW0` FlowScript bytecode VM test | **`5/5` real procs to `END`, `7` `COMM` calls** | `Config_Home`, `Config_Change`, `SoundConfig_Change` (`config.bf`) + `Saving_Msg`, `Loading_Msg` (`saveloadUI.bf`), `2/2` neg rejected, `0` heap |
 | `nnMain` host task registry (`564b5829`) | **`45` tasks (`24` Calc + `21` Draw), `stub=67`** | Slashed boot stubs **`112 -> 67`**; `0` stubs/frame in steady-state 60 FPS loop; `exe_bytes=29,594,112` |
@@ -136,7 +138,9 @@
 | `5556db9f` | Updated `docs/pc-port-progress.md` for title/config assets and `15/15` tests (`~91.1%`). |
 | `42e4b59a` | Added zero-heap Atlus `FLW0` FlowScript bytecode VM (`tools/pc_host/flw0_vm.h` + `test_flw0_vm.cpp`: executed `5/5` real SMT4 procs — `Config_Home`, `Config_Change`, `SoundConfig_Change`, `Saving_Msg`, `Loading_Msg` — to `END` with `7` `COMM` calls, `2/2` neg rejected, `0` warnings, `0` heap) expanding `run_all_tests.py` to **`16/16 PASS, 0 FAIL`**. |
 | `295a2712` | Updated `docs/pc-port-progress.md` for `FLW0` VM and `16/16` tests (`~91.8%`). |
-| Step 6.16 (landing) | Wired ALL **`4/4` real `titleMain` menu actions** (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> titleConfig(0x002f4ca0)`, `DLC -> 0x0019203c`) + live `flw0_vm.h` executing **`camp/config.bf::Config_Home`** (`[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`); `--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all **`EXIT: 0`**, `exe_bytes=29,603,328`, `0` faults, `0` stubs/frame. |
+| `41c2a077` | Wired ALL **`4/4` real `titleMain` menu actions** (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> titleConfig(0x002f4ca0)`, `DLC -> 0x0019203c`) + live `flw0_vm.h` executing **`camp/config.bf::Config_Home`** (`[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`); `--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all **`EXIT: 0`**, `exe_bytes=29,603,328`, `0` faults, `0` stubs/frame. |
+| `8f0700d2` | Updated `docs/pc-port-progress.md` for `4/4` `titleMain` actions and live `FLW0` (`~92.4%`). |
+| Step 6.17 (landing) | Added `tools/pc_host/test_title_bam_assets.cpp` dumping real `title/title_1.bam` dictionaries (`CMDL="title_1"`, `TXOB` incl. `"m010_01_aobj"`, `"m010_01_shadowmap"`, `"atlus_logo"`, `"pl01_000bd0"`, `LUTS="chara_lookupset"`, `CAMR`/`SKAN`/`MTAN="title_1"`), expanding `run_all_tests.py` to **`17/17 PASS, 0 FAIL`** (`0` warnings), + added `docs/pc-port-quickstart.md`. |
 
 ## Honest Limits & Remaining Work
 
