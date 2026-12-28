@@ -1,25 +1,26 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.19–5.20** (`7b4f38a1` + `tmtex=59` live & 3 real per-frame overrides, commit landing)  
+> Verified milestone: **Goal Step 5.21–5.21b** (`3289a6dc` + `0` stubs/frame in `nnMain` loop & `7/7` test runner, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~72.7% Overall)
+## Weighted Phase Summary (~73.7% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,588,992 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,589,504 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~75% (7.5% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded. **`6 / 6` boot `rom:/` assets (`26,061 B`) extracted & loaded live.** **`tmtex_parser.h` (`7b4f38a1`) parses all `59/59` directories of `tex/sdds4TopDir.dat` live (`camp=1 event=45 title=53 dlc=58`).** **ALL `4 / 4` title backgrounds (`bg001..bg004.stex`), ALL `4 / 4` protagonist portraits (`frin`/`isa`/`wal`/`yona.stex`, `512×512` `ETC1_RGB8_A4`), + `rogo.stex`** decoded via zero-heap `stex_decoder.h`. `bcstm_decoder.h` unlocks all **`8,406` SMT4 audio assets** (`368` `.bcstm` + `8,038` `.bcwav`). Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~45% (9.0% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`/`Unlock`, `GSPGPU_FlushDataCache`, exact `__aeabi_uidivmod` 2-bit tail (`func_002c6264`) — **per-frame stubs slashed `8 -> 3` (`-62.5%`, total `199 -> 140`)!** Plus `GetSystemTick`, `SleepThread`, `SendSyncRequest`, `SharedConfig`, **12-button Win32 -> 3DS `hidPad`**, and **overflow-hardened `BCSTM`+`BCWAV` DSP-ADPCM decoder** (live WinMM async `PlaySoundA` for `STRM_EVT036.bcstm`). Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~50% (10.0% / 20%)** | **`0` stubs/frame inside `nnMain`'s steady-state 60 FPS loop!** (`stub=112` locked across frames `#1–#60`; `58,980+` continuous frames in 1.5s, `0` crashes.) HLE covers **`7` services**, `LightLock::Lock`/`Unlock`, `GSPGPU_FlushDataCache`, exact `__aeabi_uidivmod` 2-bit tail, `AsdSound_GetTableEntry`, `ComWin_CheckFlag`/`GetResult`, `GetSystemTick`, `SleepThread`, `SendSyncRequest`, `SharedConfig`, **12-button Win32 -> 3DS `hidPad`**, and **overflow-hardened `BCSTM`+`BCWAV` DSP-ADPCM decoder** (live WinMM async `PlaySoundA`). Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
 | 6. PICA200 / GSP GPU Backend | 30% | **~44% (13.2% / 30%)** | **Live 3-layer PICA200 `真・女神転生IV` title screen (`5,308` colors, `128,797` px/frame, `132` steps/frame)!** Layer 1: `bg001..bg004.stex` (`Q`/`E`). Layer 2: **ALL `4/4` protagonist portraits `Flynn`/`Isabeau`/`Walter`/`Jonathan` (`C`/`V`, alpha-blended)**. Layer 3: `rogo.stex` (`WASD`/Arrows, alpha-blended). Layer 4 (optional): live rotating `ShadowModel.bcmdl` 3D mesh (`Space`, real 18-insn `UserRenderCommandShader.shbin`). Game draw-list/fragment shader pipeline and `gsp::Gpu` remain. |
 
-## Hard Measurable Counters (Step 5.20)
+## Hard Measurable Counters (Step 5.21–5.21b)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
-| Live `smt4_host.exe --window` (10 frames) | **`tmtex=59 stub=140 portraits=4/4 bg_stex=4/4 title_stex=2/2`** | **`-62.5%` per-frame stubs (`8 -> 3`/frame, total `199 -> 140`)**; `audio_bcstm=OK cmdl_3d=OK pica_px=128,797 vs_steps=132`, `WINDOW_EXIT: 0` |
+| `nnMain` steady-state 60 FPS loop | **`0` stubs/frame (`stub=112` frames `#1–#60`)** | **`58,980+` continuous frames in 1.5s** (`0` crashes, `BOOT_TRACE_EXIT: 0`); `--window` 10 frames: `stub=113 tmtex=59 portraits=4/4 bg_stex=4/4 title_stex=2/2 audio_bcstm=OK cmdl_3d=OK` (`WINDOW_EXIT: 0`) |
+| Standalone PC-port regression runner | **`7 / 7 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` (`-std=c++17 -O2 -Wall -Wextra -Werror -static`, `0` warnings) |
 | `sdds4TopDir.dat` parser (`7b4f38a1`) | **`59/59` dirs + `2/2` neg (`0` heap, `0` OOB)** | `tmtex_parser.h` (`camp=1 event=45 title=53 dlc=58`, `0` warnings, `EXIT=0`) |
 | `BCSTM` + `BCWAV` DSP-ADPCM decoder (`83a6fe59`) | **`2/2` real + `4/4` neg (`0` heap, `0` OOB)** | Overflow-hardened parser unlocks all **`8,406` audio assets** (`368` `.bcstm` + `8,038` `.bcwav`); `STRM_EVT036.bcstm` (`17,990 B` WAV) + `206005.bcwav` (`27,240 B` WAV, `sr=22050 Hz`, `peak=31779`, `rms=8858.1`) |
 | `BCSTM` DSP-ADPCM decoder test | **`1/1` real + `2/2` neg (`0` heap, `0` OOB)** | `bcstm_decoder.h` unlocks all `368` `.bcstm` streams; `STRM_EVT036.bcstm` -> `smt4_audio_sample.wav` (`17,990 B`, `sr=32728 Hz`, `ch=1`, `8,973` samples / `0.274 s`, `peak=25869`, `rms=4953.9`, valid `RIFF`/`WAVE`) |
@@ -32,7 +33,7 @@
 | Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl` (`CMDL=ShadowModel`), `nwgfx_ShadowShader.bcsdr`, `UserRenderCommandShader.shbin` |
 | Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=9` (added `ceilf`) |
 | Stubbed symbols (total) | **`938`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,588,992 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers for `tmtex`, `bg001..bg004.stex`, `4/4` `512×512` portraits, `ShadowModel.bcmdl`, `UserRenderCommandShader.shbin`, and `STRM_EVT036.bcstm` |
+| Executable size (`smt4_host.exe`) | **`29,589,504 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers for `tmtex`, `bg001..bg004.stex`, `4/4` `512×512` portraits, `ShadowModel.bcmdl`, `UserRenderCommandShader.shbin`, and `STRM_EVT036.bcstm` |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
@@ -93,7 +94,9 @@
 | `d226934c` | Wired all `4/4` real SMT4 protagonist portraits (`frin`/`isa`/`wal`/`yona.stex`, `512×512` `ETC1_RGB8_A4`) into live 3-layer PICA200 `--window` title screen (`Q`/`E` BG, `C`/`V` portraits, `WASD`/Arrows logo, `Space` 3D, `Z`/`Enter` audio; `exe_bytes=29,587,456`, `portraits=4/4`, `pica_px=128,797`, `vs_steps=132`, `unique_colors=5,308`, `WINDOW_EXIT: 0`). |
 | `e0079062` | Updated `docs/pc-port-progress.md` for `4/4` live portraits and `BCWAV` (`~71.0%`). |
 | `7b4f38a1` | Added zero-heap `tools/pc_host/tmtex_parser.h` + `test_tmtex_parser.cpp` (`tex/sdds4TopDir.dat` `59/59` dirs, `camp=1 event=45 title=53 dlc=58`, `2/2` truncated neg rejected, `0` warnings, `0` heap, `EXIT=0`). |
-| Step 5.20 (landing) | Wired `tmtex_parser.h` (`tmtex=59` live) + `3` real per-frame host overrides (`func_00138fc0` `LightLock::Unlock`, `func_00147830` `GSPGPU_FlushDataCache`, exact ARM `__aeabi_uidivmod` 2-bit tail `func_002c6264`) — slashed per-frame stubs `8 -> 3` (`-62.5%`, total `199 -> 140`, `exe_bytes=29,588,992`, `EXIT: 0` across all 3 modes). |
+| `ab2bf86c` | Wired `tmtex_parser.h` (`tmtex=59` live) + `3` real per-frame host overrides (`func_00138fc0` `LightLock::Unlock`, `func_00147830` `GSPGPU_FlushDataCache`, exact ARM `__aeabi_uidivmod` 2-bit tail `func_002c6264`) — slashed per-frame stubs `8 -> 3` (`-62.5%`, total `199 -> 140`, `exe_bytes=29,588,992`, `EXIT: 0` across all 3 modes). |
+| `3289a6dc` | Updated `docs/pc-port-progress.md` for `tmtex=59` and `-62.5%` stubs (`~72.7%`). |
+| Step 5.21–5.21b (landing) | Added final `3` per-frame overrides (`AsdSound_GetTableEntry`, `ComWin_CheckFlag`, `ComWin_GetResult`) reaching **`0` stubs/frame** in `nnMain`'s 60 FPS loop (`stub=112` frames `#1–#60`, **`58,980+` frames in 1.5s**, `exe_bytes=29,589,504`, `EXIT: 0` across all 3 modes) + added `tools/pc_host/run_all_tests.py` (`7/7 PASS, 0 FAIL`, `0` warnings). |
 
 ## Honest Limits & Remaining Work
 
