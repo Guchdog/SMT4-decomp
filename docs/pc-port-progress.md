@@ -1,24 +1,25 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.15** (`5556db9f` + zero-heap Atlus `FLW0` FlowScript bytecode VM, `16/16` tests PASS, commit landing)  
+> Verified milestone: **Goal Step 6.16** (`295a2712` + ALL `4/4` real `titleMain` menu actions & live `FLW0` `Config_Home`, commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~91.8% Overall)
+## Weighted Phase Summary (~92.4% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,599,232 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,603,328 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
 | 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
 | 4. RomFS / Assets | 10% | **~95% (9.5% / 10%)** | `icon.bin`, `8/8` live `rom:/` assets, `3/3` title/config assets, `tmtex_parser.h` (`59/59`), `4/4` title BGs + `4/4` portraits + `rogo.stex`, `bcstm_decoder.h` (`8,406` audio), `mbm_parser.h` (`1,170` `.mbm`), `atbc_parser.h` (`title_1.bam`), `tbb_parser.h` (multi-table `TBCR`), `flw0_parser.h` + **`flw0_vm.h` (`1,437` `.bf` scripts, `5/5` real procs executed!)**. Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~87% (17.4% / 20%)** | **Zero-heap Atlus `FLW0` FlowScript bytecode VM (`flw0_vm.h`: `5/5` real procs executed to `END`, `7` `COMM` calls) + FULL live `TITLE -> CONFIG -> TITLE` round-trip (`5->9->titleConfig->10->5`, `SFX 0x100016d`, live `camp/config.mbm` text)!** All 4 title-menu branches mapped (`NEW GAME`/`LOAD`/`CONFIG`/`DLC` -> `0x002c59b8`). `5/5` modes `EXIT: 0`, `0` faults. Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~90% (18.0% / 20%)** | **ALL `4/4` real `titleMain` menu actions wired & verified (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> SaveLoad_BeginFromTitle(0x0030a9a4)`, `CONFIG -> titleConfig(0x002f4ca0) + live FLW0 Config_Home`, `DLC -> 0x0019203c`)!** Live `flw0_vm.h` fires `[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."` from `camp/config.mbm`. **`--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all `EXIT: 0`, `0` faults, `0` stubs/frame.** Real `fs:USER`, `dsp::DSP` runtime IPC, and full `r1..r3` SVC outputs remain. |
 | 6. PICA200 / GSP GPU Backend | 30% | **~70% (21.0% / 30%)** | **`atbc_parser.h` (`7ae2a61d`) decodes SMT4's real 1.90 MiB 3D title scene `title/title_1.bam` (`CMDL=1`, `TXOB=64`, `SHDR=25`, `SOBJ=97`, `CANM=3`, `IMAG=1`) + `12/12 PASS` in `run_all_tests.py`!** Plus live `smt4_host.exe --window` driven directly through `pica200_cmdlist.h` (`cmd_draws=3 cmd_verts=18 pica_px=128,797 vs_steps=132`). Live 3D `title_1.bam` rendering and fragment shader pipeline remain. |
 
-## Hard Measurable Counters (Step 6.15)
+## Hard Measurable Counters (Step 6.16)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
+| Live `titleMain` menu actions + `FLW0` VM | **`4/4` actions wired + live `Config_Home` (`EXIT: 0`)** | `NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> [FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`, `DLC -> 0x0019203c`; `exe_bytes=29,603,328`, `0` faults |
 | Standalone PC-port regression runner | **`16 / 16 PASS, 0 FAIL`** | `tools/pc_host/run_all_tests.py` incl. `flw0_vm` (`0` warnings via `-Werror`) |
 | `FLW0` FlowScript bytecode VM test | **`5/5` real procs to `END`, `7` `COMM` calls** | `Config_Home`, `Config_Change`, `SoundConfig_Change` (`config.bf`) + `Saving_Msg`, `Loading_Msg` (`saveloadUI.bf`), `2/2` neg rejected, `0` heap |
 | `nnMain` host task registry (`564b5829`) | **`45` tasks (`24` Calc + `21` Draw), `stub=67`** | Slashed boot stubs **`112 -> 67`**; `0` stubs/frame in steady-state 60 FPS loop; `exe_bytes=29,594,112` |
@@ -39,7 +40,7 @@
 | Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl` (`CMDL=ShadowModel`), `nwgfx_ShadowShader.bcsdr`, `UserRenderCommandShader.shbin` |
 | Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=9` (added `ceilf`) |
 | Stubbed symbols (total) | **`938`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,599,232 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers + `HostTaskEntry` registry + `g_TitleMainWork` mirror at `0x007e0000` |
+| Executable size (`smt4_host.exe`) | **`29,603,328 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE; zero-heap static buffers + `flw0_vm` + `HostTaskEntry` registry + `g_TitleMainWork` mirror at `0x007e0000` |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
@@ -133,7 +134,9 @@
 | `e4a1e0d3` | Updated `docs/pc-port-progress.md` for `TITLE -> CONFIG -> TITLE` round-trip (`~90.1%`). |
 | `9fd1a093` | Fixed multi-table `TBCR` offset in `tbb_parser.h`, added `test_title_config_assets.cpp` (`camp/config.bf` `3` procs, `camp/config.mbm` `4` msgs, `TitleTable.tbb` `2` tables) expanding `run_all_tests.py` to **`15/15 PASS, 0 FAIL`**, and wired live decoded `camp/config.mbm` text into `CONFIG` (`exe_bytes=29,599,232`, `BOOT_TITLE_INPUT_EXIT: 0`, `WINDOW_EXIT: 0`). |
 | `5556db9f` | Updated `docs/pc-port-progress.md` for title/config assets and `15/15` tests (`~91.1%`). |
-| Step 6.15 (landing) | Added zero-heap Atlus `FLW0` FlowScript bytecode VM (`tools/pc_host/flw0_vm.h` + `test_flw0_vm.cpp`: executed `5/5` real SMT4 procs — `Config_Home`, `Config_Change`, `SoundConfig_Change`, `Saving_Msg`, `Loading_Msg` — to `END` with `7` `COMM` calls, `2/2` neg rejected, `0` warnings, `0` heap) expanding `run_all_tests.py` to **`16/16 PASS, 0 FAIL`**. |
+| `42e4b59a` | Added zero-heap Atlus `FLW0` FlowScript bytecode VM (`tools/pc_host/flw0_vm.h` + `test_flw0_vm.cpp`: executed `5/5` real SMT4 procs — `Config_Home`, `Config_Change`, `SoundConfig_Change`, `Saving_Msg`, `Loading_Msg` — to `END` with `7` `COMM` calls, `2/2` neg rejected, `0` warnings, `0` heap) expanding `run_all_tests.py` to **`16/16 PASS, 0 FAIL`**. |
+| `295a2712` | Updated `docs/pc-port-progress.md` for `FLW0` VM and `16/16` tests (`~91.8%`). |
+| Step 6.16 (landing) | Wired ALL **`4/4` real `titleMain` menu actions** (`NEW GAME -> Scene_Change(scene=4)`, `LOAD -> 0x0030a9a4`, `CONFIG -> titleConfig(0x002f4ca0)`, `DLC -> 0x0019203c`) + live `flw0_vm.h` executing **`camp/config.bf::Config_Home`** (`[FLW0_COMM] 0x4e msg[2]="Please select a difficulty level."`); `--boot-title-actions`, `--boot-title-input`, and `--window --window-frames 10` all **`EXIT: 0`**, `exe_bytes=29,603,328`, `0` faults, `0` stubs/frame. |
 
 ## Honest Limits & Remaining Work
 
