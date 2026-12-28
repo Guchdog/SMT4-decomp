@@ -1,34 +1,35 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 5.4** (`871188df` + Step 5.4 commit landing)  
+> Verified milestone: **Goal Step 5.5–5.6** (`0fba82d0` + Step 5.5–5.6 commit landing)  
 > Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
 
-## Weighted Phase Summary (~52.8% Overall)
+## Weighted Phase Summary (~54.3% Overall)
 
 | Phase | Weight | Status | Verified Notes |
 | --- | ---: | --- | --- |
 | 1. C/C++ Decompilation (`src/`) | 10% | **99.93%** | `10,924 / 10,932` functions de-nakeded (`8` irreducible plain `naked`: `start.cpp=2`, `leaf_matching.cpp=3`, `23_a:0x152688`, `42_a:0x2b7f08`, `46_c:0x10024c`; plus `8` pinned `naked, used` in `src/exact_byte_spans.cpp`). `config/functions.csv`: `non_matching=10,341`, `matching=618`, `matching_span=8`. |
-| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,559,808 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
-| 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly in both headless `--boot-trace` (`EXIT: 0`) and live `--window --window-frames 10` (`WINDOW_EXIT: 0`).** |
-| 4. RomFS / Assets | 10% | **~50% (5.0% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded to `smt4_icon.ppm`. **ALL `6 / 6` boot `rom:/` assets (`26,061 B`) extracted AND loaded live** into `smt4_host.exe` with real `DVLB`/`CGFX`/`tex\` headers: `DefaultTextureVS.shbin` (`556 B`), `nwgfx_DefaultShader.bcsdr` (`10,696 B`), `ShadowModel.bcmdl` (`6,292 B`), `nwgfx_ShadowShader.bcsdr` (`2,081 B`), `tex/sdds4TopDir.dat` (`5,924 B`), `UserRenderCommandShader.shbin` (`512 B`). Full 20,126-file RomFS + `fs:USER` remain. |
-| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~18% (3.6% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, and **live Win32 keyboard -> 3DS `hidPad` mapping** (`Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `Q`/`E`=L/R, `C`/`V`=X/Y). Real `fs:USER`, `dsp::DSP` audio, and full `r1..r3` SVC outputs remain. |
-| 6. PICA200 / GSP GPU Backend | 30% | **~4% (1.2% / 30%)** | **Live Win32 `--window` 60 FPS loop** pumping `PeekMessageA`, rendering the **live clear color from `engine_func_001069bc` (`RGB(64,51,255)`)**, decoded 48×48 `SMDH` `icon.bin`, and live telemetry overlay (`FRAME`/`FPS`/`SVC`/`ALLOC`/`STUB`/`ROMFS`/`HID`), with headless `--window-frames N` verification (`WINDOW_EXIT: 0`). Real `DVLB`/`CGFX` shader parsing, display-list execution, `gsp::Gpu`, and OpenGL/D3D11/Vulkan PICA200 backend remain. |
+| 2. Native `i686` Compile + Link | 15% | **100%** | `204 / 204` real `.o` object files compiled (`--target=i686-w64-mingw32 -DSMT4_HOST_BUILD`), linked into `smt4_host.exe` (`29,563,392 B`), `link_exit=0`, `raw_unresolved_count=0`, `normalized_unresolved_count=0`. |
+| 3. `nnMain` Boot Init & Loop | 15% | **100% (15.0% / 15.0%)** | **`nnMain` (`crt_func_00101308`) completed ALL init lines `712–916`, unskipped `engine_func_00105438`, and runs cleanly across `--self-test`, `--boot-trace`, and `--window --window-frames 10` (`EXIT: 0`).** |
+| 4. RomFS / Assets | 10% | **~50% (5.0% / 10%)** | `icon.bin` (`SMDH` 48×48 RGB565) decoded to `smt4_icon.ppm`. **ALL `6 / 6` boot `rom:/` assets (`26,061 B`) extracted AND loaded live** into `smt4_host.exe` (`DVLB`/`CGFX`/`tex\`). Full 20,126-file RomFS + `fs:USER` remain. |
+| 5. 3DS OS HAL (IPC / SVC / Services) | 20% | **~18% (3.6% / 20%)** | HLE covers **`7` services** (`srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U`), `LightLock::Lock`, `GetSystemTick` (`svc #0x28`), `SleepThread` (`svc #0x0a`), `SendSyncRequest` (`svc #0x32`), `SharedConfig` `0x1FF80000..0x1FF82000`, and **live Win32 keyboard -> 3DS `hidPad` mapping** (`12` buttons). Real `fs:USER`, `dsp::DSP` audio, and full `r1..r3` SVC outputs remain. |
+| 6. PICA200 / GSP GPU Backend | 30% | **~9% (2.7% / 30%)** | **Zero-heap NW4C `DVLB`/`CGFX` parser (`tools/pc_host/nw4c_parser.h` + `test_nw4c_parser.cpp`)** verified `5/5` real files + `5/5` truncated negative controls rejected (`0` OOB, `-Wall -Wextra -Werror`) and **wired live into `host_main.cpp`**: `5/5` live `[NW4C]` parses (`DefaultTextureVS.shbin` `13 insns`, `UserRenderCommandShader.shbin` `18 insns`, `DefaultShader`, `nwgfx_ShadowShader`, `ShadowModel`/`ShadowShader`) displayed on the bottom `320×240` `--window` screen alongside clear color `RGB(64,51,255)`, `icon.bin`, and telemetry. PICA200 shader VM / OpenGL/D3D11/Vulkan rendering and `gsp::Gpu` remain. |
 
-## Hard Measurable Counters (Step 5.4)
+## Hard Measurable Counters (Step 5.6)
 
 | Counter | Value | Notes |
 | --- | --- | --- |
+| Live `[NW4C]` parsed assets | **`5 / 5` (`0` OOB, `0` heap)** | `DefaultTextureVS.shbin` (`DVLB insns=13 uni=5 out=3`), `nwgfx_DefaultShader.bcsdr` (`SHDR=DefaultShader`), `ShadowModel.bcmdl` (`CMDL=ShadowModel SHDR=ShadowShader`), `nwgfx_ShadowShader.bcsdr` (`SHDR=nwgfx_ShadowShader`), `UserRenderCommandShader.shbin` (`DVLB insns=18 uni=7 out=4`) |
 | Live `--window` frames tested | **`10` frames (`WINDOW_EXIT: 0`)** | `--window --window-frames 10`: `svc=68 alloc=96 stub=199 romfs=6 clear=64,51,255 hid=0x000` |
 | Headless `--boot-trace` | **`16` full frames (`BOOT_TRACE_EXIT: 0`)** | Real `g_alloc_calls` (`[FRAME] #1 alloc=69`, `#10 alloc=96`, `+2 SVC`, `+8 STUB`, `+3 ALLOC`/frame) |
 | Keyboard -> 3DS `hidPad` | **Mapped (`12` buttons)** | `Z`/`Enter`=A, `X`/`Backspace`=B, `Tab`=Select, `Space`=Start, Arrows/`WASD`=D-Pad, `E`=R, `Q`=L, `C`=X, `V`=Y (held/pressed/released in `output[0x00..0x08]`) |
 | 3DS OS services connected | **`7`** | `srv:`, `cfg:u`, `hid:USER`, `ptm:u`, `err:f`, `nim:aoc`, `APT:U` |
 | `SharedConfig` mapped | **`0x1FF80000..0x1FF82000`** | Mapped RW via `VirtualAlloc` for line `910` tick calibration (`0x1FF81000`) |
-| `rom:/` boot assets extracted / loaded live | **`6/6` extracted / `6/6` loaded live (`26,061 B`)** | `DefaultTextureVS.shbin` (`DVLB`, `556 B`), `nwgfx_DefaultShader.bcsdr` (`CGFX`, `10,696 B`), `ShadowModel.bcmdl` (`CGFX`, `6,292 B`), `nwgfx_ShadowShader.bcsdr` (`CGFX`, `2,081 B`), `tex/sdds4TopDir.dat` (`tex\`, `5,924 B`), `UserRenderCommandShader.shbin` (`DVLB`, `512 B`) |
+| `rom:/` boot assets extracted / loaded live | **`6/6` extracted / `6/6` loaded live (`26,061 B`)** | `DefaultTextureVS.shbin`, `nwgfx_DefaultShader.bcsdr`, `ShadowModel.bcmdl`, `nwgfx_ShadowShader.bcsdr`, `tex/sdds4TopDir.dat`, `UserRenderCommandShader.shbin` |
 | Task registrations completed | **`24x CreateCalc` + `21x CreateDraw`** | `AsdTask_CreateCalc` + `AsdTask_CreateDraw` (`23/23` `CreateDrawTask` registrations complete) |
 | Defined symbols (raw / normalized) | `18,196 / 13,739` | `alias_count=6,081`, `crt_deferred=8` (added `ftell`) |
 | Stubbed symbols (total) | **`939`** | `tools/gen_pc_host_shims.py` (`raw_unresolved=0`, `normalized_unresolved=0`) |
-| Executable size (`smt4_host.exe`) | **`29,559,808 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
+| Executable size (`smt4_host.exe`) | **`29,563,392 B`** | Literal 3DS VA `0x00101000..0x00801000` mapped RWX inside PE image |
 
 ## Milestone History (`1de699ac` → Step 4.27)
 
@@ -61,7 +62,9 @@
 | `5f080843` | Updated `docs/pc-port-progress.md` for live RomFS boot assets (`~49.0%`). |
 | `7e737711` | Loaded **ALL `6/6` boot `rom:/` assets live (`26,061 B`)**, unskipped `engine_func_00105438`, fixed real `g_alloc_calls` in `[FRAME] #N`, `16` full frames (`EXIT: 0`, `[SVC]=79`, `[LOCK]=61`, `[ALLOC]=115`, `[STUB]=246`). |
 | `871188df` | Updated `docs/pc-port-progress.md` for `6/6` live boot assets (`~50.5%`). |
-| Step 5.4 (landing) | Wired live Win32 `--window` 60 FPS loop (`PeekMessageA`, clear color `RGB(64,51,255)`, `icon.bin`, telemetry overlay), 12-button keyboard -> 3DS `hidPad` mapping, and `--window-frames 10` (`WINDOW_EXIT: 0`). |
+| `fd1ec576` | Wired live Win32 `--window` 60 FPS loop (`PeekMessageA`, clear color `RGB(64,51,255)`, `icon.bin`, telemetry overlay), 12-button keyboard -> 3DS `hidPad` mapping, and `--window-frames 10` (`WINDOW_EXIT: 0`). |
+| `0fba82d0` | Updated `docs/pc-port-progress.md` for live `--window` and HID (`~52.8%`). |
+| Step 5.5–5.6 (landing) | Added zero-heap NW4C `DVLB`/`CGFX` parser (`tools/pc_host/nw4c_parser.h` + `test_nw4c_parser.cpp`, `5/5` real + `5/5` truncated rejected, `0` OOB) and wired live into `host_main.cpp` (bottom `320×240` `--window` screen, `EXIT: 0` across all 3 modes). |
 
 ## Honest Limits & Remaining Work
 

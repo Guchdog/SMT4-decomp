@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "smt4/host_memory.h"
+#include "nw4c_parser.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -41,6 +42,8 @@ static constexpr u32 kMaxBootTraceEvents = 500u;
 
 static u32 g_alloc_calls = 0;
 static u32 g_romfs_loaded = 0;
+static u32 g_nw4c_count = 0;
+static char g_nw4c_summaries[8][96]{};
 static bool g_window_mode = false;
 static uint32_t g_window_max_frames = 0;
 static uint32_t g_clear_r = 28, g_clear_g = 38, g_clear_b = 56;
@@ -395,18 +398,54 @@ extern "C" void* engine_func_002c5e3c(const char* path, u32* out_size, u32 flags
                     std::fclose(fp);
                     if (out_size) *out_size = static_cast<u32>(sz);
                     ++g_romfs_loaded;
+                    const unsigned char* bytes = static_cast<const unsigned char*>(buf);
                     if (g_boot_trace_active && s_load_calls <= 50u) {
-                        const unsigned char* b = static_cast<const unsigned char*>(buf);
                         char m[5] = { '.', '.', '.', '.', 0 };
                         for (int i = 0; i < 4 && i < sz; ++i) {
-                            m[i] = (b[i] >= 32 && b[i] < 127) ? static_cast<char>(b[i]) : '.';
+                            m[i] = (bytes[i] >= 32 && bytes[i] < 127) ? static_cast<char>(bytes[i]) : '.';
                         }
                         std::printf("[ROMFS] #%u LOADED %ld B magic=\"%s\" (0x%02x%02x%02x%02x) -> 0x%08lx\n",
                                     s_load_calls, sz, m,
-                                    sz > 0 ? b[0] : 0, sz > 1 ? b[1] : 0,
-                                    sz > 2 ? b[2] : 0, sz > 3 ? b[3] : 0,
+                                    sz > 0 ? bytes[0] : 0, sz > 1 ? bytes[1] : 0,
+                                    sz > 2 ? bytes[2] : 0, sz > 3 ? bytes[3] : 0,
                                     static_cast<unsigned long>(reinterpret_cast<uintptr_t>(buf)));
                         std::fflush(stdout);
+                    }
+                    // Parse DVLB / CGFX live using zero-heap bounds-checked NW4C parser.
+                    char summary[96]{};
+                    bool parsed_nw4c = false;
+                    if (sz >= 16 && std::memcmp(bytes, "DVLB", 4) == 0) {
+                        static smt4::nw4c::DvlbInfo dv;
+                        if (smt4::nw4c::parse_dvlb(bytes, static_cast<size_t>(sz), dv) && dv.dvle_count > 0u) {
+                            const auto& e = dv.dvles[0];
+                            std::snprintf(summary, sizeof(summary),
+                                          "%s: DVLB insns=%u uni=%u out=%u",
+                                          rel, dv.insn_count, e.uniform_count, e.out_reg_count);
+                            parsed_nw4c = true;
+                        }
+                    } else if (sz >= 20 && std::memcmp(bytes, "CGFX", 4) == 0) {
+                        static smt4::nw4c::CgfxInfo cg;
+                        if (smt4::nw4c::parse_cgfx(bytes, static_cast<size_t>(sz), cg)) {
+                            int pos = std::snprintf(summary, sizeof(summary), "%s: CGFX", rel);
+                            for (uint32_t di = 0; di < cg.dict_count && pos < static_cast<int>(sizeof(summary)) - 1; ++di) {
+                                const auto& d = cg.dicts[di];
+                                if (d.parsed_count > 0u) {
+                                    pos += std::snprintf(summary + pos, sizeof(summary) - static_cast<size_t>(pos),
+                                                         " %s=%s", smt4::nw4c::cgfx_dict_slot_name(d.slot), d.names[0]);
+                                }
+                            }
+                            parsed_nw4c = true;
+                        }
+                    }
+                    if (parsed_nw4c) {
+                        if (g_nw4c_count < 8u) {
+                            std::snprintf(g_nw4c_summaries[g_nw4c_count], sizeof(g_nw4c_summaries[0]), "%s", summary);
+                        }
+                        ++g_nw4c_count;
+                        if (g_boot_trace_active || g_window_mode) {
+                            std::printf("[NW4C] %s\n", summary);
+                            std::fflush(stdout);
+                        }
                     }
                     return buf;
                 }
@@ -872,17 +911,21 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         RECT top_txt = { top_x + 12, top_y + 180, top_x + 388, top_y + 234 };
         DrawTextA(hdc, top_buf, -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
-        char bot_buf[384];
-        std::snprintf(bot_buf, sizeof(bot_buf),
-                      "Bottom Screen (320 x 240)\n"
-                      "FRAME: %u   FPS: %.1f\n"
-                      "SVC: %u   ALLOC: %u   STUB: %u\n"
-                      "ROMFS: %u loaded\n"
-                      "HID: %s\n"
-                      "Keys: Z/Enter=A X=B WASD/Arrows C/V=X/Y Q/E=L/R",
-                      g_frame_count, g_fps,
-                      g_svc_calls, g_alloc_calls, g_stub_calls,
-                      g_romfs_loaded, hid_str);
+        char bot_buf[1024];
+        int bpos = std::snprintf(bot_buf, sizeof(bot_buf),
+                                 "Bottom Screen (320 x 240)\n"
+                                 "FRAME: %u   FPS: %.1f\n"
+                                 "SVC: %u   ALLOC: %u   STUB: %u\n"
+                                 "ROMFS: %u | NW4C: %u parsed\n"
+                                 "HID: %s\n",
+                                 g_frame_count, g_fps,
+                                 g_svc_calls, g_alloc_calls, g_stub_calls,
+                                 g_romfs_loaded, g_nw4c_count, hid_str);
+        const uint32_t show = (g_nw4c_count < 6u) ? g_nw4c_count : 6u;
+        for (uint32_t i = 0; i < show && bpos < static_cast<int>(sizeof(bot_buf)) - 2; ++i) {
+            bpos += std::snprintf(bot_buf + bpos, sizeof(bot_buf) - static_cast<size_t>(bpos),
+                                  "%s\n", g_nw4c_summaries[i]);
+        }
         DrawTextA(hdc, bot_buf, -1, &bot_rc, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
 
         EndPaint(hwnd, &ps);
@@ -1107,6 +1150,7 @@ int main(int argc, char** argv) {
         g_io_calls = 0;
         g_alloc_calls = 0;
         g_romfs_loaded = 0;
+        g_nw4c_count = 0;
         g_frame_count = 0;
         g_trace_events = 0;
         g_boot_trace_active = boot_trace;
