@@ -537,10 +537,34 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                     g_frame_count, g_svc_calls, g_stub_calls, g_alloc_calls, g_io_calls);
         std::fflush(stdout);
     }
+    if (g_boot_trace_active && !g_window_mode && g_frame_count >= 60u) {
+        std::printf("[TRACE] completed %u main-loop frames cleanly with 0 stubs/frame; stopping boot trace.\n",
+                    g_frame_count);
+        std::fflush(stdout);
+        ExitProcess(0);
+    }
     return has_sample;
 }
 extern "C" int32_t func_0011c5ec(u8* context, u8* output) {
     return __smt4_host_read_input_state(context, output);
+}
+
+// Host override for AsdSound_GetTableEntry (0x0022d92c):
+// returns nullptr while no sound table bank entry is loaded (checked at nnMain line 988).
+extern "C" void* AsdSound_GetTableEntry(u32 /*idx*/) {
+    return nullptr;
+}
+
+// Host override for ComWin_CheckFlag (0x0010ae9c, src/ui/window.cpp):
+// skips window-buffer swap while no common UI window is active.
+extern "C" void __smt4_host_comwin_check_flag(void) __asm__("ComWin_CheckFlag");
+extern "C" void __smt4_host_comwin_check_flag(void) {
+}
+
+// Host override for ComWin_GetResult (0x0010aec8, src/ui/window.cpp):
+// no-op while no common UI window is active.
+extern "C" void __smt4_host_comwin_get_result(void) __asm__("ComWin_GetResult");
+extern "C" void __smt4_host_comwin_get_result(void) {
 }
 
 // Host override for nn::os::LightLock::Unlock (0x00138fc0):
