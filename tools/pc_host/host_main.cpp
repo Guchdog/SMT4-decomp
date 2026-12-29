@@ -17,6 +17,8 @@
 #include "mbm_parser.h"
 #include "flw0_vm.h"
 #include "atbc_parser.h"
+#include "cgfx_mtob_parser.h"
+#include "cgfx_txob_decoder.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -162,9 +164,21 @@ struct TitleBamMesh {
     size_t   idx_abs;
     uint32_t idx_cnt;
     uint32_t idx_elem_sz;
+    bool     has_normal;
+    bool     has_uv0;
+    int      tex_slot;
 };
 static TitleBamMesh g_title_bam_meshes[32]{};
 static float g_title_zbuf[400 * 240]{};
+static uint32_t g_title_tex_pool[1572864]{}; // ~6.0 MiB zero-heap ARGB pool for 13 referenced TXOBs
+static size_t g_title_tex_pool_used = 0u;
+static smt4::pica::Texture2D g_title_tex_views[32]{};
+static char g_title_tex_names[32][smt4::mtob::kMaxNameLen]{};
+static uint32_t g_title_tex_count = 0u;
+static uint32_t g_title_bam_uv_meshes = 0u;
+static uint32_t g_title_bam_exact_uv = 0u;
+static smt4::mtob::CmdModelBindings g_title_bam_bindings{};
+static smt4::txob::TxobList g_title_bam_txlist{};
 static float g_model_yaw = 0.45f;
 // Static decoded BCSTM audio buffer (in-memory RIFF PCM16 WAV for live winmm.dll PlaySoundA).
 static uint8_t g_bcstm_raw[8192]{};
@@ -665,12 +679,13 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                                 kPicaW, kPicaH);
                 }
             }
-            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s title1_tris=%u cmd_draws=%u cmd_verts=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
+            std::printf("[WINDOW] completed %u frames (svc=%u alloc=%u stub=%u romfs=%u nw4c=%u tmtex=%u bg_stex=%u/4 portraits=%u/4 title_stex=%u/2 audio_bcstm=%s cmdl_3d=%s title1_tris=%u title1_tex=%u uv_bound=%u/%u cmd_draws=%u cmd_verts=%u pica_px=%u vs_steps=%u clear=%u,%u,%u hid=0x%03x); exiting cleanly (rc=0)\n",
                         g_frame_count, g_svc_calls, g_alloc_calls, g_stub_calls, g_romfs_loaded,
                         g_nw4c_count, g_tmtex_count, g_bg_loaded_count, g_portrait_count, g_title_stex_count,
                         g_audio_bcstm_ok ? "OK" : "missing",
                         g_shadow_mesh.valid ? "OK" : "missing",
                         g_title_bam_tris,
+                        g_title_tex_count, g_title_bam_exact_uv, g_title_bam_uv_meshes,
                         g_cmd_last_draws, g_cmd_last_verts,
                         g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
@@ -952,6 +967,31 @@ extern "C" u32 __smt4_host_menu_fade_2a7604(u32 /*a0*/) {
     return 0u;
 }
 
+static int ensure_title_bam_txob(const uint8_t* cgfx, size_t cgfx_sz, const char* tx_name) {
+    if (!tx_name || tx_name[0] == '\0') return -1;
+    for (uint32_t i = 0u; i < g_title_tex_count; ++i) {
+        if (std::strcmp(g_title_tex_names[i], tx_name) == 0) return static_cast<int>(i);
+    }
+    if (g_title_tex_count >= 32u) return -1;
+    const int idx = smt4::txob::find_txob(g_title_bam_txlist, tx_name);
+    if (idx < 0) return -1;
+    const auto& info = g_title_bam_txlist.entries[idx];
+    const size_t px_count = static_cast<size_t>(info.width) * static_cast<size_t>(info.height);
+    if (px_count == 0u || px_count > (sizeof(g_title_tex_pool) / sizeof(g_title_tex_pool[0])) - g_title_tex_pool_used) {
+        return -1;
+    }
+    uint32_t* dst = g_title_tex_pool + g_title_tex_pool_used;
+    if (!smt4::txob::decode_txob(cgfx, cgfx_sz, info, dst, px_count)) {
+        return -1;
+    }
+    g_title_tex_pool_used += px_count;
+    const uint32_t slot = g_title_tex_count++;
+    g_title_tex_views[slot] = { dst, static_cast<int>(info.width), static_cast<int>(info.height) };
+    std::strncpy(g_title_tex_names[slot], info.name, smt4::mtob::kMaxNameLen - 1u);
+    g_title_tex_names[slot][smt4::mtob::kMaxNameLen - 1u] = '\0';
+    return static_cast<int>(slot);
+}
+
 static void load_title_bam_once(void) {
     if (g_title_bam_loaded) return;
     FILE* fp = std::fopen("extracted/romfs/title/title_1.bam", "rb");
@@ -971,6 +1011,13 @@ static void load_title_bam_once(void) {
     if (!smt4::atbc::parse_atbc(g_title_bam_raw, got, atbc)) return;
     const uint8_t* cgfx = g_title_bam_raw + atbc.cgfx_offset;
     const size_t cgfx_sz = atbc.cgfx_size;
+
+    const bool has_mtob = smt4::mtob::parse_cmdl_bindings(cgfx, cgfx_sz, g_title_bam_bindings) &&
+                          smt4::txob::list_cgfx_txobs(cgfx, cgfx_sz, g_title_bam_txlist);
+    g_title_tex_pool_used = 0u;
+    g_title_tex_count = 0u;
+    g_title_bam_uv_meshes = 0u;
+    g_title_bam_exact_uv = 0u;
 
     float min_x = 0.0f, max_x = 0.0f, min_y = 0.0f, max_y = 0.0f, min_z = 0.0f, max_z = 0.0f;
     bool has_bbox = false;
@@ -1018,7 +1065,27 @@ static void load_title_bam_once(void) {
                 if (vz < min_z) min_z = vz; if (vz > max_z) max_z = vz;
             }
         }
-        g_title_bam_meshes[mcnt++] = { vb_abs, v_cnt, v_stride, static_cast<size_t>(ia64), idx_cnt, static_cast<uint32_t>(elem_sz) };
+        const bool has_norm = (v_stride >= 24u && attr_cnt >= 2u);
+        const bool has_uv0 = (v_stride >= 32u && attr_cnt >= 3u);
+        int tex_slot = -1;
+        if (has_uv0) ++g_title_bam_uv_meshes;
+        if (has_mtob) {
+            const int bind_idx = smt4::mtob::find_shape_binding(g_title_bam_bindings, static_cast<uint32_t>(off));
+            if (bind_idx >= 0) {
+                const auto& mb = g_title_bam_bindings.meshes[bind_idx];
+                if (mb.material_index < g_title_bam_bindings.material_count) {
+                    const auto& mat = g_title_bam_bindings.materials[mb.material_index];
+                    if (mat.has_texture) {
+                        tex_slot = ensure_title_bam_txob(cgfx, cgfx_sz, mat.txob_name);
+                        if (has_uv0 && tex_slot >= 0) ++g_title_bam_exact_uv;
+                    }
+                }
+            }
+        }
+        g_title_bam_meshes[mcnt++] = {
+            vb_abs, v_cnt, v_stride, static_cast<size_t>(ia64), idx_cnt,
+            static_cast<uint32_t>(elem_sz), has_norm, has_uv0, tex_slot
+        };
         tcnt += (idx_cnt / 3u);
     }
     if (mcnt > 0u && has_bbox) {
@@ -1039,79 +1106,89 @@ static void load_title_bam_once(void) {
 static uint32_t render_title_bam_3d(uint32_t* color_argb, float yaw) {
     if (!g_title_bam_loaded || !color_argb) return 0u;
     const uint8_t* cgfx = g_title_bam_raw + g_title_bam_cgfx_off;
-    for (int i = 0; i < kPicaW * kPicaH; ++i) {
-        g_title_zbuf[i] = 1e30f;
-        const int y = i / kPicaW;
+    smt4::pica::Framebuffer fb{ color_argb, g_title_zbuf, kPicaW, kPicaH };
+    smt4::pica::clear_framebuffer(fb, 20, 14, 24, 1.0f);
+    for (int y = 0; y < kPicaH; ++y) {
         const uint32_t r = static_cast<uint32_t>(14 + (y * 28) / kPicaH);
         const uint32_t g = static_cast<uint32_t>(10 + (y * 10) / kPicaH);
         const uint32_t b = static_cast<uint32_t>(18 + (y * 20) / kPicaH);
-        color_argb[i] = 0xFF000000u | (r << 16) | (g << 8) | b;
+        const uint32_t bg = 0xFF000000u | (r << 16) | (g << 8) | b;
+        uint32_t* row = color_argb + y * kPicaW;
+        for (int x = 0; x < kPicaW; ++x) row[x] = bg;
     }
+
+    smt4::pica::tev::TevPipeline pipe{};
+    pipe.stage_count = 2u;
+    pipe.stages[0].src_rgb[0] = smt4::pica::tev::TevSource::Texture0;
+    pipe.stages[0].src_rgb[1] = smt4::pica::tev::TevSource::PrimaryColor;
+    pipe.stages[0].combine_rgb = smt4::pica::tev::TevCombine::Modulate;
+    pipe.stages[0].src_a[0] = smt4::pica::tev::TevSource::Texture0;
+    pipe.stages[0].src_a[1] = smt4::pica::tev::TevSource::PrimaryColor;
+    pipe.stages[0].combine_a = smt4::pica::tev::TevCombine::Modulate;
+
+    pipe.stages[1].src_rgb[0] = smt4::pica::tev::TevSource::Previous;
+    pipe.stages[1].src_rgb[1] = smt4::pica::tev::TevSource::Constant;
+    pipe.stages[1].src_rgb[2] = smt4::pica::tev::TevSource::Constant;
+    pipe.stages[1].op_rgb[2]  = smt4::pica::tev::TevRgbOp::Alpha;
+    pipe.stages[1].combine_rgb = smt4::pica::tev::TevCombine::Interpolate;
+    pipe.stages[1].const_color = { 0.14f, 0.08f, 0.14f, 0.72f };
+    pipe.stages[1].src_a[0] = smt4::pica::tev::TevSource::Previous;
+    pipe.stages[1].combine_a = smt4::pica::tev::TevCombine::Replace;
+
+    pipe.alpha_test_enable = true;
+    pipe.alpha_func = smt4::pica::tev::AlphaFunc::Greater;
+    pipe.alpha_ref = 16u;
+
     const float cy = std::cos(yaw), sy = std::sin(yaw);
     const float cp = 0.96f, sp = 0.28f;
     uint32_t painted = 0u;
-    auto edge = [](float ax, float ay, float bx, float by, float px, float py) {
-        return (px - ax) * (by - ay) - (py - ay) * (bx - ax);
-    };
-    for (uint32_t mi = 0; mi < g_title_bam_mesh_count; ++mi) {
+
+    for (uint32_t mi = 0u; mi < g_title_bam_mesh_count; ++mi) {
         const auto& m = g_title_bam_meshes[mi];
-        const float br = 0.45f + 0.45f * static_cast<float>((mi * 37u) % 10u) / 10.0f;
-        const float bg = 0.35f + 0.45f * static_cast<float>((mi * 53u) % 10u) / 10.0f;
-        const float bb = 0.40f + 0.45f * static_cast<float>((mi * 71u) % 10u) / 10.0f;
-        for (uint32_t ti = 0; ti + 2u < m.idx_cnt; ti += 3u) {
-            uint32_t ids[3]{};
-            for (int k = 0; k < 3; ++k) {
-                const uint8_t* ip = cgfx + m.idx_abs + static_cast<size_t>(ti + k) * m.idx_elem_sz;
-                ids[k] = (m.idx_elem_sz == 1u) ? static_cast<uint32_t>(ip[0])
-                                               : static_cast<uint32_t>(ip[0] | (ip[1] << 8));
-            }
-            if (ids[0] >= m.v_cnt || ids[1] >= m.v_cnt || ids[2] >= m.v_cnt) continue;
-            float vx[3], vy[3], vz[3], sx[3], sy2[3], sz[3];
+        const smt4::pica::Texture2D* tex_ptr = (m.has_uv0 && m.tex_slot >= 0)
+                                                   ? &g_title_tex_views[static_cast<size_t>(m.tex_slot)]
+                                                   : nullptr;
+        for (uint32_t ti = 0u; ti + 2u < m.idx_cnt; ti += 3u) {
+            smt4::pica::VertexOut vo[3]{};
             bool ok = true;
             for (int k = 0; k < 3; ++k) {
-                const uint8_t* vp = cgfx + m.vb_abs + static_cast<size_t>(ids[k]) * m.v_stride;
-                std::memcpy(&vx[k], vp + 0, 4); std::memcpy(&vy[k], vp + 4, 4); std::memcpy(&vz[k], vp + 8, 4);
-                const float px = (vx[k] - g_title_bam_cx) * g_title_bam_scale;
-                const float py = (vy[k] - g_title_bam_cy) * g_title_bam_scale;
-                const float pz = (vz[k] - g_title_bam_cz) * g_title_bam_scale;
+                const uint8_t* ip = cgfx + m.idx_abs + static_cast<size_t>(ti + k) * m.idx_elem_sz;
+                const uint32_t vid = (m.idx_elem_sz == 1u) ? static_cast<uint32_t>(ip[0])
+                                                           : static_cast<uint32_t>(ip[0] | (ip[1] << 8));
+                if (vid >= m.v_cnt) { ok = false; break; }
+                const uint8_t* vp = cgfx + m.vb_abs + static_cast<size_t>(vid) * m.v_stride;
+                float vx = 0.0f, vy = 0.0f, vz = 0.0f;
+                std::memcpy(&vx, vp + 0, 4); std::memcpy(&vy, vp + 4, 4); std::memcpy(&vz, vp + 8, 4);
+                const float px = (vx - g_title_bam_cx) * g_title_bam_scale;
+                const float py = (vy - g_title_bam_cy) * g_title_bam_scale;
+                const float pz = (vz - g_title_bam_cz) * g_title_bam_scale;
                 const float rx = px * cy + pz * sy;
                 const float rz = -px * sy + pz * cy;
                 const float ry = py * cp - rz * sp;
                 const float rz2 = py * sp + rz * cp + 1.35f;
                 if (rz2 < 0.05f) { ok = false; break; }
-                sx[k] = (kPicaW * 0.5f) + (rx / rz2) * 320.0f;
-                sy2[k] = (kPicaH * 0.5f) - (ry / rz2) * 320.0f;
-                sz[k] = rz2;
-            }
-            if (!ok) continue;
-            const float area = edge(sx[0], sy2[0], sx[1], sy2[1], sx[2], sy2[2]);
-            if (area > -0.01f && area < 0.01f) continue;
-            const float inv_a = 1.0f / area;
-            const float lum = 0.55f + 0.35f * static_cast<float>((ti / 3u) % 3u) * 0.3f;
-            const uint32_t cr = static_cast<uint32_t>((br * lum * 255.0f) > 255.0f ? 255.0f : (br * lum * 255.0f));
-            const uint32_t cg = static_cast<uint32_t>((bg * lum * 255.0f) > 255.0f ? 255.0f : (bg * lum * 255.0f));
-            const uint32_t cb = static_cast<uint32_t>((bb * lum * 255.0f) > 255.0f ? 255.0f : (bb * lum * 255.0f));
-            const uint32_t col = 0xFF000000u | (cr << 16) | (cg << 8) | cb;
-            int x0 = static_cast<int>(sx[0] < sx[1] ? (sx[0] < sx[2] ? sx[0] : sx[2]) : (sx[1] < sx[2] ? sx[1] : sx[2]));
-            int x1 = static_cast<int>(sx[0] > sx[1] ? (sx[0] > sx[2] ? sx[0] : sx[2]) : (sx[1] > sx[2] ? sx[1] : sx[2])) + 1;
-            int y0 = static_cast<int>(sy2[0] < sy2[1] ? (sy2[0] < sy2[2] ? sy2[0] : sy2[2]) : (sy2[1] < sy2[2] ? sy2[1] : sy2[2]));
-            int y1 = static_cast<int>(sy2[0] > sy2[1] ? (sy2[0] > sy2[2] ? sy2[0] : sy2[2]) : (sy2[1] > sy2[2] ? sy2[1] : sy2[2])) + 1;
-            if (x0 < 0) x0 = 0; if (x1 >= kPicaW) x1 = kPicaW - 1;
-            if (y0 < 0) y0 = 0; if (y1 >= kPicaH) y1 = kPicaH - 1;
-            for (int y = y0; y <= y1; ++y) {
-                for (int x = x0; x <= x1; ++x) {
-                    const float w0 = edge(sx[1], sy2[1], sx[2], sy2[2], x + 0.5f, y + 0.5f) * inv_a;
-                    const float w1 = edge(sx[2], sy2[2], sx[0], sy2[0], x + 0.5f, y + 0.5f) * inv_a;
-                    if (w0 < 0.0f || w1 < 0.0f || (1.0f - w0 - w1) < 0.0f) continue;
-                    const float z = w0 * sz[0] + w1 * sz[1] + (1.0f - w0 - w1) * sz[2];
-                    const int zi = y * kPicaW + x;
-                    if (z < g_title_zbuf[zi]) {
-                        if (g_title_zbuf[zi] > 1e20f) ++painted;
-                        g_title_zbuf[zi] = z;
-                        color_argb[zi] = col;
+                vo[k].pos = { rx * 1.6f, ry * 2.66f, (rz2 - 0.5f) * 0.5f, rz2 };
+
+                float lum = 0.85f;
+                if (m.has_normal) {
+                    float nx = 0.0f, ny = 0.0f, nz = 1.0f;
+                    std::memcpy(&nx, vp + 12, 4); std::memcpy(&ny, vp + 16, 4); std::memcpy(&nz, vp + 20, 4);
+                    lum = 0.35f + 0.65f * std::fabs(nx * 0.4f + ny * 0.7f + nz * 0.58f);
+                }
+                vo[k].col = { lum, lum * 0.94f, lum * 0.96f, 1.0f };
+
+                if (m.has_uv0) {
+                    float u = 0.0f, v = 0.0f;
+                    std::memcpy(&u, vp + 24, 4); std::memcpy(&v, vp + 28, 4);
+                    if (std::isfinite(u) && std::isfinite(v)) {
+                        vo[k].uv = { u, v, 0.0f, 0.0f };
                     }
                 }
             }
+            if (!ok) continue;
+            painted += smt4::pica::rasterize_triangle_tev(
+                fb, vo[0], vo[1], vo[2], tex_ptr, pipe,
+                smt4::pica::WrapMode::Repeat, /*flip_v=*/false, /*cull_back=*/true);
         }
     }
     return painted;

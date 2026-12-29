@@ -81,7 +81,7 @@ inline int find_shape_binding(const CmdModelBindings& b, uint32_t sobj_magic_off
 
 // Parses the first CMDL in the CGFX DATA section.
 inline bool parse_cmdl_bindings(const uint8_t* cgfx, size_t cgfx_sz, CmdModelBindings& out) {
-    out = CmdModelBindings{};
+    std::memset(&out, 0, sizeof(out));
     if (!cgfx || cgfx_sz < 0x40u) return false;
     if (std::memcmp(cgfx, "CGFX", 4) != 0) return false;
     // DATA section starts at 0x14; models (count, rel_dict) sit at DATA + 0x08.
