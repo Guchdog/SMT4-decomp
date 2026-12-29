@@ -38,6 +38,8 @@ void _ZN4smt44camp23titleMain_func_001eb02cEPKh(const u8* arg); // real titleMai
 extern u8* _ZN4smt44camp15g_TitleMainWorkE; // titleMain work pointer
 u32 __smt4_real_title_calc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_001e989c"); // TITLE C (3,924 B)
 u32 __smt4_real_title_draw(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("ui_func_002ca7a8"); // TITLE D (968 B)
+void __smt4_real_scene4_init(const u8* launch) __asm__("engine_func_001e1d1c"); // scene[4] EVENT enter (500 B)
+u32 __smt4_real_event_calc(u32 a0, u32 a1, u32 a2, u32 a3) __asm__("script_vm_func_0019f2d8"); // EVENT CALC (1,732 B)
 extern u8 _ZN4smt46engine11g_AsdMemoryE[];       // AsdMemoryGlobal (heap* at +0x04)
 extern u8* _ZN4smt46engine20g_RenderRegisterBaseE; // render register base pointer
 extern u8 smt4_guest_arena_start[];
@@ -82,6 +84,7 @@ static u32 (*resolve_host_task_fn(u32 fn_addr))(u32, u32, u32, u32) {
     switch (fn_addr) {
         case 0x001e989cu: return &__smt4_real_title_calc;
         case 0x002ca7a8u: return &__smt4_real_title_draw;
+        case 0x0019f2d8u: return &__smt4_real_event_calc;
         case 0x0020fd5cu:
         case 0x0021f36cu: return &title_udraw_cb;
         default: break;
@@ -107,6 +110,10 @@ static u32 g_title_sel = 0;
 static int g_title_rdy = 0;
 static u32 g_title_f10 = 0;
 static bool g_title_state_valid = false;
+static bool g_scene4_entered = false;
+static u32 g_event_ticks = 0u;
+static bool g_event_state_valid = false;
+static u32 g_event_state = 0xFFFFFFFFu;
 static bool g_title_bcenv_loaded = false;
 static bool g_title_bccam_loaded = false;
 static bool g_config_entered = false;
@@ -828,6 +835,32 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                 }
             }
         }
+        if (g_scene4_entered) {
+            for (uint32_t i = 0; i < g_calc_task_count && i < 64u; ++i) {
+                if (g_calc_tasks[i].resolved_fn && std::strncmp(g_calc_tasks[i].name, "EVENT ", 6) == 0) {
+                    if (g_event_ticks < 3u) {
+                        std::printf("[EVENT_TICK] frame=%u tick=%u calc \"%s\" (0x%08x)...\n",
+                                    g_frame_count, g_event_ticks + 1u, g_calc_tasks[i].name, g_calc_tasks[i].fn_addr);
+                        std::fflush(stdout);
+                    }
+                    const u32 r = g_calc_tasks[i].resolved_fn(
+                        static_cast<u32>(reinterpret_cast<uintptr_t>(g_calc_tasks[i].arg)), 0u, 0u, 0u);
+                    ++g_event_ticks;
+                    u8* ev = *reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0043E0D0u));
+                    if (ev) {
+                        u32 ev_st = 0u;
+                        std::memcpy(&ev_st, ev + 0x08u, 4);
+                        if (!g_event_state_valid || ev_st != g_event_state) {
+                            g_event_state_valid = true;
+                            g_event_state = ev_st;
+                            std::printf("[EVENT_STATE] frame=%u tick=%u state=0x%02x f04=%u ret=0x%x\n",
+                                        g_frame_count, g_event_ticks, ev_st, ev[0x04u], r);
+                            std::fflush(stdout);
+                        }
+                    }
+                }
+            }
+        }
         if (g_frame_count == 60u) {
             std::printf("[TITLE_TICK] completed %u live ticks (frames #2..#60) across all 4/4 TITLE tasks!\n", g_title_ticks);
             std::fflush(stdout);
@@ -1282,18 +1315,88 @@ extern "C" u32 battle_func_002c45b8(u32 a0) {
 
 // Host overrides for remaining 3 titleMain menu actions (NEW GAME, LOAD, DLC):
 static u32 g_last_scene_logged = 0xFFFFFFFFu;
-extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 /*params*/, u32 /*sz*/, u32 /*a3*/) __asm__("AsdSequence_func_002c59b8");
-extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 /*params*/, u32 /*sz*/, u32 /*a3*/) {
+extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 params, u32 /*sz*/, u32 /*a3*/) __asm__("AsdSequence_func_002c59b8");
+extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 params, u32 /*sz*/, u32 /*a3*/) {
     if ((g_boot_trace_active || g_window_mode) && scene != g_last_scene_logged) {
         g_last_scene_logged = scene;
         std::printf("[TITLE_ACTION] %s -> Scene_Change(scene=%u)!\n",
                     (g_title_sel == 0u) ? "NEW GAME" : "LOAD", scene);
         std::fflush(stdout);
     }
+    if (scene == 4u && !g_scene4_entered && (g_boot_title_actions || g_window_mode)) {
+        g_scene4_entered = true;
+        // Ensure *0x0043E0D0 (g_EventWork) and *0x00432FC8 (g_EventSys) point to valid HostMemory buffers.
+        u8** const p_ev_work = reinterpret_cast<u8**>(static_cast<uintptr_t>(0x0043E0D0u));
+        if (*p_ev_work == nullptr) {
+            u8* const ev_buf = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e1000u));
+            std::memset(ev_buf, 0, 0x400u);
+            *p_ev_work = ev_buf;
+        }
+        u8** const p_ev_sys = reinterpret_cast<u8**>(static_cast<uintptr_t>(0x00432FC8u));
+        if (*p_ev_sys == nullptr) {
+            u8* const sys_buf = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e1400u));
+            std::memset(sys_buf, 0, 0x800u);
+            *p_ev_sys = sys_buf;
+        }
+        u8** const p_camp_bundle = reinterpret_cast<u8**>(static_cast<uintptr_t>(0x00433158u));
+        if (*p_camp_bundle == nullptr) {
+            u8* const cb_buf = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x007e1c00u));
+            std::memset(cb_buf, 0, 0x200u);
+            *p_camp_bundle = cb_buf;
+        }
+        const u8* launch = reinterpret_cast<const u8*>(static_cast<uintptr_t>(params));
+        if (launch != nullptr) {
+            u32 l_mode = 0u, l_param = 0u;
+            std::memcpy(&l_mode, launch + 0u, 4);
+            std::memcpy(&l_param, launch + 4u, 4);
+            char l_name[16]{};
+            if (l_param == 0xFFFFFFFFu) {
+                std::strncpy(l_name, reinterpret_cast<const char*>(launch + 8u), sizeof(l_name) - 1u);
+            }
+            std::printf("[SCENE4] dispatching real engine_func_001e1d1c(mode=%u param=0x%08x name=\"%s\")\n",
+                        l_mode, l_param, l_name);
+        } else {
+            std::printf("[SCENE4] dispatching real engine_func_001e1d1c(nullptr)\n");
+        }
+        std::fflush(stdout);
+        const u32 c_before = g_calc_task_count;
+        __smt4_real_scene4_init(launch);
+        // If titleMain's lifted stack launch block was zeroed, seed the real NEW GAME e001_01 block.
+        u8* const ev_params = reinterpret_cast<u8*>(static_cast<uintptr_t>(0x004937C4u));
+        u32 ev_id = 0u;
+        std::memcpy(&ev_id, ev_params + 0u, 4);
+        if (ev_id == 0u) {
+            const u32 one = 1u, neg1 = 0xFFFFFFFFu;
+            std::memcpy(ev_params + 0u, &one, 4);
+            std::memcpy(ev_params + 4u, &neg1, 4);
+            std::strncpy(reinterpret_cast<char*>(ev_params + 8u), "e001_01", 8u);
+        }
+        if (g_calc_task_count == c_before) {
+            // engine_func_001e1d1c calls engine_func_002c5978 (un-hooked globally so Aoc/AsdModel
+            // tasks stay intact); register the real EVENT CALC task it creates (0x0019f2d8).
+            AsdTask_CreateCalc("EVENT CALC", 2u, 0u, 0u,
+                               reinterpret_cast<void*>(static_cast<uintptr_t>(0x0019f2d8u)),
+                               *p_ev_work, 0u);
+        }
+        std::printf("[SCENE4] engine_func_001e1d1c returned cleanly! (+%u calc tasks, total=%u)\n",
+                    g_calc_task_count - c_before, g_calc_task_count);
+        std::fflush(stdout);
+    }
     return 0u;
 }
 extern "C" u32 AsdSequence_func_002c59b8(u32 scene, u32 params, u32 sz, u32 a3) {
     return __smt4_host_scene_change_2c59b8(scene, params, sz, a3);
+}
+
+// Guard Event_GetLoadStatus (0x0019dfbc) when handle is null inside EVENT CALC state 0x01.
+extern "C" u32 __smt4_host_ev_status_19dfbc(u32 work) __asm__("script_vm_func_0019dfbc");
+extern "C" u32 __smt4_host_ev_status_19dfbc(u32 work) {
+    if (work == 0u) return 0u;
+    const u8* p = reinterpret_cast<const u8*>(static_cast<uintptr_t>(work));
+    return *reinterpret_cast<const u32*>(p + 0xBCu);
+}
+extern "C" u32 script_vm_func_0019dfbc(u32 work) {
+    return __smt4_host_ev_status_19dfbc(work);
 }
 
 extern "C" u32 __smt4_host_load_begin_30a9a4(u32 /*a0*/) __asm__("ui_func_0030a9a4");
@@ -1918,6 +2021,21 @@ static void host_gpu_free_cb(u32 /*ptr*/) {
 
 static u32 host_dl_item_cb(u32 /*a0*/, u32 /*a1*/, u32 /*a2*/, u32 /*a3*/) {
     return 0u;
+}
+
+static u32 host_sprintf_cb(u32 dst, u32 fmt, u32 a2, u32 a3) {
+    if (dst == 0u || fmt == 0u) return 0u;
+    const char* f = nullptr;
+    if (fmt == 0x0019f6ccu) f = "event/e%03d/e%03d.bf";
+    else if (fmt == 0x0019f6e4u) f = "event/e%03d/e%03d.mbm";
+    else f = reinterpret_cast<const char*>(static_cast<uintptr_t>(fmt));
+    char* out = reinterpret_cast<char*>(static_cast<uintptr_t>(dst));
+    const int n = std::snprintf(out, 128u, f, a2, a3);
+    if (g_boot_trace_active && (fmt == 0x0019f6ccu || fmt == 0x0019f6e4u)) {
+        std::printf("[EVENT_FMT] 0x%08x -> \"%s\"\n", fmt, out);
+        std::fflush(stdout);
+    }
+    return (n > 0) ? static_cast<u32>(n) : 0u;
 }
 
 static void install_guest_trampoline(u32 guest_va, const void* host_fn) {
@@ -2695,6 +2813,7 @@ int main(int argc, char** argv) {
             install_guest_trampoline(0x002C4358u, reinterpret_cast<const void*>(&host_gpu_free_cb));
             install_guest_trampoline(0x0010716Cu, reinterpret_cast<const void*>(&host_dl_item_cb));
             install_guest_trampoline(0x00145798u, reinterpret_cast<const void*>(&host_tex_elem_cb));
+            install_guest_trampoline(0x002be7fdu, reinterpret_cast<const void*>(&host_sprintf_cb));
             // Map the 3DS shared config page (0x1FF80000..0x1FF82000) used by nnMain line 910 tick calibration.
             if (VirtualAlloc(reinterpret_cast<LPVOID>(static_cast<uintptr_t>(0x1FF80000u)),
                              0x2000u, MEM_RESERVE | MEM_COMMIT, PAGE_READWRITE) != nullptr) {
