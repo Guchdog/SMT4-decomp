@@ -19,6 +19,7 @@
 #include "atbc_parser.h"
 #include "cgfx_mtob_parser.h"
 #include "cgfx_txob_decoder.h"
+#include "dsp_stream.h"
 
 #if defined(_WIN32)
 #ifndef WIN32_LEAN_AND_MEAN
@@ -200,6 +201,16 @@ static int16_t g_bcstm_pcm[16384]{};
 static uint8_t g_sfx_wav[32768]{};
 static uint32_t g_sfx_wav_size = 0;
 static bool g_audio_bcstm_ok = false;
+static smt4::dsp::DspStream g_dsp_stream{};
+#if defined(_WIN32)
+static smt4::dsp::WinmmDspStreamer g_winmm_streamer{};
+static bool g_m_key_prev = false;
+#endif
+static bool g_dsp_stream_playing = false;
+static bool g_scene5_entered = false;
+static uint8_t g_btl_work_buf[0x4a58u]{};
+static uint8_t g_btl_tbl1_buf[0x97e8u]{};
+static uint8_t g_btl_tbl2_buf[0x104au]{};
 
 static void load_audio_bcstm_sample(void) {
     FILE* fp = std::fopen("extracted/romfs/snd/stream/STRM_EVT036.bcstm", "rb");
@@ -243,6 +254,7 @@ static void load_audio_bcstm_sample(void) {
     std::memcpy(g_sfx_wav + 44, g_bcstm_pcm, data_bytes);
     g_sfx_wav_size = 44u + data_bytes;
     g_audio_bcstm_ok = true;
+    g_dsp_stream.load_bcstm(g_bcstm_raw, n, /*force_loop=*/true);
 }
 
 static void load_shadow_model_3d(void) {
@@ -471,6 +483,30 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             if (g_hid_pressed & (1u << 3)) {
                 g_3d_mode = (g_3d_mode + 1u) % 3u;
                 g_show_3d_preview = (g_3d_mode != 0u);
+            }
+            // M key edge toggles continuous looped STRM_EVT036.bcstm DSP stream playback.
+            {
+                const bool m_curr = (GetAsyncKeyState('M') & 0x8000) != 0;
+                if (m_curr && !g_m_key_prev && g_dsp_stream.loaded) {
+                    if (!g_dsp_stream_playing) {
+                        if (g_winmm_streamer.init(g_dsp_stream.sample_rate)) {
+                            g_dsp_stream.playing = true;
+                            g_dsp_stream_playing = true;
+                            std::printf("[DSP] continuous stream ON (%u Hz looped)\n", g_dsp_stream.sample_rate);
+                            std::fflush(stdout);
+                        }
+                    } else {
+                        g_winmm_streamer.shutdown();
+                        g_dsp_stream.playing = false;
+                        g_dsp_stream_playing = false;
+                        std::printf("[DSP] continuous stream OFF\n");
+                        std::fflush(stdout);
+                    }
+                }
+                g_m_key_prev = m_curr;
+                if (g_dsp_stream_playing) {
+                    g_winmm_streamer.service(g_dsp_stream);
+                }
             }
             // Advance live e001 opening-event dialogue (mbm[0]..mbm[9]) on Z/Enter press.
             if (g_e001_overlay_active && (g_hid_pressed & (1u << 0))) {
@@ -718,6 +754,7 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                         g_cmd_last_draws, g_cmd_last_verts,
                         g_pica_last_px, g_pica_last_vs_steps,
                         g_clear_r, g_clear_g, g_clear_b, g_hid_curr);
+            g_winmm_streamer.shutdown();
             std::fflush(stdout);
             ExitProcess(0);
         }
@@ -1445,6 +1482,35 @@ extern "C" u32 __smt4_host_scene_change_2c59b8(u32 scene, u32 params, u32 /*sz*/
         }
         std::printf("[SCENE4] engine_func_001e1d1c returned cleanly! (+%u calc tasks, total=%u)\n",
                     g_calc_task_count - c_before, g_calc_task_count);
+        std::fflush(stdout);
+    } else if (scene == 5u && !g_scene5_entered && (g_boot_trace_active || g_window_mode)) {
+        g_scene5_entered = true;
+        // Host-safe scene[5] (btlMain_Init 0x001b0cb0): back g_btl = (u8**)0x00435d90 in static .bss
+        // and register the 6 real BTL* tasks without jumping through raw 3DS alloc function pointers.
+        std::memset(g_btl_work_buf, 0, sizeof(g_btl_work_buf));
+        std::memset(g_btl_tbl1_buf, 0, sizeof(g_btl_tbl1_buf));
+        std::memset(g_btl_tbl2_buf, 0, sizeof(g_btl_tbl2_buf));
+        u8** const g_btl = reinterpret_cast<u8**>(static_cast<uintptr_t>(0x00435d90u));
+        g_btl[0] = g_btl_work_buf;
+        g_btl[1] = g_btl_tbl1_buf;
+        g_btl[2] = g_btl_tbl2_buf;
+        const u32 one = 1u;
+        std::memcpy(g_btl_work_buf + 0x68u, &one, 4);
+        u32 flags = 0u;
+        std::memcpy(&flags, g_btl_work_buf + 0x44A8u, 4);
+        flags |= 0x202u;
+        std::memcpy(g_btl_work_buf + 0x44A8u, &flags, 4);
+        void* btl_task = AsdTask_CreateCalc("BTLMAIN C", 2u, 0u, 0u,
+                                            reinterpret_cast<void*>(static_cast<uintptr_t>(0x001b55f0u)),
+                                            g_btl[0], 0u);
+        std::memcpy(g_btl_work_buf + 0x00u, &btl_task, 4);
+        record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", "BTLMAIN U",  0x73u, reinterpret_cast<void*>(static_cast<uintptr_t>(0x001e49c4u)), btl_task);
+        record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", "BTLMAIN D",  0xE6u, reinterpret_cast<void*>(static_cast<uintptr_t>(0x0020f23cu)), btl_task);
+        record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", "BTLFADE UL", 0x80u, reinterpret_cast<void*>(static_cast<uintptr_t>(0x001e49ccu)), btl_task);
+        record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", "BTLFADE UR", 0xDEu, reinterpret_cast<void*>(static_cast<uintptr_t>(0x001e49ccu)), btl_task);
+        record_host_task(g_draw_tasks, g_draw_task_count, "TASK_DRAW", "BTLFADE D",  0xE9u, reinterpret_cast<void*>(static_cast<uintptr_t>(0x0020f244u)), btl_task);
+        std::printf("[SCENE5] btlMain_Init (0x001b0cb0) ready! g_btl=0x%08x work=0x%08x (+1 calc, +5 draw BTL* tasks)\n",
+                    0x00435d90u, static_cast<u32>(reinterpret_cast<uintptr_t>(g_btl[0])));
         std::fflush(stdout);
     }
     return 0u;
