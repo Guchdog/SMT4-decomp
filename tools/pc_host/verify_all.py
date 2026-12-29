@@ -66,8 +66,8 @@ def main() -> int:
             "cmd_draws=3",
             "exiting cleanly (rc=0)",
         ]),
-        ("unit_tests_23", [py, "tools/pc_host/run_all_tests.py"], [
-            "SUMMARY: 23/23 PASS, 0 FAIL",
+        ("unit_tests_24", [py, "tools/pc_host/run_all_tests.py"], [
+            "SUMMARY: 24/24 PASS, 0 FAIL",
         ]),
     ]
 

@@ -32,6 +32,7 @@ TESTS = [
     ("pica200_tev", "tools/pc_host/test_pica200_tev.cpp"),
     ("pica200_tev_rast", "tools/pc_host/test_pica200_tev_rast.cpp"),
     ("title_1_textured", "tools/pc_host/test_title_1_textured.cpp"),
+    ("e001_event", "tools/pc_host/test_e001_event.cpp"),
 ]
 
 DEFAULT_CLANGXX = Path(r"C:\msys64\clang64\bin\clang++.exe")
