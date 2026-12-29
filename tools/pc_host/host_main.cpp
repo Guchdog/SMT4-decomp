@@ -114,6 +114,11 @@ static bool g_scene4_entered = false;
 static u32 g_event_ticks = 0u;
 static bool g_event_state_valid = false;
 static u32 g_event_state = 0xFFFFFFFFu;
+static bool g_e001_ran = false;
+static uint8_t g_e001_bf_bytes[2048]{};
+static uint8_t g_e001_mbm_bytes[4096]{};
+static smt4::flw0::Flw0Info g_e001_bf_info{};
+static smt4::mbm::MbmFile g_e001_mbm_info{};
 static bool g_title_bcenv_loaded = false;
 static bool g_title_bccam_loaded = false;
 static bool g_config_entered = false;
@@ -366,6 +371,7 @@ extern "C" u32 engine_func_002b2690(u32 heap_kind, u32 align_kind, u32 /*unused*
 // guards NULL context (when hid:USER shared memory is not yet mapped) and counts main-loop frames.
 static void load_title_bam_once(void);
 static uint32_t render_title_bam_3d(uint32_t* color_argb, float yaw);
+static void run_e001_opening_event_once(void);
 static uint32_t g_frame_count = 0;
 #if defined(_WIN32)
 static uint32_t poll_win32_hid_buttons(void) {
@@ -856,6 +862,9 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
                             std::printf("[EVENT_STATE] frame=%u tick=%u state=0x%02x f04=%u ret=0x%x\n",
                                         g_frame_count, g_event_ticks, ev_st, ev[0x04u], r);
                             std::fflush(stdout);
+                            if (ev_st == 0x01u) {
+                                run_e001_opening_event_once();
+                            }
                         }
                     }
                 }
@@ -1225,6 +1234,44 @@ static uint32_t render_title_bam_3d(uint32_t* color_argb, float yaw) {
         }
     }
     return painted;
+}
+
+static int32_t e001_comm_cb(uint32_t /*comm_id*/, const int32_t* /*args*/, uint32_t /*argc*/, void* /*user*/) {
+    return 1;
+}
+
+static void run_e001_opening_event_once(void) {
+    if (g_e001_ran) return;
+    g_e001_ran = true;
+    size_t bf_sz = 0u, mbm_sz = 0u;
+    if (FILE* fp = std::fopen("extracted/romfs/event/e001/e001.bf", "rb")) {
+        bf_sz = std::fread(g_e001_bf_bytes, 1, sizeof(g_e001_bf_bytes), fp);
+        std::fclose(fp);
+    }
+    if (FILE* fp = std::fopen("extracted/romfs/event/e001/e001.mbm", "rb")) {
+        mbm_sz = std::fread(g_e001_mbm_bytes, 1, sizeof(g_e001_mbm_bytes), fp);
+        std::fclose(fp);
+    }
+    const bool mbm_ok = (mbm_sz > 0u) && smt4::mbm::parse_mbm(g_e001_mbm_bytes, mbm_sz, g_e001_mbm_info);
+    if (mbm_ok && g_e001_mbm_info.entry_count > 0u) {
+        std::printf("[EVENT_MBM] mbm[0]=\"%s\" (msgs=%u/%u)\n",
+                    g_e001_mbm_info.entries[0].text,
+                    g_e001_mbm_info.decoded_count,
+                    g_e001_mbm_info.entry_count);
+    }
+    const bool bf_ok = (bf_sz > 0u) && smt4::flw0::parse_flw0(g_e001_bf_bytes, bf_sz, g_e001_bf_info);
+    if (bf_ok) {
+        const int idx = smt4::flw0::find_proc_index(g_e001_bf_info, "e001_01");
+        if (idx >= 0) {
+            const auto res = smt4::flw0::run_proc(
+                g_e001_bf_bytes, bf_sz, g_e001_bf_info,
+                static_cast<uint32_t>(idx), e001_comm_cb, nullptr);
+            std::printf("[EVENT_FLW0] e001.bf::e001_01 ok=%d ended=%d steps=%u comms=%u mbm_msgs=%u\n",
+                        res.ok ? 1 : 0, res.ended ? 1 : 0, res.steps, res.comm_calls,
+                        mbm_ok ? g_e001_mbm_info.entry_count : 0u);
+        }
+    }
+    std::fflush(stdout);
 }
 
 static void load_config_mbm_once(void) {
