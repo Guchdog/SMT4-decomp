@@ -47,6 +47,11 @@ inline void decode_mbm_text(const uint8_t* src, size_t len, char* dst, size_t ds
         if (b0 == 0xF8u && i + 1u < len) {
             const uint8_t code = src[i + 1u];
             if (code == 0x01u) dst[o++] = '\n'; // newline
+            else if (code == 0x13u && o > 0u && o + 2u < dst_cap) {
+                // Speaker tag terminator: separate speaker prefix cleanly from dialogue body.
+                dst[o++] = ':';
+                dst[o++] = ' ';
+            }
             i += 2u;
             continue;
         }
@@ -59,6 +64,8 @@ inline void decode_mbm_text(const uint8_t* src, size_t len, char* dst, size_t ds
             else if (b1 == 0x48u) dst[o++] = '?';
             else if (b1 == 0x49u) dst[o++] = '!';
             else if (b1 == 0x5Bu) dst[o++] = '-';
+            else if (b1 == 0x65u || b1 == 0x66u) dst[o++] = '\''; // Shift-JIS smart single quotes
+            else if (b1 == 0x67u || b1 == 0x68u) dst[o++] = '"';  // Shift-JIS smart double quotes
             else if (b1 == 0x69u) dst[o++] = '(';
             else if (b1 == 0x6Au) dst[o++] = ')';
             else dst[o++] = '?';

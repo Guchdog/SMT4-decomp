@@ -115,6 +115,8 @@ static u32 g_event_ticks = 0u;
 static bool g_event_state_valid = false;
 static u32 g_event_state = 0xFFFFFFFFu;
 static bool g_e001_ran = false;
+static bool g_e001_overlay_active = false;
+static uint32_t g_e001_msg_idx = 0u;
 static uint8_t g_e001_bf_bytes[2048]{};
 static uint8_t g_e001_mbm_bytes[4096]{};
 static smt4::flw0::Flw0Info g_e001_bf_info{};
@@ -469,6 +471,20 @@ extern "C" int32_t __smt4_host_read_input_state(u8* context, u8* output) {
             if (g_hid_pressed & (1u << 3)) {
                 g_3d_mode = (g_3d_mode + 1u) % 3u;
                 g_show_3d_preview = (g_3d_mode != 0u);
+            }
+            // Advance live e001 opening-event dialogue (mbm[0]..mbm[9]) on Z/Enter press.
+            if (g_e001_overlay_active && (g_hid_pressed & (1u << 0))) {
+                if (g_e001_msg_idx + 1u < g_e001_mbm_info.decoded_count) {
+                    ++g_e001_msg_idx;
+                    std::printf("[EVENT_MBM] advance -> mbm[%u]=\"%s\"\n",
+                                g_e001_msg_idx, g_e001_mbm_info.entries[g_e001_msg_idx].text);
+                    std::fflush(stdout);
+                } else {
+                    g_e001_overlay_active = false;
+                    std::printf("[EVENT_MBM] finished all %u/%u opening-event lines\n",
+                                g_e001_mbm_info.decoded_count, g_e001_mbm_info.entry_count);
+                    std::fflush(stdout);
+                }
             }
             // C / V (X / Y edge press) cycles protagonist portrait: Flynn/Isabeau/Walter/Jonathan/Off.
             if (g_portrait_count > 0u) {
@@ -1254,6 +1270,8 @@ static void run_e001_opening_event_once(void) {
     }
     const bool mbm_ok = (mbm_sz > 0u) && smt4::mbm::parse_mbm(g_e001_mbm_bytes, mbm_sz, g_e001_mbm_info);
     if (mbm_ok && g_e001_mbm_info.entry_count > 0u) {
+        g_e001_msg_idx = 0u;
+        g_e001_overlay_active = true;
         std::printf("[EVENT_MBM] mbm[0]=\"%s\" (msgs=%u/%u)\n",
                     g_e001_mbm_info.entries[0].text,
                     g_e001_mbm_info.decoded_count,
@@ -2531,12 +2549,32 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
         }
         if (pos == 0) std::snprintf(hid_str, sizeof(hid_str), "(none)");
 
-        char top_buf[256];
-        std::snprintf(top_buf, sizeof(top_buf),
-                      "SMT4 Native PC Host (400x240 Top)\nClear RGB(%u,%u,%u) | icon.bin %s",
-                      g_clear_r, g_clear_g, g_clear_b, g_icon_loaded ? "OK" : "missing");
-        RECT top_txt = { top_x + 12, top_y + 180, top_x + 388, top_y + 234 };
-        DrawTextA(hdc, top_buf, -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
+        char top_buf[384];
+        if (g_e001_overlay_active && g_e001_mbm_info.decoded_count > 0u) {
+            const uint32_t idx = (g_e001_msg_idx < g_e001_mbm_info.decoded_count) ? g_e001_msg_idx : 0u;
+            RECT dlg_rc = { top_x + 10, top_y + 150, top_x + 390, top_y + 234 };
+            HBRUSH dlg_br = CreateSolidBrush(RGB(14, 10, 22));
+            FillRect(hdc, &dlg_rc, dlg_br);
+            DeleteObject(dlg_br);
+            HPEN dlg_pen = CreatePen(PS_SOLID, 1, RGB(190, 175, 130));
+            HGDIOBJ old_pen = SelectObject(hdc, dlg_pen);
+            HGDIOBJ old_br = SelectObject(hdc, GetStockObject(NULL_BRUSH));
+            Rectangle(hdc, dlg_rc.left, dlg_rc.top, dlg_rc.right, dlg_rc.bottom);
+            SelectObject(hdc, old_br);
+            SelectObject(hdc, old_pen);
+            DeleteObject(dlg_pen);
+            std::snprintf(top_buf, sizeof(top_buf),
+                          "[e001 %u/%u] %s\n(Z/Enter: Next | Esc: Close)",
+                          idx + 1u, g_e001_mbm_info.decoded_count, g_e001_mbm_info.entries[idx].text);
+            RECT top_txt = { dlg_rc.left + 8, dlg_rc.top + 6, dlg_rc.right - 8, dlg_rc.bottom - 6 };
+            DrawTextA(hdc, top_buf, -1, &top_txt, DT_LEFT | DT_VCENTER | DT_WORDBREAK);
+        } else {
+            std::snprintf(top_buf, sizeof(top_buf),
+                          "SMT4 Native PC Host (400x240 Top)\nClear RGB(%u,%u,%u) | icon.bin %s",
+                          g_clear_r, g_clear_g, g_clear_b, g_icon_loaded ? "OK" : "missing");
+            RECT top_txt = { top_x + 12, top_y + 180, top_x + 388, top_y + 234 };
+            DrawTextA(hdc, top_buf, -1, &top_txt, DT_CENTER | DT_VCENTER | DT_WORDBREAK);
+        }
 
         char bot_buf[1024];
         static const char* const kPortraitNames[5] = { "Flynn", "Isabeau", "Walter", "Jonathan", "Off" };
@@ -2584,6 +2622,10 @@ static LRESULT CALLBACK smt4_host_wndproc(HWND hwnd, UINT msg, WPARAM wp, LPARAM
     }
     case WM_KEYDOWN:
         if (wp == VK_ESCAPE) {
+            if (g_e001_overlay_active) {
+                g_e001_overlay_active = false;
+                return 0;
+            }
             PostQuitMessage(0);
             return 0;
         }
