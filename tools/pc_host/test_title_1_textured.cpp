@@ -1,6 +1,7 @@
 // Standalone test rendering SMT4's real 15,384-triangle title_1.bam 3D world
-// with real decoded TXOB textures, real SOBJ normals & UV0 (+0x18), and the
-// PICA200 2-stage TEV fragment combiner (Modulate + atmospheric fog + AlphaFunc discard).
+// with exact CMDL MTOB->TXOB material bindings, real decoded TXOB textures,
+// real SOBJ normals & UV0 (+0x18), and the PICA200 2-stage TEV fragment combiner
+// (Modulate + atmospheric fog + AlphaFunc discard).
 #include <algorithm>
 #include <cmath>
 #include <cstdint>
@@ -9,6 +10,7 @@
 #include <vector>
 
 #include "atbc_parser.h"
+#include "cgfx_mtob_parser.h"
 #include "cgfx_txob_decoder.h"
 #include "nw4c_parser.h"
 #include "pica200_rast.h"
@@ -34,10 +36,11 @@ static bool load_file(const char* path, std::vector<uint8_t>& out) {
 struct DecodedTex {
     std::vector<uint32_t> argb;
     Texture2D view{};
-    const char* name = "";
+    char name[smt4::mtob::kMaxNameLen]{};
 };
 
 struct MeshSlice {
+    uint32_t sobj_off = 0;
     size_t   vb_abs = 0;
     uint32_t v_cnt = 0;
     uint32_t v_stride = 0;
@@ -46,7 +49,36 @@ struct MeshSlice {
     size_t   idx_abs = 0;
     uint32_t idx_cnt = 0;
     uint32_t idx_elem_sz = 2;
+    int      shape_index = -1;
+    int      material_index = -1;
+    int      tex_slot = -1;
+    const char* mat_name = "<none>";
+    const char* txob_name = "<none>";
 };
+
+static int ensure_decoded_txob(const uint8_t* cgfx,
+                               size_t cgfx_sz,
+                               const smt4::txob::TxobList& txlist,
+                               const char* tx_name,
+                               std::vector<DecodedTex>& cache) {
+    if (!tx_name || tx_name[0] == '\0') return -1;
+    for (size_t i = 0; i < cache.size(); ++i) {
+        if (std::strcmp(cache[i].name, tx_name) == 0) return static_cast<int>(i);
+    }
+    const int idx = smt4::txob::find_txob(txlist, tx_name);
+    if (idx < 0) return -1;
+    const auto& info = txlist.entries[idx];
+    DecodedTex dt{};
+    dt.argb.assign(static_cast<size_t>(info.width) * static_cast<size_t>(info.height), 0u);
+    if (!smt4::txob::decode_txob(cgfx, cgfx_sz, info, dt.argb.data(), dt.argb.size())) {
+        return -1;
+    }
+    dt.view = { dt.argb.data(), static_cast<int>(info.width), static_cast<int>(info.height) };
+    std::strncpy(dt.name, info.name, smt4::mtob::kMaxNameLen - 1u);
+    dt.name[smt4::mtob::kMaxNameLen - 1u] = '\0';
+    cache.push_back(std::move(dt));
+    return static_cast<int>(cache.size() - 1u);
+}
 
 int main() {
     std::vector<uint8_t> data;
@@ -63,41 +95,26 @@ int main() {
     const uint8_t* cgfx = data.data() + atbc.cgfx_offset;
     const size_t cgfx_sz = atbc.cgfx_size;
 
-    // Decode a curated set of real world/environment TXOB textures from title_1.bam.
-    // (Note: full MTOB material-to-TXOB binding is not yet parsed, so meshes cycle
-    // across these real decoded scene textures honestly and report that fallback.)
+    static smt4::mtob::CmdModelBindings bindings;
+    if (!smt4::mtob::parse_cmdl_bindings(cgfx, cgfx_sz, bindings)) {
+        std::printf("FAIL: parse_cmdl_bindings failed\n");
+        return 1;
+    }
+
     static smt4::txob::TxobList txlist;
     if (!smt4::txob::list_cgfx_txobs(cgfx, cgfx_sz, txlist)) {
         std::printf("FAIL: list_cgfx_txobs failed\n");
         return 1;
     }
-    const char* wanted[] = {
-        "m010_01_wall", "m010_01_floor", "m010_01_rock", "m010_01_gate",
-        "m010_01_roof", "m010_01_door", "m010_01_stepwall", "pl01_000bd0",
-    };
-    std::vector<DecodedTex> textures;
-    for (const char* nm : wanted) {
-        const int idx = smt4::txob::find_txob(txlist, nm);
-        if (idx < 0) continue;
-        const auto& info = txlist.entries[idx];
-        DecodedTex dt{};
-        dt.argb.assign(static_cast<size_t>(info.width) * static_cast<size_t>(info.height), 0u);
-        if (smt4::txob::decode_txob(cgfx, cgfx_sz, info, dt.argb.data(), dt.argb.size())) {
-            dt.view = { dt.argb.data(), static_cast<int>(info.width), static_cast<int>(info.height) };
-            dt.name = info.name;
-            textures.push_back(std::move(dt));
-        }
-    }
-    if (textures.empty()) {
-        std::printf("FAIL: decoded 0 TXOB textures\n");
-        return 1;
-    }
 
     // Scan all geometry SOBJs using the exact general NW4C attr[0] offset formula.
     std::vector<MeshSlice> meshes;
+    std::vector<DecodedTex> textures;
     float min_x = 0.0f, max_x = 0.0f, min_y = 0.0f, max_y = 0.0f, min_z = 0.0f, max_z = 0.0f;
     bool has_bbox = false;
     uint32_t uv_meshes = 0u;
+    uint32_t exact_geom_bound = 0u;
+    uint32_t exact_uv_bound = 0u;
     uint32_t total_tris = 0u;
 
     for (size_t off = 0x20u; off + 0x160u <= cgfx_sz; off += 4u) {
@@ -145,9 +162,49 @@ int main() {
         const bool has_norm = (v_stride >= 24u && attr_cnt >= 2u);
         const bool has_uv0 = (v_stride >= 32u && attr_cnt >= 3u);
         if (has_uv0) ++uv_meshes;
-        meshes.push_back({ vb_abs, v_cnt, v_stride, has_norm, has_uv0,
-                           static_cast<size_t>(ia64), idx_cnt, static_cast<uint32_t>(elem_sz) });
+
+        MeshSlice ms{};
+        ms.sobj_off = static_cast<uint32_t>(off);
+        ms.vb_abs = vb_abs;
+        ms.v_cnt = v_cnt;
+        ms.v_stride = v_stride;
+        ms.has_normal = has_norm;
+        ms.has_uv0 = has_uv0;
+        ms.idx_abs = static_cast<size_t>(ia64);
+        ms.idx_cnt = idx_cnt;
+        ms.idx_elem_sz = static_cast<uint32_t>(elem_sz);
+
+        const int bind_idx = smt4::mtob::find_shape_binding(bindings, ms.sobj_off);
+        if (bind_idx >= 0) {
+            const auto& mb = bindings.meshes[bind_idx];
+            ms.shape_index = static_cast<int>(mb.shape_index);
+            ms.material_index = static_cast<int>(mb.material_index);
+            if (mb.material_index < bindings.material_count) {
+                const auto& mat = bindings.materials[mb.material_index];
+                ms.mat_name = mat.material_name;
+                if (mat.has_texture) {
+                    const int slot = ensure_decoded_txob(cgfx, cgfx_sz, txlist, mat.txob_name, textures);
+                    if (slot >= 0) {
+                        ms.tex_slot = slot;
+                        ms.txob_name = textures[static_cast<size_t>(slot)].name;
+                        ++exact_geom_bound;
+                        if (ms.has_uv0) ++exact_uv_bound;
+                    }
+                }
+            }
+        }
+
+        std::printf("  shape[%02d] sobj=0x%06x v=%4u idx=%5u stride=%2u uv=%d -> MTOB[%02d] %-14s -> TXOB %s\n",
+                    ms.shape_index, ms.sobj_off, ms.v_cnt, ms.idx_cnt, ms.v_stride,
+                    ms.has_uv0 ? 1 : 0, ms.material_index, ms.mat_name, ms.txob_name);
+
+        meshes.push_back(ms);
         total_tris += (idx_cnt / 3u);
+    }
+
+    if (textures.empty()) {
+        std::printf("FAIL: decoded 0 referenced TXOB textures\n");
+        return 1;
     }
 
     static constexpr int W = 400, H = 240;
@@ -193,7 +250,9 @@ int main() {
 
     for (size_t mi = 0; mi < meshes.size(); ++mi) {
         const auto& m = meshes[mi];
-        const Texture2D* tex_ptr = m.has_uv0 ? &textures[mi % textures.size()].view : nullptr;
+        const Texture2D* tex_ptr = (m.has_uv0 && m.tex_slot >= 0)
+                                       ? &textures[static_cast<size_t>(m.tex_slot)].view
+                                       : nullptr;
         for (uint32_t ti = 0; ti + 2u < m.idx_cnt; ti += 3u) {
             VertexOut vo[3]{};
             bool ok = true;
@@ -257,14 +316,17 @@ int main() {
         std::fclose(fp);
     }
 
-    if (submitted_tris < 5000u || non_bg < 10000u) {
-        std::printf("FAIL: submitted_tris=%u non_bg=%u\n", submitted_tris, non_bg);
+    if (submitted_tris < 5000u || non_bg < 10000u || exact_uv_bound != uv_meshes) {
+        std::printf("FAIL: submitted_tris=%u non_bg=%u exact_uv_bound=%u/%u\n",
+                    submitted_tris, non_bg, exact_uv_bound, uv_meshes);
         return 1;
     }
 
-    std::printf("PASS: title_1_textured meshes=%zu uv_meshes=%u txobs_decoded=%zu tris=%u/%u "
-                "non_bg_px=%u shaded_px=%u uv_attr=float32x2@+0x18 out=%s\n",
-                meshes.size(), uv_meshes, textures.size(), submitted_tris, total_tris,
-                non_bg, shaded_px, ppm);
+    std::printf("PASS: title_1_textured meshes=%zu uv_meshes=%u exact_uv_bound=%u/%u "
+                "exact_geom_bound=%u/%zu txobs_decoded=%zu mtobs=%u tris=%u/%u "
+                "non_bg_px=%u shaded_px=%u out=%s\n",
+                meshes.size(), uv_meshes, exact_uv_bound, uv_meshes,
+                exact_geom_bound, meshes.size(), textures.size(), bindings.material_count,
+                submitted_tris, total_tris, non_bg, shaded_px, ppm);
     return 0;
 }
