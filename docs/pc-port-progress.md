@@ -1,8 +1,9 @@
 # SMT4 Native PC Port Progress Dashboard
 
 > Branch: `codex/semantic-equivalence-experiment`  
-> Verified milestone: **Goal Step 6.23** (`3297dc68` + live rotating `15,384`-tri `title_1.bam` 3D world in `--window`, `20/20` tests, `7/7` CI PASS, commit landing)  
-> Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)
+> Verified HEAD: **`7661e2e3`** on `origin/codex/semantic-equivalence-experiment` (`f424dcf6..7661e2e3`, clean working tree except `?? .codex/`)  
+> Target: native 32-bit Windows (`i686-w64-mingw32`), **zero emulator** (`build/agent-work/pc-host-link/smt4_host.exe`)  
+> CI Gate: **`python tools/pc_host/verify_all.py` -> `7/7 PASS, 0 FAIL`** (`26/26` unit tests via `-Werror`, `0` warnings)
 
 ## Weighted Phase Summary (~98.4% Overall)
 
@@ -159,12 +160,53 @@
 | `55a75a56` | Updated `docs/pc-port-progress.md` for `20/20` tests and `title_1` `SOBJ`s (`~96.0%`). |
 | `b1a23885` | Cracked general NW4C `SOBJ` `attr[0]` formula (`off + 0x11C + attr_count*4 + 0x28`), decoding **`11,953` real 3D vertices / `15,384` triangles** across `16` meshes (`bbox=[-1365.2..2439.6, -789.1..1754.1, -1351.4..1351.6]`) and rasterizing **`title_1_3d_400x240.ppm`** (`29,439` px, **`20/20 PASS`**, **`7/7` CI PASS**). |
 | `3297dc68` | Updated `docs/pc-port-progress.md` for `15,384`-tri `title_1` 3D render (`~97.2%`). |
-| Step 6.23 (landing) | Wired live rotating **`15,384`-triangle (`11,953`-vertex) `title_1.bam` 3D world** into `smt4_host.exe --window` (`Space` cycles `OFF` / `ShadowModel` / `title_1 15k tris`, `title1_tris=15384`, zero-heap `.bss`, **`7/7` CI PASS**, **`20/20` tests PASS**). |
+| Step 6.23 (`ef6a6dfc`/`9d826924`) | Wired live rotating **`15,384`-triangle (`11,953`-vertex) `title_1.bam` 3D world** into `smt4_host.exe --window` (`Space` cycles `OFF` / `ShadowModel` / `title_1 15k tris`, `title1_tris=15384`, zero-heap `.bss`, `7/7` CI, `20/20` tests). |
+| `d0927962` | **Step 6.24**: Added zero-heap 6-stage PICA200 TEV fragment combiner (`tools/pc_host/pica200_tev.h` + `test_pica200_tev.cpp`, `Modulate` + fog `Interpolate` + `AlphaFunc` discard, `21/21 PASS`). |
+| `867b9ed1` | **Step 6.25**: Integrated `pica200_tev.h` into `tools/pc_host/pica200_rast.h` (`WrapMode`, `sample_wrapped`, `rasterize_triangle_tev`, `test_pica200_tev_rast.cpp`, `22/22 PASS`). |
+| `58d971e0` | **Step 6.26**: Added `tools/pc_host/test_title_1_textured.cpp` rendering `title_1.bam` with real normals & UV0 (`+0x18`, `15/16` UV meshes) through 2-stage TEV (`23/23 PASS`, `title_1_textured_400x240.ppm`). |
+| `d283704a` | **Step 6.28**: Added zero-heap `tools/pc_host/cgfx_mtob_parser.h` binding exact `CMDL -> MTOB -> TextureMapper[0] (+0x2E0) -> TXOB (+0x18)` names (`15/15` UV meshes, `16/16` geom, `25` MTOBs, `13` TXOBs, `23/23 PASS`). |
+| `5e5ea186` | **Step 6.29**: Wired live rotating exact `MTOB->TXOB` textured `title_1.bam` fortress into `--window` (`rasterize_triangle_tev`, `6.0 MiB` static `.bss` ARGB pool, `title1_tris=15384 title1_tex=13 uv_bound=15/15`, fixed `out = CmdModelBindings{}` stack `_alloca` fault, `7/7` CI PASS). |
+| `766cde36` | **Step 6.31**: Dispatched real **`NEW GAME -> scene[4] engine_func_001e1d1c -> "EVENT CALC" (0x0019f2d8)`** live across frames `#17..#60` (`0` stubs/frame, `0` faults, formatted `"event/e001/e001.bf"` & `"event/e001/e001.mbm"`, `7/7` CI PASS). |
+| `78467457` | **Step 6.32**: Added suite `#24` `tools/pc_host/test_e001_event.cpp` + extended `flw0_vm.h` (`OP_PUSHIX`/`OP_PUSHLI`/`OP_POPLI`/`OP_POP`); both `e001.bf` procs (`e001_01`, `e001_02`) execute to `OP_END` (`125` steps, `54` comms), `10/10` `e001.mbm`, `2/2` `.bcenv` (`24/24 PASS`). |
+| `ad4179d7` | **Step 6.33**: Wired live `e001.bf::e001_01` + `e001.mbm` load/exec inside `NEW GAME` (`state=0x01`, `[EVENT_MBM]` + `[EVENT_FLW0]`, `7/7` CI PASS). |
+| `f424dcf6` | **Deliverable 1**: Fixed Shift-JIS smart quotes in `tools/pc_host/mbm_parser.h` (`0x81 0x65/0x66 -> '`, `0x81 0x67/0x68 -> "`, `0xF8 0x13 -> ": "`; `earth's`, `lion's`, `Voice: Eli, Eli, Lema Sabachthani...`) + added live `e001` dialogue overlay in `--window` (`Z`/`Enter` advances `0..9`, `Esc` closes, `7/7` CI PASS). |
+| **`7661e2e3`** | **Deliverables 2 & 3 (HEAD)**: Added zero-heap continuous DSP streamer (`tools/pc_host/dsp_stream.h` + `test_dsp_stream.cpp` `#25`, **`M`** key live double-buffered `waveOutWrite` `STRM_EVT036.bcstm`), `tools/pc_host/test_post_e001_assets.cpp` (`#26`, `12/12` post-`e001` files validated, `3/3` neg), host-safe `AsdSequence_func_002c59b8(scene=5)` -> `btlMain_Init` (`0x001b0cb0`, `6` `BTL*` tasks), **`verify_all.py` `7/7 PASS, 0 FAIL`** (`unit_tests_26`). |
 
-## Honest Limits & Remaining Work
+## Handoff for Next Agent
 
-- **Not yet rendered**: no real PICA200/GSP frame is rendered yet; `--window` shows the decoded `SMDH` `icon.bin` and dual-screen placeholder/telemetry.
-- **Next main-loop blocker**: `crt_func_00101308 (+0xa30) -> engine_func_0010b578 (+0xb) -> func_001078d8 (+0x24) -> func_0011c5ec (+0x9d)` (`READ 0x00000010`).
-- **RomFS & assets**: `extracted/romfs/` currently contains only `saveLoadUI` (`bf`/`mbm`/`tbb`, no textures). Extracting full RomFS assets from the private `.cia` (`tools/extract.py`) and implementing `fs:USER` / `AsdLoadFile` backed by real files is required for shaders/models/textures.
-- **3DS HAL & runtime fidelity**: `940` symbols remain stubbed at link time (`121` active calls during boot); `_cfg_svc` currently captures `r0` only on non-ARM lifted sites (SVCs returning `r1..r3` need out-refs in the long-term HAL); `hid` input and `dsp::DSP` audio are unimplemented.
+### Build & Verify Commands
+- Build native executable (`0` unresolved, `204` game TUs + `4` host objs):
+  `python tools/build_pc_host.py`
+- Full end-to-end CI gate (`7/7 PASS, 0 FAIL`, incl. `26/26` unit tests via `-Werror`):
+  `python tools/pc_host/verify_all.py`
+- Standalone unit/pipeline regression runner (`26/26 PASS, 0 FAIL`):
+  `python tools/pc_host/run_all_tests.py`
+- Launch live dual-screen Win32 host window:
+  `.\build\agent-work\pc-host-link\smt4_host.exe --window`
+
+### Complete `--window` Controls
+- **`Q` / `E`** (`L` / `R`): cycle title backgrounds (`bg001..bg004.stex`)
+- **`C` / `V`** (`X` / `Y`): cycle protagonist portraits (`Flynn`/`Isabeau`/`Walter`/`Jonathan`/`Off`)
+- **`WASD` / Arrows**: move/navigate D-pad (title menu cursor & logo offset)
+- **`Space`** (`Start`): cycle 3D mode (`0=OFF`, `1=ShadowModel`, `2=title_1` textured `15,384`-tri fortress)
+- **`M`**: toggle continuous looped `STRM_EVT036.bcstm` DSP audio streaming (`waveOutWrite` double buffers)
+- **`Z` / `Enter`** (`A`): trigger SFX / confirm menu item / advance `e001` dialogue (`mbm[0..9]`)
+- **`Esc`**: close `e001` overlay if active, otherwise exit window cleanly
+
+### Local Ignored `extracted/romfs/` Additions (NEVER commit)
+- `event/e001/{e001.bf, e001.mbm}`, `map/m001/e001_01.bcenv`, `battle/battle_map/e001_01.bcenv`
+- `event/e002/{e002.bf, e002.mbm}`, `map/L002/e002.bcenv`, `battle/battle_map/e002_02.bcenv`
+- `mikado/m001/{m001a.bf, m001a.mbm, m001.bf, m001.mbm}`
+- `map/m010/{m010.bf, m010.mbm}`
+- `battle/event/BtlEvent005/ProTable_BtlEvent005.tbb`, `battle/event/BtlEvent035/BtlEvent035.mbm`
+
+### Honest Limits & Prioritized Next Tasks
+- **FLW0 VM coverage**: `e002.bf::e002_02` (`20` steps, `7` comms) and `m001.bf::m001_MapIn` (`7` steps, `1` comm) stop cleanly on unsupported FLW0 opcodes; `m001a.bf::m001_00`, `m010.bf::ms10_kan_A`, and both `e001.bf` procs run to `OP_END`.
+- **Battle scene (`scene[5]`)**: `AsdSequence_func_002c59b8(5, ...)` uses host-safe static `.bss` backing (`g_btl = (u8**)0x00435d90`) and registers all `6` `BTL*` tasks (`BTLMAIN C`, `BTLMAIN U/D`, `BTLFADE UL/UR/D`) without yet ticking `BTLMAIN C` (`0x001b55f0`) battle frames.
+- **Full campaign & services**: full 20,126-file RomFS via `fs:USER`, `dsp::DSP` runtime IPC, and live game-emitted `AsdGxCommandList` rendering remain ahead.
+- **Prioritized next concrete tasks**:
+  1. Add the missing FLW0 opcodes in `tools/pc_host/flw0_vm.h` so `e002.bf::e002_02` and `m001.bf::m001_MapIn` run to `OP_END`.
+  2. Connect live game-emitted `AsdGxCommandList` buffers directly to `tools/pc_host/pica200_cmdlist.h` + `pica200_rast.h`.
+  3. Wire a safe first frame tick for `BTLMAIN C` (`0x001b55f0`) after `scene[5]` `btlMain_Init`.
+  4. Expand `fs:USER` / RomFS file loading to cover Mikado (`m001`/`m010`) and combat scenes seamlessly.
 - **Classification honesty**: semantic/CFG-lifted functions with differing bytes remain truthfully labeled `non_matching` in `config/functions.csv`.
